@@ -1,0 +1,172 @@
+<?php
+
+namespace App\Tracking;
+
+use App\Models\ActionRule;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Throwable;
+
+/** Turns waiting hits into visits and events, in the order they arrived. */
+class HitProcessor
+{
+    private const BATCH = 500;
+
+    /** @var array<int, array<string, bool>> */
+    private array $rules = [];
+
+    /** @var array<string, string> */
+    private array $titles = [];
+
+    /** Processes everything that waits. One run at a time keeps visits consistent. */
+    public function drain(): int
+    {
+        $lock = Cache::lock('treff-behandling', 300);
+        if (! $lock->get()) {
+            return 0;
+        }
+
+        $done = 0;
+        $until = now()->addSeconds(240);
+        try {
+            do {
+                $rows = DB::table('incoming_hits')->whereNull('failed_at')->orderBy('id')->limit(self::BATCH)->get();
+                if ($rows->isEmpty()) {
+                    break;
+                }
+                $this->rules = $this->titles = [];
+                try {
+                    DB::transaction(fn () => $this->store($rows->all()));
+                } catch (Throwable) {
+                    // One bad hit must not hold back the rest, so take them one by one.
+                    $this->storeOneByOne($rows->all());
+                }
+                $done += $rows->count();
+            } while ($rows->count() === self::BATCH && now()->lt($until));
+        } finally {
+            $lock->release();
+        }
+
+        return $done;
+    }
+
+    private function storeOneByOne(array $rows): void
+    {
+        foreach ($rows as $row) {
+            $this->rules = $this->titles = [];
+            try {
+                DB::transaction(fn () => $this->store([$row]));
+            } catch (Throwable $e) {
+                Log::error('Treff kunne ikke behandles', ['id' => $row->id, 'feil' => $e->getMessage()]);
+                DB::table('incoming_hits')->where('id', $row->id)->update(['failed_at' => now()]);
+            }
+        }
+    }
+
+    private function store(array $rows): void
+    {
+        foreach ($rows as $row) {
+            $this->process(json_decode($row->payload, true, flags: JSON_THROW_ON_ERROR));
+        }
+        DB::table('incoming_hits')->whereIn('id', array_column($rows, 'id'))->delete();
+    }
+
+    private function process(array $hit): void
+    {
+        $visit = DB::table('visits')
+            ->where(['site_id' => $hit['site_id'], 'day' => $hit['day'], 'visitor' => $hit['visitor']])
+            ->orderByDesc('id')
+            ->first(['id', 'last_seen_at']);
+
+        if ($hit['kind'] === 'tid') {
+            if ($visit) {
+                $this->update($visit->id, $hit, ['seconds' => DB::raw('seconds + '.(int) $hit['seconds'])]);
+            }
+
+            return;
+        }
+
+        // A tab can lie open for an hour before the phone number is clicked. Only a new
+        // page starts a new visit, so the click keeps the source it came from.
+        $timeout = config('kundevink.visit_timeout_minutes');
+        $expired = $visit && Carbon::parse($visit->last_seen_at)->addMinutes($timeout)->lt($hit['at']);
+        $visitId = $visit && ! ($expired && $hit['kind'] === 'visning') ? $visit->id : $this->start($hit);
+
+        if ($hit['kind'] === 'visning') {
+            $this->event($visitId, $hit, 'pageview', '', false);
+            $this->update($visitId, $hit, ['pageviews' => DB::raw('pageviews + 1'), 'exit_path' => $hit['path']]);
+            $this->rememberTitle($hit);
+
+            return;
+        }
+
+        $name = $hit['name'] !== '' ? $hit['name'] : 'Annet';
+        $counts = $this->rules($hit['site_id'])[$name] ?? $hit['kind'] === 'kundevink';
+
+        // Trying the same number twice is still one enquiry.
+        $repeated = $counts && DB::table('events')
+            ->where(['visit_id' => $visitId, 'day' => $hit['day'], 'name' => $name, 'is_kundevink' => true])
+            ->exists();
+        if (! $repeated) {
+            $this->event($visitId, $hit, 'action', $name, $counts);
+        }
+        $this->update($visitId, $hit, $counts && ! $repeated ? ['kundevink' => DB::raw('kundevink + 1')] : []);
+    }
+
+    private function start(array $hit): int
+    {
+        DB::table('sites')->where('id', $hit['site_id'])->whereNull('first_hit_at')->update(['first_hit_at' => $hit['at']]);
+
+        return DB::table('visits')->insertGetId([
+            'started_at' => $hit['at'],
+            'last_seen_at' => $hit['at'],
+            'entry_path' => $hit['path'],
+            'exit_path' => $hit['path'],
+            ...array_intersect_key($hit, array_flip([
+                'site_id', 'day', 'hour', 'visitor', 'source', 'channel', 'utm_source', 'utm_medium', 'utm_campaign',
+                'country', 'city', 'language', 'device', 'browser', 'system',
+            ])),
+        ]);
+    }
+
+    private function update(int $visitId, array $hit, array $values): void
+    {
+        DB::table('visits')->where(['id' => $visitId, 'day' => $hit['day']])->update(['last_seen_at' => $hit['at']] + $values);
+    }
+
+    private function event(int $visitId, array $hit, string $kind, string $name, bool $isKundevink): void
+    {
+        DB::table('events')->insert([
+            'site_id' => $hit['site_id'],
+            'visit_id' => $visitId,
+            'day' => $hit['day'],
+            'hour' => $hit['hour'],
+            'occurred_at' => $hit['at'],
+            'kind' => $kind,
+            'name' => $name,
+            'is_kundevink' => $isKundevink,
+            'path' => $hit['path'],
+        ]);
+    }
+
+    private function rememberTitle(array $hit): void
+    {
+        $key = $hit['site_id'].$hit['path'];
+        if ($hit['title'] === '' || ($this->titles[$key] ?? null) === $hit['title']) {
+            return;
+        }
+        $this->titles[$key] = $hit['title'];
+        DB::table('pages')->upsert(
+            ['site_id' => $hit['site_id'], 'path' => $hit['path'], 'title' => $hit['title']],
+            ['site_id', 'path'],
+            ['title'],
+        );
+    }
+
+    private function rules(int $siteId): array
+    {
+        return $this->rules[$siteId] ??= ActionRule::where('site_id', $siteId)->pluck('is_kundevink', 'name')->all();
+    }
+}

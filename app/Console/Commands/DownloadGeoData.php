@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Console\Commands;
+
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
+use MaxMind\Db\Reader;
+use Throwable;
+
+class DownloadGeoData extends Command
+{
+    protected $signature = 'kundevink:stedsdata';
+
+    protected $description = 'Henter gratis stedsdata fra DB-IP (CC BY 4.0)';
+
+    public function handle(): int
+    {
+        $target = config('kundevink.geo_database');
+        File::ensureDirectoryExists(dirname($target));
+        $packed = $target.'.gz';
+        $unpacked = $target.'.ny';
+
+        // The new month's file can be a few days late.
+        foreach ([now(), now()->subMonthNoOverflow()] as $month) {
+            $url = 'https://download.db-ip.com/free/dbip-city-lite-'.$month->format('Y-m').'.mmdb.gz';
+            try {
+                Http::timeout(300)->sink($packed)->get($url)->throw();
+                $this->unpack($packed, $unpacked);
+                (new Reader($unpacked))->close();
+                File::move($unpacked, $target);
+                $this->info('Stedsdata oppdatert.');
+
+                return self::SUCCESS;
+            } catch (Throwable $e) {
+                $this->warn($url.': '.$e->getMessage());
+            } finally {
+                File::delete([$packed, $unpacked]);
+            }
+        }
+
+        return self::FAILURE;
+    }
+
+    private function unpack(string $from, string $to): void
+    {
+        $in = gzopen($from, 'rb');
+        $out = fopen($to, 'wb');
+        while (! gzeof($in)) {
+            fwrite($out, gzread($in, 1 << 20));
+        }
+        gzclose($in);
+        fclose($out);
+    }
+}

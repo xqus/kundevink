@@ -1,0 +1,17 @@
+{
+    "$schema": "https://www.schemastore.org/package.json",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "vite build",
+        "dev": "vite",
+        "test": "node --test tests/browser/*.test.mjs"
+    },
+    "devDependencies": {
+        "@fontsource-variable/bricolage-grotesque": "^6.0.3",
+        "@fontsource-variable/inter": "^6.0.2",
+        "laravel-vite-plugin": "^3.1",
+        "playwright-core": "^1.66.1",
+        "vite": "^8.0.0"
+    }
+}

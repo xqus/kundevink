@@ -1,0 +1,29 @@
+<?php
+
+use App\Http\Controllers\TrackController;
+use App\Http\Middleware\ManagesSite;
+use App\Http\Middleware\SecurityHeaders;
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Support\Facades\Route;
+
+return Application::configure(basePath: dirname(__DIR__))
+    ->withRouting(
+        web: __DIR__.'/../routes/web.php',
+        commands: __DIR__.'/../routes/console.php',
+        health: '/up',
+        // Outside the web group, so that a hit never starts a session or sets a cookie.
+        then: fn () => Route::post('/h', TrackController::class)->name('track'),
+    )
+    ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->web(append: SecurityHeaders::class);
+        $middleware->alias(['manage' => ManagesSite::class]);
+        $middleware->redirectGuestsTo(fn () => route('login'));
+        $middleware->redirectUsersTo(fn () => route('home'));
+        // Mail clients unsubscribe with a plain POST.
+        $middleware->preventRequestForgery(except: ['avmeld/*']);
+    })
+    ->withExceptions(function (Exceptions $exceptions): void {
+        //
+    })->create();

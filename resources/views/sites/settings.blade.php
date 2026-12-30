@@ -1,0 +1,94 @@
+<x-app title="Innstillinger" :site="$site">
+    <div class="head"><h1>Innstillinger</h1></div>
+
+    <section class="card">
+        <h2>Sporingskode</h2>
+        @if ($site->first_hit_at)
+            <p><span class="status">Sporingen virker. Første besøk kom {{ $site->first_hit_at->timezone(config('kundevink.timezone'))->locale('nb')->isoFormat('D. MMMM YYYY') }}.</span></p>
+        @else
+            <p><span class="status waiting">Vi har ikke sett noen besøk ennå. Åpne nettsiden etter at koden er lagt inn, og last inn denne siden på nytt.</span></p>
+        @endif
+        <p>Lim inn linjen i &lt;head&gt; på alle sidene. I WordPress gjør du det i temaet, eller med et tillegg for kode i toppfeltet.</p>
+        <x-code :code="$site->snippet()" />
+        <p class="muted small">Koden setter ingen informasjonskapsler, lagrer ikke IP-adresser og leser aldri det folk skriver i skjemaer. Nevn statistikken i personvernerklæringen på nettsiden.</p>
+    </section>
+
+    <section class="card" id="tell">
+        <h2>Hva som telles som kundevink</h2>
+        <p>Dette telles uten at du gjør noe: trykk på lenker til telefonnummer og e-post, og skjemaer som sendes. Søk, innlogging, handlekurv og kommentarfelt telles ikke.</p>
+        <p>Alt annet kan du merke selv. Velg navnet fritt, det er det som vises i statistikken.</p>
+        <div class="steps">
+            <div><h3>En lenke eller knapp</h3><x-code code='<a href="/befaring" data-kundevink="Bestilte befaring">Bestill befaring</a>' /></div>
+            <div><h3>Et skjema med eget navn</h3><x-code code='<form data-kundevink="Ba om pristilbud">' /></div>
+            <div><h3>En takkeside, som teller når den vises</h3><x-code code='<div data-kundevink-visning="Fullførte bestilling"></div>' /></div>
+            <div><h3>Fra JavaScript, for eksempel i en bookingløsning eller chat</h3><x-code code="window.kundevink && kundevink('Booket time');" /></div>
+            <div><h3>Noe du vil telle, men som ikke er en henvendelse</h3><x-code code='<a href="/prisliste.pdf" data-hendelse="Lastet ned prisliste">Prisliste</a>' /></div>
+            <div><h3>Noe som ikke skal telles</h3><x-code code='<a href="tel:22334455" data-kundevink-ignorer>Vakttelefon for ansatte</a>' /></div>
+        </div>
+        <p class="muted small">Skjemaer i en ramme fra et annet nettsted, som HubSpot eller Google Forms, kan vi ikke se. Bruk en takkeside til dem.</p>
+
+        <h3>Registrert så langt</h3>
+        @if ($actions->isEmpty())
+            <p class="muted">Ingen handlinger ennå. De dukker opp her etter første gang, og da kan du velge om de skal telle som kundevink.</p>
+        @else
+            <p class="muted small">Endringer gjelder også de siste {{ config('kundevink.retention_days') }} dagene. Eldre tall blir stående.</p>
+            <table class="list cards-on-phone">
+                <thead><tr><th scope="col">Handling</th><th scope="col" class="num">Siste {{ config('kundevink.retention_days') }} dager</th><th scope="col">Teller som</th></tr></thead>
+                <tbody>
+                    @foreach ($actions as $action)
+                        <tr>
+                            <th scope="row">{{ App\Support\Format::action($action->name) }}</th>
+                            <td class="num" data-label="Antall">{{ tall($action->total) }}</td>
+                            <td><form method="post" action="{{ route('settings.action', $site) }}">
+                                @csrf @method('patch')
+                                <input type="hidden" name="name" value="{{ $action->name }}">
+                                <div class="field"><select name="is_kundevink" aria-label="{{ App\Support\Format::action($action->name) }} teller som" data-submit-on-change style="min-width: 170px">
+                                    <option value="1" @selected($action->is_kundevink)>Kundevink</option>
+                                    <option value="0" @selected(! $action->is_kundevink)>Annen hendelse</option>
+                                </select></div>
+                            </form></td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        @endif
+    </section>
+
+    @if ($site->account->isAgency())
+        <section class="card" id="kunder">
+            <h2>Kunder med tilgang</h2>
+            <p>Kunden ser dashbordet, kundevink og økter for {{ $site->domain }}, med logoen deres øverst. De kan ikke endre noe eller se de andre kundene deres.</p>
+            @if ($clients->isNotEmpty())
+                <table class="list cards-on-phone"><thead><tr><th scope="col">Navn</th><th scope="col">E-post</th><th></th></tr></thead><tbody>
+                    @foreach ($clients as $client)
+                        <tr><th scope="row">{{ $client->name }}</th><td>{{ $client->email }}</td>
+                            <td class="num"><form method="post" action="{{ route('settings.clients.destroy', [$site, $client]) }}">@csrf @method('delete')<button class="btn plain" aria-label="Fjern tilgangen til {{ $client->name }}">Fjern tilgang</button></form></td></tr>
+                    @endforeach
+                </tbody></table>
+            @endif
+            <form class="stack narrow" method="post" action="{{ route('settings.clients.store', $site) }}">
+                @csrf
+                <div class="row"><x-field name="name" id="client-name" label="Navn" :value="''" required /><x-field name="email" id="client-email" type="email" label="E-post" required /></div>
+                <label class="check"><input type="checkbox" name="report" value="1" checked><span>Send også mandagsmailen til kunden</span></label>
+                <div><button class="btn">Inviter kunden</button></div>
+            </form>
+        </section>
+    @endif
+
+    <form class="card" method="post" action="{{ route('settings.update', $site) }}">
+        @csrf @method('patch')
+        <h2>Nettstedet</h2>
+        <div class="row narrow"><x-field name="name" label="Navn" :value="$site->name" required /><x-field name="domain" label="Nettadresse" :value="$site->domain" required /></div>
+        <div><button class="btn">Lagre endringer</button></div>
+    </form>
+
+    <details class="card" @if ($errors->has('confirm')) open @endif>
+        <summary><strong>Slett nettstedet</strong></summary>
+        <form class="stack narrow" method="post" action="{{ route('settings.destroy', $site) }}" style="padding-top: 12px">
+            @csrf @method('delete')
+            <p>Alle tall, mottakere og tilganger for {{ $site->domain }} slettes for godt. Dette kan ikke angres.</p>
+            <x-field name="confirm" label="Skriv {{ $site->domain }} for å bekrefte" required autocomplete="off" />
+            <div><button class="btn danger">Slett nettstedet og alle tallene</button></div>
+        </form>
+    </details>
+</x-app>

@@ -1,0 +1,88 @@
+<?php
+
+use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SharedController;
+use App\Http\Controllers\SiteController;
+use App\Http\Controllers\SiteSettingsController;
+use Illuminate\Support\Facades\Route;
+
+Route::view('/', 'landing')->name('landing');
+Route::view('/personvern', 'privacy')->name('privacy');
+
+Route::middleware('guest')->controller(AuthController::class)->group(function () {
+    Route::get('/logg-inn', 'showLogin')->name('login');
+    Route::post('/logg-inn', 'login')->middleware('throttle:20,1');
+    Route::get('/registrer', 'showRegister')->name('register');
+    Route::post('/registrer', 'register')->middleware('throttle:10,1');
+    Route::get('/glemt-passord', 'showForgot')->name('password.request');
+    Route::post('/glemt-passord', 'sendReset')->middleware('throttle:5,1')->name('password.email');
+    Route::get('/nytt-passord/{token}', 'showReset')->name('password.reset');
+    Route::post('/nytt-passord', 'reset')->middleware('throttle:10,1')->name('password.update');
+});
+
+// Links in the Monday email, which work without signing in.
+Route::controller(SharedController::class)->middleware('throttle:120,1')->group(function () {
+    Route::get('/delt/{token}', 'dashboard')->name('shared');
+    Route::get('/delt/{token}/detaljer/{dimension}', 'details')->name('shared.details');
+    Route::get('/avmeld/{token}', 'confirmUnsubscribe')->name('reports.unsubscribe');
+    Route::post('/avmeld/{token}', 'unsubscribe');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::post('/logg-ut', [AuthController::class, 'logout'])->name('logout');
+
+    Route::get('/oversikt', [SiteController::class, 'index'])->name('home');
+
+    Route::controller(AccountController::class)->prefix('konto')->group(function () {
+        Route::get('/', 'edit')->name('account');
+        Route::patch('/utseende', 'theme')->name('account.theme');
+        Route::patch('/passord', 'password')->name('account.password');
+        Route::middleware('manage')->group(function () {
+            Route::patch('/', 'update')->name('account.update');
+            Route::delete('/logo', 'removeLogo')->name('account.logo.remove');
+            Route::post('/brukere', 'invite')->middleware('throttle:20,1')->name('account.invite');
+            Route::delete('/brukere/{user}', 'removeUser')->name('account.users.remove');
+        });
+    });
+
+    Route::middleware('manage')->group(function () {
+        Route::get('/nettsteder/nytt', [SiteController::class, 'create'])->name('sites.create');
+        Route::post('/nettsteder', [SiteController::class, 'store'])->name('sites.store');
+    });
+
+    Route::prefix('n/{site}')->group(function () {
+        Route::controller(DashboardController::class)->group(function () {
+            Route::get('/', 'show')->name('dashboard');
+            Route::get('/live', 'live')->name('live');
+            Route::get('/detaljer/{dimension}', 'details')->name('details');
+            Route::get('/kundevink', 'kundevink')->name('kundevink');
+            Route::get('/okter', 'visits')->name('visits');
+        });
+        Route::get('/mandagsmail', [ReportController::class, 'show'])->name('reports');
+        Route::get('/mandagsmail/visning', [ReportController::class, 'preview'])->name('reports.preview');
+
+        Route::middleware('manage')->group(function () {
+            Route::controller(DashboardController::class)->group(function () {
+                Route::post('/visninger', 'saveView')->name('views.store');
+                Route::delete('/visninger/{view}', 'deleteView')->name('views.destroy');
+            });
+            Route::controller(ReportController::class)->prefix('mandagsmail')->group(function () {
+                Route::patch('/', 'update')->name('reports.update');
+                Route::post('/test', 'test')->middleware('throttle:5,1')->name('reports.test');
+                Route::post('/mottakere', 'addRecipient')->name('reports.recipients.store');
+                Route::delete('/mottakere/{recipient}', 'removeRecipient')->name('reports.recipients.destroy');
+            });
+            Route::controller(SiteSettingsController::class)->prefix('innstillinger')->group(function () {
+                Route::get('/', 'edit')->name('settings');
+                Route::patch('/', 'update')->name('settings.update');
+                Route::patch('/handlinger', 'action')->name('settings.action');
+                Route::post('/kunder', 'inviteClient')->middleware('throttle:20,1')->name('settings.clients.store');
+                Route::delete('/kunder/{user}', 'removeClient')->name('settings.clients.destroy');
+                Route::delete('/', 'destroy')->name('settings.destroy');
+            });
+        });
+    });
+});

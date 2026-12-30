@@ -1,0 +1,139 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Site;
+use App\Models\User;
+use App\Notifications\SetPassword;
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class PagesTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_every_page_opens_with_example_data(): void
+    {
+        $this->travelTo('2026-11-18 16:00:00');
+        $this->seed(DatabaseSeeder::class);
+        $this->actingAs(User::firstWhere('email', 'kari@example.com'));
+        $site = Site::first();
+        $base = '/n/'.$site->public_id;
+
+        foreach (['', '/live', '/kundevink', '/okter', '/mandagsmail', '/mandagsmail/visning', '/innstillinger', '/detaljer/land', '/detaljer/sprak'] as $page) {
+            $this->get($base.$page)->assertOk();
+        }
+        foreach (['periode=idag', 'periode=igar', 'periode=12m&mot=ifjor', 'fra=2026-06-01&til=2026-06-01', 'filter[henviser]=Google&filter[kilde]=', 'filter[side]=/priser&periode=12m', 'filter=tull&periode[]=x&fra[]=1', 'mot=ingen'] as $query) {
+            $this->get("$base?$query")->assertOk();
+        }
+        $this->get('/konto')->assertOk();
+        $this->get('/oversikt')->assertRedirect(route('dashboard', $site));
+
+        $this->actingAs(User::firstWhere('email', 'byra@example.com'));
+        $this->get('/oversikt?sorter=endring')->assertOk()->assertSee('Fjordvik Rør')->assertSee('Hent sporingskode');
+        $this->get('/konto')->assertOk();
+        $this->get('/nettsteder/nytt')->assertOk();
+    }
+
+    public function test_public_pages(): void
+    {
+        foreach (['/', '/personvern', '/logg-inn', '/glemt-passord'] as $page) {
+            $this->get($page)->assertOk();
+        }
+        config(['kundevink.registration' => false]);
+        $this->get('/registrer')->assertNotFound();
+        $this->post('/registrer')->assertNotFound();
+        $this->get('/oversikt')->assertRedirect('/logg-inn');
+    }
+
+    public function test_nobody_reaches_another_accounts_site(): void
+    {
+        $site = Site::factory()->create();
+        $this->actingAs(User::factory()->agency()->create());
+
+        foreach (['', '/kundevink', '/okter', '/mandagsmail', '/innstillinger'] as $page) {
+            $this->get('/n/'.$site->public_id.$page)->assertNotFound();
+        }
+        $this->delete('/n/'.$site->public_id.'/innstillinger', ['confirm' => $site->domain])->assertNotFound();
+        $this->assertModelExists($site);
+    }
+
+    public function test_an_agency_invites_a_client_who_can_look_but_not_change(): void
+    {
+        Notification::fake();
+        $agency = User::factory()->agency('Nordlys Web')->create()->fresh();
+        $site = Site::factory()->create(['account_id' => $agency->account_id]);
+        $hidden = Site::factory()->create(['account_id' => $agency->account_id, 'domain' => 'annen.example']);
+
+        $this->actingAs($agency)->post("/n/{$site->public_id}/innstillinger/kunder", ['name' => 'Kari', 'email' => 'Kari@Fjordvik.example', 'report' => 1])->assertSessionHasNoErrors();
+        $client = User::firstWhere('email', 'kari@fjordvik.example');
+        $link = null;
+        Notification::assertSentTo($client, SetPassword::class, function ($notification) use ($client, &$link) {
+            $mail = $notification->toMail($client);
+            $link = $mail->actionUrl;
+
+            return $mail->from[1] === 'Nordlys Web';
+        });
+        $this->assertDatabaseHas('report_recipients', ['email' => 'kari@fjordvik.example', 'site_id' => $site->id]);
+
+        // The client chooses a password from the invitation.
+        auth()->logout();
+        $this->get($link)->assertOk()->assertSee('name="invitation"', false);
+        preg_match('#nytt-passord/([^?]+)#', $link, $token);
+        $this->post('/nytt-passord', ['token' => $token[1], 'email' => $client->email, 'password' => 'et-langt-passord', 'invitation' => 1])->assertRedirect('/oversikt');
+        $this->assertAuthenticatedAs($client);
+
+        $this->get("/n/{$site->public_id}")->assertOk()->assertSee('Nordlys Web')->assertDontSee('Innstillinger');
+        $this->get("/n/{$site->public_id}/mandagsmail")->assertOk()->assertDontSee('Mottakere');
+        $this->get("/n/{$site->public_id}/innstillinger")->assertForbidden();
+        $this->patch("/n/{$site->public_id}/innstillinger", ['name' => 'x', 'domain' => 'x.no'])->assertForbidden();
+        $this->post('/nettsteder', ['name' => 'x', 'domain' => 'x.no'])->assertForbidden();
+        $this->patch('/konto', ['name' => 'x'])->assertForbidden();
+        $this->get("/n/{$hidden->public_id}")->assertNotFound();
+    }
+
+    public function test_an_agency_cannot_take_over_someone_elses_user(): void
+    {
+        $agency = User::factory()->agency()->create();
+        $site = Site::factory()->create(['account_id' => $agency->account_id]);
+        $stranger = User::factory()->create();
+
+        $this->actingAs($agency)->post("/n/{$site->public_id}/innstillinger/kunder", ['name' => 'x', 'email' => $stranger->email])->assertSessionHasErrors('email');
+        $this->delete("/n/{$site->public_id}/innstillinger/kunder/{$stranger->id}")->assertNotFound();
+        $this->delete("/konto/brukere/{$stranger->id}")->assertNotFound();
+        $this->assertModelExists($stranger);
+    }
+
+    public function test_adding_and_deleting_a_site(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user)->post('/nettsteder', ['name' => 'Eksempel', 'domain' => 'ikke en adresse'])->assertSessionHasErrors('domain');
+        $this->post('/nettsteder', ['name' => 'Eksempel', 'domain' => 'https://www.Eksempel.no/om'])->assertSessionHasNoErrors();
+        $site = Site::firstWhere('domain', 'eksempel.no');
+        $this->assertSame([$user->email], $site->recipients()->pluck('email')->all());
+        $this->get("/n/{$site->public_id}/innstillinger")->assertSee($site->public_id);
+
+        DB::table('daily_stats')->insert(['site_id' => $site->id, 'dimension' => 'alt', 'day' => '2026-11-01']);
+        $this->delete("/n/{$site->public_id}/innstillinger", ['confirm' => 'feil'])->assertSessionHasErrors('confirm');
+        $this->delete("/n/{$site->public_id}/innstillinger", ['confirm' => 'eksempel.no'])->assertRedirect('/oversikt');
+        $this->assertModelMissing($site);
+        $this->assertDatabaseCount('daily_stats', 0);
+    }
+
+    public function test_an_agency_uploads_a_logo(): void
+    {
+        Storage::fake('public');
+        $agency = User::factory()->agency()->create();
+
+        $this->actingAs($agency)->patch('/konto', ['name' => 'Nytt navn', 'logo' => UploadedFile::fake()->createWithContent('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>')])->assertSessionHasErrors('logo');
+        $this->patch('/konto', ['name' => 'Nytt navn', 'reply_to' => 'post@nordlys.example', 'logo' => UploadedFile::fake()->image('logo.png', 300, 80)])->assertSessionHasNoErrors();
+        $account = $agency->account()->first();
+        $this->assertSame('Nytt navn', $account->senderName());
+        Storage::disk('public')->assertExists($account->logo_path);
+    }
+}

@@ -1,0 +1,13 @@
+@props(['name'])
+@php($paths = [
+    'down' => '<path d="M6 9l6 6 6-6"/>',
+    'left' => '<path d="M15 6l-6 6 6 6"/>',
+    'right' => '<path d="M9 6l6 6-6 6"/>',
+    'refresh' => '<path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4"/>',
+    'search' => '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+    'calendar' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    'bars' => '<path d="M6 20V10M12 20V4M18 20v-7"/>',
+    'line' => '<path d="M3 17l6-6 4 4 8-8"/>',
+    'close' => '<path d="M6 6l12 12M18 6L6 18"/>',
+])
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">{!! $paths[$name] !!}</svg>

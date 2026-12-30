@@ -1,0 +1,35 @@
+<x-app title="Kundevink" :site="$site">
+    <div class="head">
+        <div><h1>Kundevink</h1><p>Hver gang noen ringer, sender e-post, fyller ut skjema eller gjør noe annet du har valgt å telle. Samme handling telles én gang per besøk.</p></div>
+        <div class="controls">@include('partials.period')</div>
+    </div>
+    @include('partials.filters')
+    <section class="card">
+        @if ($rows->isEmpty())
+            <h2>Ingen kundevink i perioden</h2>
+            <p class="muted">Telefonnumre og e-postadresser må være lenker for at trykk skal telles.@if (auth()->user()->manages($site)) Du kan også <a href="{{ route('settings', $site) }}#tell">telle andre knapper og lenker</a>.@endif</p>
+        @else
+            <div class="chips">
+                @foreach ($kinds as $kind)
+                    <a class="chip" href="{{ view_url(['filter' => ['kundevink' => $kind->value] + $filters]) }}">{{ App\Support\Format::action($kind->value) }} <strong>{{ tall($kind->actions) }}</strong></a>
+                @endforeach
+            </div>
+            <table class="list cards-on-phone">
+                <thead><tr><th scope="col">Hva</th><th scope="col">Når</th><th scope="col">På siden</th><th scope="col">Kom fra</th><th scope="col">Enhet</th></tr></thead>
+                <tbody>
+                    @foreach ($rows as $row)
+                        <tr>
+                            <th scope="row"><span class="tag">{{ App\Support\Format::action($row->name) }}</span></th>
+                            <td data-label="Når">{{ Carbon\Carbon::parse($row->occurred_at)->timezone(config('kundevink.timezone'))->locale('nb')->isoFormat('ddd D. MMM [kl.] HH.mm') }}</td>
+                            <td data-label="På siden">{{ $titles[$row->path] }}</td>
+                            <td data-label="Kom fra">{{ $row->source }}</td>
+                            <td data-label="Enhet">{{ $row->device }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+            {{ $rows->links() }}
+        @endif
+    </section>
+    <p class="small muted">Vi lagrer ikke hvem som tok kontakt.</p>
+</x-app>

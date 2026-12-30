@@ -1,0 +1,173 @@
+/*
+ * Kundevink sporing. Setter ingen informasjonskapsler og lagrer ingenting i nettleseren.
+ * Leser aldri innholdet i skjemafelter.
+ *
+ * <script defer src="https://…/k.js" data-nettsted="ID"></script>
+ */
+(function (w, d) {
+    'use strict';
+
+    var script = d.currentScript || d.querySelector('script[data-nettsted]');
+    if (!script || (w.kundevink && w.kundevink.klar) || navigator.webdriver) return;
+
+    var url = new URL(script.src);
+    var site = script.getAttribute('data-nettsted') || url.searchParams.get('nettsted');
+    var endpoint = url.origin + '/h';
+    if (!site) return;
+
+    var lastPath = null;
+    var visibleSince = null;
+
+    // Only campaign tags are kept from the address. Everything else in the query is dropped here.
+    function page() {
+        var from = new URLSearchParams(location.search);
+        var keep = new URLSearchParams();
+        ['utm_source', 'utm_medium', 'utm_campaign'].forEach(function (key) {
+            if (from.get(key)) keep.set(key, from.get(key));
+        });
+        if (['gclid', 'gbraid', 'wbraid', 'msclkid'].some(function (key) { return from.has(key); })) keep.set('annonse', '1');
+        var query = keep.toString();
+        return location.origin + location.pathname + (query ? '?' + query : '');
+    }
+
+    // Origin and path are enough to name the source.
+    function referrer(value) {
+        try {
+            return value ? new URL(value).origin : '';
+        } catch (e) {
+            return '';
+        }
+    }
+
+    function send(type, extra) {
+        var data = { n: site, k: type, u: page() };
+        for (var key in extra) data[key] = extra[key];
+        var body = JSON.stringify(data);
+        if (w.fetch && 'keepalive' in Request.prototype) {
+            fetch(endpoint, { method: 'POST', body: body, keepalive: true, mode: 'no-cors', credentials: 'omit' }).catch(function () {});
+        } else if (navigator.sendBeacon) {
+            navigator.sendBeacon(endpoint, body);
+        }
+    }
+
+    function flushTime() {
+        if (visibleSince === null) return;
+        var seconds = Math.round((Date.now() - visibleSince) / 1000);
+        visibleSince = null;
+        if (seconds > 0) send('tid', { s: seconds });
+    }
+
+    function view(from) {
+        flushTime();
+        lastPath = location.pathname;
+        visibleSince = d.visibilityState === 'visible' ? Date.now() : null;
+        send('visning', { r: referrer(from), t: d.title });
+        var marked = d.querySelectorAll('[data-kundevink-visning]');
+        for (var i = 0; i < marked.length; i++) action('kundevink', marked[i].getAttribute('data-kundevink-visning'));
+    }
+
+    function action(type, name) {
+        send(type, { e: String(name || 'Annet').trim().slice(0, 100) || 'Annet' });
+    }
+
+    // Returns true when the element carries the owner's own code.
+    function marked(element) {
+        if (element.hasAttribute('data-kundevink')) {
+            action('kundevink', element.getAttribute('data-kundevink'));
+            return true;
+        }
+        if (element.hasAttribute('data-hendelse')) {
+            action('hendelse', element.getAttribute('data-hendelse'));
+            return true;
+        }
+        return false;
+    }
+
+    function target(event) {
+        var node = event.composedPath ? event.composedPath()[0] : event.target;
+        return node && node.closest ? node : node && node.parentElement;
+    }
+
+    function onClick(event) {
+        var element = target(event);
+        if (!element || (event.type === 'auxclick' && event.button !== 1)) return;
+        if (element.closest('[data-kundevink-ignorer]')) return;
+
+        // Submit buttons are counted when the form is actually sent.
+        var button = element.closest('button, input');
+        if (button && button.form && (button.type === 'submit' || button.type === 'image')) return;
+
+        var own = element.closest('[data-kundevink]:not(form), [data-hendelse]:not(form)');
+        if (own) {
+            marked(own);
+            return;
+        }
+
+        var link = element.closest('a[href]');
+        if (!link) return;
+        var href = link.getAttribute('href').trim().toLowerCase();
+        if (href.indexOf('tel:') === 0) action('kundevink', 'telefon');
+        else if (href.indexOf('mailto:') === 0) action('kundevink', 'epost');
+    }
+
+    // Searches, logins, carts and blog comments are not enquiries.
+    function isEnquiry(form) {
+        return !form.matches('[role=search], .cart, .woocommerce-cart-form, #commentform')
+            && !form.closest('[role=search]')
+            && !form.querySelector('input[type=password], input[type=search], input[name=s], input[name=q]');
+    }
+
+    function onSubmit(event) {
+        var form = event.target;
+        if (!form || !form.closest || form.closest('[data-kundevink-ignorer]')) return;
+        var button = event.submitter;
+        if (button && button.hasAttribute('data-kundevink-ignorer')) return;
+        // Contact Form 7 tells us when the message was sent, so wait for that.
+        if (form.matches('.wpcf7-form') && event.type === 'submit') return;
+        if ((button && marked(button)) || marked(form)) return;
+        if (isEnquiry(form)) action('kundevink', 'skjema');
+    }
+
+    d.addEventListener('click', onClick, true);
+    d.addEventListener('auxclick', onClick, true);
+    d.addEventListener('submit', onSubmit, true);
+    d.addEventListener('wpcf7mailsent', function (event) {
+        var form = event.target.matches('form') ? event.target : event.target.querySelector('form');
+        if (form && !form.closest('[data-kundevink-ignorer]') && !marked(form)) action('kundevink', 'skjema');
+    });
+
+    d.addEventListener('visibilitychange', function () {
+        if (d.visibilityState === 'hidden') flushTime();
+        else if (visibleSince === null) visibleSince = Date.now();
+    });
+    w.addEventListener('pagehide', flushTime);
+    w.addEventListener('pageshow', function (event) {
+        if (event.persisted) view('');
+    });
+
+    // Single-page sites change the address without loading a new page.
+    var pushState = history.pushState;
+    history.pushState = function () {
+        pushState.apply(history, arguments);
+        changed();
+    };
+    w.addEventListener('popstate', changed);
+    function changed() {
+        // Wait a moment so that the page can set its new title.
+        setTimeout(function () {
+            if (location.pathname !== lastPath) view('');
+        }, 50);
+    }
+
+    var waiting = (w.kundevink && w.kundevink.q) || [];
+    w.kundevink = function (name) { action('kundevink', name); };
+    w.kundevink.hendelse = function (name) { action('hendelse', name); };
+    w.kundevink.klar = true;
+
+    function start() {
+        view(d.referrer);
+        for (var i = 0; i < waiting.length; i++) w.kundevink.apply(null, waiting[i]);
+    }
+    if (d.prerendering) d.addEventListener('prerenderingchange', start, { once: true });
+    else start();
+})(window, document);

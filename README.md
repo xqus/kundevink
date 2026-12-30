@@ -1,0 +1,83 @@
+# Kundevink
+
+Nettstatistikk for små bedrifter, med henvendelsene først. Et *kundevink* er en henvendelse fra nettsiden: et trykk på telefonnummeret, et trykk på e-postadressen, et sendt skjema eller noe annet eieren har merket.
+
+Laravel (PHP 8.3+), MySQL 8, Blade og litt vanlig JavaScript.
+
+## Kom i gang lokalt
+
+```sh
+composer install
+npm install && npm run build
+cp .env.example .env          # fyll inn DB_PASSWORD
+php artisan key:generate
+php artisan migrate --seed    # oppdiktede eksempeldata, bare til utvikling
+php artisan storage:link
+php artisan serve
+php artisan schedule:work     # i et eget vindu, behandler treffene
+```
+
+Logg inn med `kari@example.com` (frittstående bedrift) eller `byra@example.com` (webbyrå). Passordet er `passord-til-test`.
+
+## Slik henger det sammen
+
+1. `public/k.js` ligger på kundens nettside og sender treff til `POST /h`.
+2. `TrackController` sjekker treffet, slår opp sted, lager dagens besøkskode, kaster IP-adressen og legger resten i `incoming_hits`.
+3. `kundevink:behandle` gjør treffene om til rader i `visits` og `events`, hvert tiende sekund.
+4. `kundevink:vedlikehold` lagrer dagssummer i `daily_stats`, sletter gårsdagens salt og sletter enkeltbesøk etter 90 dager.
+5. `SiteStats` leser dagssummer for ferdige dager og enkeltbesøk for resten.
+6. `kundevink:mandagsmail` sender rapporten mandag fra kl. 07. Den kan kjøres flere ganger uten at noen får den dobbelt.
+
+En besøkende telles én gang per dag. Koden som skiller besøkende fra hverandre, byttes hver natt, så tall for flere dager er summen av dagene.
+
+## Telle hva som helst
+
+```html
+<a href="/befaring" data-kundevink="Bestilte befaring">Bestill befaring</a>
+<form data-kundevink="Ba om pristilbud">
+<div data-kundevink-visning="Fullførte bestilling"></div>          <!-- takkeside -->
+<a href="/prisliste.pdf" data-hendelse="Lastet ned prisliste">     <!-- telles, men er ikke et kundevink -->
+<a href="tel:22334455" data-kundevink-ignorer>Internt nummer</a>
+```
+
+```js
+window.kundevink && kundevink('Booket time');
+window.kundevink && kundevink.hendelse('Spilte film');
+```
+
+Under Innstillinger kan eieren velge hvilke handlinger som skal telle som kundevink.
+
+## Kontoer
+
+| Type | Hvem står på rapporten | Hvem ser hva |
+| --- | --- | --- |
+| Frittstående | Kundevink | Brukerne på kontoen |
+| Webbyrå | Byråets navn og logo | Byrået ser alle nettstedene. Inviterte kunder ser bare sine egne, uten å kunne endre noe |
+
+Lag den første kontoen med `php artisan kundevink:konto`. Åpen registrering er av til `KUNDEVINK_REGISTRATION=true`.
+
+## Produksjon (UpCloud og Forge)
+
+- Slå på Laravel Scheduler. Det trengs ingen køarbeider.
+- Deploy: `composer install --no-dev`, `npm ci && npm run build`, `php artisan migrate --force`, `php artisan optimize`. Kjør `php artisan storage:link` én gang.
+- Sett `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` og e-postoppsett. Bruk en europeisk e-postleverandør.
+- Hent stedsdata med `php artisan kundevink:stedsdata`. Senere oppdateres de automatisk hver måned. Uten filen vises sted som «Ukjent».
+- Nginx logger IP-adresser som standard. Slå det av for sporingen:
+
+  ```nginx
+  # i http-blokken
+  map $request_uri $kundevink_logg { default 1; ~^/(h|k\.js)(\?|$) 0; }
+  # i server-blokken
+  access_log /var/log/nginx/kundevink.log combined if=$kundevink_logg;
+  ```
+
+  Kontroller loggen etter oppsett.
+- Ikke sett en proxy eller et CDN foran `/h`. Da får alle besøkende samme adresse, og data går gjennom en tredjepart.
+
+## Tester
+
+```sh
+php artisan test     # trenger databasen kundevink_test
+npm test             # sporingskoden i Chrome. Sett CHROME_PATH hvis Chrome ligger et uvanlig sted
+vendor/bin/pint --test
+```

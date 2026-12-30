@@ -1,0 +1,21 @@
+<?php
+
+return [
+    // Days and hours in reports follow this time zone, whatever the server uses.
+    'timezone' => 'Europe/Oslo',
+
+    // Raw visits and events are deleted after this many days. Daily totals are kept.
+    'retention_days' => 90,
+
+    // A new visit starts after this many minutes without activity.
+    'visit_timeout_minutes' => 30,
+
+    // Let anyone create an account from the landing page.
+    'registration' => (bool) env('KUNDEVINK_REGISTRATION', false),
+
+    // Shown as the contact address on the landing page when set.
+    'contact_email' => env('KUNDEVINK_CONTACT_EMAIL'),
+
+    // City database in MaxMind format. Places are left blank when the file is missing.
+    'geo_database' => env('KUNDEVINK_GEO_DATABASE', storage_path('app/geo/city.mmdb')),
+];

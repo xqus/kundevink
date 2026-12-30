@@ -1,0 +1,95 @@
+<?php
+
+namespace App\Support;
+
+use Illuminate\Support\Carbon;
+
+class Format
+{
+    private const WORDS = ['ingen', 'én', 'to', 'tre', 'fire', 'fem', 'seks', 'sju', 'åtte', 'ni', 'ti', 'elleve', 'tolv'];
+
+    private const COUNTRIES = ['NO' => 'Norge', 'SE' => 'Sverige', 'DK' => 'Danmark', 'FI' => 'Finland', 'IS' => 'Island'];
+
+    private const ACTIONS = ['telefon' => 'Ringte', 'epost' => 'Sendte e-post', 'skjema' => 'Sendte skjema'];
+
+    public static function number(int|float $number, int $decimals = 0): string
+    {
+        return number_format($number, $decimals, ',', "\u{00A0}");
+    }
+
+    public static function percent(float $share, int $decimals = 0): string
+    {
+        return self::number($share * 100, $decimals)."\u{00A0}%";
+    }
+
+    public static function duration(int|float $seconds): string
+    {
+        $seconds = (int) round($seconds);
+        $rest = $seconds % 60;
+
+        return $seconds < 60
+            ? "{$rest}\u{00A0}s"
+            : intdiv($seconds, 60)."\u{00A0}min".($rest ? " {$rest}\u{00A0}s" : '');
+    }
+
+    /** Small numbers as words, for running text. */
+    public static function words(int $number): string
+    {
+        return self::WORDS[$number] ?? self::number($number);
+    }
+
+    public static function action(string $name): string
+    {
+        return self::ACTIONS[$name] ?? $name;
+    }
+
+    /** "2 ringte, 1 sendte skjema" from ['telefon' => 2, 'skjema' => 1]. */
+    public static function actions(array $counts): string
+    {
+        return implode(', ', array_map(function ($name, $count) {
+            $label = isset(self::ACTIONS[$name]) ? mb_strtolower(self::ACTIONS[$name]) : "«{$name}»";
+
+            return self::number($count).' '.$label;
+        }, array_map('strval', array_keys($counts)), $counts));
+    }
+
+    public static function country(string $code): string
+    {
+        return self::COUNTRIES[$code] ?? (\Locale::getDisplayRegion('-'.$code, 'nb') ?: $code);
+    }
+
+    public static function language(string $code): string
+    {
+        return $code === 'no' ? 'Norsk' : self::capitalise(\Locale::getDisplayLanguage($code, 'nb') ?: $code);
+    }
+
+    private static function capitalise(string $text): string
+    {
+        return mb_strtoupper(mb_substr($text, 0, 1)).mb_substr($text, 1);
+    }
+
+    /** How a stored value is shown in a panel. */
+    public static function value(string $dimension, string $value): string
+    {
+        return match (true) {
+            $value === '' => 'Ukjent',
+            in_array($dimension, ['kundevink', 'hendelse']) => self::action($value),
+            $dimension === 'land' => self::country($value),
+            $dimension === 'sprak' => self::language($value),
+            default => $value,
+        };
+    }
+
+    public static function dateRange(Carbon $from, Carbon $to): string
+    {
+        $from = $from->locale('nb');
+        $to = $to->locale('nb');
+
+        return match (true) {
+            $from->isSameDay($to) => $to->isoFormat('D. MMMM YYYY'),
+            $from->isSameMonth($to) => $from->isoFormat('D.').'–'.$to->isoFormat('D. MMMM YYYY'),
+            $from->isSameYear($to) => $from->isoFormat('D. MMM').' – '.$to->isoFormat('D. MMM YYYY'),
+            default => $from->isoFormat('D. MMM YYYY').' – '.$to->isoFormat('D. MMM YYYY'),
+        };
+    }
+}
