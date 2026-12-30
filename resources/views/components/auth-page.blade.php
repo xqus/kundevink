@@ -1,5 +1,5 @@
 @props(['title'])
-<x-base :title="$title.' · Kundevink'">
+<x-base :title="$title.' · '.config('app.name')">
     <main class="auth">
         <x-logo />
         <div class="card">

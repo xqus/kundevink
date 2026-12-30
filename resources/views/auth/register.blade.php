@@ -1,4 +1,4 @@
-<x-auth-page title="Kom i gang med Kundevink">
+<x-auth-page :title="'Kom i gang med '.config('app.name')">
     <form class="stack" method="post">
         @csrf
         <fieldset class="stack" style="gap: 6px">

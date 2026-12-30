@@ -48,7 +48,7 @@ class SiteSettingsController extends Controller
 
         // Do not reveal or touch people who belong to another account.
         if ($user && ! $this->isOwnClient($user, $site)) {
-            throw ValidationException::withMessages(['email' => 'Denne adressen kan ikke inviteres. Den er allerede i bruk i Kundevink.']);
+            throw ValidationException::withMessages(['email' => 'Denne adressen kan ikke inviteres. Den er allerede i bruk i '.config('app.name').'.']);
         }
 
         DB::transaction(function () use (&$user, $data, $email, $site, $request) {

@@ -51,6 +51,18 @@ class PagesTest extends TestCase
         $this->get('/oversikt')->assertRedirect('/logg-inn');
     }
 
+    public function test_the_product_name_comes_from_the_config(): void
+    {
+        config(['app.name' => 'Prøvenavn']);
+
+        foreach (['/', '/personvern', '/logg-inn'] as $page) {
+            $this->get($page)->assertSee('Prøvenavn')->assertDontSee('Tvinkle');
+        }
+        $mail = (new SetPassword('kode'))->toMail(User::factory()->create()->fresh());
+        $this->assertSame('Prøvenavn', $mail->from[1]);
+        $this->assertStringContainsString('nytt passord til Prøvenavn', (string) $mail->render());
+    }
+
     public function test_login_is_limited_per_email_address(): void
     {
         $login = fn (string $email) => $this->post('/logg-inn', ['email' => $email, 'password' => 'feil']);
@@ -96,6 +108,9 @@ class PagesTest extends TestCase
         Notification::assertSentTo($client, SetPassword::class, function ($notification) use ($client, &$link) {
             $mail = $notification->toMail($client);
             $link = $mail->actionUrl;
+            $html = (string) $mail->render();
+            $this->assertStringContainsString('Nordlys Web', $html);
+            $this->assertStringNotContainsString(config('app.name'), $html);
 
             return $mail->from[1] === 'Nordlys Web';
         });

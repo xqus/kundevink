@@ -50,7 +50,7 @@ class ReportTest extends TestCase
         Mail::assertSentCount(1);
         Mail::assertSent(MondayReport::class, function (MondayReport $mail) use ($site) {
             $mail->assertHasSubject('Uka di på nett: 3 kunder tok kontakt');
-            $mail->assertFrom(config('mail.from.address'), 'Kundevink');
+            $mail->assertFrom(config('mail.from.address'), config('app.name'));
             $mail->assertSeeInHtml('Det er to flere enn uka før. Alle kom fra Google.');
             $mail->assertSeeInHtml('10 besøk fra 10 besøkende');
             $mail->assertSeeInHtml(route('shared', $site->recipients()->first()->token));
@@ -74,7 +74,7 @@ class ReportTest extends TestCase
             $mail->assertFrom(config('mail.from.address'), 'Nordlys Web');
             $mail->assertHasReplyTo('post@nordlys.example');
             $mail->assertSeeInHtml('Hilsen Nordlys Web');
-            $mail->assertDontSeeInHtml('Kundevink');
+            $mail->assertDontSeeInHtml(config('app.name'));
 
             return true;
         });

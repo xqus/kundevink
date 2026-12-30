@@ -3,10 +3,10 @@
 @php
     $user = $shared ? null : auth()->user();
     $brand = $site?->account ?? $user?->account;
-    // An agency sees Kundevink. Its clients see the agency.
+    // An agency sees the product. Its clients see the agency.
     $asClient = $site && ! $user?->manages($site);
 @endphp
-<x-base :title="$title.' · '.($asClient ? $brand->senderName() : 'Kundevink')">
+<x-base :title="$title.' · '.($asClient ? $brand->senderName() : config('app.name'))">
     <a class="skip" href="#innhold">Hopp til innholdet</a>
     <div class="page">
         <header class="top">

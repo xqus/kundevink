@@ -1,9 +1,10 @@
-# Kundevink
+# Tvinkle
 
 Read README.md first for how tracking, daily totals and reports fit together.
 
 - The interface and all user-facing text are in Norwegian (bokmål). Code, names and comments are in English.
-- "Kundevink" is the interface word for one enquiry.
+- The product is called Tvinkle for now. The name is set once, in `config/app.php`: always read `config('app.name')`, never write it in code or views.
+- "Kundevink" is the interface word for one enquiry. Commands, environment variables and `data-kundevink` keep that name.
 - Never store an IP address or a full user agent, set cookies on a customer's site, or read or write browser storage from `public/k.js`.
 - Never write that no consent is needed. The legal basis has not been reviewed by a lawyer.
 - `visits` and `events` are partitioned by day: always filter on `day`, and remember that they have no foreign keys.
