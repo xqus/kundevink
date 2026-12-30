@@ -1,0 +1,185 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Site;
+use App\Tracking\HitProcessor;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
+
+class TrackingTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1';
+
+    private Site $site;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->travelTo('2026-11-18 10:00:00');
+        $this->site = Site::factory()->create();
+    }
+
+    private function hit(array $data = [], array $server = []): TestResponse
+    {
+        $body = json_encode($data + ['n' => $this->site->public_id, 'k' => 'visning', 'u' => 'https://www.eksempel-rorlegger.example/priser']);
+
+        return $this->call('POST', '/h', server: $server + [
+            'REMOTE_ADDR' => '203.0.113.77', 'HTTP_USER_AGENT' => self::IPHONE, 'HTTP_ACCEPT_LANGUAGE' => 'nb-NO,nb;q=0.9',
+        ], content: $body);
+    }
+
+    private function process(): void
+    {
+        app(HitProcessor::class)->drain();
+    }
+
+    public function test_a_page_view_becomes_a_visit(): void
+    {
+        $response = $this->hit(['r' => 'https://www.google.no', 't' => 'Priser | Eksempel']);
+        $response->assertNoContent();
+        $this->assertEmpty($response->headers->getCookies());
+        $this->process();
+
+        $this->assertDatabaseHas('visits', [
+            'site_id' => $this->site->id, 'day' => '2026-11-18', 'hour' => 11, 'entry_path' => '/priser', 'source' => 'Google', 'channel' => 'Søk',
+            'device' => 'Mobil', 'browser' => 'Safari', 'system' => 'iOS', 'language' => 'no', 'pageviews' => 1, 'kundevink' => 0,
+        ]);
+        $this->assertDatabaseHas('pages', ['path' => '/priser', 'title' => 'Priser | Eksempel']);
+        $this->assertNotNull($this->site->fresh()->first_hit_at);
+        $this->assertDatabaseCount('incoming_hits', 0);
+    }
+
+    public function test_the_ip_address_is_never_stored(): void
+    {
+        $this->hit();
+        $this->hit(['k' => 'kundevink', 'e' => 'telefon']);
+        $stored = json_encode(DB::table('incoming_hits')->get());
+        $this->process();
+        foreach (['visits', 'events', 'pages', 'daily_salts', 'cache'] as $table) {
+            $stored .= json_encode(DB::table($table)->get());
+        }
+
+        $this->assertStringNotContainsString('203.0.113.77', $stored);
+        $this->assertStringNotContainsString('iPhone OS', $stored);
+    }
+
+    public function test_the_same_browser_gets_a_new_code_every_day(): void
+    {
+        $this->hit();
+        $this->travel(1)->days();
+        $this->hit();
+        $this->process();
+
+        $this->assertCount(2, DB::table('visits')->distinct()->pluck('visitor'));
+    }
+
+    public function test_the_day_changes_at_midnight_in_norway(): void
+    {
+        $this->travelTo('2026-11-18 23:30:00');
+        $this->hit();
+        $this->process();
+
+        $this->assertDatabaseHas('visits', ['day' => '2026-11-19', 'hour' => 0]);
+    }
+
+    public function test_pages_within_half_an_hour_belong_to_one_visit(): void
+    {
+        $this->hit(['r' => 'https://l.facebook.com']);
+        $this->travel(20)->minutes();
+        $this->hit(['u' => 'https://eksempel-rorlegger.example/kontakt/', 'r' => 'https://eksempel-rorlegger.example']);
+        $this->process();
+        $this->assertDatabaseCount('visits', 1);
+        $this->assertDatabaseHas('visits', ['pageviews' => 2, 'entry_path' => '/priser', 'exit_path' => '/kontakt', 'source' => 'Facebook']);
+
+        $this->travel(31)->minutes();
+        $this->hit();
+        $this->process();
+        $this->assertDatabaseCount('visits', 2);
+    }
+
+    public function test_a_late_phone_click_keeps_its_source(): void
+    {
+        $this->hit(['r' => 'https://www.google.com']);
+        $this->travel(2)->hours();
+        $this->hit(['k' => 'kundevink', 'e' => 'telefon']);
+        $this->process();
+
+        $this->assertDatabaseCount('visits', 1);
+        $this->assertDatabaseHas('visits', ['source' => 'Google', 'kundevink' => 1]);
+    }
+
+    public function test_the_same_action_counts_once_per_visit(): void
+    {
+        $this->hit();
+        $this->hit(['k' => 'kundevink', 'e' => 'telefon']);
+        $this->hit(['k' => 'kundevink', 'e' => 'telefon']);
+        $this->hit(['k' => 'kundevink', 'e' => 'Bestilte befaring']);
+        $this->process();
+
+        $this->assertDatabaseHas('visits', ['kundevink' => 2]);
+        $this->assertSame(['telefon', 'Bestilte befaring'], DB::table('events')->where('is_kundevink', true)->orderBy('id')->pluck('name')->all());
+    }
+
+    public function test_other_events_are_not_kundevink(): void
+    {
+        $this->hit(['k' => 'hendelse', 'e' => 'Lastet ned prisliste']);
+        $this->process();
+
+        $this->assertDatabaseHas('events', ['name' => 'Lastet ned prisliste', 'is_kundevink' => false]);
+        $this->assertDatabaseHas('visits', ['kundevink' => 0]);
+    }
+
+    public function test_time_is_added_to_the_visit(): void
+    {
+        $this->hit();
+        $this->hit(['k' => 'tid', 's' => 40]);
+        $this->hit(['k' => 'tid', 's' => 999999]);
+        $this->process();
+
+        $this->assertDatabaseHas('visits', ['seconds' => 1840, 'pageviews' => 1]);
+    }
+
+    public function test_only_campaign_tags_are_kept_from_the_address(): void
+    {
+        $this->hit(['u' => 'https://eksempel-rorlegger.example/p%C3%A5melding?utm_source=nyhetsbrev&utm_medium=email&epost=kari@example.com']);
+        $this->process();
+
+        $this->assertDatabaseHas('visits', ['entry_path' => '/påmelding', 'utm_source' => 'nyhetsbrev', 'channel' => 'E-post', 'source' => 'nyhetsbrev']);
+        $this->assertStringNotContainsString('kari@', json_encode(DB::table('visits')->get()));
+    }
+
+    #[DataProvider('rejected')]
+    public function test_bad_hits_are_turned_away(array $data, array $server, int $status): void
+    {
+        $this->hit($data, $server)->assertStatus($status);
+        $this->assertDatabaseCount('incoming_hits', 0);
+    }
+
+    public static function rejected(): array
+    {
+        return [
+            'unknown site' => [['n' => 'finnesikke'], [], 404],
+            'another domain' => [['u' => 'https://andre.example/'], [], 422],
+            'lookalike domain' => [['u' => 'https://falsk-eksempel-rorlegger.example/'], [], 422],
+            'unknown kind' => [['k' => 'slett'], [], 422],
+            'not text' => [['u' => ['a']], [], 422],
+            'crawler' => [[], ['HTTP_USER_AGENT' => 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'], 204],
+        ];
+    }
+
+    public function test_one_damaged_hit_does_not_stop_the_rest(): void
+    {
+        DB::table('incoming_hits')->insert(['day' => '2026-11-18', 'payload' => '{"kind":"visning"}']);
+        $this->hit();
+        $this->process();
+
+        $this->assertDatabaseCount('visits', 1);
+        $this->assertSame(1, DB::table('incoming_hits')->whereNotNull('failed_at')->count());
+    }
+}

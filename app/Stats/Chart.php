@@ -1,0 +1,186 @@
+<?php
+
+namespace App\Stats;
+
+use App\Support\Format;
+use App\Support\Period;
+use Illuminate\Support\Collection;
+
+/** Builds the key figures and the curve on the dashboard. */
+class Chart
+{
+    public const METRICS = [
+        'kundevink' => 'Kundevink',
+        'besokende' => 'Besøkende',
+        'sidevisninger' => 'Sidevisninger',
+        'besok' => 'Besøk',
+        'andel' => 'Tok kontakt',
+        'tid' => 'Tid på siden',
+    ];
+
+    public function __construct(private readonly SiteStats $stats, private readonly Period $period) {}
+
+    /** @return array{metrics: array, points: array, compare: ?string} */
+    public function data(): array
+    {
+        $previous = $this->period->previous();
+        if ($previous && ! $this->stats->covers($previous->from)) {
+            $previous = null;
+        }
+
+        $now = $this->series($this->period);
+        $before = $previous ? $this->series($previous) : null;
+        $sum = fn (Collection $series) => $series->reduce(fn (Totals $carry, array $point) => $carry->plus($point['totals']), new Totals);
+        $total = $sum($now);
+        $totalBefore = $before ? $sum($before) : null;
+        // Nothing to compare with before the site was connected.
+        if ($totalBefore?->visits === 0) {
+            $before = $totalBefore = null;
+        }
+
+        $metrics = [];
+        foreach (self::METRICS as $id => $label) {
+            $metrics[] = [
+                'id' => $id,
+                'label' => $label,
+                'total' => self::format($id, self::value($id, $total)),
+                'previous' => $totalBefore ? self::format($id, self::value($id, $totalBefore)) : null,
+                'change' => $totalBefore && ! $this->period->isOnlyToday()
+                    ? self::change($id, self::value($id, $total), self::value($id, $totalBefore)) : null,
+            ];
+        }
+
+        $points = $now->values()->map(function (array $point, int $i) use ($before) {
+            $earlier = $before?->values()->get($i);
+            $values = [];
+            // The kundevink tab draws visitors, with the kundevink as dots above.
+            foreach (array_keys(self::METRICS) as $id) {
+                $draw = $id === 'kundevink' ? 'besokende' : $id;
+                $value = $point['future'] ? null : self::value($draw, $point['totals']);
+                $old = $earlier ? self::value($draw, $earlier['totals']) : null;
+                $values[$id] = [
+                    'now' => $value,
+                    'before' => $old,
+                    'nowText' => $value === null ? '–' : self::format($draw, $value),
+                    'beforeText' => $old === null ? null : self::format($draw, $old),
+                ];
+            }
+
+            return [
+                'label' => $point['label'],
+                'short' => $point['short'],
+                'kundevink' => $point['totals']->kundevink,
+                'detail' => $point['kinds'] ? Format::actions($point['kinds']) : 'Ingen kundevink',
+                'values' => $values,
+            ];
+        });
+
+        return [
+            'metrics' => $metrics,
+            'points' => $points->all(),
+            'compare' => $before ? Period::COMPARISONS[$this->period->comparison] : null,
+        ];
+    }
+
+    private function series(Period $period): Collection
+    {
+        return match ($this->period->bucket()) {
+            'hour' => $this->hours($period),
+            'day' => $this->days($period),
+            'week' => $this->days($period)->values()->chunk(7)->map(fn (Collection $week) => [
+                'label' => 'Uka fra '.mb_strtolower($week->first()['label']),
+                'short' => $week->first()['short'],
+                'future' => false,
+                'totals' => $week->reduce(fn (Totals $carry, $day) => $carry->plus($day['totals']), new Totals),
+                'kinds' => $this->addKinds($week->pluck('kinds')),
+            ])->values(),
+        };
+    }
+
+    private function days(Period $period): Collection
+    {
+        $totals = $this->stats->byDay($period->from, $period->to);
+        $kinds = $this->stats->kundevinkKinds($period->from, $period->to);
+
+        return collect(range(0, $period->days() - 1))->map(function (int $offset) use ($period, $totals, $kinds) {
+            $day = $period->from->copy()->addDays($offset);
+            $key = $day->toDateString();
+
+            return [
+                'label' => ucfirst($day->locale('nb')->isoFormat('dddd D. MMMM')),
+                'short' => $day->locale('nb')->isoFormat('D. MMM'),
+                'future' => false,
+                'totals' => $totals[$key] ?? new Totals,
+                'kinds' => $kinds[$key] ?? [],
+            ];
+        });
+    }
+
+    private function hours(Period $period): Collection
+    {
+        // Single days older than the raw visits have a total, but no hours.
+        if ($period->from->toDateString() < SiteStats::rawSince()->toDateString()) {
+            return $this->days($period);
+        }
+        $totals = $this->stats->byHour($period->from);
+        $kinds = $this->stats->kundevinkKinds($period->from, $period->to, byHour: true);
+        $now = local_now();
+
+        return collect(range(0, 23))->map(fn (int $hour) => [
+            'label' => sprintf('Kl. %02d–%02d', $hour, $hour + 1),
+            'short' => sprintf('%02d', $hour),
+            'future' => $period->from->isSameDay($now) && $hour > $now->hour,
+            'totals' => $totals[$hour] ?? new Totals,
+            'kinds' => $kinds[$hour] ?? [],
+        ]);
+    }
+
+    private function addKinds(Collection $days): array
+    {
+        $sum = [];
+        foreach ($days as $kinds) {
+            foreach ($kinds as $name => $count) {
+                $sum[$name] = ($sum[$name] ?? 0) + $count;
+            }
+        }
+
+        return $sum;
+    }
+
+    private static function value(string $metric, Totals $totals): float
+    {
+        return match ($metric) {
+            'kundevink' => $totals->kundevink,
+            'besokende' => $totals->visitors,
+            'sidevisninger' => $totals->pageviews,
+            'besok' => $totals->visits,
+            'andel' => round($totals->rate() * 100, 2),
+            'tid' => round($totals->averageSeconds()),
+        };
+    }
+
+    private static function format(string $metric, float $value): string
+    {
+        return match ($metric) {
+            'andel' => Format::number($value, 1)."\u{00A0}%",
+            'tid' => Format::duration($value),
+            default => Format::number($value),
+        };
+    }
+
+    private static function change(string $metric, float $now, float $before): ?array
+    {
+        $difference = $now - $before;
+        if ($metric === 'andel') {
+            $text = Format::number(abs($difference), 1).' poeng';
+            $same = round(abs($difference), 1) === 0.0;
+        } elseif ($before == 0) {
+            return null;
+        } else {
+            $text = Format::percent(abs($difference) / $before);
+            $same = round(abs($difference) / $before * 100) === 0.0;
+        }
+
+        return $same ? ['text' => 'Uendret', 'up' => null] : ['text' => ($difference > 0 ? '↑ ' : '↓ ').$text, 'up' => $difference > 0];
+    }
+}

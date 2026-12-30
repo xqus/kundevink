@@ -1,0 +1,84 @@
+import { mountChart } from './chart.js';
+
+document.querySelectorAll('[data-chart]').forEach(mountChart);
+
+/* Tabs: arrow keys move between them, as people using a keyboard expect. */
+document.querySelectorAll('[role=tablist][data-panes]').forEach((list) => {
+    const tabs = [...list.querySelectorAll('[role=tab]')];
+    const select = (tab, focus) => {
+        tabs.forEach((other) => {
+            const active = other === tab;
+            other.setAttribute('aria-selected', active);
+            other.tabIndex = active ? 0 : -1;
+            document.getElementById(other.getAttribute('aria-controls')).hidden = !active;
+        });
+        if (focus) tab.focus();
+    };
+    list.addEventListener('click', (event) => {
+        const tab = event.target.closest('[role=tab]');
+        if (tab) select(tab);
+    });
+    list.addEventListener('keydown', (event) => {
+        const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+        if (!step) return;
+        event.preventDefault();
+        select(tabs[(tabs.indexOf(document.activeElement) + step + tabs.length) % tabs.length], true);
+    });
+});
+
+/* Menus close when you click elsewhere or press Escape. */
+const menus = () => document.querySelectorAll('details.menu[open]');
+document.addEventListener('click', (event) => {
+    menus().forEach((menu) => menu.contains(event.target) || (menu.open = false));
+});
+document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    menus().forEach((menu) => {
+        menu.open = false;
+        menu.querySelector('summary').focus();
+    });
+});
+
+document.querySelectorAll('[data-copy]').forEach((button) => {
+    button.addEventListener('click', async () => {
+        const code = button.parentElement.querySelector('pre');
+        try {
+            await navigator.clipboard.writeText(code.textContent.trim());
+            button.textContent = 'Kopiert';
+        } catch {
+            getSelection().selectAllChildren(code);
+            button.textContent = 'Markert';
+        }
+        setTimeout(() => (button.textContent = 'Kopier'), 2000);
+    });
+});
+
+document.querySelectorAll('[data-submit-on-change]').forEach((input) => {
+    input.addEventListener('change', () => input.form.requestSubmit());
+});
+
+/* The number of people on the site right now. */
+document.querySelectorAll('[data-live]').forEach((element) => {
+    setInterval(async () => {
+        if (document.hidden) return;
+        try {
+            const response = await fetch(element.dataset.live, { headers: { Accept: 'application/json' } });
+            if (!response.ok) return;
+            const { visitors } = await response.json();
+            element.textContent = `${visitors} besøkende akkurat nå`;
+        } catch {
+            // Keep the last known number.
+        }
+    }, 30000);
+});
+
+/* Search in the list of sites. */
+document.querySelectorAll('[data-search]').forEach((input) => {
+    const rows = [...document.querySelectorAll(input.dataset.search)];
+    const none = document.getElementById(input.dataset.none);
+    input.addEventListener('input', () => {
+        const words = input.value.trim().toLowerCase();
+        rows.forEach((row) => (row.hidden = !row.dataset.words.includes(words)));
+        none.hidden = rows.some((row) => !row.hidden);
+    });
+});

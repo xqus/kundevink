@@ -1,0 +1,166 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\SavedView;
+use App\Models\Site;
+use App\Stats\Chart;
+use App\Stats\Dimension;
+use App\Stats\PageTitles;
+use App\Stats\SiteStats;
+use App\Stats\Tip;
+use App\Support\Period;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
+
+class DashboardController extends Controller
+{
+    /** Query keys that make up a view, for saved views and links. */
+    private const VIEW_KEYS = ['periode', 'fra', 'til', 'mot', 'filter', 'tall'];
+
+    public function show(Request $request, Site $site): View
+    {
+        return view('dashboard.show', self::data($request, $site) + [
+            'savedViews' => $site->savedViews()->orderBy('name')->get(),
+            'detailsUrl' => fn (string $dimension) => route('details', ['site' => $site, 'dimension' => $dimension] + self::viewQuery($request)),
+        ]);
+    }
+
+    public function details(Request $request, Site $site, string $dimension): View
+    {
+        return view('dashboard.details', self::detailData($request, $site, $dimension) + [
+            'backUrl' => route('dashboard', ['site' => $site] + self::viewQuery($request)),
+        ]);
+    }
+
+    public function live(Site $site): JsonResponse
+    {
+        return response()->json(['visitors' => (new SiteStats($site))->liveVisitors()]);
+    }
+
+    /** Everything the dashboard shows. Also used for the page shared from the Monday email. */
+    public static function data(Request $request, Site $site): array
+    {
+        [$period, $filters, $stats] = self::context($request, $site);
+        $covered = $stats->covers($period->from);
+
+        $panels = [];
+        foreach (Dimension::PANELS as $dimensions) {
+            $panel = [];
+            foreach ($dimensions as $dimension) {
+                $rows = $stats->top($dimension, $period->from, $period->to, 9);
+                $panel[$dimension] = ['rows' => $rows->take(8), 'more' => $rows->count() > 8];
+            }
+            $panels[] = $panel;
+        }
+
+        return [
+            'site' => $site,
+            'period' => $period,
+            'filters' => $filters,
+            'covered' => $covered,
+            'chart' => (new Chart($stats, $period))->data(),
+            'metric' => array_key_exists(is_string($request->input('tall')) ? $request->input('tall') : '', Chart::METRICS) ? $request->input('tall') : 'kundevink',
+            'panels' => $panels,
+            'tip' => $filters ? null : Tip::find($site, $stats, $period->from, $period->to)?->text,
+            'latest' => $stats->kundevink($period->from->max(SiteStats::rawSince()), $period->to)->first(),
+            'live' => (new SiteStats($site))->liveVisitors(),
+        ];
+    }
+
+    public static function detailData(Request $request, Site $site, string $dimension): array
+    {
+        abort_unless(Dimension::exists($dimension), 404);
+        [$period, $filters, $stats] = self::context($request, $site);
+
+        return [
+            'site' => $site,
+            'period' => $period,
+            'filters' => $filters,
+            'covered' => $stats->covers($period->from),
+            'dimension' => $dimension,
+            'rows' => $stats->top($dimension, $period->from, $period->to, 500),
+        ];
+    }
+
+    public function kundevink(Request $request, Site $site): View
+    {
+        [$period, $filters, $stats] = self::context($request, $site);
+        $rows = $stats->kundevink($period->from, $period->to)->simplePaginate(50)->withQueryString();
+
+        return view('dashboard.kundevink', [
+            'site' => $site,
+            'period' => $period,
+            'filters' => $filters,
+            'covered' => $period->from->gte(SiteStats::rawSince()),
+            'rows' => $rows,
+            'kinds' => $stats->top('kundevink', $period->from, $period->to, 50),
+            'titles' => PageTitles::for($site, $rows->pluck('path')),
+        ]);
+    }
+
+    public function visits(Request $request, Site $site): View
+    {
+        [$period, $filters, $stats] = self::context($request, $site);
+        $visits = $stats->visits($period->from, $period->to)->simplePaginate(30)->withQueryString();
+        $events = DB::table('events')->where('site_id', $site->id)
+            ->whereIn('visit_id', $visits->pluck('id'))->whereIn('day', $visits->pluck('day')->unique())
+            ->orderBy('id')->limit(5000)->get()->groupBy('visit_id');
+
+        return view('dashboard.visits', [
+            'site' => $site,
+            'period' => $period,
+            'filters' => $filters,
+            'covered' => $period->from->gte(SiteStats::rawSince()),
+            'visits' => $visits,
+            'events' => $events,
+        ]);
+    }
+
+    public function saveView(Request $request, Site $site): RedirectResponse
+    {
+        $data = $request->validate(['name' => 'required|string|max:80']);
+        parse_str($request->string('query')->limit(2000, '')->toString(), $query);
+        $site->savedViews()->create([
+            'name' => $data['name'],
+            'query' => array_intersect_key($query, array_flip(self::VIEW_KEYS)),
+        ]);
+
+        return back()->with('status', 'Visningen er lagret.');
+    }
+
+    public function deleteView(Site $site, SavedView $view): RedirectResponse
+    {
+        abort_unless($view->site_id === $site->id, 404);
+        $view->delete();
+
+        return back()->with('status', 'Visningen er slettet.');
+    }
+
+    /** @return array{Period, array<string, string>, SiteStats} */
+    private static function context(Request $request, Site $site): array
+    {
+        $filters = [];
+        foreach ((array) $request->input('filter', []) as $dimension => $value) {
+            // Laravel turns an empty value into null. Empty means "Ukjent" here.
+            if (Dimension::exists((string) $dimension) && ($value === null || is_string($value))) {
+                $filters[$dimension] = mb_substr((string) $value, 0, 255);
+            }
+        }
+
+        return [Period::fromRequest($request), $filters, new SiteStats($site, $filters)];
+    }
+
+    public static function viewQuery(Request $request): array
+    {
+        $query = array_filter($request->only(self::VIEW_KEYS), fn ($value) => $value !== null);
+        if (is_array($query['filter'] ?? null)) {
+            $query['filter'] = array_map(fn ($value) => $value ?? '', $query['filter']);
+        }
+
+        return $query;
+    }
+}

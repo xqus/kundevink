@@ -1,0 +1,61 @@
+<?php
+
+namespace App\Models;
+
+use App\Notifications\SetPassword;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+
+class User extends Authenticatable
+{
+    use HasFactory, Notifiable;
+
+    protected $fillable = ['account_id', 'name', 'email', 'password', 'theme'];
+
+    protected $hidden = ['password', 'remember_token'];
+
+    protected function casts(): array
+    {
+        return ['password' => 'hashed'];
+    }
+
+    protected function email(): Attribute
+    {
+        return Attribute::set(fn (string $value) => mb_strtolower(trim($value)));
+    }
+
+    public function account(): BelongsTo
+    {
+        return $this->belongsTo(Account::class);
+    }
+
+    /** Sites an agency's client has been invited to. */
+    public function invitedSites(): BelongsToMany
+    {
+        return $this->belongsToMany(Site::class);
+    }
+
+    public function visibleSites()
+    {
+        return Site::query()->where(function ($query) {
+            $query->whereIn('id', $this->invitedSites()->select('sites.id'));
+            if ($this->account_id) {
+                $query->orWhere('account_id', $this->account_id);
+            }
+        })->orderBy('name');
+    }
+
+    public function manages(Site $site): bool
+    {
+        return $this->account_id !== null && $this->account_id === $site->account_id;
+    }
+
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new SetPassword($token));
+    }
+}

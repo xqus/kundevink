@@ -1,0 +1,94 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Site;
+use App\Stats\SiteStats;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
+
+class SiteController extends Controller
+{
+    private const SORTS = ['kundevink' => 'Flest kundevink', 'endring' => 'Størst nedgang først', 'navn' => 'Navn'];
+
+    /** The control panel for an agency, and a simple list for everyone else. */
+    public function index(Request $request): View|RedirectResponse
+    {
+        $user = $request->user();
+        $sites = $user->visibleSites()->with('account')->withCount(['clients', 'recipients' => fn ($query) => $query->whereNull('unsubscribed_at')])->get();
+
+        // With a single site there is nothing to choose between.
+        if (! $user->account?->isAgency() && $sites->count() === 1) {
+            return redirect()->route('dashboard', $sites->first());
+        }
+
+        $today = local_now()->startOfDay();
+        $lastSeen = DB::table('visits')->whereIn('site_id', $sites->modelKeys())
+            ->groupBy('site_id')->selectRaw('site_id, max(last_seen_at) as seen')->pluck('seen', 'site_id');
+
+        $rows = $sites->map(function (Site $site) use ($today, $lastSeen) {
+            $stats = new SiteStats($site);
+            $seen = isset($lastSeen[$site->id]) ? Carbon::parse($lastSeen[$site->id]) : null;
+
+            return (object) [
+                'site' => $site,
+                'now' => $stats->totals($today->copy()->subDays(6), $today),
+                'before' => $stats->totals($today->copy()->subDays(13), $today->copy()->subDays(7)),
+                'status' => match (true) {
+                    $site->first_hit_at === null => 'waiting',
+                    $seen === null || $seen->lt(now()->subDays(3)) => 'silent',
+                    default => 'ok',
+                },
+            ];
+        });
+
+        $sort = is_string($request->input('sorter')) && isset(self::SORTS[$request->input('sorter')]) ? $request->input('sorter') : 'kundevink';
+        $rows = match ($sort) {
+            'navn' => $rows,
+            'endring' => $rows->sortBy(fn ($row) => $row->now->kundevink - $row->before->kundevink),
+            default => $rows->sortByDesc(fn ($row) => [$row->now->kundevink, $row->now->visitors]),
+        };
+
+        return view('sites.index', [
+            'rows' => $rows->values(),
+            'sort' => $sort,
+            'sorts' => self::SORTS,
+            'account' => $user->account,
+        ]);
+    }
+
+    public function create(Request $request): View
+    {
+        return view('sites.create', ['account' => $request->user()->account]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $request->merge(['domain' => Site::normaliseDomain($request->string('domain')->toString())]);
+        $data = $request->validate(self::rules());
+        $user = $request->user();
+
+        $site = DB::transaction(function () use ($user, $data) {
+            $site = $user->account->sites()->create($data);
+            // A business gets its own report. An agency chooses who gets the client's.
+            if (! $user->account->isAgency()) {
+                $site->recipients()->create(['name' => $user->name, 'email' => $user->email]);
+            }
+
+            return $site;
+        });
+
+        return redirect()->route('settings', $site)->with('status', 'Nettstedet er lagt til. Lim inn sporingskoden for å komme i gang.');
+    }
+
+    public static function rules(): array
+    {
+        return [
+            'name' => 'required|string|max:100',
+            'domain' => ['required', 'string', 'max:255', 'regex:/^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z0-9-]{2,}$|^localhost$/'],
+        ];
+    }
+}
