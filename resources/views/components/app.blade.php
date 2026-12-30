@@ -12,11 +12,11 @@
         <header class="top">
             <x-logo :account="$asClient ? $brand : null" :href="$shared ? url()->current() : route('home')" />
             @if ($site)
-                @if ($user && ($others = $user->visibleSites()->whereKeyNot($site->id)->limit(200)->get())->isNotEmpty())
+                @if ($otherSites->isNotEmpty())
                     <details class="menu">
                         <summary class="btn plain" style="font-size: 17px; font-weight: 600">{{ $site->domain }} <x-icon name="down" /></summary>
                         <div class="drop">
-                            @foreach ($others as $other)
+                            @foreach ($otherSites as $other)
                                 <a href="{{ route('dashboard', $other) }}">{{ $other->domain }}</a>
                             @endforeach
                             <hr>

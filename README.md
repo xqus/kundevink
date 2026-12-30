@@ -74,6 +74,10 @@ Lag den første kontoen med `php artisan kundevink:konto`. Åpen registrering er
   Kontroller loggen etter oppsett.
 - Ikke sett en proxy eller et CDN foran `/h`. Da får alle besøkende samme adresse, og data går gjennom en tredjepart.
 
+## Laravel Boost
+
+Prosjektet bruker [Laravel Boost](https://laravel.com/docs/boost). Retningslinjene ligger i `CLAUDE.md`, ferdighetene i `.claude/skills` og MCP-tjeneren i `.mcp.json`. De oppdateres ved `composer update`, eller med `php artisan boost:update`. Boost er bare med under utvikling.
+
 ## Tester
 
 ```sh
