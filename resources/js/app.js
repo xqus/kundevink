@@ -2,6 +2,11 @@ import { mountChart } from './chart.js';
 
 document.querySelectorAll('[data-chart]').forEach(mountChart);
 
+/* On a phone the menu scrolls sideways: start with the current page in view. */
+const nav = document.querySelector('.nav');
+const current = nav?.querySelector('[aria-current]');
+if (current) nav.scrollLeft = current.offsetLeft - nav.offsetLeft - (nav.clientWidth - current.offsetWidth) / 2;
+
 /* Tabs: arrow keys move between them, as people using a keyboard expect. */
 document.querySelectorAll('[role=tablist][data-panes]').forEach((list) => {
     const tabs = [...list.querySelectorAll('[role=tab]')];
