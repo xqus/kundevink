@@ -116,10 +116,11 @@ export function mountChart(card) {
         };
         bubble.append(element('b', '', {}, label), row(legend.textContent, value.nowText));
         if (compare && value.beforeText !== null) bubble.append(row(compare, value.beforeText));
-        bubble.append(row('Kundevink', kundevink), element('p', '', {}, detail));
+        // A public page can leave out kundevink.
+        if (kundevink !== undefined) bubble.append(row('Kundevink', kundevink), element('p', '', {}, detail));
         plot.append(bubble);
         if (plot.clientWidth < 520) Object.assign(bubble.style, { left: x(index) < 50 ? 'auto' : '0', right: x(index) < 50 ? '0' : 'auto' });
-        if (announce) announcer.textContent = `${label}: ${legend.textContent} ${value.nowText}. Kundevink ${kundevink}. ${detail}.`;
+        if (announce) announcer.textContent = `${label}: ${legend.textContent} ${value.nowText}.${kundevink === undefined ? '' : ` Kundevink ${kundevink}. ${detail}.`}`;
     }
 
     plot.addEventListener('pointermove', (event) => {

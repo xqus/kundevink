@@ -137,6 +137,7 @@ svg.icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentCol
 .field [aria-invalid='true'] { border-color: var(--danger); }
 .field .hint { font-size: 13px; color: var(--muted); }
 .field .error { font-size: 14px; color: var(--danger); }
+fieldset > legend { padding: 0 0 8px; font-weight: 600; }
 .check { display: flex; gap: 10px; align-items: flex-start; min-height: 32px; font-size: 15px; }
 .check input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--action); flex: none; }
 fieldset { border: 0; padding: 0; margin: 0; }

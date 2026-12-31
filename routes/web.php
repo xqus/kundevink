@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\PublicController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SharedController;
 use App\Http\Controllers\SiteController;
@@ -16,6 +17,7 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 Route::withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class])->group(function () {
     Route::view('/', 'landing')->name('landing');
     Route::view('/personvern', 'privacy')->name('privacy');
+    Route::get('/statistikk/{publicId}', PublicController::class)->middleware('throttle:60,1')->name('public');
 });
 
 Route::middleware('guest')->controller(AuthController::class)->group(function () {
@@ -85,6 +87,7 @@ Route::middleware('auth')->group(function () {
                 Route::get('/', 'edit')->name('settings');
                 Route::patch('/', 'update')->name('settings.update');
                 Route::patch('/handlinger', 'action')->name('settings.action');
+                Route::put('/offentlig', 'publish')->name('settings.publish');
                 Route::post('/lenke', 'share')->name('settings.share');
                 Route::delete('/lenke', 'unshare')->name('settings.unshare');
                 Route::post('/kunder', 'inviteClient')->middleware('throttle:20,1')->name('settings.clients.store');

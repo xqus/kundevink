@@ -5,11 +5,13 @@ namespace App\Http\Controllers;
 use App\Models\Site;
 use App\Models\User;
 use App\Stats\ActionRules;
+use App\Stats\PublicParts;
 use App\Support\Invitations;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -20,6 +22,7 @@ class SiteSettingsController extends Controller
         return view('sites.settings', [
             'site' => $site,
             'actions' => $rules->known($site),
+            'publicParts' => PublicParts::chosen($site),
             'clients' => $site->clients()->orderBy('name')->get(),
         ]);
     }
@@ -92,6 +95,19 @@ class SiteSettingsController extends Controller
         $site->forceFill(['share_token' => null])->save();
 
         return redirect()->to(route('settings', $site).'#del')->with('status', 'Lenken er slått av og virker ikke lenger.');
+    }
+
+    public function publish(Request $request, Site $site): RedirectResponse
+    {
+        $data = $request->validate([
+            'is_public' => 'boolean',
+            'parts' => 'array',
+            'parts.*' => ['string', Rule::in(array_keys(PublicParts::ALL))],
+        ]);
+        $site->update(['is_public' => $request->boolean('is_public'), 'public_parts' => array_values($data['parts'] ?? [])]);
+
+        return redirect()->to(route('settings', $site).'#offentlig')
+            ->with('status', $site->is_public ? 'Lagret. Den offentlige siden er åpen for alle.' : 'Lagret. Det finnes ingen offentlig side.');
     }
 
     public function destroy(Request $request, Site $site): RedirectResponse

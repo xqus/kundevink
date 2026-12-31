@@ -217,6 +217,33 @@ class PagesTest extends TestCase
         $this->get($link)->assertNotFound();
     }
 
+    public function test_the_public_page_shows_only_what_the_owner_has_chosen(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $owner = User::firstWhere('email', 'kari@example.com');
+        $site = $owner->account->sites()->first();
+        $url = '/statistikk/'.$site->public_id;
+        $save = fn (array $data) => $this->actingAs($owner)->put("/n/{$site->public_id}/innstillinger/offentlig", $data);
+        $this->get($url)->assertNotFound();
+
+        $save(['is_public' => 1, 'parts' => ['sidevisninger', 'sider']])->assertSessionHasNoErrors();
+        auth()->logout();
+        $this->get($url.'?tall=kundevink&periode=idag&filter[kundevink]=ringte')->assertOk()
+            ->assertSee('/priser')->assertSee('Siste 4 uker')
+            ->assertViewHas('metric', 'besokende')
+            ->assertViewHas('chart', fn (array $chart) => array_column($chart['metrics'], 'id') === ['besokende', 'sidevisninger']
+                && array_keys($chart['points'][0]['values']) === ['besokende', 'sidevisninger'] && ! isset($chart['points'][0]['kundevink']))
+            ->assertViewHas('panels', fn (array $panels) => array_keys($panels[0]) === ['side'] && count($panels) === 1)
+            ->assertDontSee('<th scope="col" class="num">Kundevink</th>', false)->assertDontSee('Innstillinger');
+        $this->assertEmpty($this->get($url)->headers->getCookies());
+
+        $save(['is_public' => 1, 'parts' => ['kundevink']]);
+        $this->get($url)->assertOk()->assertSee('Tok kontakt')->assertDontSee('Sidevisninger');
+        $save(['is_public' => 1, 'parts' => ['okter']])->assertSessionHasErrors('parts.0');
+        $save(['parts' => ['kundevink']]);
+        $this->get($url)->assertNotFound();
+    }
+
     public function test_an_agency_cannot_take_over_someone_elses_user(): void
     {
         $agency = User::factory()->agency()->create();

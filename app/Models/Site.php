@@ -14,11 +14,11 @@ class Site extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['account_id', 'name', 'domain', 'report_frequency', 'first_hit_at', 'rolled_through'];
+    protected $fillable = ['account_id', 'name', 'domain', 'report_frequency', 'first_hit_at', 'rolled_through', 'is_public', 'public_parts'];
 
     protected function casts(): array
     {
-        return ['first_hit_at' => 'datetime'];
+        return ['first_hit_at' => 'datetime', 'is_public' => 'boolean', 'public_parts' => 'array'];
     }
 
     protected static function booted(): void

@@ -20,9 +20,13 @@ class Chart
 
     public function __construct(private readonly SiteStats $stats, private readonly Period $period) {}
 
-    /** @return array{metrics: array, points: array, compare: ?string} */
-    public function data(): array
+    /**
+     * @param  list<string>|null  $only  the key figures to include. Nothing about the others is returned
+     * @return array{metrics: array, points: array, compare: ?string}
+     */
+    public function data(?array $only = null): array
     {
+        $chosen = $only === null ? self::METRICS : array_intersect_key(self::METRICS, array_flip($only));
         $previous = $this->period->previous();
         if ($previous && ! $this->stats->covers($previous->from)) {
             $previous = null;
@@ -39,7 +43,7 @@ class Chart
         }
 
         $metrics = [];
-        foreach (self::METRICS as $id => $label) {
+        foreach ($chosen as $id => $label) {
             $metrics[] = [
                 'id' => $id,
                 'label' => $label,
@@ -50,11 +54,11 @@ class Chart
             ];
         }
 
-        $points = $now->values()->map(function (array $point, int $i) use ($before) {
+        $points = $now->values()->map(function (array $point, int $i) use ($before, $chosen) {
             $earlier = $before?->values()->get($i);
             $values = [];
             // The kundevink tab draws visitors, with the kundevink as dots above.
-            foreach (array_keys(self::METRICS) as $id) {
+            foreach (array_keys($chosen) as $id) {
                 $draw = $id === 'kundevink' ? 'besokende' : $id;
                 $value = $point['future'] ? null : self::value($draw, $point['totals']);
                 $old = $earlier ? self::value($draw, $earlier['totals']) : null;
@@ -69,10 +73,11 @@ class Chart
             return [
                 'label' => $point['label'],
                 'short' => $point['short'],
+                'values' => $values,
+            ] + (isset($chosen['kundevink']) ? [
                 'kundevink' => $point['totals']->kundevink,
                 'detail' => $point['kinds'] ? Format::actions($point['kinds']) : 'Ingen kundevink',
-                'values' => $values,
-            ];
+            ] : []);
         });
 
         return [
