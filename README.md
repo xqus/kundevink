@@ -1,8 +1,10 @@
-# Kundevink
+# Tvinkle
 
 Nettstatistikk for små bedrifter, med henvendelsene først. Et *kundevink* er en henvendelse fra nettsiden: et trykk på telefonnummeret, et trykk på e-postadressen, et sendt skjema eller noe annet eieren har merket.
 
 Laravel (PHP 8.3+), MySQL 8, Blade og litt vanlig JavaScript.
+
+Produktet heter Tvinkle inntil videre. Navnet står bare i `config/app.php`. «Kundevink» er ordet for én henvendelse, og derfor heter sporingskoden, kommandoene og innstillingene fortsatt det.
 
 ## Kom i gang lokalt
 
@@ -51,7 +53,7 @@ Under Innstillinger kan eieren velge hvilke handlinger som skal telle som kundev
 
 | Type | Hvem står på rapporten | Hvem ser hva |
 | --- | --- | --- |
-| Frittstående | Kundevink | Brukerne på kontoen |
+| Frittstående | Tvinkle | Brukerne på kontoen |
 | Webbyrå | Byråets navn og logo | Byrået ser alle nettstedene. Inviterte kunder ser bare sine egne, uten å kunne endre noe |
 
 Lag den første kontoen med `php artisan kundevink:konto`. Åpen registrering er av til `KUNDEVINK_REGISTRATION=true`.
@@ -73,6 +75,10 @@ Lag den første kontoen med `php artisan kundevink:konto`. Åpen registrering er
 
   Kontroller loggen etter oppsett.
 - Ikke sett en proxy eller et CDN foran `/h`. Da får alle besøkende samme adresse, og data går gjennom en tredjepart.
+
+## Laravel Boost
+
+Prosjektet bruker [Laravel Boost](https://laravel.com/docs/boost). Retningslinjene ligger i `CLAUDE.md`, ferdighetene i `.claude/skills` og MCP-tjeneren i `.mcp.json`. De oppdateres ved `composer update`, eller med `php artisan boost:update`. Boost er bare med under utvikling.
 
 ## Tester
 

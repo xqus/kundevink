@@ -3,20 +3,20 @@
 @php
     $user = $shared ? null : auth()->user();
     $brand = $site?->account ?? $user?->account;
-    // An agency sees Kundevink. Its clients see the agency.
+    // An agency sees the product. Its clients see the agency.
     $asClient = $site && ! $user?->manages($site);
 @endphp
-<x-base :title="$title.' · '.($asClient ? $brand->senderName() : 'Kundevink')">
+<x-base :title="$title.' · '.($asClient ? $brand->senderName() : config('app.name'))">
     <a class="skip" href="#innhold">Hopp til innholdet</a>
     <div class="page">
         <header class="top">
             <x-logo :account="$asClient ? $brand : null" :href="$shared ? url()->current() : route('home')" />
             @if ($site)
-                @if ($user && ($others = $user->visibleSites()->whereKeyNot($site->id)->limit(200)->get())->isNotEmpty())
+                @if ($otherSites->isNotEmpty())
                     <details class="menu">
                         <summary class="btn plain" style="font-size: 17px; font-weight: 600">{{ $site->domain }} <x-icon name="down" /></summary>
                         <div class="drop">
-                            @foreach ($others as $other)
+                            @foreach ($otherSites as $other)
                                 <a href="{{ route('dashboard', $other) }}">{{ $other->domain }}</a>
                             @endforeach
                             <hr>

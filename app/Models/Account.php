@@ -27,6 +27,6 @@ class Account extends Model
     /** The name reports and shared pages are sent under. */
     public function senderName(): string
     {
-        return $this->isAgency() ? $this->name : 'Kundevink';
+        return $this->isAgency() ? $this->name : config('app.name');
     }
 }

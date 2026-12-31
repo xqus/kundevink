@@ -1,5 +1,5 @@
 /*
- * Kundevink sporing. Setter ingen informasjonskapsler og lagrer ingenting i nettleseren.
+ * Sporingskode. Setter ingen informasjonskapsler og lagrer ingenting i nettleseren.
  * Leser aldri innholdet i skjemafelter.
  *
  * <script defer src="https://…/k.js" data-nettsted="ID"></script>

@@ -51,6 +51,38 @@ class PagesTest extends TestCase
         $this->get('/oversikt')->assertRedirect('/logg-inn');
     }
 
+    public function test_the_product_name_comes_from_the_config(): void
+    {
+        config(['app.name' => 'Prøvenavn']);
+
+        foreach (['/', '/personvern', '/logg-inn'] as $page) {
+            $this->get($page)->assertSee('Prøvenavn')->assertDontSee('Tvinkle');
+        }
+        $mail = (new SetPassword('kode'))->toMail(User::factory()->create()->fresh());
+        $this->assertSame('Prøvenavn', $mail->from[1]);
+        $this->assertStringContainsString('nytt passord til Prøvenavn', (string) $mail->render());
+    }
+
+    public function test_login_is_limited_per_email_address(): void
+    {
+        $login = fn (string $email) => $this->post('/logg-inn', ['email' => $email, 'password' => 'feil']);
+        foreach (range(1, 5) as $attempt) {
+            $login('kari@example.com')->assertSessionHasErrors('email');
+        }
+        $login('Kari@example.com')->assertTooManyRequests();
+        $login('ola@example.com')->assertSessionHasErrors('email');
+    }
+
+    public function test_the_site_menu_lists_only_sites_the_user_may_see(): void
+    {
+        $user = User::factory()->agency()->create()->fresh();
+        [$site, $other] = Site::factory()->count(2)->create(['account_id' => $user->account_id]);
+        $hidden = Site::factory()->create();
+
+        $this->actingAs($user)->get('/n/'.$site->public_id)->assertOk()
+            ->assertSee(route('dashboard', $other))->assertDontSee(route('dashboard', $hidden));
+    }
+
     public function test_nobody_reaches_another_accounts_site(): void
     {
         $site = Site::factory()->create();
@@ -76,6 +108,9 @@ class PagesTest extends TestCase
         Notification::assertSentTo($client, SetPassword::class, function ($notification) use ($client, &$link) {
             $mail = $notification->toMail($client);
             $link = $mail->actionUrl;
+            $html = (string) $mail->render();
+            $this->assertStringContainsString('Nordlys Web', $html);
+            $this->assertStringNotContainsString(config('app.name'), $html);
 
             return $mail->from[1] === 'Nordlys Web';
         });

@@ -5,7 +5,7 @@
     $startText = $open ? 'Kom i gang' : ($contact ? 'Ta kontakt' : 'Logg inn');
     $agency = $contact ? 'mailto:'.$contact : ($open ? route('register', ['for' => 'byra']) : route('login'));
 @endphp
-<x-base title="Kundevink: se hvor mange kunder nettsiden gir deg" description="Nettstatistikk for små bedrifter. Kundevink teller hvem som ringer, sender e-post og fyller ut skjema, og forteller det på vanlig norsk hver mandag.">
+<x-base :title="config('app.name').': se hvor mange kunder nettsiden gir deg'" :description="'Nettstatistikk for små bedrifter. '.config('app.name').' teller hvem som ringer, sender e-post og fyller ut skjema, og forteller det på vanlig norsk hver mandag.'">
     <a class="skip" href="#innhold">Hopp til innholdet</a>
     <div class="landing">
         <header class="top">
@@ -23,7 +23,7 @@
             <section class="hero">
                 <div>
                     <h1>Se hvor mange kunder nettsiden <span class="marker">faktisk</span> gir deg.</h1>
-                    <p class="lead">Kundevink teller hvor mange som ringte, sendte e-post eller fylte ut skjema, og hvor de kom fra. Hver mandag får du svaret på vanlig norsk.</p>
+                    <p class="lead">{{ config('app.name') }} teller hvor mange som ringte, sendte e-post eller fylte ut skjema, og hvor de kom fra. Hver mandag får du svaret på vanlig norsk.</p>
                     <div class="controls"><a class="btn" href="{{ $start }}">{{ $startText }}</a><a class="btn plain" href="#dashbord">Se dashbordet</a></div>
                     <p class="muted" style="font-size: 14px">Lagret i Norge, på servere fra et finsk selskap. Ingen informasjonskapsler.</p>
                 </div>
@@ -38,7 +38,7 @@
             <section id="dashbord">
                 <h2>All statistikken, med kundene tegnet inn.</h2>
                 <p class="muted">Besøkende, sider, kilder og enheter slik du kjenner det fra andre verktøy. Forskjellen er at hvert kundevink vises som en prikk i grafen og som en egen kolonne overalt.</p>
-                <img class="shot" src="/bilder/dashbord.png" width="2560" height="1680" loading="lazy" alt="Dashbordet i Kundevink med nøkkeltall, en kurve over besøkende der hvert kundevink er en prikk, og tabeller over sider og henvisere.">
+                <img class="shot" src="/bilder/dashbord.png" width="2560" height="1680" loading="lazy" alt="Dashbordet i {{ config('app.name') }} med nøkkeltall, en kurve over besøkende der hvert kundevink er en prikk, og tabeller over sider og henvisere.">
                 <p class="small muted" style="font-size: 14px">Eksempel med oppdiktede tall. Mørkt utseende kan slås på av dem som vil.</p>
             </section>
 
@@ -72,7 +72,7 @@
         </main>
 
         <footer class="foot" style="border-top: 1px solid var(--selected-line); padding-top: 24px">
-            <span>Kundevink er laget i Bergen.</span>
+            <span>{{ config('app.name') }} er laget i Bergen.</span>
             <span><a href="{{ route('privacy') }}">Personvern</a>@if ($contact) · <a href="mailto:{{ $contact }}">Kontakt</a>@endif</span>
         </footer>
     </div>

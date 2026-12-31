@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use MaxMind\Db\Reader;
@@ -25,7 +26,7 @@ class DownloadGeoData extends Command
         foreach ([now(), now()->subMonthNoOverflow()] as $month) {
             $url = 'https://download.db-ip.com/free/dbip-city-lite-'.$month->format('Y-m').'.mmdb.gz';
             try {
-                Http::timeout(300)->sink($packed)->get($url)->throw();
+                Http::connectTimeout(10)->timeout(300)->retry(3, 2000, fn (Throwable $e): bool => $e instanceof ConnectionException)->sink($packed)->get($url)->throw();
                 $this->unpack($packed, $unpacked);
                 (new Reader($unpacked))->close();
                 File::move($unpacked, $target);

@@ -14,7 +14,7 @@ Route::view('/personvern', 'privacy')->name('privacy');
 
 Route::middleware('guest')->controller(AuthController::class)->group(function () {
     Route::get('/logg-inn', 'showLogin')->name('login');
-    Route::post('/logg-inn', 'login')->middleware('throttle:20,1');
+    Route::post('/logg-inn', 'login')->middleware('throttle:login');
     Route::get('/registrer', 'showRegister')->name('register');
     Route::post('/registrer', 'register')->middleware('throttle:10,1');
     Route::get('/glemt-passord', 'showForgot')->name('password.request');

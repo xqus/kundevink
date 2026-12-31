@@ -1,9 +1,9 @@
-<x-base title="Slik behandler Kundevink besøksdata">
+<x-base :title="'Slik behandler '.config('app.name').' besøksdata'">
     <div class="landing" style="gap: 40px">
         <header class="top"><x-logo /></header>
         <main class="prose">
             <h1 style="font-size: 38px">Slik behandler vi besøksdata</h1>
-            <p>Denne siden forklarer hva sporingen på nettsider med Kundevink gjør, teknisk sett.</p>
+            <p>Denne siden forklarer hva sporingen på nettsider med {{ config('app.name') }} gjør, teknisk sett.</p>
             <h2>Dette leser vi</h2>
             <ul>
                 <li>hvilken side som ble åpnet, tittelen på den og hvilket nettsted besøket kom fra</li>
