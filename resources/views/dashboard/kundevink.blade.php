@@ -1,6 +1,6 @@
 <x-app title="Kundevink" :site="$site">
     <div class="head">
-        <div><h1>Kundevink</h1><p>Hver gang noen ringer, sender e-post, fyller ut skjema eller gjør noe annet du har valgt å telle. Samme handling telles én gang per besøk.</p></div>
+        <div><h1>Kundevink</h1><p>Hver gang noen trykker på telefonnummeret eller e-posten, sender et skjema eller gjør noe annet du har valgt å telle. Samme handling telles én gang per besøk.</p></div>
         <div class="controls">@include('partials.period')</div>
     </div>
     @include('partials.filters')

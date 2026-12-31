@@ -202,6 +202,7 @@ tbody th { font-weight: 500; }
 .bars tbody tr { background: linear-gradient(var(--chart), var(--chart)) left bottom / var(--w) 2px no-repeat; }
 .bars.warm tbody tr { background-image: linear-gradient(var(--bar-kundevink), var(--bar-kundevink)); }
 .bars tbody th { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bars.warm tbody th { white-space: normal; }
 .bars tbody th a { color: var(--text); text-decoration: none; }
 .bars tbody th a:hover { text-decoration: underline; }
 .list td, .list th { border-top: 1px solid var(--line); vertical-align: middle; }

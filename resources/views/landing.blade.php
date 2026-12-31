@@ -7,7 +7,7 @@
     $showPrices = ! in_array(null, $prices, true);
     $agency = $contact ? 'mailto:'.$contact : ($open ? route('register', ['for' => 'byra']) : route('login'));
 @endphp
-<x-base :title="config('app.name').': se hvor mange kunder nettsiden gir deg'" :description="'Nettstatistikk for små bedrifter. '.config('app.name').' teller hvem som ringer, sender e-post og fyller ut skjema, og forteller det på vanlig norsk hver mandag.'">
+<x-base :title="config('app.name').': se hvor mange kunder nettsiden gir deg'" :description="'Nettstatistikk for små bedrifter. '.config('app.name').' teller hvor mange som trykker på telefonnummeret eller e-posten og sender skjema, og forteller det på vanlig norsk hver mandag.'">
     <a class="skip" href="#innhold">Hopp til innholdet</a>
     <div class="landing">
         <header class="top">
@@ -25,14 +25,14 @@
             <section class="hero">
                 <div>
                     <h1>Se hvor mange kunder nettsiden <span class="marker">faktisk</span> gir deg.</h1>
-                    <p class="lead">{{ config('app.name') }} teller hvor mange som ringte, sendte e-post eller fylte ut skjema, og hvor de kom fra. Hver mandag får du svaret på vanlig norsk.</p>
+                    <p class="lead">{{ config('app.name') }} teller hvor mange som trykket på telefonnummeret, trykket på e-posten eller sendte et skjema, og hvor de kom fra. Hver mandag får du svaret på vanlig norsk.</p>
                     <div class="controls"><a class="btn" href="{{ $start }}">{{ $startText }}</a><a class="btn plain" href="#dashbord">Se dashbordet</a></div>
                     <p class="muted" style="font-size: 14px">Lagret i Norge, på servere fra et finsk selskap. Ingen informasjonskapsler.</p>
                 </div>
                 <div class="card sample">
                     <span class="small muted">Mandagsmailen, med oppdiktede tall</span>
                     <p class="display">God mandag! <span class="marker">7 kunder</span> tok kontakt forrige uke.</p>
-                    <div class="thirds"><div><b>4</b>ringte</div><div><b>2</b>skjema</div><div><b>1</b>e-post</div></div>
+                    <div class="thirds"><div><b>4</b>trykket på telefon</div><div><b>2</b>sendte skjema</div><div><b>1</b>trykket på e-post</div></div>
                     <div class="tip" style="padding: 14px 16px; border-radius: 10px"><p style="font-size: 14px"><strong>Ukas vink:</strong> Siden «Bytte varmtvannsbereder» får besøk, men ingen tar kontakt derfra. Prøv å vise telefonnummeret ved siden av overskriften.</p></div>
                 </div>
             </section>
