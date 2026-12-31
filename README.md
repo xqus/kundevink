@@ -60,8 +60,24 @@ Lag den første kontoen med `php artisan kundevink:konto`. Åpen registrering er
 
 ## Produksjon (UpCloud og Forge)
 
+- Legg til `storage` under «Shared paths» før første deploy. Ellers forsvinner byråenes logoer og stedsdataene ved hver deploy.
+- Deploy-skript med «Zero-downtime deployments»:
+
+  ```sh
+  $CREATE_RELEASE()
+  cd $FORGE_RELEASE_DIRECTORY
+  mkdir -p storage/app/public storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs
+  $FORGE_COMPOSER install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+  npm ci
+  npm run build
+  $FORGE_PHP artisan storage:link --force
+  $FORGE_PHP artisan migrate --force
+  $FORGE_PHP artisan optimize
+  $ACTIVATE_RELEASE()
+  ```
+
 - Slå på Laravel Scheduler. Det trengs ingen køarbeider.
-- Deploy: `composer install --no-dev`, `npm ci && npm run build`, `php artisan migrate --force`, `php artisan optimize`. Kjør `php artisan storage:link` én gang.
+- Lag den første kontoen over SSH med `php artisan kundevink:konto`. Kommandoen stiller spørsmål, så den virker ikke fra kommandofeltet i Forge.
 - Hovedadressen er `tvinkle.com`. Opprett nettstedet med det domenet i Forge, og pek A-posten for `tvinkle.com` og `www` til serveren hos domeneleverandøren.
 - La `www.tvinkle.com`, `tvinkle.no` og `www.tvinkle.no` videresende til `https://tvinkle.com` med 301. Sertifikatet må dekke alle adressene som videresender fra serveren.
 - Sett `APP_ENV=production`, `APP_DEBUG=false` og `APP_URL=https://tvinkle.com`. `APP_URL` havner i sporingskoden kundene limer inn, så den bør være riktig før det første nettstedet legges til.
