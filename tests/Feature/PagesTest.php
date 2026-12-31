@@ -63,6 +63,15 @@ class PagesTest extends TestCase
         $this->assertStringContainsString('nytt passord til Prøvenavn', (string) $mail->render());
     }
 
+    public function test_prices_are_hidden_until_all_are_decided(): void
+    {
+        config(['kundevink.prices' => ['business' => 100, 'agency' => null, 'agency_sites' => 5]]);
+        $this->get('/')->assertOk()->assertDontSee('id="pris"', false)->assertDontSee('#pris');
+
+        config(['kundevink.prices' => ['business' => 100, 'agency' => 300, 'agency_sites' => 5]]);
+        $this->get('/')->assertSee('id="pris"', false)->assertSee('300 kr')->assertSee('Opptil 5 nettsteder');
+    }
+
     public function test_login_is_limited_per_email_address(): void
     {
         $login = fn (string $email) => $this->post('/logg-inn', ['email' => $email, 'password' => 'feil']);

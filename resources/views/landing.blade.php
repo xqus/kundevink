@@ -3,6 +3,8 @@
     $contact = config('kundevink.contact_email');
     $start = $open ? route('register') : ($contact ? 'mailto:'.$contact : route('login'));
     $startText = $open ? 'Kom i gang' : ($contact ? 'Ta kontakt' : 'Logg inn');
+    $prices = config('kundevink.prices');
+    $showPrices = ! in_array(null, $prices, true);
     $agency = $contact ? 'mailto:'.$contact : ($open ? route('register', ['for' => 'byra']) : route('login'));
 @endphp
 <x-base :title="config('app.name').': se hvor mange kunder nettsiden gir deg'" :description="'Nettstatistikk for små bedrifter. '.config('app.name').' teller hvem som ringer, sender e-post og fyller ut skjema, og forteller det på vanlig norsk hver mandag.'">
@@ -14,7 +16,7 @@
                 <a href="#dashbord">Dashbordet</a>
                 <a href="#slik">Slik virker det</a>
                 <a href="#byra">For byråer</a>
-                <a href="#pris">Pris</a>
+                @if ($showPrices)<a href="#pris">Pris</a>@endif
                 @auth<a class="btn" href="{{ route('home') }}">Til dashbordet</a>@else<a class="btn" href="{{ route('login') }}">Logg inn</a>@endauth
             </nav>
         </header>
@@ -62,13 +64,15 @@
                 </div>
             </section>
 
+            @if ($showPrices)
             <section id="pris">
                 <h2>Pris</h2>
                 <div class="columns" style="max-width: 760px">
-                    <div class="card"><h3>For bedriften</h3><p class="price">[PRIS] kr <small>per måned</small></p><p class="muted">Ett nettsted, full statistikk og mandagsmail.</p><a class="btn" href="{{ $start }}">{{ $startText }}</a></div>
-                    <div class="card"><h3>For byrået</h3><p class="price">[PRIS] kr <small>per måned</small></p><p class="muted">Opptil [ANTALL] nettsteder, og rapporter med byråets navn og logo.</p><a class="btn outline" href="{{ $agency }}">{{ $contact ? 'Ta kontakt' : $startText }}</a></div>
+                    <div class="card"><h3>For bedriften</h3><p class="price">{{ tall($prices['business']) }} kr <small>per måned</small></p><p class="muted">Ett nettsted, full statistikk og mandagsmail.</p><a class="btn" href="{{ $start }}">{{ $startText }}</a></div>
+                    <div class="card"><h3>For byrået</h3><p class="price">{{ tall($prices['agency']) }} kr <small>per måned</small></p><p class="muted">Opptil {{ $prices['agency_sites'] }} nettsteder, og rapporter med byråets navn og logo.</p><a class="btn outline" href="{{ $agency }}">{{ $contact ? 'Ta kontakt' : $startText }}</a></div>
                 </div>
             </section>
+            @endif
         </main>
 
         <footer class="foot" style="border-top: 1px solid var(--selected-line); padding-top: 24px">
