@@ -62,7 +62,10 @@ Lag den første kontoen med `php artisan kundevink:konto`. Åpen registrering er
 
 - Slå på Laravel Scheduler. Det trengs ingen køarbeider.
 - Deploy: `composer install --no-dev`, `npm ci && npm run build`, `php artisan migrate --force`, `php artisan optimize`. Kjør `php artisan storage:link` én gang.
-- Sett `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` og e-postoppsett. Bruk en europeisk e-postleverandør.
+- Hovedadressen er `tvinkle.com`. Opprett nettstedet med det domenet i Forge, og pek A-posten for `tvinkle.com` og `www` til serveren hos domeneleverandøren.
+- La `www.tvinkle.com`, `tvinkle.no` og `www.tvinkle.no` videresende til `https://tvinkle.com` med 301. Sertifikatet må dekke alle adressene som videresender fra serveren.
+- Sett `APP_ENV=production`, `APP_DEBUG=false` og `APP_URL=https://tvinkle.com`. `APP_URL` havner i sporingskoden kundene limer inn, så den bør være riktig før det første nettstedet legges til.
+- Sett opp e-post med `MAIL_FROM_ADDRESS=rapport@tvinkle.com` og en europeisk e-postleverandør. Legg inn SPF, DKIM og DMARC for `tvinkle.com`, ellers kan mandagsmailen havne i søppelpost.
 - Hent stedsdata med `php artisan kundevink:stedsdata`. Senere oppdateres de automatisk hver måned. Uten filen vises sted som «Ukjent».
 - Nginx logger IP-adresser som standard. Slå det av for sporingen:
 
