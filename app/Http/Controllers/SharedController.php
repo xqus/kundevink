@@ -3,16 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Models\ReportRecipient;
+use App\Models\Site;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
 
-/** Pages reached from the Monday email. The token belongs to one recipient and one site. */
+/** Pages that open without signing in. The token belongs to a recipient of the Monday email, or to a link the owner shares. */
 class SharedController extends Controller
 {
     public function dashboard(Request $request, string $token): View
     {
-        $site = $this->active($token)->site;
+        $site = $this->site($token);
 
         return view('dashboard.show', DashboardController::data($request, $site) + [
             'shared' => true,
@@ -23,7 +24,7 @@ class SharedController extends Controller
 
     public function details(Request $request, string $token, string $dimension): View
     {
-        $site = $this->active($token)->site;
+        $site = $this->site($token);
 
         return view('dashboard.details', DashboardController::detailData($request, $site, $dimension) + [
             'shared' => true,
@@ -50,11 +51,14 @@ class SharedController extends Controller
     }
 
     /** Unsubscribing also closes the link to the numbers. */
-    private function active(string $token): ReportRecipient
+    private function site(string $token): Site
     {
+        if ($site = Site::with('account')->where('share_token', $token)->first()) {
+            return $site;
+        }
         $recipient = $this->recipient($token);
         abort_if($recipient->unsubscribed_at !== null, 404);
 
-        return $recipient;
+        return $recipient->site;
     }
 }

@@ -172,6 +172,51 @@ class PagesTest extends TestCase
         $this->get("/n/{$hidden->public_id}")->assertNotFound();
     }
 
+    public function test_a_business_invites_someone_who_can_only_look(): void
+    {
+        Notification::fake();
+        $owner = User::factory()->create()->fresh();
+        [$site, $hidden] = Site::factory()->count(2)->create(['account_id' => $owner->account_id]);
+        $invite = fn () => $this->actingAs($owner)->post("/n/{$site->public_id}/innstillinger/kunder", ['name' => 'Per', 'email' => 'per@example.com']);
+
+        $first = $invite()->assertSessionHasNoErrors()->getSession()->get('invitation_link');
+        $guest = User::firstWhere('email', 'per@example.com');
+        Notification::assertSentTo($guest, SetPassword::class, fn ($notification) => $notification->toMail($guest)->from[1] === config('app.name'));
+        $this->assertDatabaseMissing('report_recipients', ['email' => 'per@example.com']);
+
+        // Inviting again gives a new link, until the person has chosen a password.
+        $link = $invite()->assertSessionHasNoErrors()->getSession()->get('invitation_link');
+        $this->assertNotSame($first, $link);
+        auth()->logout();
+        preg_match('#nytt-passord/([^?]+)#', $link, $token);
+        $this->post('/nytt-passord', ['token' => $token[1], 'email' => $guest->email, 'password' => 'et-langt-passord', 'invitation' => 1])->assertRedirect('/oversikt');
+        $this->get("/n/{$site->public_id}")->assertOk();
+        $this->get("/n/{$hidden->public_id}")->assertNotFound();
+        $this->post("/n/{$site->public_id}/innstillinger/lenke")->assertForbidden();
+        session()->flush();
+        $invite()->assertSessionMissing('invitation_link');
+
+        $this->delete("/n/{$site->public_id}/innstillinger/kunder/{$guest->id}")->assertSessionHasNoErrors();
+        $this->assertModelMissing($guest);
+    }
+
+    public function test_the_owner_shares_a_link_and_turns_it_off(): void
+    {
+        $owner = User::factory()->create()->fresh();
+        $site = Site::factory()->create(['account_id' => $owner->account_id]);
+        $this->actingAs($owner)->post("/n/{$site->public_id}/innstillinger/lenke")->assertRedirect();
+        $link = route('shared', $site->fresh()->share_token);
+        $this->get("/n/{$site->public_id}/innstillinger")->assertSee($link);
+
+        auth()->logout();
+        $this->get($link)->assertOk()->assertSee($site->domain)->assertDontSee('Innstillinger');
+        $this->get($link.'/detaljer/side')->assertOk();
+        $this->get("/n/{$site->public_id}")->assertRedirect('/logg-inn');
+
+        $this->actingAs($owner)->delete("/n/{$site->public_id}/innstillinger/lenke");
+        $this->get($link)->assertNotFound();
+    }
+
     public function test_an_agency_cannot_take_over_someone_elses_user(): void
     {
         $agency = User::factory()->agency()->create();

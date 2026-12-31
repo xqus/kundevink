@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Models\Site;
 use App\Models\User;
+use App\Support\Invitations;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -19,10 +20,11 @@ class SetPassword extends Notification
 
     public function toMail(User $user): MailMessage
     {
-        $link = route('password.reset', ['token' => $this->token, 'email' => $user->email] + ($this->invitedBy ? ['invitasjon' => 1] : []));
+        $link = $this->invitedBy ? Invitations::link($user, $this->token) : route('password.reset', ['token' => $this->token, 'email' => $user->email]);
         $hours = intdiv(config('auth.passwords.'.($this->invitedBy ? 'invitations' : 'users').'.expire'), 60);
 
-        $sender = $this->invitedBy ?? config('app.name');
+        // A shared site follows the same rule as the reports: the agency's name, or else the product's.
+        $sender = $this->site?->account->senderName() ?? $this->invitedBy ?? config('app.name');
 
         $mail = (new MailMessage)->markdown('mail.password', ['sender' => $sender])
             ->from(config('mail.from.address'), $sender)->greeting('Hei!')->salutation('Hilsen '.$sender);

@@ -9,6 +9,7 @@ use App\Support\Invitations;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -41,25 +42,28 @@ class SiteSettingsController extends Controller
 
     public function inviteClient(Request $request, Site $site): RedirectResponse
     {
-        abort_unless($site->account->isAgency(), 404);
         $data = $request->validate(['name' => 'required|string|max:100', 'email' => 'required|email|max:255']);
         $email = mb_strtolower($data['email']);
         $user = User::where('email', $email)->first();
 
         // Do not reveal or touch people who belong to another account.
         if ($user && ! $this->isOwnClient($user, $site)) {
-            throw ValidationException::withMessages(['email' => 'Denne adressen kan ikke inviteres. Den er allerede i bruk i '.config('app.name').'.']);
+            throw ValidationException::withMessages(['email' => 'Denne adressen kan ikke inviteres. Den er allerede i bruk i '.config('app.name').'. Bruk en delbar lenke i stedet.']);
         }
 
-        DB::transaction(function () use (&$user, $data, $email, $site, $request) {
-            $user ??= Invitations::send($data['name'], $email, $site->account->name, site: $site);
+        DB::transaction(function () use (&$user, $data, $email, $site, $request): void {
+            $user ??= Invitations::create($data['name'], $email);
             $site->clients()->syncWithoutDetaching([$user->id]);
             if ($request->boolean('report')) {
                 $site->recipients()->firstOrCreate(['email' => $email], ['name' => $data['name']]);
             }
         });
 
-        return back()->with('status', $email.' har fått tilgang til '.$site->name.'.');
+        $response = back()->with('status', $email.' har fått tilgang til '.$site->name.'.');
+
+        return $user->wasRecentlyCreated || Invitations::isPending($user)
+            ? $response->with('invitation_link', Invitations::send($user, $site->account->name, $site))
+            : $response;
     }
 
     public function removeClient(Site $site, User $user): RedirectResponse
@@ -71,6 +75,23 @@ class SiteSettingsController extends Controller
         }
 
         return back()->with('status', $user->email.' har ikke lenger tilgang.');
+    }
+
+    /** A link that shows the dashboard to anyone who has it, until it is turned off. */
+    public function share(Site $site): RedirectResponse
+    {
+        if ($site->share_token === null) {
+            $site->forceFill(['share_token' => Str::random(40)])->save();
+        }
+
+        return redirect()->to(route('settings', $site).'#del')->with('status', 'Lenken er klar til å deles.');
+    }
+
+    public function unshare(Site $site): RedirectResponse
+    {
+        $site->forceFill(['share_token' => null])->save();
+
+        return redirect()->to(route('settings', $site).'#del')->with('status', 'Lenken er slått av og virker ikke lenger.');
     }
 
     public function destroy(Request $request, Site $site): RedirectResponse

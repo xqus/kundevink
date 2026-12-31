@@ -56,6 +56,13 @@
 
         <main id="innhold" tabindex="-1">
             @if (session('status'))<p class="notice" role="status">{{ session('status') }}</p>@endif
+            @if (session('invitation_link'))
+                <section class="card">
+                    <h2>Lenke til den du inviterte</h2>
+                    <p>Vi sender den også på e-post. Kommer den ikke fram, kan du sende den selv. Den virker i sju dager og kan brukes én gang.</p>
+                    <x-code :code="session('invitation_link')" />
+                </section>
+            @endif
             {{ $slot }}
         </main>
 

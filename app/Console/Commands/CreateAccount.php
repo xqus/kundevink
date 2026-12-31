@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Account;
 use App\Models\User;
+use App\Support\Invitations;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
@@ -53,7 +54,7 @@ class CreateAccount extends Command
         ]));
         $token = Password::broker('invitations')->createToken($user);
         $this->info('Kontoen er klar. Velg passord her, lenken virker i sju dager og bare én gang:');
-        $this->line(route('password.reset', ['token' => $token, 'email' => $user->email, 'invitasjon' => 1]));
+        $this->line(Invitations::link($user, $token));
 
         return self::SUCCESS;
     }

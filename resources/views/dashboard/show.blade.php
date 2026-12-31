@@ -35,6 +35,7 @@
                 </form>
             </div>
         </details>
+        @if (! $shared && auth()->user()->manages($site))<a class="btn plain" href="{{ route('settings', $site) }}#del">Del</a>@endif
         @unless ($shared)
             <details class="menu">
                 <summary class="btn plain">Lagrede visninger</summary>
