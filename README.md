@@ -81,10 +81,10 @@ Lag den første kontoen med `php artisan kundevink:konto`. Åpen registrering er
   ```
 
 - Slå på Laravel Scheduler. Det trengs ingen køarbeider.
-- Lag den første kontoen med linjen under, i kommandofeltet i Forge eller over SSH. Den skriver ut en lenke der du velger passord. Bruk `--type=agency` for et webbyrå. Kommandofeltet starter i mappen over utgivelsen, så `cd current` må med.
+- Lag den første kontoen med linjen under, i kommandofeltet i Forge eller over SSH. Den skriver ut en lenke der du velger passord. Bruk `--type=agency` for et webbyrå.
 
   ```sh
-  cd current && php artisan kundevink:konto --type=standalone --bedrift="Bedriften" --navn="Navnet ditt" --epost=deg@example.com
+  php artisan kundevink:konto --type=standalone --bedrift="Bedriften" --navn="Navnet ditt" --epost=deg@example.com
   ```
 
 - Endringer i miljøfilen virker først etter en ny deploy, eller etter `php artisan optimize`.
