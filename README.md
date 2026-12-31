@@ -81,7 +81,13 @@ Lag den første kontoen med `php artisan kundevink:konto`. Åpen registrering er
   ```
 
 - Slå på Laravel Scheduler. Det trengs ingen køarbeider.
-- Lag den første kontoen over SSH med `php artisan kundevink:konto`. Kommandoen stiller spørsmål, så den virker ikke fra kommandofeltet i Forge.
+- Lag den første kontoen med linjen under, i kommandofeltet i Forge eller over SSH. Den skriver ut en lenke der du velger passord. Bruk `--type=agency` for et webbyrå.
+
+  ```sh
+  php artisan kundevink:konto --type=standalone --bedrift="Bedriften" --navn="Navnet ditt" --epost=deg@example.com
+  ```
+
+- Endringer i miljøfilen virker først etter en ny deploy, eller etter `php artisan optimize`.
 - Hovedadressen er `tvinkle.com`. Opprett nettstedet med det domenet i Forge, og pek A-posten for `tvinkle.com` og `www` til serveren hos domeneleverandøren.
 - La `www.tvinkle.com`, `tvinkle.no` og `www.tvinkle.no` videresende til `https://tvinkle.com` med 301. Sertifikatet må dekke alle adressene som videresender fra serveren.
 - Sett `APP_ENV=production`, `APP_DEBUG=false` og `APP_URL=https://tvinkle.com`. `APP_URL` havner i sporingskoden kundene limer inn, så den bør være riktig før det første nettstedet legges til.
