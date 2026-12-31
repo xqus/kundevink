@@ -12,15 +12,17 @@
         <header class="top">
             <x-logo :account="$asClient ? $brand : null" :href="$shared ? url()->current() : route('home')" />
             @if ($site)
-                @if ($otherSites->isNotEmpty())
+                @if ($otherSites->isNotEmpty() || $user?->manages($site))
                     <details class="menu">
                         <summary class="btn plain" style="font-size: 17px; font-weight: 600">{{ $site->domain }} <x-icon name="down" /></summary>
                         <div class="drop">
+                            <a href="{{ route('dashboard', $site) }}" aria-current="true">{{ $site->domain }}</a>
                             @foreach ($otherSites as $other)
                                 <a href="{{ route('dashboard', $other) }}">{{ $other->domain }}</a>
                             @endforeach
                             <hr>
-                            <a href="{{ route('home') }}">Alle nettsteder</a>
+                            @if ($otherSites->isNotEmpty())<a href="{{ route('home') }}">Alle nettsteder</a>@endif
+                            @if ($user->account_id)<a href="{{ route('sites.create') }}">Legg til nettsted</a>@endif
                         </div>
                     </details>
                 @else

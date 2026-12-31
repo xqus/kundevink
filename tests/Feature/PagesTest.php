@@ -100,6 +100,29 @@ class PagesTest extends TestCase
             ->assertSee(route('dashboard', $other))->assertDontSee(route('dashboard', $hidden));
     }
 
+    public function test_a_business_can_add_and_switch_between_several_sites(): void
+    {
+        $user = User::factory()->create()->fresh();
+        $first = Site::factory()->create(['account_id' => $user->account_id]);
+        $this->actingAs($user)->get('/n/'.$first->public_id)->assertSee(route('sites.create'))->assertDontSee('Alle nettsteder');
+
+        $this->post('/nettsteder', ['name' => 'Nummer to', 'domain' => 'nummer-to.example'])->assertSessionHasNoErrors();
+        $second = Site::firstWhere('domain', 'nummer-to.example');
+
+        $this->get('/n/'.$first->public_id)->assertSee(route('dashboard', $second))->assertSee('Alle nettsteder');
+        $this->get('/oversikt')->assertOk()->assertSee($first->domain)->assertSee($second->domain);
+    }
+
+    public function test_an_invited_client_is_not_offered_to_add_sites(): void
+    {
+        $client = User::factory()->create(['account_id' => null])->fresh();
+        $sites = Site::factory()->count(2)->create();
+        $client->invitedSites()->attach($sites);
+
+        $this->actingAs($client)->get('/n/'.$sites[0]->public_id)
+            ->assertSee(route('dashboard', $sites[1]))->assertDontSee(route('sites.create'));
+    }
+
     public function test_nobody_reaches_another_accounts_site(): void
     {
         $site = Site::factory()->create();
