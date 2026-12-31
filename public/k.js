@@ -3,6 +3,9 @@
  * Leser aldri innholdet i skjemafelter.
  *
  * <script defer src="https://…/k.js" data-nettsted="ID"></script>
+ *
+ * Tell bare noen sider, for eksempel når resten krever innlogging:
+ * data-bare="/ /priser /hjelp*"
  */
 (function (w, d) {
     'use strict';
@@ -15,8 +18,18 @@
     var endpoint = url.origin + '/h';
     if (!site) return;
 
+    var only = (script.getAttribute('data-bare') || '').split(/[\s,]+/).filter(Boolean);
     var lastPath = null;
+    // The address of the last page that may be counted. Nothing is ever sent about the others.
+    var current = location.origin + '/';
+    var counting = false;
     var visibleSince = null;
+
+    function mayCount(path) {
+        return !only.length || only.some(function (rule) {
+            return rule.slice(-1) === '*' ? path.indexOf(rule.slice(0, -1)) === 0 : path === rule;
+        });
+    }
 
     // Only campaign tags are kept from the address. Everything else in the query is dropped here.
     function page() {
@@ -40,7 +53,7 @@
     }
 
     function send(type, extra) {
-        var data = { n: site, k: type, u: page() };
+        var data = { n: site, k: type, u: current };
         for (var key in extra) data[key] = extra[key];
         var body = JSON.stringify(data);
         if (w.fetch && 'keepalive' in Request.prototype) {
@@ -57,11 +70,14 @@
         if (seconds > 0) send('tid', { s: seconds });
     }
 
-    function view(from) {
+    function view(from, hiddenTitle) {
         flushTime();
         lastPath = location.pathname;
+        counting = mayCount(lastPath);
+        if (!counting) return;
+        current = page();
         visibleSince = d.visibilityState === 'visible' ? Date.now() : null;
-        send('visning', { r: referrer(from), t: d.title });
+        send('visning', { r: referrer(from), t: d.title === hiddenTitle ? '' : d.title });
         var marked = d.querySelectorAll('[data-kundevink-visning]');
         for (var i = 0; i < marked.length; i++) action('kundevink', marked[i].getAttribute('data-kundevink-visning'));
     }
@@ -90,7 +106,7 @@
 
     function onClick(event) {
         var element = target(event);
-        if (!element || (event.type === 'auxclick' && event.button !== 1)) return;
+        if (!counting || !element || (event.type === 'auxclick' && event.button !== 1)) return;
         if (element.closest('[data-kundevink-ignorer]')) return;
 
         // Submit buttons are counted when the form is actually sent.
@@ -119,7 +135,7 @@
 
     function onSubmit(event) {
         var form = event.target;
-        if (!form || !form.closest || form.closest('[data-kundevink-ignorer]')) return;
+        if (!counting || !form || !form.closest || form.closest('[data-kundevink-ignorer]')) return;
         var button = event.submitter;
         if (button && button.hasAttribute('data-kundevink-ignorer')) return;
         // Contact Form 7 tells us when the message was sent, so wait for that.
@@ -133,12 +149,12 @@
     d.addEventListener('submit', onSubmit, true);
     d.addEventListener('wpcf7mailsent', function (event) {
         var form = event.target.matches('form') ? event.target : event.target.querySelector('form');
-        if (form && !form.closest('[data-kundevink-ignorer]') && !marked(form)) action('kundevink', 'skjema');
+        if (counting && form && !form.closest('[data-kundevink-ignorer]') && !marked(form)) action('kundevink', 'skjema');
     });
 
     d.addEventListener('visibilitychange', function () {
         if (d.visibilityState === 'hidden') flushTime();
-        else if (visibleSince === null) visibleSince = Date.now();
+        else if (counting && visibleSince === null) visibleSince = Date.now();
     });
     w.addEventListener('pagehide', flushTime);
     w.addEventListener('pageshow', function (event) {
@@ -146,16 +162,20 @@
     });
 
     // Single-page sites change the address without loading a new page.
-    var pushState = history.pushState;
-    history.pushState = function () {
-        pushState.apply(history, arguments);
-        changed();
-    };
+    ['pushState', 'replaceState'].forEach(function (method) {
+        var original = history[method];
+        history[method] = function () {
+            original.apply(history, arguments);
+            changed();
+        };
+    });
     w.addEventListener('popstate', changed);
     function changed() {
+        // The title of a page that is not counted may still be showing, and must not be sent.
+        var hiddenTitle = counting ? null : d.title;
         // Wait a moment so that the page can set its new title.
         setTimeout(function () {
-            if (location.pathname !== lastPath) view('');
+            if (location.pathname !== lastPath) view('', hiddenTitle);
         }, 50);
     }
 

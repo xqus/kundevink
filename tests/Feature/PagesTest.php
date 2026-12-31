@@ -63,6 +63,14 @@ class PagesTest extends TestCase
         $this->assertStringContainsString('nytt passord til Prøvenavn', (string) $mail->render());
     }
 
+    public function test_open_pages_set_no_cookies(): void
+    {
+        foreach (['/', '/personvern'] as $page) {
+            $this->assertSame([], $this->get($page)->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff')->headers->getCookies());
+        }
+        $this->actingAs(User::factory()->create()->fresh())->get('/logg-inn')->assertRedirect('/oversikt');
+    }
+
     public function test_prices_are_hidden_until_all_are_decided(): void
     {
         config(['kundevink.prices' => ['business' => 100, 'agency' => null, 'agency_sites' => 5]]);

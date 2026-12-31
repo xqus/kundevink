@@ -17,7 +17,7 @@
                 <a href="#slik">Slik virker det</a>
                 <a href="#byra">For byråer</a>
                 @if ($showPrices)<a href="#pris">Pris</a>@endif
-                @auth<a class="btn" href="{{ route('home') }}">Til dashbordet</a>@else<a class="btn" href="{{ route('login') }}">Logg inn</a>@endauth
+                <a class="btn" href="{{ route('login') }}">Logg inn</a>
             </nav>
         </header>
 

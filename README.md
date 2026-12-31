@@ -47,6 +47,10 @@ window.kundevink && kundevink('Booket time');
 window.kundevink && kundevink.hendelse('Spilte film');
 ```
 
+Når deler av nettstedet krever innlogging, legg `data-bare="/ /priser /hjelp*"` på script-linjen. Da sendes ingenting om de andre sidene. Kall fra JavaScript telles fortsatt, men knyttes til den siste åpne siden.
+
+Bruker nettstedet Content-Security-Policy, må `connect-src` tillate `https://tvinkle.com`, og script-linjen må ha nettstedets nonce eller `script-src` tillate samme adresse.
+
 Under Innstillinger kan eieren velge hvilke handlinger som skal telle som kundevink.
 
 ## Kontoer

@@ -10,6 +10,7 @@ let browser;
 let site;
 let collector;
 let body = '';
+let attributes = '';
 let hits = [];
 
 // Two real servers, because hits sent while leaving a page cannot be intercepted.
@@ -28,7 +29,7 @@ before(async () => {
         });
     });
     site = await listen((request, response) => response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
-        .end(`<title>Priser</title><script defer src="${address(collector)}/k.js" data-nettsted="abc"></script>${body}`));
+        .end(`<title>Priser</title><script defer src="${address(collector)}/k.js" data-nettsted="abc"${attributes}></script>${body}`));
     const executablePath = process.env.CHROME_PATH;
     browser = await chromium.launch(executablePath ? { executablePath } : { channel: 'chrome' });
 });
@@ -132,6 +133,27 @@ test('single-page sites count each new address once', async () => {
     const views = hits.filter((hit) => hit.k === 'visning').map((hit) => [hit.u, hit.t]);
     assert.deepEqual(views, [[`${address(site)}/priser`, 'Priser'], [`${address(site)}/kontakt`, 'Kontakt']]);
     assert.deepEqual(errors, []);
+});
+
+test('only the chosen pages are counted, and nothing is sent about the others', async () => {
+    attributes = ' data-bare="/ /hjelp*"';
+    const { page, actions } = await open('<a id="e" href="mailto:kunde@eksempel.example">Skriv</a><form><button>Send</button></form>', '/hjelp/priser');
+    await page.evaluate(() => ['click', 'submit'].forEach((type) => addEventListener(type, (event) => event.target.closest('a, form') && (type === 'submit' || event.target.closest('a')) && event.preventDefault())));
+    await page.click('#e');
+    await page.waitForTimeout(1000);
+    await page.evaluate(() => { history.pushState({}, '', '/faktura/1042'); document.title = 'Faktura til Kari'; });
+    await page.waitForTimeout(120);
+    await page.click('#e');
+    await page.click('form button');
+    // Code the owner has written still counts, tied to the last open page.
+    await page.evaluate(() => window.kundevink('Opprettet konto'));
+    assert.deepEqual(await actions(), ['kundevink:epost', 'kundevink:Opprettet konto']);
+    await page.evaluate(() => history.replaceState({}, '', '/'));
+    await page.waitForTimeout(120);
+    attributes = '';
+    assert.deepEqual(hits.filter((hit) => hit.k === 'visning').map((hit) => hit.u), [`${address(site)}/hjelp/priser`, `${address(site)}/`]);
+    assert.equal(hits.filter((hit) => hit.k === 'tid').length, 1);
+    assert.ok(!/faktura|Kari/i.test(JSON.stringify(hits)));
 });
 
 test('time on the page is sent when leaving', async () => {

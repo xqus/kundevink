@@ -7,10 +7,16 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SharedController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\SiteSettingsController;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
-Route::view('/', 'landing')->name('landing');
-Route::view('/personvern', 'privacy')->name('privacy');
+// No session here, so that people who only read about the product get no cookies.
+Route::withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class])->group(function () {
+    Route::view('/', 'landing')->name('landing');
+    Route::view('/personvern', 'privacy')->name('privacy');
+});
 
 Route::middleware('guest')->controller(AuthController::class)->group(function () {
     Route::get('/logg-inn', 'showLogin')->name('login');
