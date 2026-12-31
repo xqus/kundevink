@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Process;
 use Tests\TestCase;
 
 class AccountCreationTest extends TestCase
@@ -29,6 +30,16 @@ class AccountCreationTest extends TestCase
         $this->artisan('kundevink:konto', ['--navn' => 'Kari', '--no-interaction' => true])
             ->expectsOutputToContain('Mangler --bedrift.')->expectsOutputToContain('Mangler --epost.')->assertFailed();
         $this->assertDatabaseCount('accounts', 0);
+    }
+
+    /** The command field in Forge has no terminal, but does not pass --no-interaction either. */
+    public function test_the_command_never_asks_without_a_terminal(): void
+    {
+        $result = Process::path(base_path())->run([PHP_BINARY, 'artisan', 'kundevink:konto', '--navn=Kari']);
+
+        $this->assertSame(1, $result->exitCode());
+        $this->assertStringContainsString('Mangler --bedrift.', $result->output());
+        $this->assertStringNotContainsString('--type', $result->output());
     }
 
     public function test_anyone_can_register_when_registration_is_open(): void

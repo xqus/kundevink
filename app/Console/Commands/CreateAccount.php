@@ -26,7 +26,7 @@ class CreateAccount extends Command
     public function handle(): int
     {
         // Every answer can be given as an option, for places that cannot ask, such as the command field in Forge.
-        $asks = $this->input->isInteractive();
+        $asks = $this->input->isInteractive() && $this->hasTerminal();
         $data = [
             'type' => $this->option('type') ?? ($asks ? select('Hva slags konto?', ['standalone' => 'Frittstående bedrift', 'agency' => 'Webbyrå']) : 'standalone'),
             'company' => $this->option('bedrift') ?? ($asks ? text('Navn på bedriften eller byrået', required: true) : null),
@@ -56,5 +56,11 @@ class CreateAccount extends Command
         $this->line(route('password.reset', ['token' => $token, 'email' => $user->email, 'invitasjon' => 1]));
 
         return self::SUCCESS;
+    }
+
+    /** Forge does not pass --no-interaction, so the input alone looks as if someone could answer. */
+    protected function hasTerminal(): bool
+    {
+        return stream_isatty(STDIN);
     }
 }
