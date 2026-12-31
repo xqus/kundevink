@@ -47,6 +47,10 @@ window.kundevink && kundevink('Booket time');
 window.kundevink && kundevink.hendelse('Spilte film');
 ```
 
+Når deler av nettstedet krever innlogging, legg `data-bare="/ /priser /hjelp*"` på script-linjen. Da sendes ingenting om de andre sidene. Kall fra JavaScript telles fortsatt, men knyttes til den siste åpne siden.
+
+Bruker nettstedet Content-Security-Policy, må `connect-src` tillate `https://tvinkle.com`, og script-linjen må ha nettstedets nonce eller `script-src` tillate samme adresse.
+
 Under Innstillinger kan eieren velge hvilke handlinger som skal telle som kundevink.
 
 ## Kontoer
@@ -60,9 +64,34 @@ Lag den første kontoen med `php artisan kundevink:konto`. Åpen registrering er
 
 ## Produksjon (UpCloud og Forge)
 
+- Legg til `storage` under «Shared paths» før første deploy. Ellers forsvinner byråenes logoer og stedsdataene ved hver deploy.
+- Deploy-skript med «Zero-downtime deployments»:
+
+  ```sh
+  $CREATE_RELEASE()
+  cd $FORGE_RELEASE_DIRECTORY
+  mkdir -p storage/app/public storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs
+  $FORGE_COMPOSER install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+  npm ci
+  npm run build
+  $FORGE_PHP artisan storage:link --force
+  $FORGE_PHP artisan migrate --force
+  $FORGE_PHP artisan optimize
+  $ACTIVATE_RELEASE()
+  ```
+
 - Slå på Laravel Scheduler. Det trengs ingen køarbeider.
-- Deploy: `composer install --no-dev`, `npm ci && npm run build`, `php artisan migrate --force`, `php artisan optimize`. Kjør `php artisan storage:link` én gang.
-- Sett `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` og e-postoppsett. Bruk en europeisk e-postleverandør.
+- Lag den første kontoen med linjen under, i kommandofeltet i Forge eller over SSH. Den skriver ut en lenke der du velger passord. Bruk `--type=agency` for et webbyrå.
+
+  ```sh
+  php artisan kundevink:konto --type=standalone --bedrift="Bedriften" --navn="Navnet ditt" --epost=deg@example.com
+  ```
+
+- Endringer i miljøfilen virker først etter en ny deploy, eller etter `php artisan optimize`.
+- Hovedadressen er `tvinkle.com`. Opprett nettstedet med det domenet i Forge, og pek A-posten for `tvinkle.com` og `www` til serveren hos domeneleverandøren.
+- La `www.tvinkle.com`, `tvinkle.no` og `www.tvinkle.no` videresende til `https://tvinkle.com` med 301. Sertifikatet må dekke alle adressene som videresender fra serveren.
+- Sett `APP_ENV=production`, `APP_DEBUG=false` og `APP_URL=https://tvinkle.com`. `APP_URL` havner i sporingskoden kundene limer inn, så den bør være riktig før det første nettstedet legges til.
+- Sett opp e-post med `MAIL_FROM_ADDRESS=rapport@tvinkle.com` og en europeisk e-postleverandør. Legg inn SPF, DKIM og DMARC for `tvinkle.com`, ellers kan mandagsmailen havne i søppelpost.
 - Hent stedsdata med `php artisan kundevink:stedsdata`. Senere oppdateres de automatisk hver måned. Uten filen vises sted som «Ukjent».
 - Nginx logger IP-adresser som standard. Slå det av for sporingen:
 

@@ -16,6 +16,13 @@ return [
     // Shown as the contact address on the landing page when set.
     'contact_email' => env('KUNDEVINK_CONTACT_EMAIL'),
 
+    // Kroner per month on the landing page. The price section is hidden until all three are decided.
+    'prices' => [
+        'business' => null,
+        'agency' => null,
+        'agency_sites' => null,
+    ],
+
     // City database in MaxMind format. Places are left blank when the file is missing.
     'geo_database' => env('KUNDEVINK_GEO_DATABASE', storage_path('app/geo/city.mmdb')),
 ];

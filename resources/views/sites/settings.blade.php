@@ -24,6 +24,7 @@
             <div><h3>Fra JavaScript, for eksempel i en bookingløsning eller chat</h3><x-code code="window.kundevink && kundevink('Booket time');" /></div>
             <div><h3>Noe du vil telle, men som ikke er en henvendelse</h3><x-code code='<a href="/prisliste.pdf" data-hendelse="Lastet ned prisliste">Prisliste</a>' /></div>
             <div><h3>Noe som ikke skal telles</h3><x-code code='<a href="tel:22334455" data-kundevink-ignorer>Vakttelefon for ansatte</a>' /></div>
+            <div><h3>Bare noen av sidene, når resten krever innlogging</h3><p>Legg til dette i kodelinjen. En stjerne betyr «alt som begynner med». Ingenting sendes fra de andre sidene.</p><x-code code='data-bare="/ /priser /hjelp*"' /></div>
         </div>
         <p class="muted small">Skjemaer i en ramme fra et annet nettsted, som HubSpot eller Google Forms, kan vi ikke se. Bruk en takkeside til dem.</p>
 
