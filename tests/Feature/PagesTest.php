@@ -100,6 +100,29 @@ class PagesTest extends TestCase
             ->assertSee(route('dashboard', $other))->assertDontSee(route('dashboard', $hidden));
     }
 
+    public function test_a_business_can_add_and_switch_between_several_sites(): void
+    {
+        $user = User::factory()->create()->fresh();
+        $first = Site::factory()->create(['account_id' => $user->account_id]);
+        $this->actingAs($user)->get('/n/'.$first->public_id)->assertSee(route('sites.create'))->assertDontSee('Alle nettsteder');
+
+        $this->post('/nettsteder', ['name' => 'Nummer to', 'domain' => 'nummer-to.example'])->assertSessionHasNoErrors();
+        $second = Site::firstWhere('domain', 'nummer-to.example');
+
+        $this->get('/n/'.$first->public_id)->assertSee(route('dashboard', $second))->assertSee('Alle nettsteder');
+        $this->get('/oversikt')->assertOk()->assertSee($first->domain)->assertSee($second->domain);
+    }
+
+    public function test_an_invited_client_is_not_offered_to_add_sites(): void
+    {
+        $client = User::factory()->create(['account_id' => null])->fresh();
+        $sites = Site::factory()->count(2)->create();
+        $client->invitedSites()->attach($sites);
+
+        $this->actingAs($client)->get('/n/'.$sites[0]->public_id)
+            ->assertSee(route('dashboard', $sites[1]))->assertDontSee(route('sites.create'));
+    }
+
     public function test_nobody_reaches_another_accounts_site(): void
     {
         $site = Site::factory()->create();
@@ -147,6 +170,78 @@ class PagesTest extends TestCase
         $this->post('/nettsteder', ['name' => 'x', 'domain' => 'x.no'])->assertForbidden();
         $this->patch('/konto', ['name' => 'x'])->assertForbidden();
         $this->get("/n/{$hidden->public_id}")->assertNotFound();
+    }
+
+    public function test_a_business_invites_someone_who_can_only_look(): void
+    {
+        Notification::fake();
+        $owner = User::factory()->create()->fresh();
+        [$site, $hidden] = Site::factory()->count(2)->create(['account_id' => $owner->account_id]);
+        $invite = fn () => $this->actingAs($owner)->post("/n/{$site->public_id}/innstillinger/kunder", ['name' => 'Per', 'email' => 'per@example.com']);
+
+        $first = $invite()->assertSessionHasNoErrors()->getSession()->get('invitation_link');
+        $guest = User::firstWhere('email', 'per@example.com');
+        Notification::assertSentTo($guest, SetPassword::class, fn ($notification) => $notification->toMail($guest)->from[1] === config('app.name'));
+        $this->assertDatabaseMissing('report_recipients', ['email' => 'per@example.com']);
+
+        // Inviting again gives a new link, until the person has chosen a password.
+        $link = $invite()->assertSessionHasNoErrors()->getSession()->get('invitation_link');
+        $this->assertNotSame($first, $link);
+        auth()->logout();
+        preg_match('#nytt-passord/([^?]+)#', $link, $token);
+        $this->post('/nytt-passord', ['token' => $token[1], 'email' => $guest->email, 'password' => 'et-langt-passord', 'invitation' => 1])->assertRedirect('/oversikt');
+        $this->get("/n/{$site->public_id}")->assertOk();
+        $this->get("/n/{$hidden->public_id}")->assertNotFound();
+        $this->post("/n/{$site->public_id}/innstillinger/lenke")->assertForbidden();
+        session()->flush();
+        $invite()->assertSessionMissing('invitation_link');
+
+        $this->delete("/n/{$site->public_id}/innstillinger/kunder/{$guest->id}")->assertSessionHasNoErrors();
+        $this->assertModelMissing($guest);
+    }
+
+    public function test_the_owner_shares_a_link_and_turns_it_off(): void
+    {
+        $owner = User::factory()->create()->fresh();
+        $site = Site::factory()->create(['account_id' => $owner->account_id]);
+        $this->actingAs($owner)->post("/n/{$site->public_id}/innstillinger/lenke")->assertRedirect();
+        $link = route('shared', $site->fresh()->share_token);
+        $this->get("/n/{$site->public_id}/innstillinger")->assertSee($link);
+
+        auth()->logout();
+        $this->get($link)->assertOk()->assertSee($site->domain)->assertDontSee('Innstillinger');
+        $this->get($link.'/detaljer/side')->assertOk();
+        $this->get("/n/{$site->public_id}")->assertRedirect('/logg-inn');
+
+        $this->actingAs($owner)->delete("/n/{$site->public_id}/innstillinger/lenke");
+        $this->get($link)->assertNotFound();
+    }
+
+    public function test_the_public_page_shows_only_what_the_owner_has_chosen(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $owner = User::firstWhere('email', 'kari@example.com');
+        $site = $owner->account->sites()->first();
+        $url = '/statistikk/'.$site->public_id;
+        $save = fn (array $data) => $this->actingAs($owner)->put("/n/{$site->public_id}/innstillinger/offentlig", $data);
+        $this->get($url)->assertNotFound();
+
+        $save(['is_public' => 1, 'parts' => ['sidevisninger', 'sider']])->assertSessionHasNoErrors();
+        auth()->logout();
+        $this->get($url.'?tall=kundevink&periode=idag&filter[kundevink]=ringte')->assertOk()
+            ->assertSee('/priser')->assertSee('Siste 4 uker')
+            ->assertViewHas('metric', 'besokende')
+            ->assertViewHas('chart', fn (array $chart) => array_column($chart['metrics'], 'id') === ['besokende', 'sidevisninger']
+                && array_keys($chart['points'][0]['values']) === ['besokende', 'sidevisninger'] && ! isset($chart['points'][0]['kundevink']))
+            ->assertViewHas('panels', fn (array $panels) => array_keys($panels[0]) === ['side'] && count($panels) === 1)
+            ->assertDontSee('<th scope="col" class="num">Kundevink</th>', false)->assertDontSee('Innstillinger');
+        $this->assertEmpty($this->get($url)->headers->getCookies());
+
+        $save(['is_public' => 1, 'parts' => ['kundevink']]);
+        $this->get($url)->assertOk()->assertSee('Tok kontakt')->assertDontSee('Sidevisninger');
+        $save(['is_public' => 1, 'parts' => ['okter']])->assertSessionHasErrors('parts.0');
+        $save(['parts' => ['kundevink']]);
+        $this->get($url)->assertNotFound();
     }
 
     public function test_an_agency_cannot_take_over_someone_elses_user(): void

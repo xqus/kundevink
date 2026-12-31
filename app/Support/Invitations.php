@@ -5,22 +5,46 @@ namespace App\Support;
 use App\Models\Site;
 use App\Models\User;
 use App\Notifications\SetPassword;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
+use Throwable;
 
 class Invitations
 {
-    /** Creates the user and sends a link where they choose a password. */
-    public static function send(string $name, string $email, string $invitedBy, ?int $accountId = null, ?Site $site = null): User
+    public static function create(string $name, string $email, ?int $accountId = null): User
     {
-        $user = User::create([
+        return User::create([
             'account_id' => $accountId,
             'name' => $name,
             'email' => $email,
             'password' => Str::random(60),
         ]);
-        $user->notify(new SetPassword(Password::broker('invitations')->createToken($user), $invitedBy, $site));
+    }
 
-        return $user;
+    /** Sends a link where the person chooses a password, and returns it so it can also be passed on by hand. */
+    public static function send(User $user, string $invitedBy, ?Site $site = null): string
+    {
+        $token = Password::broker('invitations')->createToken($user);
+
+        // The invitation is still useful when the mail server is down.
+        try {
+            $user->notify(new SetPassword($token, $invitedBy, $site));
+        } catch (Throwable $exception) {
+            report($exception);
+        }
+
+        return self::link($user, $token);
+    }
+
+    public static function link(User $user, string $token): string
+    {
+        return route('password.reset', ['token' => $token, 'email' => $user->email, 'invitasjon' => 1]);
+    }
+
+    /** True until the person has used the invitation to choose a password. */
+    public static function isPending(User $user): bool
+    {
+        return DB::table('invitation_tokens')->where('email', $user->email)->exists();
     }
 }

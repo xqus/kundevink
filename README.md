@@ -57,8 +57,10 @@ Under Innstillinger kan eieren velge hvilke handlinger som skal telle som kundev
 
 | Type | Hvem står på rapporten | Hvem ser hva |
 | --- | --- | --- |
-| Frittstående | Tvinkle | Brukerne på kontoen |
+| Frittstående | Tvinkle | Brukerne på kontoen. Inviterte ser bare nettstedet de er invitert til, uten å kunne endre noe |
 | Webbyrå | Byråets navn og logo | Byrået ser alle nettstedene. Inviterte kunder ser bare sine egne, uten å kunne endre noe |
+
+Under Innstillinger kan eieren også lage en lenke som viser dashbordet uten innlogging, og slå den av igjen. Den offentlige siden er noe annet: den er av til eieren slår den på, og viser bare delene eieren har krysset av (`App\Stats\PublicParts`).
 
 Lag den første kontoen med `php artisan kundevink:konto`. Åpen registrering er av til `KUNDEVINK_REGISTRATION=true`.
 

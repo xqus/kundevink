@@ -1,5 +1,7 @@
-{{-- One dimension as a table with a thin bar per row. --}}
+{{-- One dimension as a table with a thin bar per row. On a public page, rows are not links and kundevink can be left out. --}}
 @php
+    $public ??= false;
+    $showKundevink ??= true;
     $actions = App\Stats\Dimension::countsActions($dimension);
     $column = $actions ? 'actions' : 'visitors';
     $max = max(1, $rows->max($column) ?? 1);
@@ -13,15 +15,15 @@
             <thead><tr>
                 <th scope="col">{{ App\Stats\Dimension::LABELS[$dimension][0] }}</th>
                 <th scope="col" class="num">{{ $actions ? 'Antall' : 'Besøkende' }}</th>
-                <th scope="col" class="num">{{ $actions ? 'Andel' : 'Kundevink' }}</th>
+                @if ($actions || $showKundevink)<th scope="col" class="num">{{ $actions ? 'Andel' : 'Kundevink' }}</th>@endif
             </tr></thead>
             <tbody>
                 @foreach ($rows as $row)
                     @php($label = App\Support\Format::value($dimension, $row->value))
                     <tr style="--w: {{ round($row->$column / $max * 100, 1) }}%">
-                        <th scope="row"><a href="{{ view_url(['filter' => [$dimension => $row->value] + $filters]) }}" title="Vis bare {{ $label }}">{{ $label }}</a></th>
+                        <th scope="row">@if ($public){{ $label }}@else<a href="{{ view_url(['filter' => [$dimension => $row->value] + $filters]) }}" title="Vis bare {{ $label }}">{{ $label }}</a>@endif</th>
                         <td class="num">{{ tall($row->$column) }}</td>
-                        <td class="num"><strong>{{ $actions ? App\Support\Format::percent($row->actions / $sum) : tall($row->kundevink) }}</strong></td>
+                        @if ($actions || $showKundevink)<td class="num"><strong>{{ $actions ? App\Support\Format::percent($row->actions / $sum) : tall($row->kundevink) }}</strong></td>@endif
                     </tr>
                 @endforeach
             </tbody>

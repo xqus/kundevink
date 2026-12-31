@@ -53,9 +53,9 @@ class AccountController extends Controller
     {
         $data = $request->validate(['invite_name' => 'required|string|max:100', 'email' => 'required|email|max:255|unique:users']);
         $account = $request->user()->account;
-        DB::transaction(fn () => Invitations::send($data['invite_name'], $data['email'], $account->name, $account->id));
+        $user = Invitations::create($data['invite_name'], $data['email'], $account->id);
 
-        return back()->with('status', $data['email'].' er invitert.');
+        return back()->with('status', $user->email.' er invitert.')->with('invitation_link', Invitations::send($user, $account->name));
     }
 
     public function removeUser(Request $request, User $user): RedirectResponse

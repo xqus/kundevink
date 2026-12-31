@@ -12,15 +12,17 @@
         <header class="top">
             <x-logo :account="$asClient ? $brand : null" :href="$shared ? url()->current() : route('home')" />
             @if ($site)
-                @if ($otherSites->isNotEmpty())
+                @if ($otherSites->isNotEmpty() || $user?->manages($site))
                     <details class="menu">
                         <summary class="btn plain" style="font-size: 17px; font-weight: 600">{{ $site->domain }} <x-icon name="down" /></summary>
                         <div class="drop">
+                            <a href="{{ route('dashboard', $site) }}" aria-current="true">{{ $site->domain }}</a>
                             @foreach ($otherSites as $other)
                                 <a href="{{ route('dashboard', $other) }}">{{ $other->domain }}</a>
                             @endforeach
                             <hr>
-                            <a href="{{ route('home') }}">Alle nettsteder</a>
+                            @if ($otherSites->isNotEmpty())<a href="{{ route('home') }}">Alle nettsteder</a>@endif
+                            @if ($user->account_id)<a href="{{ route('sites.create') }}">Legg til nettsted</a>@endif
                         </div>
                     </details>
                 @else
@@ -54,6 +56,13 @@
 
         <main id="innhold" tabindex="-1">
             @if (session('status'))<p class="notice" role="status">{{ session('status') }}</p>@endif
+            @if (session('invitation_link'))
+                <section class="card">
+                    <h2>Lenke til den du inviterte</h2>
+                    <p>Vi sender den også på e-post. Kommer den ikke fram, kan du sende den selv. Den virker i sju dager og kan brukes én gang.</p>
+                    <x-code :code="session('invitation_link')" />
+                </section>
+            @endif
             {{ $slot }}
         </main>
 

@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Account;
 use App\Models\User;
+use App\Support\Invitations;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
@@ -26,7 +27,7 @@ class CreateAccount extends Command
     public function handle(): int
     {
         // Every answer can be given as an option, for places that cannot ask, such as the command field in Forge.
-        $asks = $this->input->isInteractive();
+        $asks = $this->input->isInteractive() && $this->hasTerminal();
         $data = [
             'type' => $this->option('type') ?? ($asks ? select('Hva slags konto?', ['standalone' => 'Frittstående bedrift', 'agency' => 'Webbyrå']) : 'standalone'),
             'company' => $this->option('bedrift') ?? ($asks ? text('Navn på bedriften eller byrået', required: true) : null),
@@ -53,8 +54,14 @@ class CreateAccount extends Command
         ]));
         $token = Password::broker('invitations')->createToken($user);
         $this->info('Kontoen er klar. Velg passord her, lenken virker i sju dager og bare én gang:');
-        $this->line(route('password.reset', ['token' => $token, 'email' => $user->email, 'invitasjon' => 1]));
+        $this->line(Invitations::link($user, $token));
 
         return self::SUCCESS;
+    }
+
+    /** Forge does not pass --no-interaction, so the input alone looks as if someone could answer. */
+    protected function hasTerminal(): bool
+    {
+        return stream_isatty(STDIN);
     }
 }

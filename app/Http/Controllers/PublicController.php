@@ -1,0 +1,50 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Site;
+use App\Stats\Chart;
+use App\Stats\PublicParts;
+use App\Stats\SiteStats;
+use App\Support\Period;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+/** The page anyone can open, with only the parts the owner has chosen. */
+class PublicController extends Controller
+{
+    private const PERIODS = ['7d', '4u', '3m', '12m'];
+
+    public function __invoke(Request $request, string $publicId): View
+    {
+        $site = Site::with('account')->where('public_id', $publicId)->where('is_public', true)->firstOrFail();
+        $parts = PublicParts::chosen($site);
+
+        // Filters, free dates and single days could reveal what the owner has left out.
+        $preset = in_array($request->query('periode'), self::PERIODS, true) ? $request->query('periode') : '4u';
+        $period = Period::fromRequest(new Request(['periode' => $preset]));
+        $stats = new SiteStats($site);
+
+        $panels = [];
+        foreach (PublicParts::panels($parts) as $dimensions) {
+            $panel = [];
+            foreach ($dimensions as $dimension) {
+                $rows = $stats->top($dimension, $period->from, $period->to, 8);
+                $panel[$dimension] = $dimension === 'kundevink' ? $rows : $rows->where('visitors', '>=', PublicParts::MIN_VISITORS)->values();
+            }
+            $panels[] = $panel;
+        }
+
+        $metrics = PublicParts::metrics($parts);
+
+        return view('dashboard.public', [
+            'site' => $site,
+            'period' => $period,
+            'periods' => array_intersect_key(Period::PRESETS, array_flip(self::PERIODS)),
+            'chart' => (new Chart($stats, $period))->data($metrics),
+            'metric' => in_array($request->query('tall'), $metrics, true) ? $request->query('tall') : $metrics[0],
+            'panels' => $panels,
+            'showKundevink' => in_array('kundevink', $parts, true),
+        ]);
+    }
+}

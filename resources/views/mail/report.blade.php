@@ -3,6 +3,8 @@
     $label = 'margin:0 0 10px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#52635D;';
     $text = 'margin:0;font-size:16px;line-height:1.55;color:#14312A;';
     $count = $report->totals->kundevink;
+    // The name follows the config, with the marker on "vink", as in the logo component.
+    $wordmark = explode('vink', config('app.name'), 2);
 @endphp
 <!doctype html>
 <html lang="nb">
@@ -16,7 +18,7 @@
         <td style="{{ $heading }}font-size:24px">
             @if ($logo)<img src="{{ $message->embed($logo) }}" alt="{{ $account->name }}" style="display:block;max-height:44px;max-width:200px">
             @elseif ($account->isAgency()){{ $account->name }}
-            @else Kunde<span style="background:#FFD2B5;border-radius:4px;padding:0 3px">vink</span>@endif
+            @else{{ $wordmark[0] }}@isset($wordmark[1])<span style="background:#FFD2B5;border-radius:4px;padding:0 3px">vink</span>{{ $wordmark[1] }}@endisset @endif
         </td>
         <td align="right" style="font-size:13px;color:#52635D">{{ $report->periodName() }} · {{ $site->name }}</td>
     </tr></table>
