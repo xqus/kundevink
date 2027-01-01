@@ -3,7 +3,7 @@
     <section class="card">
         @if ($properties === [])
             <p>{{ $connection->google_email ?: 'Google-kontoen' }} har ingen nettsteder i Google Search Console. Legg til {{ $site->host }} der først, eller koble til med en annen Google-konto.</p>
-            <ul class="links"><li><a href="{{ route('help.article', ['dashboard', 'search-terms']) }}#er-ikke-nettstedet-i-search-console">Slik legger du til nettstedet hos Google</a></li></ul>
+            <ul class="links"><li><a href="{{ route('help.article', ['dashboard', 'search-terms']) }}#not-in-search-console">Slik legger du til nettstedet hos Google</a></li></ul>
             <form method="post" action="{{ route('search.connect', $site) }}">@csrf<button class="btn outline">Bruk en annen Google-konto</button></form>
         @else
             <p>Dette er nettstedene {{ $connection->google_email ?: 'Google-kontoen' }} har i Search Console. Hvilket av dem hører til {{ $site->host }}?</p>

@@ -3,7 +3,7 @@ title: Hvor dataene ligger
 search: Hvor dataene ligger: lagring i Norge og overføring ut av EØS
 summary: Tallene dine er lagret i Norge, på servere fra et finsk selskap. Her er hva det betyr, og hva du bør spørre alle leverandører om.
 ---
-## Hvor %navn% lagrer
+## Hvor %navn% lagrer {#where-we-store}
 
 Alt vi lagrer om besøkene på nettsiden din, er **lagret i Norge, på servere fra et finsk selskap**.
 
@@ -11,18 +11,18 @@ Alt vi lagrer om besøkene på nettsiden din, er **lagret i Norge, på servere f
 - Stedet slås opp i en liste som ligger på vår egen server. IP-adressen sendes ikke til noen.
 - Kodelinjen hentes fra vår egen adresse, ikke fra et nettverk hos en tredjepart.
 
-## Hvorfor stedet betyr noe
+## Hvorfor stedet betyr noe {#why-location-matters}
 
 GDPR gjelder i hele EU og EØS, og opplysninger kan flyte fritt innenfor det området. Det er når opplysninger sendes *ut*, at det blir vanskelig.
 
-## Overføring ut av EU og EØS
+## Overføring ut av EU og EØS {#transfers-outside-eea}
 
 Skal personopplysninger sendes til et land utenfor EU og EØS, må det finnes et grunnlag for overføringen. De vanligste er:
 
 - **En beslutning fra EU-kommisjonen** om at landet har godt nok vern. Det finnes for blant annet Storbritannia, Sveits og Japan.
 - **Standardavtaler** (*Standard Contractual Clauses*) mellom den som sender og den som mottar, sammen med en vurdering av om vernet holder i praksis.
 
-### USA
+### USA {#usa}
 
 USA er det landet flest spør om, fordi de største leverandørene er amerikanske.
 
@@ -32,7 +32,7 @@ USA er det landet flest spør om, fordi de største leverandørene er amerikansk
 
 Dette er bakgrunnen for at mange europeiske virksomheter har sett etter europeiske alternativer til amerikanske verktøy.
 
-## Spørsmål å stille alle leverandører
+## Spørsmål å stille alle leverandører {#questions-for-vendors}
 
 Disse spørsmålene gjelder like mye for nyhetsbrev, booking og regnskap som for statistikk:
 
@@ -46,12 +46,12 @@ Disse spørsmålene gjelder like mye for nyhetsbrev, booking og regnskap som for
 
 En leverandør som svarer tydelig på alle sju, er som regel grei å ha med å gjøre.
 
-## Våre svar
+## Våre svar {#our-answers}
 
 | Spørsmål | Svar |
 | --- | --- |
 | Hvor lagres dataene? | I Norge. |
 | Hvem eier serverne? | Et finsk selskap. |
 | Hva lagres, og hvor lenge? | Se [Hva vi leser og lagrer](help:privacy/what-we-collect). |
-| Databehandleravtale? | Ta kontakt. Se [Roller og ansvar](help:privacy/roles#databehandleravtale-med-oss). |
+| Databehandleravtale? | Ta kontakt. Se [Roller og ansvar](help:privacy/roles#dpa-with-us). |
 | Når jeg sier opp? | Sletter du nettstedet, slettes alle tallene for godt. |

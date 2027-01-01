@@ -5,7 +5,7 @@ summary: Nettleseren er det viktigste vernet du har. Slik setter du den opp, og 
 ---
 Menyene i nettlesere endrer seg ofte. Finner du ikke valget der vi sier, søk etter ordet i innstillingene.
 
-## Velg en nettleser som verner deg
+## Velg en nettleser som verner deg {#choose-a-browser}
 
 | Nettleser | Vern som standard |
 | --- | --- |
@@ -15,33 +15,33 @@ Menyene i nettlesere endrer seg ofte. Finner du ikke valget der vi sier, søk et
 | **Edge** | Har sporingsvern i tre nivåer. Standard er det midterste. |
 | **Chrome** | Blokkerer ikke tredjepartskapsler som standard. Du må slå det på selv. |
 
-## Innstillinger som er verdt fem minutter
+## Innstillinger som er verdt fem minutter {#settings}
 
-### Safari
+### Safari {#safari}
 
 - **Innstillinger**, **Personvern**: la «Hindre sporing på tvers av nettsteder» stå på.
 - På iPhone og iPad: **Innstillinger**, **Apper**, **Safari**.
 
-### Firefox
+### Firefox {#firefox}
 
 - **Innstillinger**, **Personvern og sikkerhet**: velg **Streng** under utvidet sporingsbeskyttelse. Går en nettside i stykker, kan du slå av vernet for akkurat den siden med skjoldet i adressefeltet.
 
-### Chrome
+### Chrome {#chrome}
 
 - **Innstillinger**, **Personvern og sikkerhet**, **Tredjeparts informasjonskapsler**: velg å blokkere dem.
 - Se gjennom valgene for annonsepersonvern i samme meny, og slå av det du ikke vil ha.
 
-### Edge
+### Edge {#edge}
 
 - **Innstillinger**, **Personvern, søk og tjenester**: velg **Streng** under sporingsforebygging.
 
-## Si fra at du ikke vil bli sporet
+## Si fra at du ikke vil bli sporet {#do-not-track}
 
 Nettlesere kan sende et signal til nettsidene om at du ikke vil bli sporet eller få opplysningene dine solgt. Det nyeste heter *Global Privacy Control*. Firefox og Brave har det innebygd.
 
 Signalet er en beskjed, ikke en sperre. Det virker bare hos nettsteder som velger å lytte.
 
-## Privat modus
+## Privat modus {#private-mode}
 
 Privat vindu, eller inkognito, gjør én ting: **nettleseren glemmer økten når du lukker vinduet.** Historikk, informasjonskapsler og skjemadata slettes.
 
@@ -55,16 +55,16 @@ Privat vindu, eller inkognito, gjør én ting: **nettleseren glemmer økten når
 
 Det er nyttig på en lånt maskin. Det er ikke usynlighet.
 
-## Rydd opp av og til
+## Rydd opp av og til {#clean-up}
 
 - **Slett informasjonskapsler** for nettsteder du ikke bruker. Alle nettlesere har en liste under personverninnstillingene.
 - **Gå gjennom tilleggene.** Et tillegg kan lese alt du gjør. Fjern dem du ikke bruker, og installer bare fra utviklere du stoler på.
 - **Hold nettleseren oppdatert.** Sikkerhetshull tettes i oppdateringene.
 
-## Søkemotoren
+## Søkemotoren {#search-engine}
 
 Søkene dine sier mye om deg. Vil du ikke at de skal lagres i en profil, finnes søkemotorer som ikke lagrer hvem som søker, for eksempel DuckDuckGo og Startpage.
 
-## Samtykkebokser
+## Samtykkebokser {#consent-banners}
 
-Du har krav på at nei er like lett som ja. Velg «Avvis alle» eller «Bare nødvendige». Finnes ikke valget, kan du [klage](help:protect-yourself/your-rights#klag-til-datatilsynet).
+Du har krav på at nei er like lett som ja. Velg «Avvis alle» eller «Bare nødvendige». Finnes ikke valget, kan du [klage](help:protect-yourself/your-rights#complain).

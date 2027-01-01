@@ -6,7 +6,7 @@ En byråkonto er laget for å holde orden på mange nettsteder. Kontrollpanelet 
 
 ![Kontrollpanelet for et webbyrå: ett kort for hvert nettsted med kundevink og besøkende siste sju dager, en svak kurve i bakgrunnen, status for sporingen, og lenker for mottakere og tilgang.](bilde:agency-panel "Kontrollpanelet, med oppdiktede kunder.")
 
-## Hva du ser
+## Hva du ser {#what-you-see}
 
 Øverst står summen for alle nettstedene de siste sju dagene. Under kommer ett kort per nettsted. Trykk på kortet for å åpne dashbordet.
 
@@ -22,7 +22,7 @@ En byråkonto er laget for å holde orden på mange nettsteder. Kontrollpanelet 
 
 Søk, sortering, nye kunder og opprydding står i [Administrer kundenes nettsteder](help:agencies/client-sites).
 
-## En god rutine
+## En god rutine {#routine}
 
 Se gjennom kontrollpanelet mandag morgen, samtidig som kundene får rapporten sin.
 
@@ -30,6 +30,6 @@ Se gjennom kontrollpanelet mandag morgen, samtidig som kundene får rapporten si
 - **Kundevink som faller.** Ring kunden før kunden ringer deg.
 - **Nettsteder uten mottaker.** Da ser ikke kunden jobben dere gjør.
 
-## Kolleger
+## Kolleger {#colleagues}
 
 Alle på byråets konto ser og kan endre alle nettstedene. Se [Legg til en kollega](help:agencies/colleagues).

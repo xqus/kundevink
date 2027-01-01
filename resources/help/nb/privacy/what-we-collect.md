@@ -3,9 +3,9 @@ title: Hva vi leser og lagrer
 search: Hva %navn% leser og lagrer om besøkende
 summary: En fullstendig liste over hva kodelinjen sender, hva serveren gjør med det, og hva som aldri blir lagret.
 ---
-Denne siden er skrevet for at du skal kunne kontrollere oss. Alt som står her, kan du se selv i [utviklerverktøyet i nettleseren](help:getting-started/check-it-works#se-selv-hva-som-sendes).
+Denne siden er skrevet for at du skal kunne kontrollere oss. Alt som står her, kan du se selv i [utviklerverktøyet i nettleseren](help:getting-started/check-it-works#see-what-is-sent).
 
-## Det kodelinjen sender
+## Det kodelinjen sender {#what-the-script-sends}
 
 | Felt | Innhold | Eksempel |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ Denne siden er skrevet for at du skal kunne kontrollere oss. Alt som står her, 
 
 Koden leser ikke skjermstørrelse, skrifter, tillegg, batteri eller andre kjennetegn som brukes til fingeravtrykk.
 
-## Det nettleseren sender av seg selv
+## Det nettleseren sender av seg selv {#what-the-browser-sends}
 
 Alle forespørsler på nettet har med noen opplysninger, også vår:
 
@@ -29,7 +29,7 @@ Alle forespørsler på nettet har med noen opplysninger, også vår:
 - **Nettleserens navn** (*user agent*).
 - **Språket** nettleseren står på.
 
-## Det serveren gjør
+## Det serveren gjør {#what-the-server-does}
 
 ![Fire steg: nettsiden din, kodelinjen som sender et treff, serveren som teller og kaster IP-adressen, og dashbordet.](tegning:flyt)
 
@@ -40,7 +40,7 @@ Alle forespørsler på nettet har med noen opplysninger, også vår:
 5. Forenkler nettleserens navn til type enhet, nettleser og system, uten versjoner.
 6. Lagrer resultatet. IP-adressen og det fulle nettlesernavnet er da borte.
 
-## Det vi lagrer om et besøk
+## Det vi lagrer om et besøk {#what-we-store}
 
 - dagens kode, som ikke kan føres tilbake til en person eller en adresse
 - når besøket begynte, og hvor lenge nettsiden var synlig
@@ -50,7 +50,7 @@ Alle forespørsler på nettet har med noen opplysninger, også vår:
 - omtrentlig by, land og språk
 - hendelser og kundevink, med navn og meta
 
-## Det vi aldri lagrer
+## Det vi aldri lagrer {#what-we-never-store}
 
 - **IP-adressen.**
 - **Det fulle navnet på nettleseren.**
@@ -60,13 +60,13 @@ Alle forespørsler på nettet har med noen opplysninger, også vår:
 - **Selve klikk-koden fra annonser**, som `gclid`. Vi merker bare at besøket kom fra en annonse.
 - **Meta-verdier som ligner e-postadresser eller telefonnumre.** De blir kastet.
 
-## Søkeord fra Google
+## Søkeord fra Google {#search-terms}
 
 Dette gjelder bare når eieren av nettsiden har koblet til [Google Search Console](help:dashboard/search-terms). Da henter vi ferdige summer fra Google: søkeord, klikk, visninger og plassering per dag. De sier ikke hvem som søkte, og knyttes aldri til et besøk.
 
 Vi sender ingenting om de besøkende til Google. Vi lagrer e-postadressen til Google-kontoen som er koblet til, og en kryptert nøkkel som bare gir lov til å lese.
 
-## Hvor lenge
+## Hvor lenge {#retention}
 
 | Data | Lagres |
 | --- | --- |
@@ -77,10 +77,10 @@ Vi sender ingenting om de besøkende til Google. Vi lagrer e-postadressen til Go
 
 Summene per dag er rene tall, som «42 besøkende fra Google denne dagen». De inneholder ingen enkeltbesøk.
 
-## Hvem som får se dataene
+## Hvem som får se dataene {#who-sees-the-data}
 
 Du, og dem du gir tilgang. Vi selger ikke data, deler ikke med annonsenettverk, og bruker ikke tallene dine til noe annet enn å vise dem til deg.
 
-## Hvor det ligger
+## Hvor det ligger {#where-it-is-stored}
 
 Se [Hvor dataene ligger](help:privacy/data-location).

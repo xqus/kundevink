@@ -5,7 +5,7 @@ summary: Hva et gyldig samtykke er, hvordan en samtykkeboks bør se ut, og hva v
 ---
 > **Merk:** Dette er en forklaring, ikke juridisk rådgivning.
 
-## Hva et gyldig samtykke er
+## Hva et gyldig samtykke er {#valid-consent}
 
 Et samtykke etter GDPR skal være:
 
@@ -20,7 +20,7 @@ Et samtykke etter GDPR skal være:
 
 Nkom og Datatilsynet legger til en ting som er blitt viktig i praksis: **det skal være like lett å si nei som å si ja.**
 
-## En god samtykkeboks
+## En god samtykkeboks {#a-good-consent-banner}
 
 - **Ja og nei på samme nivå.** To like store knapper, like tydelige. Ikke «Godta alle» i grønt og «Innstillinger» som en grå lenke.
 - **Ingenting starter før svaret.** Verktøy som krever samtykke, lastes først etter et ja.
@@ -28,7 +28,7 @@ Nkom og Datatilsynet legger til en ting som er blitt viktig i praksis: **det ska
 - **Ett valg per formål.** Statistikk for seg, markedsføring for seg.
 - **En vei tilbake.** En lenke nederst på alle sider, for eksempel «Endre samtykke».
 
-## Det du bør unngå
+## Det du bør unngå {#what-to-avoid}
 
 - Farger og størrelser som dytter folk mot ja.
 - «Ved å bruke nettsiden godtar du …». Det er ikke et samtykke.
@@ -36,11 +36,11 @@ Nkom og Datatilsynet legger til en ting som er blitt viktig i praksis: **det ska
 - Å stenge innholdet for dem som sier nei, uten et reelt alternativ.
 - Lange lister med «berettiget interesse» som er slått på fra start.
 
-## Trenger alt samtykke?
+## Trenger alt samtykke? {#does-everything-need-consent}
 
-Nei. Det som er strengt nødvendig for en tjeneste brukeren har bedt om, er unntatt. Innlogging og handlekurv er typiske eksempler. Se [Ekomloven og informasjonskapsler](help:privacy/cookie-rules#de-to-unntakene).
+Nei. Det som er strengt nødvendig for en tjeneste brukeren har bedt om, er unntatt. Innlogging og handlekurv er typiske eksempler. Se [Ekomloven og informasjonskapsler](help:privacy/cookie-rules#two-exceptions).
 
-## Hva vi kan si om vår egen statistikk
+## Hva vi kan si om vår egen statistikk {#our-own-statistics}
 
 Vi har laget %navn% for å behandle så lite som mulig:
 
@@ -60,7 +60,7 @@ Det er du som eier nettsiden, og du som har ansvaret for vurderingen. Slik kan d
 3. Velger du å be om samtykke, laster du kodelinjen først etter et ja.
 4. Uansett hva du lander på: fortell om statistikken i [personvernerklæringen](help:privacy/privacy-policy).
 
-### Slik laster du koden først etter et ja
+### Slik laster du koden først etter et ja {#load-after-consent}
 
 De fleste samtykkeverktøy kan holde tilbake en kodelinje til den besøkende har svart. Hvordan det gjøres, står i hjelpen til verktøyet. Ofte merker du linjen med en kategori, for eksempel «statistikk».
 
@@ -76,7 +76,7 @@ function startStatistikk() {
 }
 ```
 
-## Kilder
+## Kilder {#sources}
 
 - [Datatilsynet: Samtykke til bruk av informasjonskapsler og andre sporingsteknologier](https://www.datatilsynet.no/personvern-pa-ulike-omrader/internett-og-apper/bruk-av-informasjonskapsler-og-andre-sporingsteknologier/)
 - [Datatilsynet: Ny veiledning om samtykke til informasjonskapsler og sporingsteknologier er klar](https://www.datatilsynet.no/aktuelt/aktuelle-nyheter-2025/ny-veiledning-om-samtykke-til-informasjonskapsler-og-sporingsteknologier-er-klar/)

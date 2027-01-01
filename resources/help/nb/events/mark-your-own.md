@@ -5,14 +5,14 @@ summary: Tell trykk på hvilken som helst knapp eller lenke ved å legge til ett
 Alt som kan trykkes på, kan telles. Du legger til `data-site-event` med navnet du vil se i statistikken. Navnet velger du fritt.
 
 
-## Kundevink eller annen hendelse?
+## Kundevink eller annen hendelse? {#lead-or-event}
 
 - Med `data-site-lead` telles det som et **kundevink**.
 - Uten havner det under **Andre hendelser**.
 
 Du kan ombestemme deg senere under [Innstillinger](help:events/choose-what-counts), uten å endre nettsiden.
 
-## En lenke eller knapp
+## En lenke eller knapp {#link-or-button}
 
 ```html
 <a href="/befaring" data-site-event="Bestilte befaring" data-site-lead>Bestill befaring</a>
@@ -24,7 +24,7 @@ Du kan ombestemme deg senere under [Innstillinger](help:events/choose-what-count
 
 Merkingen kan også stå på noe rundt det som trykkes på. Da gjelder den alt inni.
 
-## Et skjema med eget navn
+## Et skjema med eget navn {#form}
 
 ```html
 <form data-site-event="Ba om pristilbud" data-site-lead>
@@ -32,7 +32,7 @@ Merkingen kan også stå på noe rundt det som trykkes på. Da gjelder den alt i
 
 Skjemaet telles da som «Ba om pristilbud» i stedet for «Sendte skjema». Du kan også merke selve send-knappen, hvis ett skjema har flere knapper som betyr ulike ting.
 
-## En takkeside
+## En takkeside {#thank-you-page}
 
 Noen ganger kan vi ikke se selve handlingen, for eksempel når skjemaet ligger i en ramme fra et annet nettsted, eller når betalingen skjer hos en betalingstjeneste. Da teller du i stedet at takkesiden ble vist:
 
@@ -44,7 +44,7 @@ Legg linjen hvor som helst på siden kunden kommer til etterpå. Hendelsen telle
 
 > **Merk:** Pass på at takkesiden bare kan nås etter at handlingen er gjort. Lenker du til den fra menyen, teller du feil.
 
-## Noe som ikke er en henvendelse
+## Noe som ikke er en henvendelse {#not-a-lead}
 
 ```html
 <a href="/prisliste.pdf" data-site-event="Lastet ned prisliste">Prisliste</a>
@@ -52,20 +52,20 @@ Legg linjen hvor som helst på siden kunden kommer til etterpå. Hendelsen telle
 
 Uten `data-site-lead` telles det under «Andre hendelser».
 
-## Noe som ikke skal telles
+## Noe som ikke skal telles {#ignore}
 
 ```html
 <a href="tel:22334455" data-site-ignore>Vakttelefon for ansatte</a>
 ```
 
-## Gode navn
+## Gode navn {#good-names}
 
 - Skriv hva den besøkende *gjorde*: «Bestilte befaring», ikke «Befaringsknapp».
 - Bruk samme navn på knapper som gjør det samme. Da telles de sammen, og [plasseringen](help:events/inside-a-lead) viser hvilken som ble brukt.
 - Navn kan være opptil 100 tegn.
 - Ikke legg personopplysninger i navnet.
 
-## Oversikt
+## Oversikt {#reference}
 
 | Du skriver | Gjør |
 | --- | --- |

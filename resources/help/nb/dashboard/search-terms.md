@@ -7,7 +7,7 @@ Når noen kommer fra Google, forteller ikke nettleseren hva de søkte etter. Goo
 
 ![Kortet Søkeord på Google, med klikk, visninger, klikkrate og plassering for hvert søkeord.](bilde:dashboard-search-terms "Søkeordene er oppdiktede eksempler.")
 
-## Koble til
+## Koble til {#connect}
 
 1. Åpne **Innstillinger**, og gå til **Søkeord fra Google**.
 2. Trykk **Koble til Google**, og logg inn med Google-kontoen som har tilgang til nettstedet i Search Console.
@@ -18,7 +18,7 @@ Søkeordene for de siste fire ukene kommer med en gang. Resten, inntil 16 måned
 
 ![Delen Søkeord fra Google under Innstillinger, etter at Google er koblet til.](bilde:settings-google)
 
-### Er ikke nettstedet i Search Console?
+### Er ikke nettstedet i Search Console? {#not-in-search-console}
 
 Legg det til først:
 
@@ -29,7 +29,7 @@ Legg det til først:
 
 Et nytt nettsted har ingen tall de første dagene. Google begynner å samle når nettstedet er lagt til.
 
-## Hva tallene betyr
+## Hva tallene betyr {#what-the-numbers-mean}
 
 | Kolonne | Betyr |
 | --- | --- |
@@ -40,19 +40,19 @@ Et nytt nettsted har ingen tall de første dagene. Google begynner å samle når
 
 På mobil vises bare klikk og plassering.
 
-## Slik bruker du dem
+## Slik bruker du dem {#how-to-use-them}
 
 - **Mange visninger og få klikk:** Folk ser deg, men velger noen andre. Se om tittelen og beskrivelsen på siden svarer på det de søkte etter.
 - **Plassering mellom 5 og 15:** Her er det ofte mest å hente. Skriv mer og bedre om akkurat det temaet.
 - **Søk du ikke har en egen side om:** Lag en.
 
-## Se hele lista
+## Se hele lista {#full-list}
 
 Trykk på ikonet med to piler øverst til høyre på kortet. Der kan du søke og sortere. Pilen til høyre på en rad viser klikk og visninger over tid.
 
 ![Hele lista over søkeord i et eget vindu, med én rad åpnet.](bilde:search-terms-full-list)
 
-## Hvorfor stemmer det ikke med resten av dashbordet?
+## Hvorfor stemmer det ikke med resten av dashbordet? {#why-it-differs}
 
 Dette er Googles egne tall, ikke våre. Derfor holder vi dem for seg selv:
 
@@ -64,20 +64,20 @@ Dette er Googles egne tall, ikke våre. Derfor holder vi dem for seg selv:
 
 Det gjelder bare vanlige søk på Google, ikke Bing eller andre søkemotorer.
 
-## Hvem som ser søkeordene
+## Hvem som ser søkeordene {#who-sees-search-terms}
 
 Alle som ser dashbordet, også med [delt lenke](help:sharing/share-link) eller invitasjon. Søkeordene er aldri med på den [offentlige siden](help:sharing/public-statistics).
 
-## Hva Google får vite
+## Hva Google får vite {#what-google-learns}
 
-Ingenting om de besøkende. Vi spør Google om tallene, og sender bare hvilket nettsted og hvilke dager det gjelder. Vi har bare lov til å lese. Nøkkelen vi får fra Google, lagres kryptert. Se [Hva vi leser og lagrer](help:privacy/what-we-collect#sokeord-fra-google).
+Ingenting om de besøkende. Vi spør Google om tallene, og sender bare hvilket nettsted og hvilke dager det gjelder. Vi har bare lov til å lese. Nøkkelen vi får fra Google, lagres kryptert. Se [Hva vi leser og lagrer](help:privacy/what-we-collect#search-terms).
 
-## Koble fra
+## Koble fra {#disconnect}
 
 Trykk **Koble fra og slett søkeordene** under **Innstillinger**. Da slettes nøkkelen og alle søkeordene hos oss. Tallene hos Google blir stående, så du kan koble til igjen senere.
 
 Du kan også fjerne tilgangen hos Google, under [tredjepartstilgang på Google-kontoen](https://myaccount.google.com/connections). Da kommer det ingen nye tall, men de gamle blir stående til du kobler fra hos oss.
 
-## Når Google slipper oss ut
+## Når Google slipper oss ut {#when-google-logs-us-out}
 
 Står det at Google ikke slipper oss inn lenger, er tilgangen fjernet hos Google, eller så har kontoen mistet tilgangen til nettstedet. Trykk **Koble til på nytt**. Tallene du hadde, blir stående.

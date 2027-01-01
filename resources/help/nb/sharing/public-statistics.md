@@ -8,7 +8,7 @@ Den er **av** til du slår den på.
 
 ![Delen Offentlig statistikk under Innstillinger, med en avkrysning for å slå på siden og en liste over delene som kan vises.](bilde:settings-public)
 
-## Slå den på
+## Slå den på {#turn-on}
 
 1. Åpne **Innstillinger**, og gå til **Offentlig statistikk**.
 2. Kryss av **Vis en offentlig side**.
@@ -17,7 +17,7 @@ Den er **av** til du slår den på.
 
 Adressen til siden står der etterpå. Den kan du lenke til fra nettsiden din.
 
-## Delene du kan velge
+## Delene du kan velge {#parts}
 
 Besøkende er alltid med. Resten velger du:
 
@@ -32,18 +32,18 @@ Besøkende er alltid med. Resten velger du:
 
 ![Den offentlige siden, med besøkende, grafen og delene eieren har valgt.](bilde:public-page "Slik ser siden ut for den som åpner den.")
 
-## Det som aldri vises
+## Det som aldri vises {#never-shown}
 
 - **Enkeltbesøk.** Økter og enkeltkundevink er ikke et valg.
 - **Søkeord fra Google.**
 - **Små tall.** Rader med færre enn fem besøkende blir ikke med, så ingen skiller seg ut på en side alle kan åpne.
 - **Innstillinger**, mottakere og alt annet som hører til kontoen.
 
-## Tenk over dette først
+## Tenk over dette først {#consider-first}
 
 - **Sider** og **henvisere** kan røpe adresser du ikke har lenket til, for eksempel en kampanjeside som ikke er lansert.
 - **Kundevink** forteller konkurrentene dine hvor mange henvendelser du får.
 
-## Slå den av
+## Slå den av {#turn-off}
 
 Fjern krysset og lagre. Siden slutter å virke med en gang.

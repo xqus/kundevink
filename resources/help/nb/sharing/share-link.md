@@ -6,23 +6,23 @@ Den raskeste måten å gi noen innsyn på er en lenke. Den som har lenken, ser d
 
 ![Delen Del statistikken under Innstillinger, med valgene lenke og egen innlogging.](bilde:settings-share)
 
-## Lag lenken
+## Lag lenken {#create-the-link}
 
 1. Åpne **Innstillinger**, og gå til **Del statistikken**. Knappen **Del** i dashbordet tar deg rett dit.
 2. Trykk **Lag en lenke**.
 3. Kopier lenken og send den.
 
-## Hva mottakeren ser
+## Hva mottakeren ser {#what-the-recipient-sees}
 
 Dashbordet, med periode, sammenligning og filtre. Har du koblet til [søkeord fra Google](help:dashboard/search-terms), er de også med. De ser ikke Innstillinger, og kan ikke endre noe.
 
 [Kartet over besøkende akkurat nå](help:dashboard/live) er ikke med på delte lenker.
 
-## Slå av lenken
+## Slå av lenken {#turn-off}
 
 Trykk **Slå av lenken**. Da slutter den å virke med en gang, for alle som har den. Lager du en ny etterpå, får den en ny adresse.
 
-## Lenke, invitasjon eller offentlig side?
+## Lenke, invitasjon eller offentlig side? {#link-invite-or-public}
 
 | Måte | Passer når | Mottakeren |
 | --- | --- | --- |

@@ -6,7 +6,7 @@ De færreste som driver en bedrift, logger inn i et statistikkverktøy. Derfor k
 
 ![Mandagsmailen: en overskrift med antall kundevink, fordelt på type, hvor de kom fra, hvilke sider som ga kundevink, ukas vink og resten av tallene.](bilde:weekly-report-email "Mandagsmailen, med oppdiktede tall.")
 
-## Hva som står i den
+## Hva som står i den {#what-it-contains}
 
 1. **Overskriften** sier hvor mange kundevink nettsiden ga forrige uke, og om det er flere eller færre enn uka før.
 2. **Typene**: hvor mange som trykket på telefonnummeret, trykket på e-posten, sendte skjema, og egne kundevink.
@@ -16,11 +16,11 @@ De færreste som driver en bedrift, logger inn i et statistikkverktøy. Derfor k
 6. **Resten av tallene**: besøk, besøkende og de mest leste sidene.
 7. **Se alle tallene**: en knapp som åpner dashbordet uten innlogging.
 
-## Når den kommer
+## Når den kommer {#when-it-arrives}
 
-Mandag morgen, fra klokka sju i [nettstedets tidssone](help:dashboard/period-and-comparison#tidssone). Den gjelder uka før, mandag til søndag.
+Mandag morgen, fra klokka sju i [nettstedets tidssone](help:dashboard/period-and-comparison#time-zone). Den gjelder uka før, mandag til søndag.
 
-## Hvor ofte
+## Hvor ofte {#frequency}
 
 Under **Mandagsmail** i menyen velger du:
 
@@ -32,7 +32,7 @@ Under **Mandagsmail** i menyen velger du:
 
 ![Siden Mandagsmail, med valg for hvor ofte, mottakere, tidligere vink og en forhåndsvisning.](bilde:weekly-report)
 
-## Ukas vink
+## Ukas vink {#weekly-tip}
 
 Vinket er ikke skrevet av en språkmodell. Det følger faste regler, så de samme tallene alltid gir det samme vinket, og teksten påstår bare det tallene kan vise.
 
@@ -42,16 +42,16 @@ Vinket er ikke skrevet av en språkmodell. Det følger faste regler, så de samm
 
 Tidligere vink finner du på siden **Mandagsmail**, under «Tidligere vink».
 
-## Forhåndsvisning og test
+## Forhåndsvisning og test {#preview-and-test}
 
 Siden **Mandagsmail** viser hvordan den siste ser ut. Med **Send en test til meg** får du den i innboksen din med en gang.
 
-## Hvem står som avsender
+## Hvem står som avsender {#sender}
 
 For en vanlig bedrift kommer den fra %navn%. Er nettstedet lagt inn av et webbyrå, kommer den med byråets navn og logo. Se [Navn og logo](help:agencies/name-and-logo).
 
 Svarer noen på e-posten, går svaret til svaradressen som er satt under **Konto**.
 
-## Melde seg av
+## Melde seg av {#unsubscribe}
 
 Hver e-post har en lenke for å melde seg av. Den virker med ett trykk, uten innlogging. Se [Mottakere](help:weekly-report/recipients).

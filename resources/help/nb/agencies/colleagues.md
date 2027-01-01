@@ -6,7 +6,7 @@ Alle som jobber med kundenes nettsteder, bør ha sin egen innlogging. Ikke del e
 
 ![Delen Kolleger på siden Konto, med en liste over dem som har tilgang og et skjema for å invitere en ny.](bilde:agency-colleagues "Kolleger, under Konto.")
 
-## Inviter en kollega
+## Inviter en kollega {#invite-a-colleague}
 
 1. Åpne **Konto**.
 2. Gå til delen **Kolleger**.
@@ -17,7 +17,7 @@ Kollegaen får en e-post med knappen **Velg passord**. Lenken virker i sju dager
 
 Rett etter at du har invitert, viser siden den samme lenken. Kommer ikke e-posten fram, kan du kopiere lenken og sende den selv.
 
-## Hva en kollega kan gjøre
+## Hva en kollega kan gjøre {#what-a-colleague-can-do}
 
 Alle kolleger har de samme rettighetene. En kollega kan:
 
@@ -29,9 +29,9 @@ Alle kolleger har de samme rettighetene. En kollega kan:
 
 Det finnes ikke egne roller, for eksempel en som bare kan se. Inviter derfor bare dem som skal ha full tilgang.
 
-> **Merk:** Skal noen bare se tallene til én kunde, er de ikke en kollega her. Gi dem tilgang til det ene nettstedet i stedet. Se [Gi kunden tilgang](help:agencies/client-access#egen-innlogging).
+> **Merk:** Skal noen bare se tallene til én kunde, er de ikke en kollega her. Gi dem tilgang til det ene nettstedet i stedet. Se [Gi kunden tilgang](help:agencies/client-access#own-login).
 
-## Når invitasjonen ikke virker
+## Når invitasjonen ikke virker {#when-the-invitation-fails}
 
 | Det som skjer | Gjør dette |
 | --- | --- |
@@ -39,7 +39,7 @@ Det finnes ikke egne roller, for eksempel en som bare kan se. Inviter derfor bar
 | Lenken er for gammel eller brukt | Fjern kollegaen fra lista, og inviter på nytt. |
 | «Denne adressen er allerede i bruk.» | Adressen har en konto fra før, for eksempel som kunde. En adresse kan bare høre til ett sted. Bruk en annen adresse, eller fjern den gamle tilgangen først. |
 
-## Fjern en kollega
+## Fjern en kollega {#remove-a-colleague}
 
 1. Åpne **Konto**.
 2. Trykk **Fjern** ved siden av navnet.
@@ -48,12 +48,12 @@ Kollegaen blir logget ut med en gang og kan ikke logge inn igjen. Nettstedene, t
 
 Du kan ikke fjerne deg selv. Be en kollega gjøre det.
 
-## Når noen slutter
+## Når noen slutter {#when-someone-leaves}
 
 - Fjern kollegaen samme dag.
 - Har dere delt lenker til dashbord som personen kjenner, kan dere slå dem av og lage nye. Se [Del med en lenke](help:sharing/share-link).
 - Sjekk at svaradressen under **Konto** ikke går til den som sluttet.
 
-## Bytt eget passord
+## Bytt eget passord {#change-your-password}
 
 Hver kollega bytter sitt eget passord under **Konto**. Se [Kontoen din](help:sharing/account).

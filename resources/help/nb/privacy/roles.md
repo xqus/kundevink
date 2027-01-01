@@ -7,14 +7,14 @@ summary: Hvem som er behandlingsansvarlig og hvem som er databehandler når du b
 
 ![Tre roller: den besøkende, eieren av nettsiden som behandlingsansvarlig, og leverandøren som databehandler. Et byrå kan stå mellom.](tegning:roller)
 
-## To roller
+## To roller {#two-roles}
 
 GDPR skiller mellom to roller:
 
 - **Behandlingsansvarlig** er den som bestemmer *hvorfor* og *hvordan* personopplysninger skal behandles.
 - **Databehandler** er den som behandler opplysningene *på vegne av* den behandlingsansvarlige, etter instruks.
 
-## Hvem er hva på en nettside
+## Hvem er hva på en nettside {#who-is-what}
 
 | Hvem | Rolle | Hvorfor |
 | --- | --- | --- |
@@ -25,7 +25,7 @@ GDPR skiller mellom to roller:
 
 Rollen følger av hva man faktisk gjør, ikke av hva som står i avtalen. Bruker en leverandør opplysningene til egne formål, for eksempel til reklame, er leverandøren selv behandlingsansvarlig for det.
 
-## Hva ansvaret betyr for deg
+## Hva ansvaret betyr for deg {#what-it-means-for-you}
 
 Som behandlingsansvarlig er det du som må:
 
@@ -36,7 +36,7 @@ Som behandlingsansvarlig er det du som må:
 
 Du kan ikke overlate ansvaret til leverandøren. Du kan derimot velge en leverandør som gjør det lett å ta det.
 
-## Databehandleravtale
+## Databehandleravtale {#data-processing-agreement}
 
 Når en leverandør behandler personopplysninger for deg, skal dere ha en skriftlig avtale. Den skal blant annet si:
 
@@ -49,21 +49,21 @@ Når en leverandør behandler personopplysninger for deg, skal dere ha en skrift
 
 Datatilsynet har en mal og en veiledning på [datatilsynet.no](https://www.datatilsynet.no).
 
-### Databehandleravtale med oss
+### Databehandleravtale med oss {#dpa-with-us}
 
 Trenger du en databehandleravtale med oss, ta kontakt, så ordner vi det.
 
-## For webbyråer
+## For webbyråer {#agencies}
 
 Setter byrået opp statistikk for kundene sine, er kunden fortsatt behandlingsansvarlig for sin egen nettside. Byrået handler på kundens vegne.
 
 I praksis betyr det:
 
 - Ha en databehandleravtale med kunden, som dekker statistikken.
-- Fortell kunden at statistikken må nevnes i personvernerklæringen. Vi har [et forslag til tekst](help:privacy/privacy-policy#forslag-til-avsnittet-om-statistikk).
+- Fortell kunden at statistikken må nevnes i personvernerklæringen. Vi har [et forslag til tekst](help:privacy/privacy-policy#statistics-paragraph).
 - Avtal hva som skjer med tallene når kundeforholdet tar slutt.
 
-## Når noen ber om innsyn eller sletting
+## Når noen ber om innsyn eller sletting {#access-and-deletion-requests}
 
 Det vi lagrer om et besøk, kan ikke knyttes til en person. Vi har ikke IP-adressen, ikke navnet og ikke noe annet å slå opp på. Ber en besøkende om innsyn i «sine» besøk, finnes det derfor ikke noe å finne fram, verken for deg eller oss.
 

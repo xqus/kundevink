@@ -6,24 +6,24 @@ summary: Et kart over dem som er inne på nettsiden de siste fem minuttene, med 
 
 ![Kartet over besøkende akkurat nå, med prikker per by, knapper for utsnitt, og lister over økter og de siste treffene.](bilde:live-map "«Akkurat nå» er de siste fem minuttene.")
 
-## Hva kartet viser
+## Hva kartet viser {#what-the-map-shows}
 
-- **En prikk per by** der noen er inne nå. Trykk på prikken for å åpne [økten](help:dashboard/sessions#inne-i-en-okt). Er det flere økter i byen, viser lista under bare dem.
+- **En prikk per by** der noen er inne nå. Trykk på prikken for å åpne [økten](help:dashboard/sessions#inside-a-session). Er det flere økter i byen, viser lista under bare dem.
 - **En ring** hver gang det kommer et nytt treff. Ringen er gul når treffet er et kundevink.
 - **Økter akkurat nå**: hver økt, siden den er på, flagg, nettleser, system og sted. Økter med ukjent sted står også her. Trykk på navnet for å åpne økten.
 - **Dette skjer nå**: det siste hver økt gjorde, med lenke til økten. Kundevink er markert, og blir stående på en egen linje. Trykk på et kundevink for å se mer om det.
 
 Samme kundevink telles én gang per besøk. Trykker noen på telefonnummeret to ganger, kommer det bare én linje.
 
-## Utsnitt
+## Utsnitt {#view}
 
 Tre knapper bytter utsnitt: landet nettstedet hører til, Europa og Verden.
 
-## Lyd
+## Lyd {#sound}
 
 Lyden er av til du slår den på med knappen øverst i kartet. Med lyd på hører du et lite pling for hvert treff. Fint å ha på en skjerm på kontoret, slitsomt på en travel dag.
 
-## Greit å vite
+## Greit å vite {#good-to-know}
 
 - «Akkurat nå» betyr de siste fem minuttene.
 - Treff kommer på kartet etter noen sekunder.

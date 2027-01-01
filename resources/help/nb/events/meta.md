@@ -6,7 +6,7 @@ Meta er små merkelapper på det som telles. Med dem kan du svare på spørsmål
 
 ![Kort nederst på dashbordet med ett kort per opplysning, og antall for hver verdi.](bilde:dashboard-meta "Hver opplysning får sitt eget kort nederst på dashbordet.")
 
-## Det som kommer med av seg selv
+## Det som kommer med av seg selv {#automatic}
 
 To opplysninger fyller koden inn uten at du gjør noe:
 
@@ -15,17 +15,17 @@ To opplysninger fyller koden inn uten at du gjør noe:
 | **Hvor på siden** | Delen av siden det ble trykket i: topp, meny, hovedinnhold, sidefelt, bunn eller dialog. |
 | **Knapp** | Teksten på knappen som sendte et skjema, for eksempel «Send forespørsel». Aldri det som er skrevet i feltene. |
 
-## Legg til egne
+## Legg til egne {#add-your-own}
 
 Skriv `data-site-meta-` og et navn du velger selv. Navnet blir overskriften på kortet i dashbordet.
 
-### På en lenke, en knapp eller et skjema
+### På en lenke, en knapp eller et skjema {#on-an-element}
 
 ```html
 <a href="tel:55123456" data-site-meta-avdeling="Bergen">Ring Bergen</a>
 ```
 
-### På en del av siden
+### På en del av siden {#on-a-section}
 
 Da gjelder det alt inni.
 
@@ -35,7 +35,7 @@ Da gjelder det alt inni.
 </section>
 ```
 
-### På hele siden
+### På hele siden {#on-the-page}
 
 Da følger opplysningen også med sidevisningen, ikke bare hendelsene.
 
@@ -43,7 +43,7 @@ Da følger opplysningen også med sidevisningen, ikke bare hendelsene.
 <body data-site-meta-sidetype="produkt">
 ```
 
-### På kodelinjen
+### På kodelinjen {#on-the-script}
 
 Da gjelder den alle treff fra nettstedet. Nyttig når samme nettsted finnes i flere utgaver.
 
@@ -51,17 +51,17 @@ Da gjelder den alle treff fra nettstedet. Nyttig når samme nettsted finnes i fl
 <script defer src="https://%adresse%/k.js" data-site="ID" data-site-meta-utgave="norsk"></script>
 ```
 
-### Fra JavaScript
+### Fra JavaScript {#from-javascript}
 
 ```js
 window.siteEvent && siteEvent('Booket time', { lead: true, meta: { avdeling: 'Bergen' } });
 ```
 
-## Når samme navn står flere steder
+## Når samme navn står flere steder {#same-name-twice}
 
 Det nærmeste vinner. Står `avdeling` både på lenken og på `<body>`, brukes verdien på lenken.
 
-## Grenser
+## Grenser {#limits}
 
 - Opptil ti opplysninger per treff.
 - Navn på høyst 40 tegn, verdier på høyst 100.
@@ -69,14 +69,14 @@ Det nærmeste vinner. Står `avdeling` både på lenken og på `<body>`, brukes 
 
 > **Merk:** Meta er for opplysninger om *nettsiden*, ikke om *personen*. Ikke send navn, kundenummer eller annet som peker på en bestemt person.
 
-## Se tallene
+## Se tallene {#see-the-numbers}
 
 - **På dashbordet** står ett kort per opplysning, med besøkende og kundevink for hver verdi.
-- **I hele lista** bak et kort åpner du en rad for å se hva som fulgte med den, for eksempel hvor på siden folk trykket på telefonnummeret. Se [Se hele lista](help:dashboard/overview#se-hele-lista).
+- **I hele lista** bak et kort åpner du en rad for å se hva som fulgte med den, for eksempel hvor på siden folk trykket på telefonnummeret. Se [Se hele lista](help:dashboard/overview#full-list).
 - **Inne i et kundevink** ser du verdiene for akkurat det kundevinket, og fordelingen for alle av samme type. Se [Inne i et kundevink](help:events/inside-a-lead).
 - **Som filter**: trykk på en verdi for å se dashbordet bare for den.
 
-## Ideer
+## Ideer {#ideas}
 
 | Spørsmål | Opplysning |
 | --- | --- |

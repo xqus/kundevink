@@ -5,13 +5,13 @@ summary: For bookingløsninger, chatter og annet som ikke er en vanlig lenke ell
 ---
 Noen ting skjer i kode: en bookingløsning bekrefter en time, en chat åpnes, en kalkulator regner ut en pris. Da teller du med `siteEvent()`.
 
-## Et kundevink
+## Et kundevink {#lead}
 
 ```js
 window.siteEvent && siteEvent('Booket time', { lead: true });
 ```
 
-## En annen hendelse
+## En annen hendelse {#other-event}
 
 ```js
 window.siteEvent && siteEvent('Spilte film');
@@ -19,7 +19,7 @@ window.siteEvent && siteEvent('Spilte film');
 
 Uten `lead: true` havner den under «Andre hendelser».
 
-## Med egne opplysninger
+## Med egne opplysninger {#with-meta}
 
 ```js
 window.siteEvent && siteEvent('Booket time', { lead: true, meta: { avdeling: 'Bergen', tjeneste: 'Klipp' } });
@@ -27,11 +27,11 @@ window.siteEvent && siteEvent('Booket time', { lead: true, meta: { avdeling: 'Be
 
 Mer om dette i [Meta](help:events/meta).
 
-## Hvorfor `window.siteEvent &&` foran?
+## Hvorfor `window.siteEvent &&` foran? {#why-the-guard}
 
 Noen besøkende blokkerer statistikk. Da finnes ikke `siteEvent`, og uten sjekken ville koden din stoppe med en feil. Med sjekken skjer det bare ingenting.
 
-## Kall som kommer før koden er lastet
+## Kall som kommer før koden er lastet {#queue}
 
 Kodelinjen lastes med `defer`, altså etter at siden er lest. Må du telle noe før det, kan du legge kallene i kø. Denne lille biten i `<head>` gjør `siteEvent` trygg å bruke med en gang:
 
@@ -41,9 +41,9 @@ Kodelinjen lastes med `defer`, altså etter at siden er lest. Må du telle noe f
 
 Kallene sendes når koden er klar.
 
-## Eksempler
+## Eksempler {#examples}
 
-### Et skjema som sendes med egen kode
+### Et skjema som sendes med egen kode {#custom-form}
 
 ```js
 const response = await fetch('/send', { method: 'POST', body: data });
@@ -54,7 +54,7 @@ if (response.ok) {
 
 Tell etter at sendingen gikk bra, så får du ikke med forsøk som feilet.
 
-### En bookingløsning som gir beskjed
+### En bookingløsning som gir beskjed {#booking}
 
 Mange bookingløsninger sender en melding til nettsiden når en time er bestilt. Hvordan det ser ut, står i dokumentasjonen til løsningen. Mønsteret er dette:
 
@@ -66,7 +66,7 @@ window.addEventListener('message', (event) => {
 });
 ```
 
-## Greit å vite
+## Greit å vite {#good-to-know}
 
 - Samme navn telles én gang per besøk som kundevink. Du trenger ikke passe på doble kall selv.
 - Sider som er holdt utenfor med `data-pages`, sender ingenting om seg selv. Et kall derfra telles, men knyttes til den siste siden som fikk telles. Se [Innlogging og apper](help:troubleshooting/logins-and-apps).
