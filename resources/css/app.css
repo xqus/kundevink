@@ -218,6 +218,19 @@ td .status { white-space: nowrap; }
 .trail li + li::before { content: '→'; margin-right: 8px; }
 .tag { background: var(--marker); color: var(--marker-text); padding: 1px 8px; border-radius: 6px; font-weight: 600; }
 
+/* The whole row opens the kundevink */
+tr.open { position: relative; }
+tr.open:hover { background: var(--ground); }
+tr.open th a::after { content: ''; position: absolute; inset: 0; }
+.facts { display: flex; flex-direction: column; margin: 0; }
+.facts > div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 4px 16px; padding: 12px 0; border-top: 1px solid var(--line); }
+.facts > div:first-child { border: 0; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.facts code { background: var(--ground); padding: 2px 6px; border-radius: 6px; font-size: 13px; white-space: nowrap; }
+.steps-taken { display: flex; flex-direction: column; gap: 10px; }
+.steps-taken li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px; }
+
 /* Code to copy */
 .code { display: flex; align-items: flex-start; background: var(--ground); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); }
 .code pre { margin: 0; padding: 14px 8px 14px 16px; flex: 1; min-width: 0; overflow-x: auto; font: 14px/1.55 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
@@ -230,6 +243,15 @@ td .status { white-space: nowrap; }
 .pair > div { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .auth { min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 24px; padding: 32px 16px; }
 .auth .card { width: min(440px, calc(100vw - 32px)); padding: 28px; }
+
+/* Demo page for the tracking script */
+.demo .part > code { align-self: flex-start; background: var(--ground); padding: 2px 8px; border-radius: 6px; font-size: 13px; color: var(--muted); }
+.demo nav.part { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+.demo .numbered { list-style: decimal; padding-left: 1.3em; display: flex; flex-direction: column; gap: 6px; }
+.demo .part p a { display: inline-block; padding: 8px 0; }
+/* Always in view, because the buttons are further down the page. */
+.demo { padding-bottom: 190px; }
+.log { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; height: 140px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; background: var(--card); box-shadow: 0 0 0 1px var(--control-line), 0 -8px 24px rgba(12, 20, 18, 0.12); padding: 12px 16px; font-size: 14px; }
 
 /* Landing page */
 .landing { max-width: 1120px; margin: 0 auto; padding: 24px 32px 48px; display: flex; flex-direction: column; gap: 80px; }
@@ -248,7 +270,7 @@ td .status { white-space: nowrap; }
 .hero .lead { font-size: 19px; }
 .sample { transform: rotate(1.2deg); padding: 28px; gap: 16px; }
 .sample .display { font-size: 28px; line-height: 1.15; }
-.thirds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.thirds { display: grid; grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 1fr)); gap: 10px; }
 .thirds > div { background: var(--ground); border-radius: 10px; padding: 12px; font-size: 13px; }
 .thirds b { display: block; font: 700 26px/1.2 var(--display); }
 .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 20px; }
@@ -269,6 +291,7 @@ td .status { white-space: nowrap; }
 @media (max-width: 640px) {
     .page, .landing { padding-left: 16px; padding-right: 16px; }
     .landing { gap: 56px; }
+    .thirds > div { padding: 12px 8px; }
     .card { padding: 16px; }
     .nav { gap: 0 16px; }
     .nav a { font-size: 14px; }
@@ -288,6 +311,8 @@ td .status { white-space: nowrap; }
     .figure .total { font-size: 24px; }
     .chart { padding-left: 34px; }
     .landing nav a:not(.btn) { display: none; }
+    .bars.warm thead .num { width: 78px; }
+    .facts > div { grid-template-columns: 110px minmax(0, 1fr); }
     .cards-on-phone thead { display: none; }
     .cards-on-phone, .cards-on-phone tbody, .cards-on-phone tr, .cards-on-phone td, .cards-on-phone th { display: block; }
     .cards-on-phone tr { border-top: 1px solid var(--line); padding: 12px 0; }

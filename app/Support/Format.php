@@ -11,7 +11,7 @@ class Format
     private const COUNTRIES = ['NO' => 'Norge', 'SE' => 'Sverige', 'DK' => 'Danmark', 'FI' => 'Finland', 'IS' => 'Island'];
 
     /** We see a click on the number or address, not whether anyone called or wrote. */
-    private const ACTIONS = ['telefon' => 'Trykket på telefon', 'epost' => 'Trykket på e-post', 'skjema' => 'Sendte skjema'];
+    private const ACTIONS = ['telefon' => 'Trykket på telefonnummer', 'epost' => 'Trykket på e-post', 'skjema' => 'Sendte skjema'];
 
     public static function number(int|float $number, int $decimals = 0): string
     {
@@ -44,7 +44,7 @@ class Format
         return self::ACTIONS[$name] ?? $name;
     }
 
-    /** "2 trykket på telefon, 1 sendte skjema" from ['telefon' => 2, 'skjema' => 1]. */
+    /** "2 trykket på telefonnummer, 1 sendte skjema" from ['telefon' => 2, 'skjema' => 1]. */
     public static function actions(array $counts): string
     {
         return implode(', ', array_map(function ($name, $count) {

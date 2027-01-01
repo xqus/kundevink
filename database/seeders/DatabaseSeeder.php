@@ -117,6 +117,7 @@ class DatabaseSeeder extends Seeder
             'site_id' => $site->id, 'visit_id' => $visit, 'day' => $day->toDateString(),
             'hour' => $at->copy()->timezone(config('kundevink.timezone'))->hour, 'occurred_at' => $at->copy(),
             'kind' => $kind, 'name' => $name, 'is_kundevink' => $isKundevink, 'path' => $path,
+            'place' => $kind === 'action' ? ['header', 'header nav', 'main', 'main', 'footer'][mt_rand(0, 4)] : null,
         ];
     }
 

@@ -53,7 +53,7 @@ class ReportTest extends TestCase
             $mail->assertFrom(config('mail.from.address'), config('app.name'));
             $mail->assertSeeInHtml('Det er to flere enn uka før. Alle kom fra Google.');
             $mail->assertSeeInHtml('10 besøk fra 10 besøkende');
-            $mail->assertSeeInHtml('Trykket på telefon');
+            $mail->assertSeeInHtml('Trykket på telefonnummer');
             $this->assertStringContainsString(config('app.name'), strip_tags($mail->render()));
             $this->assertStringNotContainsString('Kundevink', explode('</h1>', strip_tags($mail->render(), '<h1>'))[0]);
             $mail->assertSeeInHtml(route('shared', $site->recipients()->first()->token));

@@ -82,18 +82,32 @@
         for (var i = 0; i < marked.length; i++) action('kundevink', marked[i].getAttribute('data-kundevink-visning'));
     }
 
-    function action(type, name) {
-        send(type, { e: String(name || 'Annet').trim().slice(0, 100) || 'Annet' });
+    // The element, when there is one, tells which part of the page was used.
+    function action(type, name, element) {
+        var data = { e: String(name || 'Annet').trim().slice(0, 100) || 'Annet' };
+        if (element) data.p = place(element);
+        send(type, data);
+    }
+
+    // "footer nav" for a link in a menu in the footer. Only the names of these parts are sent.
+    var roles = { banner: 'header', navigation: 'nav', main: 'main', complementary: 'aside', contentinfo: 'footer', dialog: 'dialog' };
+    function place(element) {
+        var parts = [];
+        for (var node = element; node; node = node.parentElement || (node.getRootNode && node.getRootNode().host)) {
+            var part = roles[node.getAttribute('role')] || node.localName;
+            if (/^(header|nav|main|aside|footer|dialog)$/.test(part) && parts.indexOf(part) < 0) parts.unshift(part);
+        }
+        return parts.join(' ');
     }
 
     // Returns true when the element carries the owner's own code.
     function marked(element) {
         if (element.hasAttribute('data-kundevink')) {
-            action('kundevink', element.getAttribute('data-kundevink'));
+            action('kundevink', element.getAttribute('data-kundevink'), element);
             return true;
         }
         if (element.hasAttribute('data-hendelse')) {
-            action('hendelse', element.getAttribute('data-hendelse'));
+            action('hendelse', element.getAttribute('data-hendelse'), element);
             return true;
         }
         return false;
@@ -122,8 +136,8 @@
         var link = element.closest('a[href]');
         if (!link) return;
         var href = link.getAttribute('href').trim().toLowerCase();
-        if (href.indexOf('tel:') === 0) action('kundevink', 'telefon');
-        else if (href.indexOf('mailto:') === 0) action('kundevink', 'epost');
+        if (href.indexOf('tel:') === 0) action('kundevink', 'telefon', link);
+        else if (href.indexOf('mailto:') === 0) action('kundevink', 'epost', link);
     }
 
     // Searches, logins, carts and blog comments are not enquiries.
@@ -141,7 +155,7 @@
         // Contact Form 7 tells us when the message was sent, so wait for that.
         if (form.matches('.wpcf7-form') && event.type === 'submit') return;
         if ((button && marked(button)) || marked(form)) return;
-        if (isEnquiry(form)) action('kundevink', 'skjema');
+        if (isEnquiry(form)) action('kundevink', 'skjema', form);
     }
 
     d.addEventListener('click', onClick, true);
@@ -149,7 +163,7 @@
     d.addEventListener('submit', onSubmit, true);
     d.addEventListener('wpcf7mailsent', function (event) {
         var form = event.target.matches('form') ? event.target : event.target.querySelector('form');
-        if (counting && form && !form.closest('[data-kundevink-ignorer]') && !marked(form)) action('kundevink', 'skjema');
+        if (counting && form && !form.closest('[data-kundevink-ignorer]') && !marked(form)) action('kundevink', 'skjema', form);
     });
 
     d.addEventListener('visibilitychange', function () {

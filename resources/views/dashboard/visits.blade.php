@@ -16,7 +16,7 @@
                             <th scope="row" style="white-space: nowrap">{{ Carbon\Carbon::parse($visit->started_at)->timezone(config('kundevink.timezone'))->locale('nb')->isoFormat('ddd D. MMM HH.mm') }}</th>
                             <td><ol class="trail">
                                 @foreach (($events[$visit->id] ?? collect())->take(20) as $event)
-                                    <li>@if ($event->is_kundevink)<span class="tag">{{ App\Support\Format::action($event->name) }}</span>@else{{ $event->kind === 'pageview' ? $event->path : App\Support\Format::action($event->name) }}@endif</li>
+                                    <li>@if ($event->is_kundevink)<a href="{{ route('kundevink.show', [$site, $event->day, $event->id]) }}"><span class="tag">{{ App\Support\Format::action($event->name) }}</span></a>@else{{ $event->kind === 'pageview' ? $event->path : App\Support\Format::action($event->name) }}@endif</li>
                                 @endforeach
                             </ol></td>
                             <td data-label="Kom fra">{{ $visit->source }}</td>

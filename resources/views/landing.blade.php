@@ -32,7 +32,7 @@
                 <div class="card sample">
                     <span class="small muted">Mandagsmailen, med oppdiktede tall</span>
                     <p class="display">God mandag! <span class="marker">7 kunder</span> tok kontakt forrige uke.</p>
-                    <div class="thirds"><div><b>4</b>trykket på telefon</div><div><b>2</b>sendte skjema</div><div><b>1</b>trykket på e-post</div></div>
+                    <div class="thirds"><div><b>4</b>trykket på telefonnummer</div><div><b>2</b>sendte skjema</div><div><b>1</b>trykket på e-post</div></div>
                     <div class="tip" style="padding: 14px 16px; border-radius: 10px"><p style="font-size: 14px"><strong>Ukas vink:</strong> Siden «Bytte varmtvannsbereder» får besøk, men ingen tar kontakt derfra. Prøv å vise telefonnummeret ved siden av overskriften.</p></div>
                 </div>
             </section>

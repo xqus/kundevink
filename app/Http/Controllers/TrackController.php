@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Site;
 use App\Tracking\Geo;
+use App\Tracking\Place;
 use App\Tracking\Source;
 use App\Tracking\UserAgent;
 use App\Tracking\VisitorHash;
@@ -66,6 +67,7 @@ class TrackController extends Controller
                 'path' => self::path($url['path'] ?? '/'),
                 'title' => self::text($data, 't', 255),
                 'name' => self::text($data, 'e', 100),
+                'place' => Place::clean($data['p'] ?? null),
                 'seconds' => max(0, min(1800, (int) (is_numeric($data['s'] ?? null) ? $data['s'] : 0))),
                 ...$this->origin($data, $url, $site),
                 ...UserAgent::parse($agent),
