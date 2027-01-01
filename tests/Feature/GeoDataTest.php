@@ -30,7 +30,7 @@ class GeoDataTest extends TestCase
         $this->travelTo('2026-03-31 04:20:00');
         Http::fake(['*' => Http::response('', 404)]);
 
-        $this->artisan('kundevink:stedsdata')->assertFailed();
+        $this->artisan('geo:download')->assertFailed();
 
         Http::assertSentInOrder([
             fn ($request): bool => str_ends_with($request->url(), 'dbip-city-lite-2026-03.mmdb.gz'),
@@ -43,7 +43,7 @@ class GeoDataTest extends TestCase
     {
         Http::fake(['*' => Http::response(gzencode('ikke en database'))]);
 
-        $this->artisan('kundevink:stedsdata')->assertFailed();
+        $this->artisan('geo:download')->assertFailed();
 
         $this->assertSame('forrige måned', File::get($this->file));
         $this->assertSame([$this->file], File::glob(dirname($this->file).'/*'));

@@ -62,7 +62,7 @@ class HitProcessor
             try {
                 DB::transaction(fn () => $this->store([$row]));
             } catch (Throwable $e) {
-                Log::error('Treff kunne ikke behandles', ['id' => $row->id, 'feil' => $e->getMessage()]);
+                Log::error('A hit could not be processed', ['id' => $row->id, 'error' => $e->getMessage()]);
                 DB::table('incoming_hits')->where('id', $row->id)->update(['failed_at' => now()]);
             }
         }

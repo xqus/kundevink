@@ -244,13 +244,13 @@ class TrackingTest extends TestCase
         $this->assertDatabaseHas('visits', ['site_id' => $abroad->id, 'day' => '2026-11-18', 'hour' => 19]);
 
         // The day is not over in the west, so its total and its salt must wait.
-        $this->artisan('kundevink:vedlikehold')->assertSuccessful();
+        $this->artisan('stats:maintain')->assertSuccessful();
         $this->assertSame('2026-11-18', $this->site->fresh()->rolled_through);
         $this->assertSame('2026-11-17', $abroad->fresh()->rolled_through);
         $this->assertDatabaseHas('daily_salts', ['day' => '2026-11-18']);
 
         $this->travelTo('2026-11-19 08:30:00');
-        $this->artisan('kundevink:vedlikehold')->assertSuccessful();
+        $this->artisan('stats:maintain')->assertSuccessful();
         $this->assertSame('2026-11-18', $abroad->fresh()->rolled_through);
         $this->assertDatabaseMissing('daily_salts', ['day' => '2026-11-18']);
 

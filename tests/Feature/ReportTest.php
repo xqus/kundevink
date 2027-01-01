@@ -44,8 +44,8 @@ class ReportTest extends TestCase
         $this->visits($site, '2026-11-04', 5, 1);
         $this->visits($site, '2026-11-16', 5, 5);
 
-        $this->artisan('kundevink:mandagsmail')->assertSuccessful();
-        $this->artisan('kundevink:mandagsmail')->assertSuccessful();
+        $this->artisan('reports:send')->assertSuccessful();
+        $this->artisan('reports:send')->assertSuccessful();
 
         Mail::assertSentCount(1);
         Mail::assertSent(MondayReport::class, function (MondayReport $mail) use ($site) {
@@ -71,7 +71,7 @@ class ReportTest extends TestCase
 
         foreach (['2026-11-15 22:05:00' => 1, '2026-11-16 06:05:00' => 1, '2026-11-16 12:05:00' => 2] as $time => $sent) {
             $this->travelTo($time);
-            $this->artisan('kundevink:mandagsmail')->assertSuccessful();
+            $this->artisan('reports:send')->assertSuccessful();
             Mail::assertSentCount($sent);
         }
     }
@@ -83,7 +83,7 @@ class ReportTest extends TestCase
         $agency = User::factory()->agency('Nordlys Web')->create();
         $agency->account->update(['reply_to' => 'post@nordlys.example']);
         $this->visits($this->site($agency), '2026-11-11', 4, 1);
-        $this->artisan('kundevink:mandagsmail');
+        $this->artisan('reports:send');
 
         Mail::assertSent(MondayReport::class, function (MondayReport $mail) {
             $mail->assertHasSubject('Uka di på nett: 1 kunde tok kontakt');
@@ -103,7 +103,7 @@ class ReportTest extends TestCase
         $site = $this->site();
         $this->visits($site, '2026-11-11', 6, 0);
         $this->visits($site, '2026-10-28', 5, 2);
-        $this->artisan('kundevink:mandagsmail');
+        $this->artisan('reports:send');
 
         Mail::assertSent(MondayReport::class, function (MondayReport $mail) {
             $mail->assertHasSubject('Ingen tok kontakt via nettsiden forrige uke');
@@ -121,11 +121,11 @@ class ReportTest extends TestCase
         $this->visits($monthly, '2026-10-05', 3, 1);
 
         $this->travelTo('2026-11-09 06:05:00');
-        $this->artisan('kundevink:mandagsmail');
+        $this->artisan('reports:send');
         Mail::assertNothingSent();
 
         $this->travelTo('2026-11-02 06:05:00');
-        $this->artisan('kundevink:mandagsmail');
+        $this->artisan('reports:send');
         Mail::assertSent(MondayReport::class, fn (MondayReport $mail) => $mail->hasSubject('Måneden di på nett: 1 kunde tok kontakt'));
         Mail::assertSentCount(1);
     }
@@ -146,7 +146,7 @@ class ReportTest extends TestCase
         $this->get('/delt/'.$recipient->token)->assertNotFound();
 
         Mail::fake();
-        $this->artisan('kundevink:mandagsmail');
+        $this->artisan('reports:send');
         Mail::assertNothingSent();
 
         $this->actingAs(User::factory()->create(['account_id' => $site->account_id]))

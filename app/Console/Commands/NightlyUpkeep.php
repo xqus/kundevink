@@ -12,9 +12,12 @@ use Throwable;
 /** Safe to run at any time and as often as you like. */
 class NightlyUpkeep extends Command
 {
-    protected $signature = 'kundevink:vedlikehold';
+    protected $signature = 'stats:maintain';
 
-    protected $description = 'Lagrer dagssummer, sletter gamle rådata og gårsdagens salt';
+    /** The name from before, in case a server still calls it. */
+    protected $aliases = ['kundevink:vedlikehold'];
+
+    protected $description = 'Save daily totals, delete old raw data and yesterday\'s salt';
 
     public function handle(Rollup $rollup, Partitions $partitions): int
     {
@@ -33,7 +36,7 @@ class NightlyUpkeep extends Command
 
         // Raw visits are only deleted once every daily total is safely stored.
         if ($failed) {
-            $this->error('Noen dagssummer feilet, så ingen rådata ble slettet.');
+            $this->error('Some daily totals failed, so no raw data was deleted.');
 
             return self::FAILURE;
         }

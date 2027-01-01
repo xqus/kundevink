@@ -7,13 +7,16 @@ use Illuminate\Console\Command;
 
 class ProcessHits extends Command
 {
-    protected $signature = 'kundevink:behandle';
+    protected $signature = 'hits:process';
 
-    protected $description = 'Gjør innkomne treff om til besøk og hendelser';
+    /** The name from before, in case a server still calls it. */
+    protected $aliases = ['kundevink:behandle'];
+
+    protected $description = 'Turn waiting hits into visits and events';
 
     public function handle(HitProcessor $processor): int
     {
-        $this->info($processor->drain().' treff behandlet.');
+        $this->info($processor->drain().' hits processed.');
 
         return self::SUCCESS;
     }

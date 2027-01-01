@@ -25,10 +25,10 @@ Logg inn med `kari@example.com` (frittstående bedrift) eller `byra@example.com`
 
 1. `public/k.js` ligger på kundens nettside og sender treff til `POST /h`.
 2. `TrackController` sjekker treffet, slår opp sted, lager dagens besøkskode, kaster IP-adressen og legger resten i `incoming_hits`.
-3. `kundevink:behandle` gjør treffene om til rader i `visits` og `events`, hvert tiende sekund.
-4. `kundevink:vedlikehold` lagrer dagssummer i `daily_stats`, sletter gårsdagens salt og sletter enkeltbesøk etter 90 dager.
+3. `hits:process` gjør treffene om til rader i `visits` og `events`, hvert tiende sekund.
+4. `stats:maintain` lagrer dagssummer i `daily_stats`, sletter gårsdagens salt og sletter enkeltbesøk etter 90 dager.
 5. `SiteStats` leser dagssummer for ferdige dager og enkeltbesøk for resten.
-6. `kundevink:mandagsmail` sender rapporten mandag fra kl. 07 etter klokka der nettstedet hører til. Uten nettsteder i det tidsrommet gjør den ingenting. Den kan kjøres flere ganger uten at noen får den dobbelt.
+6. `reports:send` sender rapporten mandag fra kl. 07 etter klokka der nettstedet hører til. Uten nettsteder i det tidsrommet gjør den ingenting. Den kan kjøres flere ganger uten at noen får den dobbelt.
 
 Hvert nettsted har sin egen tidssone (`sites.timezone`). Dager, timer, grafer og mandagsmailen følger den, så bruk `$site->today()` og ikke serverens klokke. Saltet for en dag slettes når dagen er over for alle nettstedene. Landet i tidssonen styrer også hvilket utsnitt kartet starter med.
 
@@ -97,7 +97,7 @@ Under Innstillinger kan eieren velge hvilke handlinger som skal telle som kundev
 
 Under Innstillinger kan eieren også lage en lenke som viser dashbordet uten innlogging, og slå den av igjen. Den offentlige siden er noe annet: den er av til eieren slår den på, og viser bare delene eieren har krysset av (`App\Stats\PublicParts`).
 
-Lag den første kontoen med `php artisan kundevink:konto`. Åpen registrering er av til `KUNDEVINK_REGISTRATION=true`.
+Lag den første kontoen med `php artisan account:create`. Åpen registrering er av til `KUNDEVINK_REGISTRATION=true`.
 
 ## Produksjon (UpCloud og Forge)
 
@@ -121,7 +121,7 @@ Lag den første kontoen med `php artisan kundevink:konto`. Åpen registrering er
 - Lag den første kontoen med linjen under, i kommandofeltet i Forge eller over SSH. Den skriver ut en lenke der du velger passord. Bruk `--type=agency` for et webbyrå.
 
   ```sh
-  php artisan kundevink:konto --type=standalone --bedrift="Bedriften" --navn="Navnet ditt" --epost=deg@example.com
+  php artisan account:create --type=standalone --company="Bedriften" --name="Navnet ditt" --email=deg@example.com
   ```
 
 - Endringer i miljøfilen virker først etter en ny deploy, eller etter `php artisan optimize`.
@@ -129,7 +129,7 @@ Lag den første kontoen med `php artisan kundevink:konto`. Åpen registrering er
 - La `www.tvinkle.com`, `tvinkle.no` og `www.tvinkle.no` videresende til `https://tvinkle.com` med 301. Sertifikatet må dekke alle adressene som videresender fra serveren.
 - Sett `APP_ENV=production`, `APP_DEBUG=false` og `APP_URL=https://tvinkle.com`. `APP_URL` havner i sporingskoden kundene limer inn, så den bør være riktig før det første nettstedet legges til.
 - Sett opp e-post med `MAIL_FROM_ADDRESS=rapport@tvinkle.com` og en europeisk e-postleverandør. Legg inn SPF, DKIM og DMARC for `tvinkle.com`, ellers kan mandagsmailen havne i søppelpost.
-- Hent stedsdata med `php artisan kundevink:stedsdata`. Senere oppdateres de automatisk hver måned. Uten filen vises sted som «Ukjent».
+- Hent stedsdata med `php artisan geo:download`. Senere oppdateres de automatisk hver måned. Uten filen vises sted som «Ukjent».
 - Nginx logger IP-adresser som standard. Slå det av for sporingen:
 
   ```nginx

@@ -17,12 +17,12 @@ class UpkeepTest extends TestCase
         $this->travelTo('2026-06-01 10:00:00');
         $site = Site::factory()->create(['first_hit_at' => now()]);
         $visit = fn (string $day) => DB::table('visits')->insert(['site_id' => $site->id, 'day' => $day, 'hour' => 9, 'visitor' => 'a', 'started_at' => $day, 'last_seen_at' => $day, 'pageviews' => 1]);
-        $this->artisan('kundevink:vedlikehold')->assertSuccessful();
+        $this->artisan('stats:maintain')->assertSuccessful();
         $visit('2026-06-01');
         DB::table('daily_salts')->insert(['day' => '2026-06-01', 'salt' => 'x']);
 
         $this->travelTo('2026-06-02 10:00:00');
-        $this->artisan('kundevink:vedlikehold')->assertSuccessful();
+        $this->artisan('stats:maintain')->assertSuccessful();
         $visit('2026-06-02');
         $this->assertDatabaseCount('visits', 2);
         $this->assertDatabaseCount('daily_salts', 0);
@@ -30,9 +30,10 @@ class UpkeepTest extends TestCase
 
         // Ninety days including today: 2 June is still kept, 1 June is not.
         $this->travelTo('2026-08-30 10:00:00');
-        $this->artisan('kundevink:vedlikehold')->assertSuccessful();
+        $this->artisan('stats:maintain')->assertSuccessful();
         $this->assertSame(['2026-06-02'], DB::table('visits')->pluck('day')->all());
         $this->assertDatabaseHas('daily_stats', ['day' => '2026-06-01', 'dimension' => 'alt', 'visits' => 1]);
+        // Servers may still call the name from before.
         $this->artisan('kundevink:vedlikehold')->assertSuccessful();
     }
 }

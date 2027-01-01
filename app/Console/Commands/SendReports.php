@@ -12,9 +12,12 @@ use Throwable;
 
 class SendReports extends Command
 {
-    protected $signature = 'kundevink:mandagsmail';
+    protected $signature = 'reports:send';
 
-    protected $description = 'Sender mandagsmailen til alle som ikke har fått den for denne perioden';
+    /** The name from before, in case a server still calls it. */
+    protected $aliases = ['kundevink:mandagsmail'];
+
+    protected $description = 'Send the Monday email to everyone who has not had it for this period';
 
     public function handle(): int
     {
@@ -61,7 +64,7 @@ class SendReports extends Command
                 }
             }
         }
-        $this->info("{$sent} sendt, {$failed} feilet.");
+        $this->info("{$sent} sent, {$failed} failed.");
 
         return $failed ? self::FAILURE : self::SUCCESS;
     }

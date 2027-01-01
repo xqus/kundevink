@@ -11,16 +11,19 @@ use Throwable;
 
 class DownloadGeoData extends Command
 {
-    protected $signature = 'kundevink:stedsdata';
+    protected $signature = 'geo:download';
 
-    protected $description = 'Henter gratis stedsdata fra DB-IP (CC BY 4.0)';
+    /** The name from before, in case a server still calls it. */
+    protected $aliases = ['kundevink:stedsdata'];
+
+    protected $description = 'Download free location data from DB-IP (CC BY 4.0)';
 
     public function handle(): int
     {
         $target = config('kundevink.geo_database');
         File::ensureDirectoryExists(dirname($target));
         $packed = $target.'.gz';
-        $unpacked = $target.'.ny';
+        $unpacked = $target.'.new';
 
         // The new month's file can be a few days late.
         foreach ([now(), now()->subMonthNoOverflow()] as $month) {
@@ -30,7 +33,7 @@ class DownloadGeoData extends Command
                 $this->unpack($packed, $unpacked);
                 (new Reader($unpacked))->close();
                 File::move($unpacked, $target);
-                $this->info('Stedsdata oppdatert.');
+                $this->info('Location data updated.');
 
                 return self::SUCCESS;
             } catch (Throwable $e) {

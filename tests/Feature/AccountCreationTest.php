@@ -14,7 +14,7 @@ class AccountCreationTest extends TestCase
 
     public function test_the_command_works_without_questions_and_gives_a_link_for_choosing_a_password(): void
     {
-        $exitCode = Artisan::call('kundevink:konto', ['--bedrift' => 'Fjordvik Rør', '--navn' => 'Kari', '--epost' => 'Kari@fjordvik.example', '--no-interaction' => true]);
+        $exitCode = Artisan::call('account:create', ['--company' => 'Fjordvik Rør', '--name' => 'Kari', '--email' => 'Kari@fjordvik.example', '--no-interaction' => true]);
         $this->assertSame(0, $exitCode);
         $user = User::firstWhere('email', 'kari@fjordvik.example');
         $this->assertSame('standalone', $user->account->type);
@@ -27,18 +27,18 @@ class AccountCreationTest extends TestCase
 
     public function test_the_command_says_what_is_missing(): void
     {
-        $this->artisan('kundevink:konto', ['--navn' => 'Kari', '--no-interaction' => true])
-            ->expectsOutputToContain('Mangler --bedrift.')->expectsOutputToContain('Mangler --epost.')->assertFailed();
+        $this->artisan('account:create', ['--name' => 'Kari', '--no-interaction' => true])
+            ->expectsOutputToContain('Missing --company.')->expectsOutputToContain('Missing --email.')->assertFailed();
         $this->assertDatabaseCount('accounts', 0);
     }
 
     /** The command field in Forge has no terminal, but does not pass --no-interaction either. */
     public function test_the_command_never_asks_without_a_terminal(): void
     {
-        $result = Process::path(base_path())->run([PHP_BINARY, 'artisan', 'kundevink:konto', '--navn=Kari']);
+        $result = Process::path(base_path())->run([PHP_BINARY, 'artisan', 'account:create', '--name=Kari']);
 
         $this->assertSame(1, $result->exitCode());
-        $this->assertStringContainsString('Mangler --bedrift.', $result->output());
+        $this->assertStringContainsString('Missing --company.', $result->output());
         $this->assertStringNotContainsString('--type', $result->output());
     }
 
