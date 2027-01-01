@@ -112,8 +112,28 @@ class SiteStats
     public function kundevink(Carbon $from, Carbon $to): Builder
     {
         return $this->events([$from->toDateString(), $to->toDateString()])->where('e.is_kundevink', true)
-            ->select('e.id', 'e.day', 'e.visit_id', 'e.occurred_at', 'e.name', 'e.path', 'e.place', 'v.source', 'v.channel', 'v.device', 'v.browser', 'v.system', 'v.city', 'v.country', 'v.entry_path')
+            ->select('e.id', 'e.day', 'e.visit_id', 'e.occurred_at', 'e.name', 'e.path', 'e.place', 'e.button', 'v.source', 'v.channel', 'v.device', 'v.browser', 'v.system', 'v.city', 'v.country', 'v.entry_path')
             ->orderByDesc('e.occurred_at')->orderByDesc('e.id');
+    }
+
+    /** How many of one kind of kundevink came from each part of the page. Only single visits know this, so older days are left out. */
+    public function places(string $name, Carbon $from, Carbon $to): Collection
+    {
+        return $this->actionsBy('place', $name, $from, $to);
+    }
+
+    /** How many of one kind of kundevink were sent with each button text. */
+    public function buttons(string $name, Carbon $from, Carbon $to): Collection
+    {
+        return $this->actionsBy('button', $name, $from, $to);
+    }
+
+    private function actionsBy(string $column, string $name, Carbon $from, Carbon $to): Collection
+    {
+        return $this->events([max($from->toDateString(), self::rawSince()->toDateString()), $to->toDateString()])
+            ->where('e.is_kundevink', true)->where('e.name', $name)
+            ->select("e.{$column}")->selectRaw('count(*) as actions')->groupBy("e.{$column}")
+            ->orderByDesc('actions')->orderBy("e.{$column}")->get();
     }
 
     /** Finished days of one dimension, ready to be saved in daily_stats. */

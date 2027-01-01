@@ -53,7 +53,7 @@ Bruker nettstedet Content-Security-Policy, må `connect-src` tillate `https://tv
 
 `/demo` er en oppdiktet nettside som kjører `k.js` med en valgfri ID og viser hva som sendes. Nettstedet må være lagt til med samme adresse som Tvinkle selv kjører på.
 
-For trykk og skjemaer sender koden også hvilken del av siden de var i, som `footer nav` (`App\Tracking\Place`). Treff uten dette virker som før.
+For trykk og skjemaer sender koden også hvilken del av siden de var i, som `footer nav` (`App\Tracking\Place`). For skjemaer sendes også teksten på knappen (`b`), aldri det som er skrevet i feltene. Treff uten dette virker som før.
 
 Under Innstillinger kan eieren velge hvilke handlinger som skal telle som kundevink.
 

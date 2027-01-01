@@ -99,22 +99,30 @@ class DashboardController extends Controller
             'covered' => $period->from->gte(SiteStats::rawSince()),
             'rows' => $rows,
             'kinds' => $stats->top('kundevink', $period->from, $period->to, 50),
+            'places' => isset($filters['kundevink']) ? $stats->places($filters['kundevink'], $period->from, $period->to) : null,
+            'buttons' => isset($filters['kundevink']) ? $stats->buttons($filters['kundevink'], $period->from, $period->to) : null,
+            'periodQuery' => array_filter($request->only(['periode', 'fra', 'til']), is_string(...)),
             'titles' => PageTitles::for($site, $rows->pluck('path')),
         ]);
     }
 
     /** One kundevink, with what happened before and after it in the same visit. */
-    public function kundevinkDetail(Site $site, string $day, int $event): View
+    public function kundevinkDetail(Request $request, Site $site, string $day, int $event): View
     {
         abort_unless(Carbon::canBeCreatedFromFormat($day, 'Y-m-d'), 404);
         $day = Carbon::parse($day);
-        $row = (new SiteStats($site))->kundevink($day, $day)->where('e.id', $event)->first() ?? abort(404);
+        $stats = new SiteStats($site);
+        $period = Period::fromRequest($request);
+        $row = $stats->kundevink($day, $day)->where('e.id', $event)->first() ?? abort(404);
         $trail = DB::table('events')->where(['site_id' => $site->id, 'visit_id' => $row->visit_id, 'day' => $row->day])
             ->orderBy('occurred_at')->orderBy('id')->limit(100)->get();
 
         return view('dashboard.kundevink-detail', [
             'site' => $site,
             'row' => $row,
+            'period' => $period,
+            'places' => $stats->places($row->name, $period->from, $period->to),
+            'buttons' => $stats->buttons($row->name, $period->from, $period->to),
             'trail' => $trail,
             'titles' => PageTitles::for($site, $trail->pluck('path')->push($row->path)),
         ]);

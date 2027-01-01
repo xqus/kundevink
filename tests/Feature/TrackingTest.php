@@ -82,6 +82,74 @@ class TrackingTest extends TestCase
         $this->get("/n/{$other->public_id}/kundevink/2026-11-18/{$events['telefon']}")->assertNotFound();
     }
 
+    public function test_the_text_on_the_submit_button_is_shown_without_personal_details(): void
+    {
+        $this->hit();
+        $this->hit(['k' => 'kundevink', 'e' => 'skjema', 'b' => ' Send <b>forespørsel ']);
+        $this->hit(['k' => 'kundevink', 'e' => 'Med adresse', 'b' => 'Fortsett som kari@example.com']);
+        $this->hit(['k' => 'kundevink', 'e' => 'Med nummer', 'b' => 'Ring meg på 55 00 00 00']);
+        $this->hit(['k' => 'kundevink', 'e' => 'Feil type', 'b' => ['Send']]);
+        $this->hit(['k' => 'kundevink', 'e' => 'Uten felt']);
+        $this->process();
+
+        $buttons = DB::table('events')->where('is_kundevink', true)->pluck('button', 'name')->all();
+        $this->assertSame(['skjema' => 'Send <b>forespørsel', 'Med adresse' => null, 'Med nummer' => null, 'Feil type' => null, 'Uten felt' => null], $buttons);
+
+        $user = User::factory()->create(['account_id' => $this->site->account_id])->fresh();
+        $events = DB::table('events')->where('is_kundevink', true)->get()->keyBy('name');
+        $url = "/n/{$this->site->public_id}/kundevink";
+        $this->actingAs($user)->get($url)->assertOk()->assertSee('«Send <b>forespørsel»');
+        $this->get("{$url}/{$events['skjema']->day}/{$events['skjema']->id}")->assertOk()->assertSee('«Send <b>forespørsel»');
+        $this->get("{$url}/{$events['Uten felt']->day}/{$events['Uten felt']->id}")->assertOk()->assertDontSee('Tekst på knappen');
+    }
+
+    public function test_a_form_shows_how_many_were_sent_with_each_button_text(): void
+    {
+        foreach (['Send', 'Få tilbud', 'Send', null] as $i => $button) {
+            $server = ['REMOTE_ADDR' => "203.0.113.{$i}"];
+            $this->hit(server: $server);
+            $this->hit(['k' => 'kundevink', 'e' => 'skjema', 'b' => $button], $server);
+            // Steps of one form can have different buttons, so a visit still counts once.
+            $this->hit(['k' => 'kundevink', 'e' => 'skjema', 'b' => 'Neste'], $server);
+        }
+        $this->hit(['k' => 'kundevink', 'e' => 'telefon']);
+        $this->process();
+
+        $user = User::factory()->create(['account_id' => $this->site->account_id])->fresh();
+        $events = DB::table('events')->where('is_kundevink', true)->get()->keyBy('name');
+        $url = "/n/{$this->site->public_id}/kundevink";
+        $matches = fn ($buttons) => $buttons->map(fn ($row) => [$row->button, (int) $row->actions])->all() === [['Send', 2], [null, 1], ['Få tilbud', 1]];
+
+        $this->actingAs($user)->get("{$url}/{$events['skjema']->day}/{$events['skjema']->id}")->assertOk()->assertViewHas('buttons', $matches)->assertSee('Tekst på knappen');
+        $this->get("{$url}?filter[kundevink]=skjema")->assertOk()->assertViewHas('buttons', $matches);
+        $this->get("{$url}/{$events['telefon']->day}/{$events['telefon']->id}")->assertOk()->assertDontSee('Tekst på knappen');
+    }
+
+    public function test_a_kundevink_shows_how_many_came_from_each_part_of_the_page(): void
+    {
+        foreach (['footer', 'footer', 'header nav', null] as $i => $place) {
+            $server = ['REMOTE_ADDR' => "203.0.113.{$i}"];
+            $this->hit(server: $server);
+            $this->hit(['k' => 'kundevink', 'e' => 'telefon'] + ($place === null ? [] : ['p' => $place]), $server);
+            // The same action again counts once, where it happened first.
+            $this->hit(['k' => 'kundevink', 'e' => 'telefon', 'p' => 'aside'], $server);
+            $this->hit(['k' => 'kundevink', 'e' => 'epost', 'p' => 'main'], $server);
+        }
+        $this->process();
+
+        $expected = ['footer' => 2, '' => 1, 'header nav' => 1];
+        $matches = fn ($places) => $places->pluck('actions', 'place')->map(fn ($count) => (int) $count)->all() == $expected;
+        $user = User::factory()->create(['account_id' => $this->site->account_id])->fresh();
+        $event = DB::table('events')->where('name', 'telefon')->first();
+        $url = "/n/{$this->site->public_id}/kundevink";
+
+        $this->actingAs($user)->get("{$url}/{$event->day}/{$event->id}")->assertOk()->assertViewHas('places', $matches)->assertSee('Ikke registrert');
+        $this->get("{$url}/{$event->day}/{$event->id}?periode=igar")->assertOk()->assertSee('Ingen slike kundevink i perioden');
+        $this->get("{$url}?filter[kundevink]=telefon&periode=7d")->assertOk()->assertViewHas('places', $matches)
+            ->assertSee("{$event->day}/{$event->id}?periode=7d");
+        $this->get($url)->assertOk()->assertViewHas('places', null);
+    }
+
     public function test_the_ip_address_is_never_stored(): void
     {
         $this->hit();

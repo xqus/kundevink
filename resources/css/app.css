@@ -323,3 +323,15 @@ tr.open th a::after { content: ''; position: absolute; inset: 0; }
 @media (prefers-reduced-motion: no-preference) {
     .btn, .figure, .chip { transition: background-color 0.12s, box-shadow 0.12s; }
 }
+
+/* Two small tables that belong together */
+.tables { display: flex; flex-wrap: wrap; gap: 20px 40px; }
+.tables > div { flex: 1 1 380px; min-width: min(100%, 260px); display: flex; flex-direction: column; gap: 14px; }
+
+/* One kundevink: the facts and the visit to the left, the counts to the right. */
+.detail { display: flex; flex-direction: column; gap: 14px; }
+@media (min-width: 900px) {
+    .detail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr; align-items: start; }
+    .detail > #plassering { grid-column: 2; grid-row: 1 / span 2; }
+    .detail > :last-child { grid-column: 1; grid-row: 2; }
+}
