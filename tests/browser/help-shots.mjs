@@ -60,8 +60,9 @@ async function openLiveMap(page) {
         $site = App\\Models\\Site::orderBy("id")->first();
         $day = $site->today()->toDateString();
         foreach (["Bergen" => 4, "Askøy" => 2, "Os" => 1, "Oslo" => 2, "Stavanger" => 1, "København" => 1] as $city => $count) {
-            $ids = DB::table("visits")->where(["site_id" => $site->id, "day" => $day, "city" => $city])->orderByDesc("id")->limit($count)->pluck("id");
+            $ids = DB::table("visits")->where(["site_id" => $site->id, "day" => $day, "city" => $city])->orderByDesc("kundevink")->orderByDesc("id")->limit($count)->pluck("id");
             DB::table("visits")->where("day", $day)->whereIn("id", $ids)->update(["last_seen_at" => now()]);
+            DB::table("events")->where("day", $day)->whereIn("visit_id", $ids)->update(["occurred_at" => now()]);
         }
     `], { stdio: 'ignore' });
     await page.reload({ waitUntil: 'networkidle' });

@@ -225,8 +225,20 @@ td .status { white-space: nowrap; }
 .status.waiting::before { background: var(--chart-before); }
 .status.silent::before { background: var(--bar-kundevink); }
 .empty { color: var(--muted); padding: 12px 8px; }
-.trail { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
-.trail li + li::before { content: '→'; margin-right: 8px; }
+.nowrap { white-space: nowrap; }
+.symbol { width: 18px; height: 18px; object-fit: contain; flex: none; vertical-align: -4px; }
+.symbol.flag { width: 20px; height: 15px; border-radius: 2px; vertical-align: -2px; }
+.symbols { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.device { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.bars .symbol { margin-right: 8px; }
+/* One line for each session: the pages give way first. */
+.visits .device { flex-wrap: nowrap; }
+.visits .summary { width: 100%; max-width: 0; }
+.summary > div { display: flex; align-items: center; gap: 8px; }
+.summary .pages { min-width: 48px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--muted); }
+.summary a { flex: none; text-decoration: none; }
+.summary .tag { display: block; max-width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.summary .more { flex: none; }
 .tag { background: var(--marker); color: var(--marker-text); padding: 1px 8px; border-radius: 6px; font-weight: 600; }
 
 /* The whole row opens the kundevink */
@@ -328,6 +340,10 @@ tr.open th a::after { content: ''; position: absolute; inset: 0; }
     .cards-on-phone tr { border-top: 1px solid var(--line); padding: 12px 0; }
     .cards-on-phone td, .cards-on-phone th { border: 0; padding: 3px 0; text-align: left; }
     .cards-on-phone td[data-label] { display: flex; justify-content: space-between; gap: 12px; }
+    .map-foot li { flex-wrap: wrap; gap: 2px 12px; }
+    .visits .summary { width: auto; max-width: none; }
+    .summary > div { flex-wrap: wrap; }
+    .summary .pages { flex-basis: 100%; white-space: normal; overflow-wrap: anywhere; }
     .cards-on-phone td[data-label]::before { content: attr(data-label); color: var(--muted); }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -376,8 +392,9 @@ dialog.map > * + * { margin-top: 14px; }
 .ping.warm::before, .ping.warm::after { border-color: var(--dot); background: color-mix(in srgb, var(--dot) 30%, transparent); }
 .map-foot { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 14px 40px; }
 .map-foot ul { list-style: none; padding: 0; margin-top: 6px; max-height: 168px; overflow-y: auto; }
-.map-foot li { display: flex; gap: 12px; padding: 4px 8px; border-radius: 6px; }
-.map-foot li > :nth-child(2) { overflow-wrap: anywhere; }
+.map-foot li { display: flex; align-items: center; gap: 12px; padding: 4px 8px; border-radius: 6px; }
+.map-foot li > :nth-child(2) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.map-foot li .device { flex-wrap: nowrap; flex: none; }
 .map-foot li > :nth-child(3) { margin-left: auto; text-align: right; }
 .map-foot li a { white-space: nowrap; }
 .link { padding: 0; border: 0; background: none; color: var(--action); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }

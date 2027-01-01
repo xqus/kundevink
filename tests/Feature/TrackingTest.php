@@ -186,14 +186,18 @@ class TrackingTest extends TestCase
         $first = $this->actingAs($user)->getJson($url)->assertOk()->assertJson([
             'visitors' => 3,
             'places' => [['name' => 'Bergen', 'lat' => 60.4, 'lon' => 5.3, 'visitors' => 2], ['name' => 'Ukjent sted', 'lat' => null, 'visitors' => 1]],
-            'hits' => [],
-        ]);
+        ])->assertJsonCount(3, 'hits');
 
         $this->hit(['k' => 'kundevink', 'e' => 'telefon']);
         $this->process();
         $second = $this->getJson("{$url}?etter={$first['cursor']}")->assertJsonCount(1, 'hits')
-            ->assertJson(['hits' => [['name' => 'Bergen', 'lat' => 60.4, 'text' => 'Trykket på telefonnummer', 'kundevink' => true, 'time' => '11.00']]]);
+            ->assertJson(['hits' => [['name' => 'Bergen', 'lat' => 60.4, 'text' => 'Trykket på telefonnummer', 'time' => '11.00']]]);
+        $this->assertStringContainsString('/kundevink/', $second['hits'][0]['kundevink']);
         $this->getJson("{$url}?etter={$second['cursor']}")->assertJsonCount(0, 'hits')->assertJson(['cursor' => $second['cursor']]);
+
+        $this->hit(['u' => 'https://eksempel-rorlegger.example/kontakt']);
+        $this->process();
+        $this->assertSame(['/priser', '/priser', 'Trykket på telefonnummer', '/kontakt'], array_column($this->getJson($url)->json('hits'), 'text'));
 
         $this->travel(6)->minutes();
         $this->getJson($url)->assertJson(['visitors' => 0, 'places' => []]);

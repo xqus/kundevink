@@ -15,8 +15,8 @@
                 <div><dt>Kundevink</dt><dd>{{ tall($row->kundevink) }}</dd></div>
                 <div><dt>Tid på siden</dt><dd>{{ App\Support\Format::duration($row->seconds) }}</dd></div>
                 <div><dt>Kom fra</dt><dd>{{ $row->source }} <span class="muted">{{ $row->channel !== $row->source ? $row->channel : '' }}</span></dd></div>
-                <div><dt>Enhet</dt><dd>{{ implode(', ', array_filter([$row->device, $row->browser, $row->system])) ?: 'Ukjent' }}</dd></div>
-                <div><dt>Omtrentlig sted</dt><dd>{{ $location ?: 'Ukjent' }}</dd></div>
+                <div><dt>Enhet</dt><dd><span class="device">{{ $row->device ?: 'Ukjent' }} <x-symbol dimension="nettleser" :value="$row->browser" />{{ $row->browser ?: 'Ukjent nettleser' }} <x-symbol dimension="system" :value="$row->system" />{{ $row->system ?: 'Ukjent system' }}</span></dd></div>
+                <div><dt>Omtrentlig sted</dt><dd><span class="device"><x-symbol dimension="land" :value="$row->country" />{{ $location ?: 'Ukjent' }}</span></dd></div>
             </dl>
         </section>
         <section class="card">

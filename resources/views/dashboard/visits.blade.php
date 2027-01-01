@@ -8,21 +8,25 @@
         @if ($visits->isEmpty())
             <p class="empty">Ingen besøk i perioden.</p>
         @else
-            <table class="list cards-on-phone">
+            <table class="list cards-on-phone visits">
                 <thead><tr><th scope="col">Økt</th><th scope="col">Når</th><th scope="col">Hva skjedde</th><th scope="col">Kom fra</th><th scope="col">Enhet</th><th scope="col" class="num">Tid</th></tr></thead>
                 <tbody>
                     @foreach ($visits as $visit)
                         <tr>
-                            <th scope="row"><a href="{{ route('visits.show', [$site, $visit->day, $visit->id]) }}">{{ App\Support\Format::session($visit->id) }}</a></th>
-                            <td data-label="Når" style="white-space: nowrap">{{ Carbon\Carbon::parse($visit->started_at)->timezone($site->timezone)->locale('nb')->isoFormat('ddd D. MMM HH.mm') }}</td>
-                            <td><ol class="trail">
-                                @foreach (($events[$visit->id] ?? collect())->take(20) as $event)
-                                    <li>@if ($event->is_kundevink)<a href="{{ route('kundevink.show', [$site, $event->day, $event->id]) }}"><span class="tag">{{ App\Support\Format::action($event->name) }}</span></a>@else{{ $event->kind === 'pageview' ? $event->path : App\Support\Format::action($event->name) }}@endif</li>
+                            <th scope="row" class="nowrap"><a href="{{ route('visits.show', [$site, $visit->day, $visit->id]) }}">{{ App\Support\Format::session($visit->id) }}</a></th>
+                            <td data-label="Når" class="nowrap">{{ Carbon\Carbon::parse($visit->started_at)->timezone($site->timezone)->locale('nb')->isoFormat('ddd D. MMM HH.mm') }}</td>
+                            <td class="summary">@php($happened = App\Support\Trail::summary($events[$visit->id] ?? collect()))<div>
+                                <span class="pages" title="{{ $happened['pages'] }}">{{ $happened['pages'] }}</span>
+                                @foreach ($happened['kundevink']->take(2) as $event)
+                                    <a href="{{ route('kundevink.show', [$site, $event->day, $event->id]) }}"><span class="tag">{{ App\Support\Format::action($event->name) }}</span></a>
                                 @endforeach
-                            </ol></td>
-                            <td data-label="Kom fra">{{ $visit->source }}</td>
-                            <td data-label="Enhet">{{ $visit->device }}</td>
-                            <td data-label="Tid" class="num">{{ App\Support\Format::duration($visit->seconds) }}</td>
+                                @if (($more = $happened['kundevink']->skip(2))->isNotEmpty())
+                                    <a href="{{ route('visits.show', [$site, $visit->day, $visit->id]) }}" class="more" title="{{ $names = $more->map(fn ($event) => App\Support\Format::action($event->name))->implode(', ') }}" aria-label="{{ count($more) }} kundevink til: {{ $names }}">+{{ count($more) }}</a>
+                                @endif
+                            </div></td>
+                            <td data-label="Kom fra" class="nowrap">{{ $visit->source }}</td>
+                            <td data-label="Enhet" class="nowrap"><span class="device"><x-visit-symbols :row="$visit" />{{ $visit->device }}</span></td>
+                            <td data-label="Tid" class="num nowrap">{{ App\Support\Format::duration($visit->seconds) }}</td>
                         </tr>
                     @endforeach
                 </tbody>

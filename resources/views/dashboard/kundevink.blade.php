@@ -24,7 +24,7 @@
                             <td data-label="Når">{{ Carbon\Carbon::parse($row->occurred_at)->timezone($site->timezone)->locale('nb')->isoFormat('ddd D. MMM [kl.] HH.mm') }}</td>
                             <td data-label="På siden">{{ $titles[$row->path] }}</td>
                             <td data-label="Kom fra">{{ $row->source }}</td>
-                            <td data-label="Enhet">{{ $row->device }}</td>
+                            <td data-label="Enhet"><span class="device"><x-visit-symbols :row="$row" />{{ $row->device }}</span></td>
                         </tr>
                     @endforeach
                 </tbody>

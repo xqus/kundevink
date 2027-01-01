@@ -2,6 +2,7 @@
 @php
     $public ??= false;
     $showKundevink ??= true;
+    $pictures = App\Support\Symbol::has($dimension);
     $actions = App\Stats\Dimension::countsActions($dimension);
     $column = $actions ? 'actions' : 'visitors';
     $max = max(1, $rows->max($column) ?? 1);
@@ -21,7 +22,7 @@
                 @foreach ($rows as $row)
                     @php($label = App\Support\Format::value($dimension, $row->value))
                     <tr style="--w: {{ round($row->$column / $max * 100, 1) }}%">
-                        <th scope="row">@if ($public){{ $label }}@else<a href="{{ view_url(['filter' => [$dimension => $row->value] + $filters]) }}" title="Vis bare {{ $label }}">{{ $label }}</a>@endif</th>
+                        <th scope="row">@if ($pictures)<x-symbol :dimension="$dimension" :value="$row->value" /> @endif @if ($public){{ $label }}@else<a href="{{ view_url(['filter' => [$dimension => $row->value] + $filters]) }}" title="Vis bare {{ $label }}">{{ $label }}</a>@endif</th>
                         <td class="num">{{ tall($row->$column) }}</td>
                         @if ($actions || $showKundevink)<td class="num"><strong>{{ $actions ? App\Support\Format::percent($row->actions / $sum) : tall($row->kundevink) }}</strong></td>@endif
                     </tr>

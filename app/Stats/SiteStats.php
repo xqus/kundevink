@@ -111,21 +111,32 @@ class SiteStats
     public function liveSessions(int $limit = 50): Collection
     {
         return $this->withPlace($this->liveVisits())->orderByDesc('v.last_seen_at')->orderByDesc('v.id')->limit($limit)
-            ->get(['v.id as visit_id', 'v.day', 'v.exit_path', 'v.city', 'v.country', 'p.lat', 'p.lon']);
+            ->get(['v.id as visit_id', 'v.day', 'v.exit_path', 'v.browser', 'v.system', 'v.city', 'v.country', 'p.lat', 'p.lon']);
     }
 
     /** @return Collection<int, object> page views and actions stored after one event, oldest first */
     public function hitsAfter(int $eventId, int $limit = 40): Collection
+    {
+        return $this->hits()->where('e.id', '>', $eventId)->limit($limit)->get()->reverse()->values();
+    }
+
+    /** @return Collection<int, object> what the sessions right now did last, and every kundevink in them, oldest first */
+    public function recentHits(int $limit = 12): Collection
+    {
+        return $this->hits()->whereIn('e.visit_id', $this->liveSessions()->pluck('visit_id'))->limit(500)->get()
+            ->unique(fn ($row) => $row->is_kundevink ? 'event '.$row->id : 'session '.$row->visit_id)
+            ->take($limit)->reverse()->values();
+    }
+
+    private function hits(): Builder
     {
         $since = $this->site->today()->subDay()->toDateString();
 
         return $this->withPlace(DB::table('events as e')
             ->join('visits as v', fn ($join) => $join->on('v.id', '=', 'e.visit_id')->on('v.day', '=', 'e.day')))
             ->where('e.site_id', $this->site->id)->where('e.day', '>=', $since)->where('v.day', '>=', $since)
-            ->where('e.id', '>', $eventId)
-            ->orderByDesc('e.id')->limit($limit)
-            ->get(['e.id', 'e.kind', 'e.name', 'e.is_kundevink', 'e.path', 'e.occurred_at', 'e.visit_id', 'e.day', 'v.city', 'v.country', 'p.lat', 'p.lon'])
-            ->reverse()->values();
+            ->orderByDesc('e.id')
+            ->select('e.id', 'e.kind', 'e.name', 'e.is_kundevink', 'e.path', 'e.occurred_at', 'e.visit_id', 'e.day', 'v.browser', 'v.system', 'v.city', 'v.country', 'p.lat', 'p.lon');
     }
 
     public function lastEventId(): int

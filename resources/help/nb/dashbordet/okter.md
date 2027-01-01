@@ -18,18 +18,18 @@ Dashbordet viser summer. **Økter** viser enkeltbesøk: hvor det kom fra, hvilke
 | --- | --- |
 | Økt | Navnet på økten, for eksempel «Arctic Otter 340». Trykk på det for å åpne den. |
 | Når | Når besøket begynte, i nettstedets tidssone. |
-| Hva skjedde | Hver side i rekkefølge, og hendelsene underveis. Kundevink er markert, og kan trykkes på. |
+| Hva skjedde | Sidene i rekkefølge. Åpnes samme side flere ganger på rad, står det for eksempel «/priser × 3». Etter sidene står de to første kundevinkene. «+3» betyr at det er tre til. |
 | Kom fra | Henviseren. |
-| Enhet | Mobil, PC eller nettbrett. |
+| Enhet | Flagget til landet, logoen til nettleseren og systemet, og om det var mobil, PC eller nettbrett. Hold pekeren over et ikon for å se navnet. |
 | Tid | Hvor lenge nettsiden var synlig. |
 
-Perioden velger du øverst til høyre.
+Et grått ikon betyr at vi ikke vet hvilket land, hvilken nettleser eller hvilket system det var, eller at vi ikke har et bilde for det. Perioden velger du øverst til høyre.
 
 ## Inne i en økt
 
 ![En økt. Til venstre når den begynte, kilde, enhet og sted. Til høyre alt som skjedde, i rekkefølge.](bilde:okt)
 
-Hver økt har sin egen side. Der ser du alt som skjedde, med klokkeslett. Ved hvert trykk står det hvor på siden det var, for eksempel Sidefelt eller Bunn. Trykk på et kundevink for å se mer om det.
+Hver økt har sin egen side. Der ser du hele veien gjennom nettstedet, med alle sider, hendelser og kundevink, og klokkeslett. Ved hvert trykk står det hvor på siden det var, for eksempel Sidefelt eller Bunn. Trykk på et kundevink for å se mer om det.
 
 ### Hvorfor heter den Arctic Otter?
 

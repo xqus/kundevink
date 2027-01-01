@@ -99,6 +99,10 @@ Under Innstillinger kan eieren også lage en lenke som viser dashbordet uten inn
 
 Lag den første kontoen med `php artisan account:create`. Åpen registrering er av til `KUNDEVINK_REGISTRATION=true`.
 
+## Flagg og ikoner
+
+Flagg og logoer ligger i `public/ikoner`, med lisensene i `LICENSES.txt`. `App\Support\Symbol` velger riktig bilde, og et grått når noe er ukjent. Legg til et bilde der når `App\Tracking\UserAgent` lærer en ny nettleser.
+
 ## Sporing på våre egne sider
 
 `<x-own-tracking />` legger sporingskoden på en åpen side. ID-en står i `config('kundevink.own_site')` og er bare satt i produksjon, så lokale kjøringer, tester og skjermbilder sender ingenting. Bruk den aldri på sider bak innloggingen, delte lenker, kundenes offentlige statistikk eller adresser med en hemmelig kode.

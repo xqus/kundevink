@@ -104,6 +104,20 @@ export function mountLiveMap(dialog, opener, number) {
         return node;
     }
 
+    /* The flag, browser and system. The name of the place is in the list of sessions, and in the flag's own text. */
+    function from(session, place = '') {
+        const node = element('span', 'muted device');
+        const symbols = element('span', 'symbols');
+        symbols.append(...session.symbols.map(({ url, name, flag }) => {
+            const picture = element('img', flag ? 'symbol flag' : 'symbol');
+            picture.src = url;
+            picture.alt = picture.title = name;
+            return picture;
+        }));
+        node.append(symbols, place);
+        return node;
+    }
+
     function choose(place) {
         only = place?.key ?? null;
         drawSessions();
@@ -125,7 +139,7 @@ export function mountLiveMap(dialog, opener, number) {
             row.dataset.session = session.session;
             const open = link(session);
             open.dataset.focus = `session ${session.session}`;
-            row.append(open, element('span', '', session.page), element('span', 'muted', session.name));
+            row.append(open, element('span', '', session.page), from(session, session.name));
             return row;
         }));
         if (!rows.length) list.append(element('li', 'muted', 'Ingen er innom akkurat nå. Kartet oppdaterer seg selv.'));
@@ -154,12 +168,26 @@ export function mountLiveMap(dialog, opener, number) {
             void row.offsetWidth; // Start the highlight again when hits come close together.
             row.classList.add('hit');
         }
+        tell(hit);
+        if (audio) play(hit.kundevink);
+    }
+
+    /* One line for each session, with what it did last. A kundevink keeps a line of its own. */
+    function tell(hit) {
         log.querySelector('[data-empty]')?.remove();
         const line = element('li');
-        line.append(element('span', 'muted', hit.time), element('span', hit.kundevink ? 'tag' : '', hit.text), element('span', 'muted', hit.name), link(hit));
+        let text = element('span', '', hit.text);
+        if (hit.kundevink) {
+            text = element('a', 'tag', hit.text);
+            text.href = hit.kundevink;
+        } else {
+            log.querySelector(`[data-latest="${hit.session}"]`)?.remove();
+            line.dataset.latest = hit.session;
+        }
+        line.append(element('span', 'muted', hit.time), text, from(hit), link(hit));
         log.prepend(line);
-        while (log.children.length > 6) log.lastChild.remove();
-        if (audio) play(hit.kundevink);
+        // Make room by dropping the oldest page view first.
+        while (log.children.length > 12) ([...log.querySelectorAll('[data-latest]')].at(-1) ?? log.lastChild).remove();
     }
 
     function play(high) {
@@ -185,6 +213,7 @@ export function mountLiveMap(dialog, opener, number) {
                 const data = await response.json();
                 if (mine !== round) return;
                 problem.hidden = true;
+                const starting = cursor === null;
                 cursor = data.cursor;
                 shown = data.places;
                 count.textContent = `${data.visitors} besøkende akkurat nå`;
@@ -193,7 +222,10 @@ export function mountLiveMap(dialog, opener, number) {
                 draw();
                 // Hits are processed in groups. Play them with the pauses they really had.
                 const first = data.hits[0]?.at;
-                data.hits.forEach((hit, i) => waiting.push(setTimeout(() => ping(hit), Math.min(9000, (hit.at - first) * 1000 + i * 150))));
+                if (starting) {
+                    if (data.hits.length) log.replaceChildren();
+                    data.hits.forEach(tell);
+                } else data.hits.forEach((hit, i) => waiting.push(setTimeout(() => ping(hit), Math.min(9000, (hit.at - first) * 1000 + i * 150))));
             }
         } catch {
             if (mine !== round) return;

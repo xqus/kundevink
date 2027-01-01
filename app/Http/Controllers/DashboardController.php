@@ -11,6 +11,7 @@ use App\Stats\SiteStats;
 use App\Stats\Tip;
 use App\Support\Format;
 use App\Support\Period;
+use App\Support\Symbol;
 use App\Support\TimeZones;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -45,13 +46,14 @@ class DashboardController extends Controller
         return response()->json(['visitors' => (new SiteStats($site))->liveVisitors()]);
     }
 
-    /** The map over visitors right now. Without "etter" it only says where to start, so old hits are not played. */
+    /** The map over visitors right now. Without "etter" the hits are what has just happened, and are not played. */
     public function liveMap(Request $request, Site $site): JsonResponse
     {
         $stats = new SiteStats($site);
         $home = TimeZones::country($site->timezone);
         $after = $request->has('etter') ? max(0, $request->integer('etter')) : null;
-        $hits = $after === null ? collect() : $stats->hitsAfter($after);
+        $cursor = $after ?? $stats->lastEventId();
+        $hits = $after === null ? $stats->recentHits() : $stats->hitsAfter($after);
 
         return response()->json([
             'visitors' => $stats->liveVisitors(),
@@ -64,17 +66,17 @@ class DashboardController extends Controller
                     'at' => $at->timestamp,
                     'time' => $at->timezone($site->timezone)->format('H.i'),
                     'text' => $row->kind === 'pageview' ? $row->path : Format::action($row->name),
-                    'kundevink' => (bool) $row->is_kundevink,
+                    'kundevink' => $row->is_kundevink ? route('kundevink.show', [$site, $row->day, $row->id]) : null,
                 ];
             }),
-            'cursor' => $hits->last()->id ?? $after ?? $stats->lastEventId(),
+            'cursor' => max($cursor, $hits->last()->id ?? 0),
         ]);
     }
 
-    /** @return array{session: int, title: string, url: string} */
+    /** @return array{session: int, title: string, url: string, symbols: list<array{url: string, name: string, flag: bool}>} */
     private static function session(object $row, Site $site): array
     {
-        return ['session' => $row->visit_id, 'title' => Format::session($row->visit_id), 'url' => route('visits.show', [$site, $row->day, $row->visit_id])];
+        return ['session' => $row->visit_id, 'title' => Format::session($row->visit_id), 'url' => route('visits.show', [$site, $row->day, $row->visit_id]), 'symbols' => Symbol::visit($row)];
     }
 
     /** @return array{key: string, name: string, lat: float|null, lon: float|null} */
