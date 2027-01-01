@@ -1,0 +1,46 @@
+---
+title: Mandagsmailen kom ikke
+summary: Sjekk søppelposten, mottakerlista og hvor ofte den er satt til å komme.
+---
+## 1. Se i søppelposten
+
+Se i mappene for søppelpost, reklame og «annet». Fant du den der, merk den som «ikke søppel», og legg avsenderen til i kontaktene dine. Da lærer e-postprogrammet at du vil ha den.
+
+## 2. Står du som mottaker?
+
+Åpne **Mandagsmail** i menyen og se under **Mottakere**.
+
+- Står ikke adressen der, legg den til.
+- Står det «Har meldt seg av», har noen trykket på avmeldingslenken i en tidligere e-post. Det kan også ha vært et e-postfilter som «trykket» på lenkene.
+- Sjekk at adressen er riktig skrevet.
+
+## 3. Hvor ofte er den satt til å komme?
+
+Samme side, under **Hvor ofte**:
+
+- **Hver mandag**
+- **Første mandag i måneden**: da kommer den bare én gang i måneden.
+- **Ikke send**
+
+## 4. Er det mandag formiddag?
+
+Mandagsmailen sendes mandag morgen fra klokka sju i nettstedets tidssone. Tidssonen står under **Innstillinger**, i delen **Nettstedet**. Den kan bruke litt tid på å komme fram.
+
+## 5. Send en test
+
+Trykk **Send en test til meg** på siden **Mandagsmail**. Testen går til adressen du er logget inn med.
+
+- **Kommer testen**, virker sendingen. Da var det mottakerlista eller tidspunktet.
+- **Kommer den ikke**, heller ikke i søppelposten, er det noe med e-posten hos deg eller oss.
+
+## 6. Filter hos arbeidsgiveren
+
+Noen bedrifter har strenge filter som holder tilbake e-post fra ukjente avsendere. Be den som har ansvaret for e-posten, om å slippe gjennom avsenderadressen som står på testen.
+
+## Kunden til et byrå får den ikke
+
+Gå gjennom de samme punktene for kundens nettsted. Sjekk også at **svaradressen** under Konto er riktig, så svar fra kunden kommer fram til dere.
+
+## Den kom, men tallene er null
+
+Da har det ikke kommet treff fra nettsiden den uka. Se [Ingen besøk i dashbordet](help:troubleshooting/no-visits).

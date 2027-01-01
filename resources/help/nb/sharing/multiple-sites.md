@@ -1,0 +1,41 @@
+---
+title: Flere nettsteder
+summary: Ha flere nettsteder på samme konto, bytt mellom dem, og rydd opp i dem du ikke trenger.
+---
+En konto kan ha så mange nettsteder du trenger. Hvert nettsted har sin egen kodelinje, sine egne tall, sine egne mottakere og sin egen deling.
+
+## Legg til et nettsted
+
+Trykk på navnet på nettstedet øverst i dashbordet, og velg **Legg til nettsted**. Skriv navn og nettadresse. Etterpå får du kodelinjen for det nye nettstedet.
+
+## Bytt mellom nettsteder
+
+Trykk på navnet på nettstedet øverst. Menyen viser de andre nettstedene dine med navn og adresse, og **Alle nettsteder**.
+
+## Alle nettsteder på én side
+
+**Alle nettsteder** viser ett kort for hvert nettsted, med kundevink og besøkende de siste sju dagene og om sporingen virker. Kurven i bakgrunnen er besøkende per dag. Trykk på et kort for å åpne dashbordet.
+
+![Tre kort, ett for hvert nettsted, med kundevink og besøkende på en svak kurve.](bilde:all-sites)
+
+Kurven på hvert kort har sin egen skala. Sammenlign nettsteder med tallene, ikke med høyden på kurven.
+
+## Ett nettsted eller flere?
+
+Bruk **ett** nettsted for ett domene, også når det har mange sider og avdelinger. Vil du skille mellom avdelingene, bruk [meta](help:events/meta).
+
+Bruk **flere** når nettsidene har hvert sitt domene, eller når ulike folk skal se ulike tall.
+
+`www.eksempel.no` og `eksempel.no` regnes som samme nettsted.
+
+## Endre navn, adresse eller tidssone
+
+Under **Innstillinger**, i delen **Nettstedet**. Navnet er det som står øverst i dashbordet og i mandagsmailen. Mer om [tidssone](help:dashboard/period-and-comparison#tidssone). Bytter nettsiden domene, endrer du adressen her. Tallene blir med.
+
+## Slett et nettsted
+
+Nederst under **Innstillinger** ligger **Slett nettstedet**. Du må skrive nettadressen for å bekrefte.
+
+> **Merk:** Sletting kan ikke angres. Alle tall, mottakere og tilganger for nettstedet slettes for godt.
+
+Husk å fjerne kodelinjen fra nettsiden også. Treff til et nettsted som ikke finnes, blir avvist.

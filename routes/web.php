@@ -26,13 +26,15 @@ Route::withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, Pr
 
     Route::get('/sitemap.xml', [HelpController::class, 'sitemap'])->name('sitemap');
 
-    Route::controller(HelpController::class)->prefix('hjelp')->group(function () {
+    Route::controller(HelpController::class)->prefix('help')->group(function () {
         Route::get('/', 'index')->name('help');
-        Route::get('/sok', 'search')->middleware('throttle:60,1')->name('help.search');
-        Route::get('/sok.json', 'searchIndex')->name('help.index');
+        Route::get('/search', 'search')->middleware('throttle:60,1')->name('help.search');
+        Route::get('/search.json', 'searchIndex')->name('help.index');
         Route::get('/{section}', 'section')->name('help.section');
         Route::get('/{section}/{article}', 'article')->name('help.article');
     });
+    // The help section lived under /hjelp on its first day.
+    Route::get('/hjelp/{path?}', [HelpController::class, 'moved'])->where('path', '.*');
 });
 
 Route::middleware('guest')->controller(AuthController::class)->group(function () {
