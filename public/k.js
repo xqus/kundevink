@@ -1,13 +1,13 @@
 /*
- * Sporingskode. Setter ingen informasjonskapsler og lagrer ingenting i nettleseren.
- * Leser aldri innholdet i skjemafelter.
+ * Tracking script. Sets no cookies and stores nothing in the browser.
+ * Never reads what is typed in form fields.
  *
  * <script defer src="https://…/k.js" data-site="ID"></script>
  *
- * Tell bare noen sider, for eksempel når resten krever innlogging:
+ * Count only some pages, such as when the rest need a login:
  * data-pages="/ /priser /hjelp*"
  *
- * Eldre navn virker fortsatt: data-nettsted, data-bare, data-kundevink*, data-hendelse og kundevink().
+ * Older names still work: data-nettsted, data-bare, data-kundevink*, data-hendelse and kundevink().
  */
 (function (w, d) {
     'use strict';
@@ -44,7 +44,7 @@
         ['utm_source', 'utm_medium', 'utm_campaign'].forEach(function (key) {
             if (from.get(key)) keep.set(key, from.get(key));
         });
-        if (['gclid', 'gbraid', 'wbraid', 'msclkid'].some(function (key) { return from.has(key); })) keep.set('annonse', '1');
+        if (['gclid', 'gbraid', 'wbraid', 'msclkid'].some(function (key) { return from.has(key); })) keep.set('ad', '1');
         var query = keep.toString();
         return location.origin + location.pathname + (query ? '?' + query : '');
     }
@@ -93,7 +93,7 @@
         }
     }
 
-    // A lead is a kundevink. Other events are counted on their own.
+    // A lead is an enquiry. Other events are counted on their own.
     // The element, when there is one, tells which part of the page was used. The button is the one that sent a form.
     function track(name, lead, element, button, own) {
         // Code can run on a page that is not counted. Then nothing is read from that page.
@@ -105,7 +105,7 @@
             delete meta[key];
             set(meta, key, own[key]);
         }
-        send('event', { name: cut(String(name || 'Annet').trim(), 100) || 'Annet', lead: !!lead, meta: meta });
+        send('event', { name: cut(String(name || 'other').trim(), 100) || 'other', lead: !!lead, meta: meta });
     }
 
     // Never half an emoji or half a rare character, which could not be read by the server.

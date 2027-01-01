@@ -1,5 +1,5 @@
-@php($count = $report->totals->kundevink)
-{!! $report->totals->visits === 0 ? 'Vi har ikke registrert besøk på nettsiden '.$report->lastPeriod().'.' : ($count === 0 ? 'Nettsiden ga ingen kundevink '.$report->lastPeriod().'.' : 'God mandag! Nettsiden ga '.tall($count).' kundevink '.$report->lastPeriod().'.') !!}
+@php($count = $report->totals->leads)
+{!! $report->totals->visits === 0 ? 'Vi har ikke registrert besøk på nettsiden '.$report->lastPeriod().'.' : ($count === 0 ? 'Nettsiden ga ingen kundevink '.$report->lastPeriod().'.' : 'God mandag! Nettsiden ga '.num($count).' kundevink '.$report->lastPeriod().'.') !!}
 
 @if ($count)
 {!! $report->summary() !!}

@@ -7,12 +7,12 @@
             <span>
                 @if ($event->kind === 'pageview')
                     Åpnet {{ $titles[$event->path] }}
-                @elseif (! $event->is_kundevink)
+                @elseif (! $event->is_lead)
                     {{ App\Support\Format::action($event->name) }}
                 @elseif ($event->id === ($current ?? null))
                     <span class="tag">{{ App\Support\Format::action($event->name) }}</span>
                 @else
-                    <a href="{{ route('kundevink.show', [$site, $event->day, $event->id]) }}"><span class="tag">{{ App\Support\Format::action($event->name) }}</span></a>
+                    <a href="{{ route('leads.show', [$site, $event->day, $event->id]) }}"><span class="tag">{{ App\Support\Format::action($event->name) }}</span></a>
                 @endif
                 @if ($place !== null)
                     <span class="where">@include('partials.meta-value', ['key' => App\Tracking\Meta::PLACE, 'text' => $place])</span>

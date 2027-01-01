@@ -16,7 +16,7 @@ Trykk på navnet på nettstedet øverst. Menyen viser de andre nettstedene dine 
 
 **Alle nettsteder** viser ett kort for hvert nettsted, med kundevink og besøkende de siste sju dagene og om sporingen virker. Kurven i bakgrunnen er besøkende per dag. Nederst på kortet ser du hvor mange som får mandagsmailen, og hvor mange som er invitert. Trykk på et kort for å åpne dashbordet.
 
-![Tre kort, ett for hvert nettsted, med kundevink og besøkende på en svak kurve.](bilde:all-sites)
+![Tre kort, ett for hvert nettsted, med kundevink og besøkende på en svak kurve.](image:all-sites)
 
 Kurven på hvert kort har sin egen skala. Sammenlign nettsteder med tallene, ikke med høyden på kurven.
 

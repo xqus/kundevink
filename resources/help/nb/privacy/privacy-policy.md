@@ -27,15 +27,15 @@ Alle nettsider som behandler personopplysninger, skal fortelle om det. Det gjeld
 
 ## Forslag til avsnittet om statistikk {#statistics-paragraph}
 
-Teksten under beskriver hva %navn% gjør. Bytt ut det som står i klammer.
+Teksten under beskriver hva %name% gjør. Bytt ut det som står i klammer.
 
 ```text
 Statistikk
 
-Vi bruker %navn% for å se hvor mange som besøker nettsiden, hvilke sider som
+Vi bruker %name% for å se hvor mange som besøker nettsiden, hvilke sider som
 blir lest, hvor de besøkende kommer fra, og hvor mange som tar kontakt.
 
-%navn% setter ingen informasjonskapsler og lagrer ingenting i nettleseren din.
+%name% setter ingen informasjonskapsler og lagrer ingenting i nettleseren din.
 IP-adressen din brukes i det øyeblikket siden åpnes, til å finne omtrentlig by
 og til å skille besøkende fra hverandre i ett døgn. Adressen blir ikke lagret.
 Vi kan ikke kjenne deg igjen fra dag til dag, og ikke fra nettsted til nettsted.
@@ -45,14 +45,14 @@ enhet og nettleser, omtrentlig by og land, og om du trykker på telefonnummeret
 eller e-postadressen eller sender et skjema. Det du skriver i skjemaer, blir
 ikke lest av statistikken.
 
-Enkeltbesøk slettes etter %dager% dager. Etter det finnes bare summer per dag.
+Enkeltbesøk slettes etter %days% dager. Etter det finnes bare summer per dag.
 Sikkerhetskopier slettes etter 30 dager til.
 Dataene lagres i Norge.
 
 Rettslig grunnlag: [fyll inn, for eksempel samtykke eller berettiget interesse,
 etter din egen vurdering].
 
-Les mer om hvordan statistikken virker: https://%adresse%/privacy
+Les mer om hvordan statistikken virker: https://%host%/privacy
 ```
 
 > **Merk:** Grunnlaget må du fylle inn selv. Vi kan ikke gjøre den vurderingen for deg. Se [Samtykke](help:privacy/consent#our-own-statistics).

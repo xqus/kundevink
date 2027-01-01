@@ -3,7 +3,7 @@ title: Besøkende, besøk og sidevisninger
 search: Besøkende, besøk og sidevisninger: hva er forskjellen?
 summary: Tre tall som ofte blandes sammen, og hva forskjellen betyr i praksis.
 ---
-![Én besøkende har to besøk på samme dag. Det første har tre sidevisninger, det andre har to.](tegning:besok)
+![Én besøkende har to besøk på samme dag. Det første har tre sidevisninger, det andre har to.](drawing:visit)
 
 ## Sidevisning {#page-view}
 
@@ -36,7 +36,7 @@ Kari søker etter en rørlegger mandag morgen. Hun åpner forsiden, prissiden og
 | Besøkende | 1 | 1 | **2** |
 | Kundevink | 1 | 0 | 1 |
 
-Kari er én person, men uka viser to besøkende. Det er fordi %navn% teller besøkende per dag og ikke kan kjenne henne igjen på onsdag.
+Kari er én person, men uka viser to besøkende. Det er fordi %name% teller besøkende per dag og ikke kan kjenne henne igjen på onsdag.
 
 ## Hvorfor vi teller per dag {#why-per-day}
 

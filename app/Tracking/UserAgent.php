@@ -6,8 +6,8 @@ namespace App\Tracking;
 class UserAgent
 {
     private const BROWSERS = [
-        'Facebook-appen' => '/FBAN|FBAV/',
-        'Instagram-appen' => '/Instagram/',
+        'Facebook app' => '/FBAN|FBAV/',
+        'Instagram app' => '/Instagram/',
         'Edge' => '/Edg(e|A|iOS)?\//',
         'Opera' => '/OPR\/|Opera|OPiOS/',
         'Samsung Internet' => '/SamsungBrowser/',
@@ -30,9 +30,9 @@ class UserAgent
     {
         $device = match (true) {
             preg_match('/iPad|Tablet|PlayBook/', $agent) === 1,
-            str_contains($agent, 'Android') && ! str_contains($agent, 'Mobile') => 'Nettbrett',
-            preg_match('/Mobi|iPhone|iPod|Android/', $agent) === 1 => 'Mobil',
-            default => 'PC',
+            str_contains($agent, 'Android') && ! str_contains($agent, 'Mobile') => 'tablet',
+            preg_match('/Mobi|iPhone|iPod|Android/', $agent) === 1 => 'mobile',
+            default => 'desktop',
         };
 
         return [

@@ -31,7 +31,7 @@ class Report
 
     public readonly ?string $tip;
 
-    /** Kundevink in the last four weeks, for a quiet week. */
+    /** Leads in the last four weeks, for a quiet week. */
     public readonly int $recent;
 
     public function __construct(
@@ -45,13 +45,13 @@ class Report
         $this->before = $monthly
             ? $stats->totals($from->copy()->subMonthNoOverflow(), $from->copy()->subDay())
             : $stats->totals($from->copy()->subWeek(), $to->copy()->subWeek());
-        $this->recent = $stats->totals($to->copy()->subDays(27), $to)->kundevink;
+        $this->recent = $stats->totals($to->copy()->subDays(27), $to)->leads;
 
-        $this->kinds = $stats->top('kundevink', $from, $to, 6)->pluck('actions', 'value')->all();
-        $this->sources = $stats->top('henviser', $from, $to, 4, 'kundevink')->pluck('kundevink', 'value')->all();
+        $this->kinds = $stats->top('lead', $from, $to, 6)->pluck('actions', 'value')->all();
+        $this->sources = $stats->top('referrer', $from, $to, 4, 'leads')->pluck('leads', 'value')->all();
 
-        $pages = $stats->top('side', $from, $to, 3, 'kundevink')->pluck('kundevink', 'value');
-        $read = $stats->top('side', $from, $to, 3)->pluck('value');
+        $pages = $stats->top('page', $from, $to, 3, 'leads')->pluck('leads', 'value');
+        $read = $stats->top('page', $from, $to, 3)->pluck('value');
         $titles = PageTitles::for($site, $pages->keys()->map(strval(...))->merge($read));
         $this->pages = $pages->mapWithKeys(fn ($count, $path) => [$titles[$path] => $count])->all();
         $this->mostRead = $read->map(fn ($path) => $titles[$path])->all();
@@ -71,7 +71,7 @@ class Report
 
     public function subject(): string
     {
-        $count = $this->totals->kundevink;
+        $count = $this->totals->leads;
 
         return match (true) {
             $this->totals->visits === 0 => 'Vi har ikke registrert besøk på nettsiden',
@@ -96,7 +96,7 @@ class Report
     public function summary(): string
     {
         $sentences = [];
-        $difference = $this->totals->kundevink - $this->before->kundevink;
+        $difference = $this->totals->leads - $this->before->leads;
         $earlier = $this->monthly ? 'måneden før' : 'uka før';
 
         if ($this->before->visits > 0) {
@@ -106,9 +106,9 @@ class Report
         }
 
         $source = array_key_first($this->sources);
-        if ($source !== null && $source !== 'Direkte' && $this->totals->kundevink > 1 && $this->sources[$source] > $this->totals->kundevink / 2) {
-            $all = $this->sources[$source] === $this->totals->kundevink;
-            $sentences[] = ($all ? 'Alle' : 'De fleste')." kom fra {$source}.";
+        if ($source !== null && $source !== 'direct' && $this->totals->leads > 1 && $this->sources[$source] > $this->totals->leads / 2) {
+            $all = $this->sources[$source] === $this->totals->leads;
+            $sentences[] = ($all ? 'Alle' : 'De fleste').' kom fra '.Format::value('referrer', $source).'.';
         }
 
         return implode(' ', $sentences);
@@ -125,7 +125,7 @@ class Report
 
     public function sourceName(string $source): string
     {
-        return $source === 'Direkte' ? 'Skrev adressen' : $source;
+        return $source === 'direct' ? 'Skrev adressen' : Format::value('referrer', $source);
     }
 
     private static function list(array $items): string

@@ -13,7 +13,7 @@ class UserFactory extends Factory
             'account_id' => fn () => Account::create(['name' => 'Eksempel Rørlegger AS'])->id,
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
-            'password' => 'passord-til-test',
+            'password' => 'password-for-testing',
         ];
     }
 

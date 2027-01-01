@@ -4,7 +4,7 @@
         <div class="controls">@include('partials.period')</div>
     </div>
     @include('partials.filters')
-    @if ($meta?->isNotEmpty())<section class="card">@include('partials.meta-counts', ['name' => $filters['kundevink']])</section>@endif
+    @if ($meta?->isNotEmpty())<section class="card">@include('partials.meta-counts', ['name' => $filters['lead']])</section>@endif
     <section class="card">
         @if ($rows->isEmpty())
             <h2>Ingen kundevink i perioden</h2>
@@ -12,7 +12,7 @@
         @else
             <div class="chips">
                 @foreach ($kinds as $kind)
-                    <a class="chip" href="{{ view_url(['filter' => App\Support\Address::filters(['kundevink' => $kind->value] + $filters)]) }}">{{ App\Support\Format::action($kind->value) }} <strong>{{ tall($kind->actions) }}</strong></a>
+                    <a class="chip" href="{{ view_url(['filter' => ['lead' => $kind->value] + $filters]) }}">{{ App\Support\Format::action($kind->value) }} <strong>{{ num($kind->actions) }}</strong></a>
                 @endforeach
             </div>
             <table class="list cards-on-phone">
@@ -20,11 +20,11 @@
                 <tbody>
                     @foreach ($rows as $row)
                         <tr class="open">
-                            <th scope="row"><a href="{{ route('kundevink.show', [$site, $row->day, $row->id] + $periodQuery) }}"><span class="tag">{{ App\Support\Format::action($row->name) }}</span></a>@if ($row->meta !== null) <div class="small muted">{{ App\Tracking\Meta::summary($row->meta) }}</div>@endif</th>
+                            <th scope="row"><a href="{{ route('leads.show', [$site, $row->day, $row->id] + $periodQuery) }}"><span class="tag">{{ App\Support\Format::action($row->name) }}</span></a>@if ($row->meta !== null) <div class="small muted">{{ App\Tracking\Meta::summary($row->meta) }}</div>@endif</th>
                             <td data-label="Når">{{ Carbon\Carbon::parse($row->occurred_at)->timezone($site->timezone)->locale('nb')->isoFormat('ddd D. MMM [kl.] HH.mm') }}</td>
                             <td data-label="På siden">{{ $titles[$row->path] }}</td>
-                            <td data-label="Kom fra">{{ $row->source }}</td>
-                            <td data-label="Enhet"><span class="device"><x-visit-symbols :row="$row" />{{ $row->device }}</span></td>
+                            <td data-label="Kom fra">{{ App\Support\Format::value('referrer', $row->source) }}</td>
+                            <td data-label="Enhet"><span class="device"><x-visit-symbols :row="$row" />{{ App\Support\Format::value('device', $row->device) }}</span></td>
                         </tr>
                     @endforeach
                 </tbody>

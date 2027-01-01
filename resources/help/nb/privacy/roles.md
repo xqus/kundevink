@@ -5,7 +5,7 @@ summary: Hvem som er behandlingsansvarlig og hvem som er databehandler når du b
 ---
 > **Merk:** Dette er en forklaring, ikke juridisk rådgivning.
 
-![Tre roller: den besøkende, eieren av nettsiden som behandlingsansvarlig, og leverandøren som databehandler. Et byrå kan stå mellom.](tegning:roller)
+![Tre roller: den besøkende, eieren av nettsiden som behandlingsansvarlig, og leverandøren som databehandler. Et byrå kan stå mellom.](drawing:roles)
 
 ## To roller {#two-roles}
 
@@ -51,11 +51,11 @@ Datatilsynet har en mal og en veiledning på [datatilsynet.no](https://www.datat
 
 ### Databehandleravtale med oss {#dpa-with-us}
 
-[Databehandleravtalen](https://%adresse%/data-processing-agreement) er en del av [vilkårene](https://%adresse%/terms). Du trenger ikke signere den. Den gjelder når du har godtatt vilkårene.
+[Databehandleravtalen](https://%host%/data-processing-agreement) er en del av [vilkårene](https://%host%/terms). Du trenger ikke signere den. Den gjelder når du har godtatt vilkårene.
 
 Der står det hva vi behandler for deg, hvor lenge, hvilke underleverandører vi bruker, og hvordan opplysningene er sikret. Er du et webbyrå, gjelder den også for kundene dine sine nettsider.
 
-Trenger du et signert eksemplar, skriv til [%kontakt%](mailto:%kontakt%).
+Trenger du et signert eksemplar, skriv til [%contact%](mailto:%contact%).
 
 ## For webbyråer {#agencies}
 
@@ -71,4 +71,4 @@ I praksis betyr det:
 
 Det vi lagrer om et besøk, kan ikke knyttes til en person. Vi har ikke IP-adressen, ikke navnet og ikke noe annet å slå opp på. Ber en besøkende om innsyn i «sine» besøk, finnes det derfor ikke noe å finne fram, verken for deg eller oss.
 
-Enkeltbesøk slettes uansett etter %dager% dager.
+Enkeltbesøk slettes uansett etter %days% dager.

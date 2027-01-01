@@ -17,15 +17,15 @@
                             <td data-label="Når" class="nowrap">{{ Carbon\Carbon::parse($visit->started_at)->timezone($site->timezone)->locale('nb')->isoFormat('ddd D. MMM HH.mm') }}</td>
                             <td class="summary">@php($happened = App\Support\Trail::summary($events[$visit->id] ?? collect()))<div>
                                 <span class="pages" title="{{ $happened['pages'] }}">{{ $happened['pages'] }}</span>
-                                @foreach ($happened['kundevink']->take(2) as $event)
-                                    <a href="{{ route('kundevink.show', [$site, $event->day, $event->id]) }}"><span class="tag">{{ App\Support\Format::action($event->name) }}</span></a>
+                                @foreach ($happened['leads']->take(2) as $event)
+                                    <a href="{{ route('leads.show', [$site, $event->day, $event->id]) }}"><span class="tag">{{ App\Support\Format::action($event->name) }}</span></a>
                                 @endforeach
-                                @if (($more = $happened['kundevink']->skip(2))->isNotEmpty())
+                                @if (($more = $happened['leads']->skip(2))->isNotEmpty())
                                     <a href="{{ route('visits.show', [$site, $visit->day, $visit->id]) }}" class="more" title="{{ $names = $more->map(fn ($event) => App\Support\Format::action($event->name))->implode(', ') }}" aria-label="{{ count($more) }} kundevink til: {{ $names }}">+{{ count($more) }}</a>
                                 @endif
                             </div></td>
-                            <td data-label="Kom fra" class="nowrap">{{ $visit->source }}</td>
-                            <td data-label="Enhet" class="nowrap"><span class="device"><x-visit-symbols :row="$visit" />{{ $visit->device }}</span></td>
+                            <td data-label="Kom fra" class="nowrap">{{ App\Support\Format::value('referrer', $visit->source) }}</td>
+                            <td data-label="Enhet" class="nowrap"><span class="device"><x-visit-symbols :row="$visit" />{{ App\Support\Format::value('device', $visit->device) }}</span></td>
                             <td data-label="Tid" class="num nowrap">{{ App\Support\Format::duration($visit->seconds) }}</td>
                         </tr>
                     @endforeach

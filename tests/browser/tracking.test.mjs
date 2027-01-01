@@ -65,7 +65,7 @@ async function open(html, path = '/priser') {
 
 test('a page view keeps campaign tags and drops everything else', async () => {
     const { context } = await open('', '/priser?utm_source=brev&epost=kari@example.com&gclid=hemmelig#del');
-    assert.deepEqual(hits, [{ site: 'abc', type: 'view', url: `${address(site)}/priser?utm_source=brev&annonse=1`, referrer: '', title: 'Priser' }]);
+    assert.deepEqual(hits, [{ site: 'abc', type: 'view', url: `${address(site)}/priser?utm_source=brev&ad=1`, referrer: '', title: 'Priser' }]);
     assert.deepEqual(await context.cookies(), []);
     assert.deepEqual((await context.storageState()).origins, []);
 });

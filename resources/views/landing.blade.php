@@ -1,9 +1,9 @@
 @php
-    $open = config('kundevink.registration');
-    $contact = config('kundevink.contact_email');
+    $open = config('product.registration');
+    $contact = config('product.contact_email');
     $start = $open ? route('register') : ($contact ? 'mailto:'.$contact : route('login'));
     $startText = $open ? 'Kom i gang' : ($contact ? 'Ta kontakt' : 'Logg inn');
-    $prices = config('kundevink.prices');
+    $prices = config('product.prices');
     $showPrices = ! in_array(null, $prices, true);
 @endphp
 <x-base :canonical="canonical(route('landing'))" :title="config('app.name').': se hvor mange kunder nettsiden gir deg'" :description="'Nettstatistikk for små bedrifter. '.config('app.name').' teller hvor mange som trykker på telefonnummeret eller e-posten og sender skjema, og forteller det på vanlig norsk hver mandag.'">
@@ -69,8 +69,8 @@
             <section id="pricing">
                 <h2>Pris</h2>
                 <div class="columns" style="max-width: 760px">
-                    <div class="card"><h3>Per nettsted</h3><p class="price">{{ tall($prices['site']) }} kr <small>per måned</small></p><p class="muted">Full statistikk, mandagsmail og så mange kolleger du vil.</p><a class="btn" href="{{ $start }}">{{ $startText }}</a></div>
-                    <div class="card"><h3>Whitelabel</h3><p class="price">{{ tall($prices['white_label']) }} kr <small>per måned</small></p><p class="muted">Et tillegg for hele kontoen: deres eget navn, logo og svaradresse.</p><a class="btn outline" href="{{ $contact ? 'mailto:'.$contact : $start }}">{{ $contact ? 'Ta kontakt' : $startText }}</a></div>
+                    <div class="card"><h3>Per nettsted</h3><p class="price">{{ num($prices['site']) }} kr <small>per måned</small></p><p class="muted">Full statistikk, mandagsmail og så mange kolleger du vil.</p><a class="btn" href="{{ $start }}">{{ $startText }}</a></div>
+                    <div class="card"><h3>Whitelabel</h3><p class="price">{{ num($prices['white_label']) }} kr <small>per måned</small></p><p class="muted">Et tillegg for hele kontoen: deres eget navn, logo og svaradresse.</p><a class="btn outline" href="{{ $contact ? 'mailto:'.$contact : $start }}">{{ $contact ? 'Ta kontakt' : $startText }}</a></div>
                 </div>
             </section>
             @endif

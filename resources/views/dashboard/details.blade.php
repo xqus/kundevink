@@ -8,7 +8,7 @@
         <div class="full-list" data-list data-title="{{ $title }}">
             <p class="small muted">{{ $period->label() }}{{ $filters ? ', med filtrene du har valgt' : '' }}.@if ($rows->count() >= App\Http\Controllers\DashboardController::LIST_ROWS) Viser de {{ $rows->count() }} største.@endif</p>
             @if ($rows->count() > 10)
-                <div class="field" data-find hidden><label for="finn">Søk i listen</label><input id="finn" type="search" autocomplete="off" spellcheck="false"></div>
+                <div class="field" data-find hidden><label for="find">Søk i listen</label><input id="find" type="search" autocomplete="off" spellcheck="false"></div>
             @endif
             @include('partials.bars')
             <p class="empty" role="status" data-none hidden>Ingen treff på søket.</p>

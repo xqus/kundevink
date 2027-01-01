@@ -15,7 +15,7 @@ Det enkleste er å blokkere koden i din egen nettleser.
 Har du uBlock Origin eller lignende, legger du til denne regelen under «Mine filtre». Den stopper koden bare på ditt eget nettsted:
 
 ```text
-||%adresse%^$domain=eksempel-rorlegger.no
+||%host%^$domain=eksempel-rorlegger.no
 ```
 
 Bytt ut adressen til slutt med din egen.
@@ -28,7 +28,7 @@ Bruk én nettleser til å jobbe med nettsiden, med blokkering, og en annen til a
 
 ## Hvorfor det ikke finnes en knapp for det {#why-no-button}
 
-Andre verktøy løser dette på to måter, og begge strider mot hvordan vi har valgt å lage %navn%:
+Andre verktøy løser dette på to måter, og begge strider mot hvordan vi har valgt å lage %name%:
 
 - **Å utelate en IP-adresse** krever at vi lagrer adressen din og sammenligner alle treff med den.
 - **Å merke nettleseren din** krever at vi lagrer noe i den, på kundens nettside.

@@ -5,7 +5,7 @@ summary: Koble til Google Search Console, og se hva folk søkte etter da de fant
 ---
 Når noen kommer fra Google, forteller ikke nettleseren hva de søkte etter. Google vet det, og viser det til eieren av nettsiden i det gratis verktøyet Google Search Console. Kobler du det til, får du søkeordene på dashbordet, under de andre tabellene.
 
-![Kortet Søkeord på Google, med klikk, visninger, klikkrate og plassering for hvert søkeord.](bilde:dashboard-search-terms "Søkeordene er oppdiktede eksempler.")
+![Kortet Søkeord på Google, med klikk, visninger, klikkrate og plassering for hvert søkeord.](image:dashboard-search-terms "Søkeordene er oppdiktede eksempler.")
 
 ## Koble til {#connect}
 
@@ -14,11 +14,11 @@ Når noen kommer fra Google, forteller ikke nettleseren hva de søkte etter. Goo
 3. Sett krysset for Search Console når Google spør hva vi skal få lov til. Uten det får vi ingen søkeord.
 4. Når du kommer tilbake, viser et vindu at Google er koblet til. Velg hvilket nettsted i Search Console tallene skal hentes fra, og trykk **Hent søkeordene**. Kjenner vi igjen nettstedet, er det valgt på forhånd.
 
-![Vinduet som viser at Google er koblet til, med en liste der du velger nettsted.](bilde:google-choice)
+![Vinduet som viser at Google er koblet til, med en liste der du velger nettsted.](image:google-choice)
 
 Søkeordene for de siste fire ukene kommer med en gang. Resten, inntil 16 måneder tilbake, hentes i løpet av noen timer. Etterpå kommer nye tall av seg selv flere ganger om dagen.
 
-![Delen Søkeord fra Google under Innstillinger, etter at Google er koblet til.](bilde:settings-google)
+![Delen Søkeord fra Google under Innstillinger, etter at Google er koblet til.](image:settings-google)
 
 ### Er ikke nettstedet i Search Console? {#not-in-search-console}
 
@@ -52,7 +52,7 @@ På mobil vises bare klikk og plassering.
 
 Trykk på ikonet med to piler øverst til høyre på kortet. Der kan du søke og sortere. Pilen til høyre på en rad viser klikk og visninger over tid.
 
-![Hele lista over søkeord i et eget vindu, med én rad åpnet.](bilde:search-terms-full-list)
+![Hele lista over søkeord i et eget vindu, med én rad åpnet.](image:search-terms-full-list)
 
 ## Hvorfor stemmer det ikke med resten av dashbordet? {#why-it-differs}
 

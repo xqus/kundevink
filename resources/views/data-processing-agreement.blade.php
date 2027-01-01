@@ -1,6 +1,6 @@
 @php
-    $provider = config('kundevink.provider');
-    $days = config('kundevink.retention_days');
+    $provider = config('product.provider');
+    $days = config('product.retention_days');
 @endphp
 <x-base :title="'Databehandleravtale for '.config('app.name')">
     <x-slot:head><x-own-tracking /></x-slot:head>
@@ -68,7 +68,7 @@
             <h2>12. Endringer, lov og tvister</h2>
             <p>Endrer vi noe som har betydning for deg, får du beskjed på e-post minst 30 dager før. Norsk rett gjelder, og tvister løses slik det står i vilkårene.</p>
             <h2>13. Kontakt og signatur</h2>
-            <p>Avtalen gjelder uten signatur når du har godtatt vilkårene. Trenger du et signert eksemplar, skriv til <a href="mailto:{{ config('kundevink.contact_email') }}">{{ config('kundevink.contact_email') }}</a>. Spørsmål om personvern og melding om brudd går til samme adresse.</p>
+            <p>Avtalen gjelder uten signatur når du har godtatt vilkårene. Trenger du et signert eksemplar, skriv til <a href="mailto:{{ config('product.contact_email') }}">{{ config('product.contact_email') }}</a>. Spørsmål om personvern og melding om brudd går til samme adresse.</p>
 
             <h2 id="processing">Vedlegg A: Behandlingen</h2>
             <ul>

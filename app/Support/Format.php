@@ -12,7 +12,22 @@ class Format
     private const COUNTRIES = ['NO' => 'Norge', 'SE' => 'Sverige', 'DK' => 'Danmark', 'FI' => 'Finland', 'IS' => 'Island'];
 
     /** We see a click on the number or address, not whether anyone called or wrote. */
-    private const ACTIONS = ['telefon' => 'Trykket på telefonnummer', 'epost' => 'Trykket på e-post', 'skjema' => 'Sendte skjema'];
+    private const ACTIONS = [
+        'phone' => 'Trykket på telefonnummer', 'email' => 'Trykket på e-post', 'form' => 'Sendte skjema', 'other' => 'Annet',
+        // What our own site sends.
+        'Logged in' => 'Logget inn', 'Created account' => 'Opprettet konto',
+    ];
+
+    /** Stored values that have a Norwegian word. Other sources and browsers are shown as they are. */
+    private const VALUES = [
+        'referrer' => ['direct' => 'Direkte', 'email' => 'E-post'],
+        'channel' => [
+            'direct' => 'Direkte', 'email' => 'E-post', 'ai' => 'KI-assistenter', 'search' => 'Søk', 'social' => 'Sosiale medier',
+            'directory' => 'Kataloger', 'ads' => 'Annonser', 'website' => 'Andre nettsteder',
+        ],
+        'device' => ['desktop' => 'PC', 'mobile' => 'Mobil', 'tablet' => 'Nettbrett'],
+        'browser' => ['Facebook app' => 'Facebook-appen', 'Instagram app' => 'Instagram-appen'],
+    ];
 
     /**
      * Words for the name of a session. Changing them gives the sessions we already have new names. The lengths have
@@ -65,7 +80,7 @@ class Format
         return self::ACTIONS[$name] ?? $name;
     }
 
-    /** "2 trykket på telefonnummer, 1 sendte skjema" from ['telefon' => 2, 'skjema' => 1]. */
+    /** "2 trykket på telefonnummer, 1 sendte skjema" from ['phone' => 2, 'form' => 1]. */
     public static function actions(array $counts): string
     {
         return implode(', ', array_map(function ($name, $count) {
@@ -95,11 +110,11 @@ class Format
     {
         return match (true) {
             $value === '' => 'Ukjent',
-            in_array($dimension, ['kundevink', 'hendelse']) => self::action($value),
-            $dimension === 'land' => self::country($value),
-            $dimension === 'sprak' => self::language($value),
+            in_array($dimension, ['lead', 'event']) => self::action($value),
+            $dimension === 'country' => self::country($value),
+            $dimension === 'language' => self::language($value),
             $dimension === 'meta' => ($pair = Meta::split($value)) ? Meta::label($pair[0]).': '.Meta::text(...$pair) : $value,
-            default => $value,
+            default => self::VALUES[$dimension][$value] ?? $value,
         };
     }
 

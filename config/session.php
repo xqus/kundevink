@@ -127,7 +127,7 @@ return [
 
     'cookie' => env(
         'SESSION_COOKIE',
-        'kundevink-session'
+        'session'
     ),
 
     /*

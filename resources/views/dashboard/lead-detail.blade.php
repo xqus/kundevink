@@ -5,7 +5,7 @@
 <x-app :title="App\Support\Format::action($row->name)" :site="$site">
     <div class="head">
         <div>
-            <p><a href="{{ route('kundevink', ['site' => $site] + array_filter(request()->only(['period', 'from', 'to']), is_string(...))) }}">Alle kundevink</a></p>
+            <p><a href="{{ route('leads', ['site' => $site] + array_filter(request()->only(['period', 'from', 'to']), is_string(...))) }}">Alle kundevink</a></p>
             <h1>{{ App\Support\Format::action($row->name) }}</h1>
         </div>
     </div>
@@ -18,9 +18,9 @@
                 <div><dt>{{ App\Tracking\Meta::label($key) }}</dt><dd>@include('partials.meta-value', ['key' => $key, 'text' => $value])</dd></div>
             @endforeach
             <div><dt>Økt</dt><dd><a href="{{ route('visits.show', [$site, $row->day, $row->visit_id]) }}">{{ App\Support\Format::session($row->visit_id) }}</a></dd></div>
-            <div><dt>Kom fra</dt><dd>{{ $row->source }} <span class="muted">{{ $row->channel !== $row->source ? $row->channel : '' }}</span></dd></div>
-            <div><dt>Enhet</dt><dd><span class="device">{{ $row->device ?: 'Ukjent' }} <x-symbol dimension="nettleser" :value="$row->browser" />{{ $row->browser ?: 'Ukjent nettleser' }} <x-symbol dimension="system" :value="$row->system" />{{ $row->system ?: 'Ukjent system' }}</span></dd></div>
-            <div><dt>Omtrentlig sted</dt><dd><span class="device"><x-symbol dimension="land" :value="$row->country" />{{ $location ?: 'Ukjent' }}</span></dd></div>
+            <div><dt>Kom fra</dt><dd>{{ App\Support\Format::value('referrer', $row->source) }} <span class="muted">{{ $row->channel === $row->source ? '' : App\Support\Format::value('channel', $row->channel) }}</span></dd></div>
+            <div><dt>Enhet</dt><dd><span class="device">{{ App\Support\Format::value('device', $row->device) }} <x-symbol dimension="browser" :value="$row->browser" />{{ $row->browser === '' ? 'Ukjent nettleser' : App\Support\Format::value('browser', $row->browser) }} <x-symbol dimension="system" :value="$row->system" />{{ $row->system ?: 'Ukjent system' }}</span></dd></div>
+            <div><dt>Omtrentlig sted</dt><dd><span class="device"><x-symbol dimension="country" :value="$row->country" />{{ $location ?: 'Ukjent' }}</span></dd></div>
         </dl>
     </section>
     <section class="card" id="meta">
@@ -32,5 +32,5 @@
         @include('partials.trail', ['current' => $row->id])
     </section>
     </div>
-    <p class="small muted">Vi lagrer ikke hvem som tok kontakt.@if (in_array($row->name, ['telefon', 'epost'], true)) Vi ser at noen trykket, men ikke om de ringte eller sendte noe.@endif</p>
+    <p class="small muted">Vi lagrer ikke hvem som tok kontakt.@if (in_array($row->name, ['phone', 'email'], true)) Vi ser at noen trykket, men ikke om de ringte eller sendte noe.@endif</p>
 </x-app>

@@ -12,17 +12,17 @@ class PublicParts
 {
     /** Part => [label, key figures, dimensions]. */
     public const ALL = [
-        'sidevisninger' => ['Sidevisninger', ['pageviews'], []],
-        'besok' => ['Besøk', ['visits'], []],
-        'tid' => ['Tid på siden', ['time'], []],
-        'sider' => ['Mest besøkte sider', [], ['side']],
-        'henvisere' => ['Hvor de besøkende kommer fra', [], ['henviser', 'kanal']],
-        'steder' => ['Byer og land', [], ['by', 'land']],
-        'enheter' => ['Enhet, nettleser og system', [], ['enhet', 'nettleser', 'system']],
-        'kundevink' => ['Kundevink: antall, type og andelen som ga et vink', ['leads', 'share'], ['kundevink']],
+        'pageviews' => ['Sidevisninger', ['pageviews'], []],
+        'visits' => ['Besøk', ['visits'], []],
+        'time' => ['Tid på siden', ['time'], []],
+        'pages' => ['Mest besøkte sider', [], ['page']],
+        'referrers' => ['Hvor de besøkende kommer fra', [], ['referrer', 'channel']],
+        'places' => ['Byer og land', [], ['city', 'country']],
+        'devices' => ['Enhet, nettleser og system', [], ['device', 'browser', 'system']],
+        'leads' => ['Kundevink: antall, type og andelen som ga et vink', ['leads', 'share'], ['lead']],
     ];
 
-    private const DEFAULT = ['sidevisninger'];
+    private const DEFAULT = ['pageviews'];
 
     /** Rows with fewer visitors are left out, so that nobody stands out on a page anyone can open. */
     public const MIN_VISITORS = 5;

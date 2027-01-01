@@ -4,7 +4,7 @@ summary: Flytt en handling mellom Kundevink og Andre hendelser under Innstilling
 ---
 Alt som har blitt talt på nettstedet ditt, står i en liste under **Innstillinger**, i delen **Hva som telles som kundevink**.
 
-![Lista Registrert så langt, med hver handling, antallet, og en nedtrekksmeny for om den teller som kundevink eller annen hendelse.](bilde:settings-actions)
+![Lista Registrert så langt, med hver handling, antallet, og en nedtrekksmeny for om den teller som kundevink eller annen hendelse.](image:settings-actions)
 
 ## Bytt hva en handling teller som {#change-what-an-action-counts-as}
 
@@ -17,7 +17,7 @@ Eksempler på når det er nyttig:
 
 ## Hva som skjer med gamle tall {#old-numbers}
 
-Endringen gjelder framover, og for de siste %dager% dagene. Eldre tall blir stående slik de var, fordi vi da bare har summene igjen.
+Endringen gjelder framover, og for de siste %days% dagene. Eldre tall blir stående slik de var, fordi vi da bare har summene igjen.
 
 ## Når dukker en handling opp i lista? {#when-an-action-appears}
 

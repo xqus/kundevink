@@ -1,13 +1,13 @@
 ---
-title: Hva er %navn%?
-search: Hva er %navn%? Nettstatistikk for små bedrifter
+title: Hva er %name%?
+search: Hva er %name%? Nettstatistikk for små bedrifter
 summary: Nettstatistikk for små bedrifter, der henvendelsene står først og besøkstallene kommer etterpå.
 ---
-De fleste statistikkverktøy svarer på hvor mange som var innom nettsiden. %navn% svarer først på noe annet: **hvor mange tok kontakt?**
+De fleste statistikkverktøy svarer på hvor mange som var innom nettsiden. %name% svarer først på noe annet: **hvor mange tok kontakt?**
 
 Hver gang noen trykker på telefonnummeret, trykker på e-postadressen eller sender et skjema, teller vi det. Vi kaller det et *kundevink*. Rundt det får du all den vanlige statistikken: besøkende, sider, hvor folk kom fra, og hva slags enhet de brukte.
 
-![Dashbordet med nøkkeltall øverst og en kurve over besøkende, der hvert kundevink er tegnet som en prikk over dagen det skjedde.](bilde:dashboard "Dashbordet, med oppdiktede tall. Hver prikk over kurven er ett kundevink.")
+![Dashbordet med nøkkeltall øverst og en kurve over besøkende, der hvert kundevink er tegnet som en prikk over dagen det skjedde.](image:dashboard "Dashbordet, med oppdiktede tall. Hver prikk over kurven er ett kundevink.")
 
 ## Dette får du {#what-you-get}
 
@@ -18,7 +18,7 @@ Hver gang noen trykker på telefonnummeret, trykker på e-postadressen eller sen
 
 ## Slik virker det, kort fortalt {#how-it-works}
 
-![Fire steg: nettsiden din, kodelinjen som sender et treff, serveren som teller og kaster IP-adressen, og dashbordet.](tegning:flyt)
+![Fire steg: nettsiden din, kodelinjen som sender et treff, serveren som teller og kaster IP-adressen, og dashbordet.](drawing:flow)
 
 1. Du legger inn én kodelinje på nettsiden.
 2. Når noen åpner en side eller tar kontakt, sender koden et lite treff til oss.
@@ -29,7 +29,7 @@ Koden setter ingen informasjonskapsler og lagrer ingenting i nettleseren til den
 
 ## Hvem det passer for {#who-it-is-for}
 
-%navn% er laget for bedrifter som lever av at folk tar kontakt: håndverkere, klinikker, frisører, regnskapsførere, utleiere og andre som har en nettside for å få telefoner, e-poster og bestillinger.
+%name% er laget for bedrifter som lever av at folk tar kontakt: håndverkere, klinikker, frisører, regnskapsførere, utleiere og andre som har en nettside for å få telefoner, e-poster og bestillinger.
 
 Det er også laget for [webbyråer](help:agencies/control-panel) som vil vise kundene sine hva nettsiden faktisk gir, også med [byråets eget navn på rapporten](help:agencies/name-and-logo).
 

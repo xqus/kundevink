@@ -30,7 +30,7 @@ class AuthController extends Controller
             throw ValidationException::withMessages(['email' => 'E-postadressen og passordet passer ikke sammen.']);
         }
         $request->session()->regenerate();
-        OwnSite::lead($request, 'Logget inn');
+        OwnSite::lead($request, 'Logged in');
 
         return redirect()->intended(route('home'));
     }
@@ -46,14 +46,14 @@ class AuthController extends Controller
 
     public function showRegister(): View
     {
-        abort_unless(config('kundevink.registration'), 404);
+        abort_unless(config('product.registration'), 404);
 
         return view('auth.register');
     }
 
     public function register(Request $request): RedirectResponse
     {
-        abort_unless(config('kundevink.registration'), 404);
+        abort_unless(config('product.registration'), 404);
 
         $data = $request->validate([
             'company' => 'required|string|max:100',
@@ -69,7 +69,7 @@ class AuthController extends Controller
         ]));
         Auth::login($user);
         $request->session()->regenerate();
-        OwnSite::lead($request, 'Opprettet konto');
+        OwnSite::lead($request, 'Created account');
 
         return redirect()->route('sites.create');
     }

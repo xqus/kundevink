@@ -77,7 +77,7 @@ class HelpController extends Controller
             }
         }
         $addresses[] = route('privacy');
-        if (config('kundevink.provider.name')) {
+        if (config('product.provider.name')) {
             $addresses[] = route('terms');
             $addresses[] = route('dpa');
         }

@@ -1,9 +1,9 @@
 ---
 title: Ordliste
 search: Ordliste for nettstatistikk: besøk, økt, henviser, UTM og flere
-summary: Ordene vi bruker i %navn% og i resten av hjelpen, forklart på en linje eller to.
+summary: Ordene vi bruker i %name% og i resten av hjelpen, forklart på en linje eller to.
 ---
-## Ord i %navn% {#product-terms}
+## Ord i %name% {#product-terms}
 
 | Ord | Betyr |
 | --- | --- |

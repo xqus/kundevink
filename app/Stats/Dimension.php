@@ -5,54 +5,54 @@ namespace App\Stats;
 /** The ways numbers can be split. The keys are used in addresses and in daily_stats. */
 class Dimension
 {
-    public const TOTAL = 'alt';
+    public const TOTAL = 'total';
 
     /** Dimensions that belong to a whole visit => column in visits. */
     public const VISIT = [
-        'inngang' => 'entry_path',
-        'utgang' => 'exit_path',
-        'henviser' => 'source',
-        'kanal' => 'channel',
-        'kilde' => 'utm_source',
+        'entry' => 'entry_path',
+        'exit' => 'exit_path',
+        'referrer' => 'source',
+        'channel' => 'channel',
+        'source' => 'utm_source',
         'medium' => 'utm_medium',
-        'kampanje' => 'utm_campaign',
-        'by' => 'city',
-        'land' => 'country',
-        'sprak' => 'language',
-        'enhet' => 'device',
-        'nettleser' => 'browser',
+        'campaign' => 'utm_campaign',
+        'city' => 'city',
+        'country' => 'country',
+        'language' => 'language',
+        'device' => 'device',
+        'browser' => 'browser',
         'system' => 'system',
     ];
 
     /** Every dimension a person can pick => [column heading, panel tab]. */
     public const LABELS = [
-        'side' => ['Side', 'Sider'],
-        'inngang' => ['Side', 'Inngang'],
-        'utgang' => ['Side', 'Utgang'],
-        'henviser' => ['Henviser', 'Henvisere'],
-        'kanal' => ['Kanal', 'Kanal'],
-        'kilde' => ['Kilde', 'Kilder'],
+        'page' => ['Side', 'Sider'],
+        'entry' => ['Side', 'Inngang'],
+        'exit' => ['Side', 'Utgang'],
+        'referrer' => ['Henviser', 'Henvisere'],
+        'channel' => ['Kanal', 'Kanal'],
+        'source' => ['Kilde', 'Kilder'],
         'medium' => ['Medium', 'Medier'],
-        'kampanje' => ['Kampanje', 'Kampanjer'],
-        'kundevink' => ['Type', 'Kundevink'],
-        'hendelse' => ['Hendelse', 'Andre hendelser'],
+        'campaign' => ['Kampanje', 'Kampanjer'],
+        'lead' => ['Type', 'Kundevink'],
+        'event' => ['Hendelse', 'Andre hendelser'],
         'meta' => ['Meta', 'Meta'],
-        'by' => ['By', 'Byer'],
-        'land' => ['Land', 'Land'],
-        'sprak' => ['Språk', 'Språk'],
-        'enhet' => ['Enhet', 'Enhet'],
-        'nettleser' => ['Nettleser', 'Nettleser'],
+        'city' => ['By', 'Byer'],
+        'country' => ['Land', 'Land'],
+        'language' => ['Språk', 'Språk'],
+        'device' => ['Enhet', 'Enhet'],
+        'browser' => ['Nettleser', 'Nettleser'],
         'system' => ['System', 'System'],
     ];
 
     /** The panels on the dashboard, in order. */
     public const PANELS = [
-        ['side', 'inngang', 'utgang'],
-        ['henviser', 'kanal'],
-        ['kilde', 'medium', 'kampanje'],
-        ['kundevink', 'hendelse'],
-        ['by', 'land', 'sprak'],
-        ['enhet', 'nettleser', 'system'],
+        ['page', 'entry', 'exit'],
+        ['referrer', 'channel'],
+        ['source', 'medium', 'campaign'],
+        ['lead', 'event'],
+        ['city', 'country', 'language'],
+        ['device', 'browser', 'system'],
     ];
 
     /** @return list<string> */
@@ -69,14 +69,14 @@ class Dimension
     /** Actions are counted one by one, not per visitor. */
     public static function countsActions(string $dimension): bool
     {
-        return in_array($dimension, ['kundevink', 'hendelse'], true);
+        return in_array($dimension, ['lead', 'event'], true);
     }
 
     public static function label(string $dimension): string
     {
         return match ($dimension) {
-            'inngang' => 'Inngangsside',
-            'utgang' => 'Utgangsside',
+            'entry' => 'Inngangsside',
+            'exit' => 'Utgangsside',
             default => self::LABELS[$dimension][0],
         };
     }

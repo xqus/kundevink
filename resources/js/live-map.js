@@ -159,7 +159,7 @@ export function mountLiveMap(dialog, opener, number) {
     /* One hit: a ring on the map, or only in the list when the place is unknown */
     function ping(hit) {
         if (hit.lat !== null) {
-            const ring = element('div', `ping${hit.kundevink ? ' warm' : ''}`);
+            const ring = element('div', `ping${hit.lead ? ' warm' : ''}`);
             if (put(ring, hit)) setTimeout(() => ring.remove(), still.matches ? 1500 : 2400);
         }
         const row = list.querySelector(`[data-session="${hit.session}"]`);
@@ -169,17 +169,17 @@ export function mountLiveMap(dialog, opener, number) {
             row.classList.add('hit');
         }
         tell(hit);
-        if (audio) play(hit.kundevink);
+        if (audio) play(hit.lead);
     }
 
-    /* One line for each session, with what it did last. A kundevink keeps a line of its own. */
+    /* One line for each session, with what it did last. A lead keeps a line of its own. */
     function tell(hit) {
         log.querySelector('[data-empty]')?.remove();
         const line = element('li');
         let text = element('span', '', hit.text);
-        if (hit.kundevink) {
+        if (hit.lead) {
             text = element('a', 'tag', hit.text);
-            text.href = hit.kundevink;
+            text.href = hit.lead;
         } else {
             log.querySelector(`[data-latest="${hit.session}"]`)?.remove();
             line.dataset.latest = hit.session;

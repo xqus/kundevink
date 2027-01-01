@@ -30,9 +30,9 @@
                 @endif
                 @if ($live !== null)
                     @if ($shared)
-                        <span class="live">{{ tall($live) }} besøkende akkurat nå</span>
+                        <span class="live">{{ num($live) }} besøkende akkurat nå</span>
                     @else
-                        <button type="button" class="btn plain live" aria-haspopup="dialog" data-open-map title="Se dem på kartet"><span data-live="{{ route('live', $site) }}">{{ tall($live) }} besøkende akkurat nå</span></button>
+                        <button type="button" class="btn plain live" aria-haspopup="dialog" data-open-map title="Se dem på kartet"><span data-live="{{ route('live', $site) }}">{{ num($live) }} besøkende akkurat nå</span></button>
                     @endif
                 @endif
             @endif
@@ -60,7 +60,7 @@
 
         @if ($site && $user)
             <nav class="nav" aria-label="Nettsted">
-                @foreach (['dashboard' => 'Dashbord', 'kundevink' => 'Kundevink', 'visits' => 'Økter', 'reports' => 'Mandagsmail', 'settings' => 'Innstillinger'] as $route => $label)
+                @foreach (['dashboard' => 'Dashbord', 'leads' => 'Kundevink', 'visits' => 'Økter', 'reports' => 'Mandagsmail', 'settings' => 'Innstillinger'] as $route => $label)
                     @continue($route === 'settings' && ! $user->manages($site))
                     <a href="{{ route($route, $site) }}" @if (request()->routeIs($route) || ($route === 'dashboard' && request()->routeIs('details', 'search-terms'))) aria-current="page" @endif>{{ $label }}</a>
                 @endforeach
@@ -84,7 +84,7 @@
         @if ($asClient && $brand->hasWhiteLabel())
             <footer class="foot">
                 <span>Lagret i Norge, på servere fra et finsk selskap. Ingen informasjonskapsler på nettsiden din.</span>
-                <span><a href="{{ route('help') }}">Hjelp</a> · <a href="{{ route('privacy') }}">Personvern</a>@if (config('kundevink.provider.name')) · <a href="{{ route('terms') }}">Vilkår</a>@endif · <a href="https://db-ip.com">Stedsdata: DB-IP</a></span>
+                <span><a href="{{ route('help') }}">Hjelp</a> · <a href="{{ route('privacy') }}">Personvern</a>@if (config('product.provider.name')) · <a href="{{ route('terms') }}">Vilkår</a>@endif · <a href="https://db-ip.com">Stedsdata: DB-IP</a></span>
             </footer>
         @endif
     </div>

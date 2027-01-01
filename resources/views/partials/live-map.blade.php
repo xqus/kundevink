@@ -1,7 +1,7 @@
 {{-- Opens from the number of visitors in the header. Only for people who are signed in and may see single visits. --}}
-<dialog class="modal map" id="kart" aria-labelledby="kart-tittel" data-live-map="{{ route('live.map', $site) }}">
+<dialog class="modal map" id="live-map" aria-labelledby="live-map-title" data-live-map="{{ route('live.map', $site) }}">
     <div class="map-head">
-        <h2 id="kart-tittel" data-count tabindex="-1" autofocus>{{ tall($live) }} besøkende akkurat nå</h2>
+        <h2 id="live-map-title" data-count tabindex="-1" autofocus>{{ num($live) }} besøkende akkurat nå</h2>
         <div class="end">
             <button type="button" class="btn plain sound" data-sound aria-pressed="false" aria-label="Lyd" title="Slå på lyden"><x-icon name="muted" /><x-icon name="sound" /></button>
             <form method="dialog"><button class="btn plain" aria-label="Lukk kartet"><x-icon name="close" /></button></form>
@@ -26,7 +26,7 @@
             <ul data-log><li class="muted" data-empty>Vi venter på neste treff.</li></ul>
         </section>
     </div>
-    @unless (is_file(config('kundevink.geo_database')))
+    @unless (is_file(config('product.geo_database')))
         <p class="notice warn">Stedsdata er ikke lastet ned på serveren ennå, så alle står med ukjent sted. Det hentes av seg selv i løpet av noen minutter.</p>
     @endunless
     <p class="small muted">«Akkurat nå» er de siste fem minuttene. Treff kommer hit etter noen sekunder.</p>

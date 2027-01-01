@@ -1,4 +1,4 @@
-name: Tester
+name: Tests
 
 on:
   push:
@@ -16,7 +16,7 @@ jobs:
         image: mysql:8.0
         env:
           MYSQL_ROOT_PASSWORD: test
-          MYSQL_DATABASE: kundevink_test
+          MYSQL_DATABASE: analytics_test
         ports: ['3306:3306']
         options: --health-cmd="mysqladmin ping -ptest" --health-interval=5s --health-timeout=5s --health-retries=20
     env:

@@ -32,14 +32,14 @@ class StatsTest extends TestCase
     private function visit(string $day, array $visit = [], array $pages = ['/'], array $actions = []): int
     {
         $row = $visit + ['site_id' => $this->site->id, 'day' => $day, 'hour' => 9, 'visitor' => md5(uniqid('', true)), 'started_at' => "$day 08:00:00", 'last_seen_at' => "$day 08:05:00",
-            'pageviews' => count($pages), 'kundevink' => count(array_filter($actions)), 'seconds' => 60, 'source' => 'Google', 'device' => 'Mobil', 'entry_path' => $pages[0]];
+            'pageviews' => count($pages), 'leads' => count(array_filter($actions)), 'seconds' => 60, 'source' => 'Google', 'device' => 'mobile', 'entry_path' => $pages[0]];
         $id = DB::table('visits')->insertGetId($row);
         $base = ['site_id' => $row['site_id'], 'visit_id' => $id, 'day' => $day, 'hour' => 9, 'occurred_at' => "$day 08:00:00", 'path' => $pages[0]];
         foreach ($pages as $path) {
             DB::table('events')->insert(['kind' => 'pageview', 'path' => $path] + $base);
         }
         foreach ($actions as $name => $counts) {
-            DB::table('events')->insert(['kind' => 'action', 'name' => $name, 'is_kundevink' => $counts, 'meta' => json_encode(['knapp' => "Om {$name}", 'plan' => 'Pro'])] + $base);
+            DB::table('events')->insert(['kind' => 'action', 'name' => $name, 'is_lead' => $counts, 'meta' => json_encode(['button' => "Om {$name}", 'plan' => 'Pro'])] + $base);
         }
 
         return $id;
@@ -59,9 +59,9 @@ class StatsTest extends TestCase
 
     private function someVisits(): void
     {
-        $this->visit('2026-11-12', ['visitor' => 'a'], ['/', '/priser'], ['telefon' => true]);
-        $this->visit('2026-11-12', ['visitor' => 'a', 'source' => 'Direkte'], ['/priser']);
-        $this->visit('2026-11-14', ['source' => 'Facebook', 'device' => 'PC'], ['/kontakt'], ['skjema' => true, 'epost' => true, 'Lastet ned' => false]);
+        $this->visit('2026-11-12', ['visitor' => 'a'], ['/', '/priser'], ['phone' => true]);
+        $this->visit('2026-11-12', ['visitor' => 'a', 'source' => 'direct'], ['/priser']);
+        $this->visit('2026-11-14', ['source' => 'Facebook', 'device' => 'desktop'], ['/kontakt'], ['form' => true, 'email' => true, 'Lastet ned' => false]);
         $this->visit('2026-11-18', [], ['/']);
         $other = Site::factory()->create();
         $this->visit('2026-11-14', ['site_id' => $other->id]);
@@ -72,7 +72,7 @@ class StatsTest extends TestCase
         $this->someVisits();
         $total = $this->snapshot()['total'];
 
-        $this->assertSame([3, 4, 2, 5, 3], [$total->visitors, $total->visits, $total->converted, $total->pageviews, $total->kundevink]);
+        $this->assertSame([3, 4, 2, 5, 3], [$total->visitors, $total->visits, $total->converted, $total->pageviews, $total->leads]);
         $this->assertSame(0.5, $total->rate());
     }
 
@@ -111,11 +111,11 @@ class StatsTest extends TestCase
         $this->someVisits();
         app(Rollup::class)->catchUp($this->site);
 
-        $this->assertSame(1, $this->snapshot(['henviser' => 'Facebook'])['total']->visits);
-        $this->assertSame(2, $this->snapshot(['side' => '/priser'])['total']->visits);
-        $this->assertSame(1, $this->snapshot(['kundevink' => 'telefon'])['total']->visits);
-        $this->assertSame(0, $this->snapshot(['kundevink' => 'telefon', 'enhet' => 'PC'])['total']->visits);
-        $this->assertSame(1, $this->snapshot(['hendelse' => 'Lastet ned'])['total']->visits);
+        $this->assertSame(1, $this->snapshot(['referrer' => 'Facebook'])['total']->visits);
+        $this->assertSame(2, $this->snapshot(['page' => '/priser'])['total']->visits);
+        $this->assertSame(1, $this->snapshot(['lead' => 'phone'])['total']->visits);
+        $this->assertSame(0, $this->snapshot(['lead' => 'phone', 'device' => 'desktop'])['total']->visits);
+        $this->assertSame(1, $this->snapshot(['event' => 'Lastet ned'])['total']->visits);
     }
 
     public function test_a_filter_on_an_action_counts_only_that_action(): void
@@ -125,25 +125,25 @@ class StatsTest extends TestCase
         $values = fn (array $result, string $dimension, string $sum) => array_column($result[$dimension], $sum, 'value');
 
         // The same visit has a form, an email click and a download.
-        $form = $this->snapshot(['kundevink' => 'skjema']);
-        $this->assertSame([1, 1, 1], [$form['total']->visits, $form['total']->converted, $form['total']->kundevink]);
-        $this->assertSame(['skjema' => 1], $values($form, 'kundevink', 'actions'));
-        $this->assertSame(['/kontakt' => 1], $values($form, 'side', 'kundevink'));
-        $this->assertSame(['knapp=Om skjema' => 1, 'plan=Pro' => 1], $values($form, 'meta', 'kundevink'));
-        $stats = new SiteStats($this->site, ['kundevink' => 'skjema']);
+        $form = $this->snapshot(['lead' => 'form']);
+        $this->assertSame([1, 1, 1], [$form['total']->visits, $form['total']->converted, $form['total']->leads]);
+        $this->assertSame(['form' => 1], $values($form, 'lead', 'actions'));
+        $this->assertSame(['/kontakt' => 1], $values($form, 'page', 'leads'));
+        $this->assertSame(['button=Om form' => 1, 'plan=Pro' => 1], $values($form, 'meta', 'leads'));
+        $stats = new SiteStats($this->site, ['lead' => 'form']);
         $day = Carbon::parse('2026-11-14', 'Europe/Oslo');
-        $this->assertSame(1, $stats->byHour($day, $day)->sum('kundevink'));
-        $this->assertSame(1, $stats->kundevink($day, $day)->count());
+        $this->assertSame(1, $stats->byHour($day, $day)->sum('leads'));
+        $this->assertSame(1, $stats->leads($day, $day)->count());
 
         $plan = $this->snapshot(['meta' => 'plan=Pro']);
-        $this->assertSame([2, 3], [$plan['total']->visits, $plan['total']->kundevink]);
-        $this->assertSame(['Lastet ned' => 1], $values($plan, 'hendelse', 'actions'));
-        $this->assertSame(1, $this->snapshot(['meta' => 'knapp=Om epost'])['total']->kundevink);
-        $this->assertSame(0, $this->snapshot(['meta' => 'knapp=Om epost', 'kundevink' => 'skjema'])['total']->visits);
+        $this->assertSame([2, 3], [$plan['total']->visits, $plan['total']->leads]);
+        $this->assertSame(['Lastet ned' => 1], $values($plan, 'event', 'actions'));
+        $this->assertSame(1, $this->snapshot(['meta' => 'button=Om email'])['total']->leads);
+        $this->assertSame(0, $this->snapshot(['meta' => 'button=Om email', 'lead' => 'form'])['total']->visits);
         $this->assertSame(0, $this->snapshot(['meta' => 'a"b=1'])['total']->visits);
     }
 
-    public function test_an_event_can_be_turned_into_a_kundevink_and_back(): void
+    public function test_an_event_can_be_turned_into_a_lead_and_back(): void
     {
         $this->someVisits();
         $id = $this->visit('2026-11-15', [], ['/'], ['Lastet ned' => false]);
@@ -152,10 +152,10 @@ class StatsTest extends TestCase
 
         app(ActionRules::class)->set($this->site->fresh(), 'Lastet ned', true);
         // Two downloads in one visit count once.
-        $this->assertSame(5, $this->snapshot()['total']->kundevink);
+        $this->assertSame(5, $this->snapshot()['total']->leads);
 
         app(ActionRules::class)->set($this->site->fresh(), 'Lastet ned', false);
-        $this->assertSame(3, $this->snapshot()['total']->kundevink);
+        $this->assertSame(3, $this->snapshot()['total']->leads);
     }
 
     public function test_periods(): void
@@ -210,7 +210,7 @@ class StatsTest extends TestCase
     public function test_the_last_hour_counts_only_what_happened_in_it(): void
     {
         // Started before the hour, and went on into it.
-        $long = $this->visit('2026-11-18', ['started_at' => '2026-11-18 08:50:00', 'last_seen_at' => '2026-11-18 09:30:00'], ['/', '/priser'], ['telefon' => true]);
+        $long = $this->visit('2026-11-18', ['started_at' => '2026-11-18 08:50:00', 'last_seen_at' => '2026-11-18 09:30:00'], ['/', '/priser'], ['phone' => true]);
         DB::table('events')->where('visit_id', $long)->where('path', '/')->where('kind', 'pageview')->update(['occurred_at' => '2026-11-18 08:50:00']);
         DB::table('events')->where('visit_id', $long)->where('path', '/priser')->update(['occurred_at' => '2026-11-18 09:30:00']);
         DB::table('events')->where('visit_id', $long)->where('kind', 'action')->update(['occurred_at' => '2026-11-18 09:31:00']);
@@ -220,13 +220,13 @@ class StatsTest extends TestCase
         $period = Period::fromRequest(Request::create('/', 'GET', ['period' => 'hour']), $this->site);
         $stats = (new SiteStats($this->site))->within($period);
         $total = $stats->totals($period->from, $period->to);
-        $this->assertSame([1, 1, 1, 1], [$total->visitors, $total->visits, $total->pageviews, $total->kundevink]);
-        $this->assertSame(['/priser'], $stats->top('side', $period->from, $period->to)->where('pageviews', '>', 0)->pluck('value')->all());
+        $this->assertSame([1, 1, 1, 1], [$total->visitors, $total->visits, $total->pageviews, $total->leads]);
+        $this->assertSame(['/priser'], $stats->top('page', $period->from, $period->to)->where('pageviews', '>', 0)->pluck('value')->all());
 
         $chart = (new Chart($this->site, $stats, $period))->data();
         $this->assertCount(12, $chart['points']);
         $this->assertSame('Kl. 10.05–10.10', $chart['points'][0]['label']);
-        $this->assertSame([5 => 1], array_filter(array_column($chart['points'], 'kundevink')));
+        $this->assertSame([5 => 1], array_filter(array_column($chart['points'], 'leads')));
         $this->assertSame('1', $chart['metrics'][0]['total']);
     }
 

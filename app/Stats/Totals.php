@@ -9,7 +9,7 @@ class Totals
         public int $visits = 0,
         public int $converted = 0,
         public int $pageviews = 0,
-        public int $kundevink = 0,
+        public int $leads = 0,
         public int $seconds = 0,
     ) {}
 
@@ -17,7 +17,7 @@ class Totals
     {
         return new self(...array_map(
             fn ($key) => (int) ($row->$key ?? 0),
-            ['visitors', 'visits', 'converted', 'pageviews', 'kundevink', 'seconds'],
+            ['visitors', 'visits', 'converted', 'pageviews', 'leads', 'seconds'],
         ));
     }
 
@@ -28,7 +28,7 @@ class Totals
             $this->visits + $other->visits,
             $this->converted + $other->converted,
             $this->pageviews + $other->pageviews,
-            $this->kundevink + $other->kundevink,
+            $this->leads + $other->leads,
             $this->seconds + $other->seconds,
         );
     }

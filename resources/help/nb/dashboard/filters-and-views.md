@@ -4,7 +4,7 @@ summary: Se bare besøkene fra Google, bare mobil, eller bare dem som endte på 
 ---
 Et filter gjør at hele dashbordet bare teller besøk som passer. Slik svarer du på spørsmål som «hvor mange av dem som kom fra Facebook, tok kontakt?».
 
-![Dashbordet filtrert på kanalen Søk. Filteret vises som en merkelapp over grafen.](bilde:dashboard-filter "Et aktivt filter står som en merkelapp over grafen. Trykk på den for å fjerne det.")
+![Dashbordet filtrert på kanalen Søk. Filteret vises som en merkelapp over grafen.](image:dashboard-filter "Et aktivt filter står som en merkelapp over grafen. Trykk på den for å fjerne det.")
 
 ## Sett et filter {#set-a-filter}
 

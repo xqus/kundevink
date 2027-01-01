@@ -23,8 +23,8 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 Route::withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class])->group(function () {
     Route::view('/', 'landing')->name('landing');
     Route::view('/privacy', 'privacy')->name('privacy');
-    Route::get('/terms', fn () => config('kundevink.provider.name') ? view('terms') : abort(404))->name('terms');
-    Route::get('/data-processing-agreement', fn () => config('kundevink.provider.name') ? view('data-processing-agreement') : abort(404))->name('dpa');
+    Route::get('/terms', fn () => config('product.provider.name') ? view('terms') : abort(404))->name('terms');
+    Route::get('/data-processing-agreement', fn () => config('product.provider.name') ? view('data-processing-agreement') : abort(404))->name('dpa');
     Route::get('/demo/{page?}', DemoController::class)->where('page', 'thanks')->name('demo');
     Route::get('/stats/{publicId}', PublicController::class)->middleware('throttle:60,1')->name('public');
 
@@ -100,8 +100,8 @@ Route::middleware('auth')->group(function () {
             Route::get('/live/map', 'liveMap')->name('live.map');
             Route::get('/details/{dimension}', 'details')->name('details');
             Route::get('/search-terms', 'searchTerms')->name('search-terms');
-            Route::get('/leads', 'kundevink')->name('kundevink');
-            Route::get('/leads/{day}/{event}', 'kundevinkDetail')->where('day', '\d{4}-\d{2}-\d{2}')->whereNumber('event')->name('kundevink.show');
+            Route::get('/leads', 'leads')->name('leads');
+            Route::get('/leads/{day}/{event}', 'leadDetail')->where('day', '\d{4}-\d{2}-\d{2}')->whereNumber('event')->name('leads.show');
             Route::get('/sessions', 'visits')->name('visits');
             Route::get('/sessions/{day}/{visit}', 'visitDetail')->where('day', '\d{4}-\d{2}-\d{2}')->whereNumber('visit')->name('visits.show');
         });

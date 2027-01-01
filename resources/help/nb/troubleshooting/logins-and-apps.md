@@ -9,7 +9,7 @@ Har nettstedet en del som krever innlogging, som en kundeportal eller en nettban
 Legg `data-pages` på kodelinjen, med sidene som *skal* telles:
 
 ```html
-<script defer src="https://%adresse%/k.js" data-site="ID" data-pages="/ /priser /hjelp* /kontakt"></script>
+<script defer src="https://%host%/k.js" data-site="ID" data-pages="/ /priser /hjelp* /kontakt"></script>
 ```
 
 ### Slik skriver du lista {#writing-the-list}

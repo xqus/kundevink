@@ -6,7 +6,7 @@ Hver kunde er ett nettsted på kontoen, med sin egen kodelinje, sine egne tall, 
 
 ## Legg til en kunde {#add-a-client}
 
-![Skjemaet for å legge til et nettsted, med navn, nettadresse, tidssone og valg om mandagsmailen.](bilde:agency-new-site)
+![Skjemaet for å legge til et nettsted, med navn, nettadresse, tidssone og valg om mandagsmailen.](image:agency-new-site)
 
 1. Trykk **Legg til nettsted** på siden **Nettstedene dine**.
 2. Skriv **navnet på kunden**, slik kunden selv skriver det. Det står øverst i dashbordet og i mandagsmailen.
@@ -42,7 +42,7 @@ Kortet til hver kunde viser statusen til sporingen:
 
 ## Endre navn, adresse eller tidssone {#change-name-address-time-zone}
 
-![Delen Nettstedet under Innstillinger, med navn, nettadresse og tidssone.](bilde:agency-site)
+![Delen Nettstedet under Innstillinger, med navn, nettadresse og tidssone.](image:agency-site)
 
 1. Åpne kundens dashbord, og gå til **Innstillinger**.
 2. Gå ned til delen **Nettstedet**.
@@ -54,7 +54,7 @@ Bytter kunden domene, endrer du nettadressen her. Tallene blir med, og kodelinje
 
 Avtal først med kunden hva som skal skje med tallene. Så har dere to valg:
 
-**Behold nettstedet en stund.** Fjern kodelinjen fra nettsiden, fjern mottakerne og fjern kundens tilgang. Tallene blir liggende, og enkeltbesøk slettes av seg selv etter %dager% dager.
+**Behold nettstedet en stund.** Fjern kodelinjen fra nettsiden, fjern mottakerne og fjern kundens tilgang. Tallene blir liggende, og enkeltbesøk slettes av seg selv etter %days% dager.
 
 **Slett nettstedet.** Nederst under **Innstillinger** ligger **Slett nettstedet**. Du må skrive nettadressen for å bekrefte.
 

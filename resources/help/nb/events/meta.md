@@ -4,7 +4,7 @@ summary: Korte, navngitte opplysninger som følger med sidevisninger, hendelser 
 ---
 Meta er små merkelapper på det som telles. Med dem kan du svare på spørsmål som «hvilken avdeling gjaldt henvendelsene?» eller «kom kundevinkene fra produktsider eller blogginnlegg?».
 
-![Kort nederst på dashbordet med ett kort per opplysning, og antall for hver verdi.](bilde:dashboard-meta "Hver opplysning får sitt eget kort nederst på dashbordet.")
+![Kort nederst på dashbordet med ett kort per opplysning, og antall for hver verdi.](image:dashboard-meta "Hver opplysning får sitt eget kort nederst på dashbordet.")
 
 ## Det som kommer med av seg selv {#automatic}
 
@@ -48,7 +48,7 @@ Da følger opplysningen også med sidevisningen, ikke bare hendelsene.
 Da gjelder den alle treff fra nettstedet. Nyttig når samme nettsted finnes i flere utgaver.
 
 ```html
-<script defer src="https://%adresse%/k.js" data-site="ID" data-site-meta-utgave="norsk"></script>
+<script defer src="https://%host%/k.js" data-site="ID" data-site-meta-utgave="norsk"></script>
 ```
 
 ### Fra JavaScript {#from-javascript}

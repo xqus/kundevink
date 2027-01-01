@@ -34,7 +34,7 @@ class PagesTest extends TestCase
         $this->get('/account')->assertOk();
         $this->get('/sites')->assertRedirect(route('dashboard', $site));
 
-        $this->actingAs(User::firstWhere('email', 'byra@example.com'));
+        $this->actingAs(User::firstWhere('email', 'agency@example.com'));
         $this->get('/sites?sort=change')->assertOk()->assertSee('Fjordvik Rør')->assertSee('Hent sporingskode');
         $this->get('/account')->assertOk();
         $this->get('/sites/new')->assertOk();
@@ -45,7 +45,7 @@ class PagesTest extends TestCase
         foreach (['/', '/privacy', '/login', '/forgot-password'] as $page) {
             $this->get($page)->assertOk();
         }
-        config(['kundevink.registration' => false]);
+        config(['product.registration' => false]);
         $this->get('/register')->assertNotFound();
         $this->post('/register')->assertNotFound();
         $this->get('/sites')->assertRedirect('/login');
@@ -87,23 +87,23 @@ class PagesTest extends TestCase
 
     public function test_prices_are_hidden_until_all_are_decided(): void
     {
-        config(['kundevink.prices' => ['site' => 100, 'white_label' => null]]);
+        config(['product.prices' => ['site' => 100, 'white_label' => null]]);
         $this->get('/')->assertOk()->assertDontSee('id="pricing"', false)->assertDontSee('#pricing');
 
-        config(['kundevink.prices' => ['site' => 100, 'white_label' => 300]]);
+        config(['product.prices' => ['site' => 100, 'white_label' => 300]]);
         $this->get('/')->assertSee('id="pricing"', false)->assertSee('100 kr')->assertSee('300 kr');
     }
 
     public function test_the_terms_are_hidden_until_the_company_is_known(): void
     {
-        config(['kundevink.provider' => ['name' => null, 'number' => null], 'kundevink.registration' => true]);
+        config(['product.provider' => ['name' => null, 'number' => null], 'product.registration' => true]);
         $this->get('/terms')->assertNotFound();
         $this->get('/data-processing-agreement')->assertNotFound();
         $this->get('/privacy')->assertOk()->assertDontSee('data-processing-agreement');
         $this->get('/sitemap.xml')->assertDontSee('/terms');
         $this->get(route('register'))->assertOk()->assertDontSee('vilkårene');
 
-        config(['kundevink.provider' => ['name' => 'Eksempel AS', 'number' => '999 999 999'], 'kundevink.contact_email' => 'post@eksempel.example']);
+        config(['product.provider' => ['name' => 'Eksempel AS', 'number' => '999 999 999'], 'product.contact_email' => 'post@eksempel.example']);
         $terms = $this->get('/terms')->assertOk()->assertSee('Eksempel AS')->assertHeaderMissing('X-Robots-Tag');
         $this->assertEmpty($terms->headers->getCookies());
         $agreement = $this->get('/data-processing-agreement')->assertOk()->assertSee('Eksempel AS')->assertHeaderMissing('X-Robots-Tag');
@@ -265,21 +265,21 @@ class PagesTest extends TestCase
         $save = fn (array $data) => $this->actingAs($owner)->put("/sites/{$site->public_id}/settings/public", $data);
         $this->get($url)->assertNotFound();
 
-        $save(['is_public' => 1, 'parts' => ['sidevisninger', 'sider']])->assertSessionHasNoErrors();
+        $save(['is_public' => 1, 'parts' => ['pageviews', 'pages']])->assertSessionHasNoErrors();
         auth()->logout();
         $this->get($url.'?metric=leads&period=today&filter[lead]=ringte')->assertOk()
             ->assertSee('/priser')->assertSee('Siste 4 uker')
             ->assertViewHas('metric', 'visitors')
             ->assertViewHas('chart', fn (array $chart) => array_column($chart['metrics'], 'id') === ['visitors', 'pageviews']
-                && array_keys($chart['points'][0]['values']) === ['visitors', 'pageviews'] && ! isset($chart['points'][0]['kundevink']))
-            ->assertViewHas('panels', fn (array $panels) => array_keys($panels[0]) === ['side'] && count($panels) === 1)
+                && array_keys($chart['points'][0]['values']) === ['visitors', 'pageviews'] && ! isset($chart['points'][0]['leads']))
+            ->assertViewHas('panels', fn (array $panels) => array_keys($panels[0]) === ['page'] && count($panels) === 1)
             ->assertDontSee('<th scope="col" class="num">Kundevink</th>', false)->assertDontSee('Innstillinger');
         $this->assertEmpty($this->get($url)->headers->getCookies());
 
-        $save(['is_public' => 1, 'parts' => ['kundevink']]);
+        $save(['is_public' => 1, 'parts' => ['leads']]);
         $this->get($url)->assertOk()->assertSee('Ga et vink')->assertSee('Andelen av besøkene som ga minst ett kundevink')->assertDontSee('Sidevisninger');
-        $save(['is_public' => 1, 'parts' => ['okter']])->assertSessionHasErrors('parts.0');
-        $save(['parts' => ['kundevink']]);
+        $save(['is_public' => 1, 'parts' => ['sessions']])->assertSessionHasErrors('parts.0');
+        $save(['parts' => ['leads']]);
         $this->get($url)->assertNotFound();
     }
 
@@ -304,7 +304,7 @@ class PagesTest extends TestCase
         $this->assertSame([$user->email], $site->recipients()->pluck('email')->all());
         $this->get("/sites/{$site->public_id}/settings")->assertSee($site->public_id);
 
-        DB::table('daily_stats')->insert(['site_id' => $site->id, 'dimension' => 'alt', 'day' => '2026-11-01']);
+        DB::table('daily_stats')->insert(['site_id' => $site->id, 'dimension' => 'total', 'day' => '2026-11-01']);
         foreach ([$site->id, $site->id + 1] as $id) {
             DB::table('incoming_hits')->insert(['day' => '2026-11-01', 'payload' => json_encode(['site_id' => $id])]);
         }
@@ -385,6 +385,7 @@ class PagesTest extends TestCase
             '/n/abc/okter/2026-12-31/12' => '/sites/abc/sessions/2026-12-31/12',
             '/n/abc/kundevink?filter[kundevink]=telefon&filter[by]=&mot=ifjor' => '/sites/abc/leads?filter%5Blead%5D=phone&filter%5Bcity%5D=&compare=last-year',
             '/n/abc?filter[meta]=plassering%3Dfooter' => '/sites/abc?filter%5Bmeta%5D=placement%3Dfooter',
+            '/n/abc?filter[kanal]=S%C3%B8k&filter[enhet]=PC' => '/sites/abc?filter%5Bchannel%5D=search&filter%5Bdevice%5D=desktop',
             '/n/abc/mandagsmail/visning' => '/sites/abc/weekly-report/preview',
             '/bilder/dashbord.png' => '/images/dashboard.png',
         ] as $old => $new) {
@@ -396,13 +397,14 @@ class PagesTest extends TestCase
     {
         $user = User::factory()->create()->fresh();
         $site = Site::factory()->create(['account_id' => $user->account_id]);
-        $site->savedViews()->create(['name' => 'Fra Google', 'query' => ['periode' => 'igar', 'filter' => ['henviser' => 'Google'], 'steg' => 'uke']]);
+        $site->savedViews()->create(['name' => 'Fra Google', 'query' => ['periode' => 'igar', 'filter' => ['referrer' => 'Google'], 'steg' => 'uke']]);
         $page = route('dashboard', $site);
 
         $this->actingAs($user)->get($page.'?periode=alt&filter[side]=/priser')->assertStatus(301)
             ->assertRedirect($new = $page.'?period=all&filter%5Bpage%5D=%2Fpriser');
-        $this->get($new)->assertOk()->assertViewHas('filters', ['side' => '/priser'])
+        $this->get($new)->assertOk()->assertViewHas('filters', ['page' => '/priser'])
             ->assertSee('?step=week&amp;filter%5Breferrer%5D=Google&amp;period=yesterday', false);
-        $this->get($page.'?filter[lead]=phone')->assertViewHas('filters', ['kundevink' => 'telefon']);
+        $this->get($page.'?filter[channel]='.rawurlencode('Sosiale medier'))->assertRedirect($page.'?filter%5Bchannel%5D=social');
+        $this->get($page.'?filter[lead]=phone')->assertViewHas('filters', ['lead' => 'phone']);
     }
 }

@@ -4,8 +4,8 @@
         <div>
             <h1>Nettstedene dine</h1>
             @if ($rows->isNotEmpty())
-                @php($total = $rows->sum(fn ($row) => $row->now->kundevink))
-                <p>Siste 7 dager: <strong>{{ tall($total) }} kundevink</strong> og {{ tall($rows->sum(fn ($row) => $row->now->visitors)) }} besøkende på {{ $rows->count() === 1 ? 'ett nettsted' : tall($rows->count()).' nettsteder' }}.</p>
+                @php($total = $rows->sum(fn ($row) => $row->now->leads))
+                <p>Siste 7 dager: <strong>{{ num($total) }} kundevink</strong> og {{ num($rows->sum(fn ($row) => $row->now->visitors)) }} besøkende på {{ $rows->count() === 1 ? 'ett nettsted' : num($rows->count()).' nettsteder' }}.</p>
             @endif
         </div>
         @if ($account)
@@ -28,12 +28,12 @@
     @else
         @if ($rows->count() > 5)
             <form class="row" method="get">
-                <div class="field" style="flex: 1 1 260px; max-width: 420px"><label for="sok">Finn nettsted</label><input type="search" id="sok" data-search="#nettsteder > li" data-none="ingen-treff" autocomplete="off"></div>
+                <div class="field" style="flex: 1 1 260px; max-width: 420px"><label for="site-search">Finn nettsted</label><input type="search" id="site-search" data-search="#sites > li" data-none="no-results" autocomplete="off"></div>
                 <div class="field" style="flex: 0 1 240px"><label for="sort">Sorter etter</label>
                     <select id="sort" name="sort" data-submit-on-change>@foreach ($sorts as $key => $label)<option value="{{ $key }}" @selected($key === $sort)>{{ $label }}</option>@endforeach</select></div>
             </form>
         @endif
-        <ul class="sites" id="nettsteder">
+        <ul class="sites" id="sites">
             @foreach ($rows as $row)
                 @php($site = $row->site)
                 <li class="card site-card" data-words="{{ mb_strtolower($site->name.' '.$site->host) }}">
@@ -48,10 +48,10 @@
                         <p class="muted site-card-empty">Ingen besøk ennå. Tallene kommer når sporingskoden ligger på nettsiden.</p>
                     @else
                         <dl>
-                            @foreach (['kundevink' => 'Kundevink', 'visitors' => 'Besøkende'] as $key => $label)
+                            @foreach (['leads' => 'Kundevink', 'visitors' => 'Besøkende'] as $key => $label)
                                 @php($change = $row->now->$key - $row->before->$key)
-                                <div><dt>{{ $label }}</dt><dd><strong>@if ($key === 'kundevink' && $row->now->kundevink)<span class="marker">{{ tall($row->now->kundevink) }}</span>@else{{ tall($row->now->$key) }}@endif</strong>
-                                    @if ($row->before->visits) <span class="small {{ $change > 0 ? 'up' : ($change < 0 ? 'down' : 'muted') }}">{{ $change === 0 ? 'uendret' : ($change > 0 ? '↑ ' : '↓ ').tall(abs($change)) }}</span>@endif</dd></div>
+                                <div><dt>{{ $label }}</dt><dd><strong>@if ($key === 'leads' && $row->now->leads)<span class="marker">{{ num($row->now->leads) }}</span>@else{{ num($row->now->$key) }}@endif</strong>
+                                    @if ($row->before->visits) <span class="small {{ $change > 0 ? 'up' : ($change < 0 ? 'down' : 'muted') }}">{{ $change === 0 ? 'uendret' : ($change > 0 ? '↑ ' : '↓ ').num(abs($change)) }}</span>@endif</dd></div>
                             @endforeach
                         </dl>
                     @endif
@@ -64,6 +64,6 @@
                 </li>
             @endforeach
         </ul>
-        <p class="empty" id="ingen-treff" role="status" hidden>Ingen nettsteder passer til søket.</p>
+        <p class="empty" id="no-results" role="status" hidden>Ingen nettsteder passer til søket.</p>
     @endif
 </x-app>

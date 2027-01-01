@@ -14,9 +14,9 @@
                 @endif
             </div>
             <div class="controls"><button class="btn">Lagre endringer</button>
-                @if ($account->hasWhiteLabel() && $account->logo_path)<button class="btn plain" form="fjern-logo">Fjern logoen</button>@endif</div>
+                @if ($account->hasWhiteLabel() && $account->logo_path)<button class="btn plain" form="remove-logo">Fjern logoen</button>@endif</div>
         </form>
-        @if ($account->hasWhiteLabel() && $account->logo_path)<form id="fjern-logo" method="post" action="{{ route('account.logo.remove') }}">@csrf @method('delete')</form>@endif
+        @if ($account->hasWhiteLabel() && $account->logo_path)<form id="remove-logo" method="post" action="{{ route('account.logo.remove') }}">@csrf @method('delete')</form>@endif
 
         @unless ($account->hasWhiteLabel())
             <section class="card" id="white-label">
@@ -24,7 +24,7 @@
                 <p>Viser du tallene til egne kunder? Med whitelabel får mandagsmailen, invitasjonene og dashbordet du deler, navnet og logoen deres i stedet for {{ config('app.name') }}. Svar på mandagsmailen går til dere.</p>
                 <p class="muted">Whitelabel er et tillegg som koster ekstra. Ta kontakt, så avtaler vi prisen og slår det på.</p>
                 <div class="controls">
-                    @if ($contact = config('kundevink.contact_email'))<a class="btn outline" href="mailto:{{ $contact }}?subject={{ rawurlencode('Whitelabel for '.$account->name) }}">Spør om whitelabel</a>@endif
+                    @if ($contact = config('product.contact_email'))<a class="btn outline" href="mailto:{{ $contact }}?subject={{ rawurlencode('Whitelabel for '.$account->name) }}">Spør om whitelabel</a>@endif
                     <a class="btn plain" href="{{ route('help.article', ['agencies', 'name-and-logo']) }}">Slik virker det</a>
                 </div>
             </section>

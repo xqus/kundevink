@@ -11,13 +11,13 @@
                     <li>Lim inn sporingskoden du får, eller bare ID-en.</li>
                 </ol>
                 <form class="row narrow" method="get" action="{{ route('demo') }}">
-                    <div class="field"><label for="site">Sporingskode eller ID</label><input id="site" name="site" required autocomplete="off" autocapitalize="none" spellcheck="false" @if ($invalid) aria-invalid="true" aria-describedby="feil" @endif>
-                        @if ($invalid)<p class="error" id="feil">Fant ingen ID. Kopier kodelinjen fra Innstillinger på nytt.</p>@endif</div>
+                    <div class="field"><label for="site">Sporingskode eller ID</label><input id="site" name="site" required autocomplete="off" autocapitalize="none" spellcheck="false" @if ($invalid) aria-invalid="true" aria-describedby="site-error" @endif>
+                        @if ($invalid)<p class="error" id="site-error">Fant ingen ID. Kopier kodelinjen fra Innstillinger på nytt.</p>@endif</div>
                     <div><button class="btn">Start testen</button></div>
                 </form>
             @endif
             @if ($id)
-                <ol class="log" id="logg" aria-live="polite" aria-label="Logg"><li class="muted" data-empty>Ingenting er sendt ennå.</li></ol>
+                <ol class="log" id="log" aria-live="polite" aria-label="Logg"><li class="muted" data-empty>Ingenting er sendt ennå.</li></ol>
                 <p class="muted small">Tallene er på dashbordet etter omtrent et halvt minutt. Samme handling telles én gang per besøk, selv om du trykker flere ganger. Ingenting på siden ringer eller sender e-post.</p>
             @endif
         </section>
@@ -27,7 +27,7 @@
             <p><a href="tel:+4700000000">Ring 00 00 00 00</a></p>
             <nav class="part">
                 <code>&lt;nav&gt;</code>
-                <p><a href="{{ $link() }}">Forsiden</a> · <a href="{{ $link('thanks') }}">Takkeside</a> · <a href="#kontakt" data-site-event="Trykket på Kontakt i menyen" data-site-lead>Kontakt</a></p>
+                <p><a href="{{ $link() }}">Forsiden</a> · <a href="{{ $link('thanks') }}">Takkeside</a> · <a href="#contact" data-site-event="Trykket på Kontakt i menyen" data-site-lead>Kontakt</a></p>
             </nav>
         </header>
 
@@ -41,24 +41,24 @@
                 <div class="controls">
                     <a class="btn outline" href="tel:+4700000000">Telefonnummer</a>
                     <a class="btn outline" href="mailto:post@eksempel.example">E-postadresse</a>
-                    <a class="btn outline" href="#befaring" data-site-event="Bestilte befaring" data-site-lead>Merket lenke</a>
+                    <a class="btn outline" href="#survey" data-site-event="Bestilte befaring" data-site-lead>Merket lenke</a>
                     <button class="btn outline" type="button" data-site-event="Åpnet chat" data-site-lead>Merket knapp</button>
                     <button class="btn outline" type="button" data-site-event="Valgte abonnement" data-site-lead data-site-meta-abonnement="Stor">Knapp med meta</button>
-                    <button class="btn outline" type="button" id="fra-js">Fra JavaScript</button>
+                    <button class="btn outline" type="button" id="from-js">Fra JavaScript</button>
                 </div>
-                <form class="row narrow" id="kontakt">
-                    <div class="field"><label for="melding">Kontaktskjema</label><input id="melding" name="melding" placeholder="Innholdet sendes aldri til oss"></div>
+                <form class="row narrow" id="contact">
+                    <div class="field"><label for="message">Kontaktskjema</label><input id="message" name="message" placeholder="Innholdet sendes aldri til oss"></div>
                     <div><button class="btn">Send skjema</button></div>
                 </form>
                 <form class="controls" data-site-event="Ba om pristilbud" data-site-lead><button class="btn outline">Send skjema med eget navn</button></form>
 
                 <h2>Telles som annen hendelse</h2>
-                <div class="controls"><a class="btn outline" href="#prisliste" data-site-event="Lastet ned prisliste">Last ned prisliste</a></div>
+                <div class="controls"><a class="btn outline" href="#price-list" data-site-event="Lastet ned prisliste">Last ned prisliste</a></div>
 
                 <h2>Skal ikke telles</h2>
                 <div class="controls">
                     <a class="btn outline" href="tel:+4700000001" data-site-ignore>Ignorert telefonnummer</a>
-                    <a class="btn outline" href="#vanlig">Vanlig lenke</a>
+                    <a class="btn outline" href="#ordinary">Vanlig lenke</a>
                 </div>
                 <form class="row narrow" role="search">
                     <div class="field"><label for="s">Søk</label><input type="search" id="s" name="s"></div>
@@ -69,7 +69,7 @@
 
         <aside class="card part">
             <code>&lt;aside&gt;</code>
-            <p><a href="#tilbud" data-site-event="Trykket på tilbud i sidefeltet" data-site-lead>Se tilbudet</a></p>
+            <p><a href="#offer" data-site-event="Trykket på tilbud i sidefeltet" data-site-lead>Se tilbudet</a></p>
         </aside>
 
         <footer class="card part">
@@ -79,15 +79,15 @@
 
         <div class="card part">
             <code>&lt;div&gt;</code>
-            <p><a href="#utenfor" data-site-event="Trykket på lenke utenfor alt" data-site-lead>Lenke utenfor topp, meny, hovedinnhold og bunn</a></p>
+            <p><a href="#outside" data-site-event="Trykket på lenke utenfor alt" data-site-lead>Lenke utenfor topp, meny, hovedinnhold og bunn</a></p>
         </div>
     </div>
 
     <script>
         (() => {
-            const actions = @json(['phone' => App\Support\Format::action('telefon'), 'email' => App\Support\Format::action('epost'), 'form' => App\Support\Format::action('skjema')]);
+            const actions = @json(['phone' => App\Support\Format::action('phone'), 'email' => App\Support\Format::action('email'), 'form' => App\Support\Format::action('form')]);
             const answers = { 204: 'mottatt', 404: 'ukjent ID', 422: 'avvist. Nettstedet må ha adressen ' + location.hostname, 429: 'for mange treff' };
-            const log = document.getElementById('logg');
+            const log = document.getElementById('log');
             const original = window.fetch;
             // Show what the tracking script sends. It runs unchanged.
             window.fetch = (address, options) => {
@@ -111,7 +111,7 @@
             // Nothing here should call, write or leave the page.
             document.addEventListener('click', (event) => event.target.closest?.('a[href^="tel:"], a[href^="mailto:"], .part a[href^="#"]') && event.preventDefault());
             document.addEventListener('submit', (event) => event.target.closest('.part') && event.preventDefault());
-            document.getElementById('fra-js')?.addEventListener('click', () => window.siteEvent?.('Booket time', { lead: true, meta: { avdeling: 'Bergen' } }));
+            document.getElementById('from-js')?.addEventListener('click', () => window.siteEvent?.('Booket time', { lead: true, meta: { avdeling: 'Bergen' } }));
         })();
     </script>
     @if ($id)<script defer src="{{ url('/k.js') }}" data-site="{{ $id }}" data-site-meta-sidetype="demo"></script>@endif

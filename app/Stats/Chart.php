@@ -66,7 +66,7 @@ class Chart
         $points = $now->values()->map(function (array $point, int $i) use ($before, $chosen) {
             $earlier = $before?->values()->get($i);
             $values = [];
-            // The kundevink tab draws visitors, with the kundevink as dots above.
+            // The leads tab draws visitors, with the leads as dots above.
             foreach (array_keys($chosen) as $id) {
                 $draw = $id === 'leads' ? 'visitors' : $id;
                 $value = $point['future'] ? null : self::value($draw, $point['totals']);
@@ -84,7 +84,7 @@ class Chart
                 'short' => $point['short'],
                 'values' => $values,
             ] + (isset($chosen['leads']) ? [
-                'kundevink' => $point['totals']->kundevink,
+                'leads' => $point['totals']->leads,
                 'detail' => $point['kinds'] ? Format::actions($point['kinds']) : 'Ingen kundevink',
             ] : []);
         });
@@ -142,7 +142,7 @@ class Chart
     private function days(Period $period): Collection
     {
         $totals = $this->stats->byDay($period->from, $period->to);
-        $kinds = $this->stats->kundevinkKinds($period->from, $period->to);
+        $kinds = $this->stats->leadKinds($period->from, $period->to);
 
         return collect($this->period->points())->map(function (array $point) use ($period, $totals, $kinds) {
             $days = collect(self::dates($period->from, $point));
@@ -167,7 +167,7 @@ class Chart
     {
         $stats = $this->stats->within($period);
         $totals = $stats->byHour($period->from, $period->to);
-        $kinds = $stats->kundevinkKinds($period->from, $period->to, byHour: true);
+        $kinds = $stats->leadKinds($period->from, $period->to, byHour: true);
 
         return collect($this->slots($period))->map(fn (array $slot) => [
             'label' => ucfirst($slot['label']),
@@ -216,7 +216,7 @@ class Chart
     private static function value(string $metric, Totals $totals): float
     {
         return match ($metric) {
-            'leads' => $totals->kundevink,
+            'leads' => $totals->leads,
             'visitors' => $totals->visitors,
             'pageviews' => $totals->pageviews,
             'visits' => $totals->visits,

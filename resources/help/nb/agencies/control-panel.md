@@ -4,7 +4,7 @@ summary: Alle kundenes nettsteder på én side, med kundevink og besøk de siste
 ---
 Har kontoen flere nettsteder, er siden **Nettstedene dine** det første du ser når du logger inn. Knappen **Nettsteder** øverst tar deg tilbake dit. Med bare ett nettsted kommer du rett til dashbordet.
 
-![Siden Nettstedene dine for et webbyrå: ett kort for hvert nettsted med kundevink og besøkende siste sju dager, en svak kurve i bakgrunnen, status for sporingen, og lenker for mottakere og tilgang.](bilde:agency-panel "Nettstedene dine, med oppdiktede kunder.")
+![Siden Nettstedene dine for et webbyrå: ett kort for hvert nettsted med kundevink og besøkende siste sju dager, en svak kurve i bakgrunnen, status for sporingen, og lenker for mottakere og tilgang.](image:agency-panel "Nettstedene dine, med oppdiktede kunder.")
 
 ## Hva du ser {#what-you-see}
 

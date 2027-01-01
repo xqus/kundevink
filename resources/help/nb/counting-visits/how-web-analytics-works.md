@@ -11,7 +11,7 @@ Nesten alle verktøy for nettstatistikk virker på en av to måter. Når du kjen
 
 En liten kodebit ligger på nettsiden. Når noen åpner siden, kjører koden i nettleseren deres og sender en melding til statistikkverktøyet: «denne siden ble åpnet».
 
-Slik virker %navn%, Google Analytics, Matomo, Plausible, Pirsch og de fleste andre.
+Slik virker %name%, Google Analytics, Matomo, Plausible, Pirsch og de fleste andre.
 
 - **Fordel:** Koden kjører bare i ekte nettlesere, så de fleste roboter faller bort av seg selv. Den kan også se ting serveren ikke ser, som trykk på telefonnummeret.
 - **Ulempe:** Besøkende som blokkerer koden, telles ikke.
@@ -25,7 +25,7 @@ Serveren som nettsiden ligger på, skriver en linje for hver forespørsel den f�
 
 ## Hva et treff inneholder {#what-a-hit-contains}
 
-![Fire steg: nettsiden din, kodelinjen som sender et treff, serveren som teller og kaster IP-adressen, og dashbordet.](tegning:flyt)
+![Fire steg: nettsiden din, kodelinjen som sender et treff, serveren som teller og kaster IP-adressen, og dashbordet.](drawing:flow)
 
 Når koden sender et treff, forteller den hvilken side som ble åpnet, og hvor besøket kom fra. Resten leser mottakeren ut av selve forespørselen: hva slags nettleser det er, hvilket språk den står på, og hvilken IP-adresse den kom fra.
 
@@ -49,7 +49,7 @@ Det finnes tre måter å gjøre det på:
 2. **Fingeravtrykk.** Verktøyet samler så mange kjennetegn ved nettleseren at kombinasjonen blir unik, og kjenner den igjen uten å lagre noe.
 3. **En kode som byttes hver dag.** Verktøyet lager en kode av IP-adressen og nettleserens navn, blandet med et hemmelig tall som slettes når døgnet er over. Koden virker i ett døgn. Etter det kan ingen kjennes igjen.
 
-%navn% bruker den tredje. Se [Telling uten informasjonskapsler](help:counting-visits/cookieless).
+%name% bruker den tredje. Se [Telling uten informasjonskapsler](help:counting-visits/cookieless).
 
 ## Ingen tall er fasiten {#no-number-is-the-truth}
 

@@ -14,7 +14,7 @@ class OwnSite
     /** Nothing tells who it was. People whose browser stopped the script are not counted here either. */
     public static function lead(Request $request, string $name): void
     {
-        $id = config('kundevink.own_site');
+        $id = config('product.own_site');
         if (! $id || ! $request->boolean('counted')) {
             return;
         }

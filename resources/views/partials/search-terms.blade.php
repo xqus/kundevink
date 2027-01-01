@@ -8,7 +8,7 @@
 @if ($search['rows']->isEmpty() && ! $total->impressions)
     <p class="empty">{{ $search['newest'] ? 'Ingen søk i perioden.' : 'Google har ikke gitt oss noen tall ennå.' }}</p>
 @else
-    <p>{{ tall($total->clicks) }} klikk fra {{ tall($total->impressions) }} visninger på Google. Klikkraten er {{ App\Support\Format::percent($total->rate ?? 0, 1) }}, og plasseringen {{ tall($total->position ?? 0, 1) }} i snitt.</p>
+    <p>{{ num($total->clicks) }} klikk fra {{ num($total->impressions) }} visninger på Google. Klikkraten er {{ App\Support\Format::percent($total->rate ?? 0, 1) }}, og plasseringen {{ num($total->position ?? 0, 1) }} i snitt.</p>
     @if ($search['rows']->isEmpty())
         <p class="empty">Google har ikke navngitt noen av søkene i perioden.</p>
     @else
@@ -25,10 +25,10 @@
                     @foreach ($search['rows'] as $row)
                         <tr style="--w: {{ round($row->clicks / $max * 100, 1) }}%" data-name="{{ $row->term }}" @if ($rowUrl) data-meta="{{ $rowUrl($row->term) }}" @endif>
                             <th scope="row" title="{{ $row->term }}">{{ $row->term }}</th>
-                            <td class="num" data-n="{{ $row->clicks }}"><strong>{{ tall($row->clicks) }}</strong></td>
-                            <td class="num shown" data-n="{{ $row->impressions }}">{{ tall($row->impressions) }}</td>
+                            <td class="num" data-n="{{ $row->clicks }}"><strong>{{ num($row->clicks) }}</strong></td>
+                            <td class="num shown" data-n="{{ $row->impressions }}">{{ num($row->impressions) }}</td>
                             <td class="num rate" data-n="{{ $row->rate ?? 0 }}">{{ App\Support\Format::percent($row->rate ?? 0, 1) }}</td>
-                            <td class="num" data-n="{{ $row->position ?? 0 }}">{{ tall($row->position ?? 0, 1) }}</td>
+                            <td class="num" data-n="{{ $row->position ?? 0 }}">{{ num($row->position ?? 0, 1) }}</td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -37,5 +37,5 @@
     @endif
 @endif
 <p class="small muted">Tall fra Google Search Console{{ $search['newest'] ? ' til og med '.$search['newest']->isoFormat('D. MMMM') : '' }}. Google er vanligvis et par dager på etterskudd.
-    @if ($hidden > 0) {{ tall($hidden) }} av klikkene kom fra søk som ikke er med i listen, mest fordi Google skjuler sjeldne søk.@endif
+    @if ($hidden > 0) {{ num($hidden) }} av klikkene kom fra søk som ikke er med i listen, mest fordi Google skjuler sjeldne søk.@endif
     Tallene kan ikke knyttes til enkeltbesøk eller kundevink{{ ($filters ?? []) ? ', og følger ikke filtrene du har valgt' : '' }}.</p>
