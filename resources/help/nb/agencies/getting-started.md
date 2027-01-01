@@ -1,18 +1,18 @@
 ---
 title: Kom i gang som webbyrå
 search: Nettstatistikk for webbyråer: kom i gang med kundenes nettsteder
-summary: Fem steg fra ny byråkonto til første kunde får rapporten sin, med byråets navn øverst.
+summary: Fem steg fra ny konto til første kunde får rapporten sin.
 ---
-En byråkonto samler alle kundenes nettsteder på ett sted. Dere ser alle, kundene ser bare sitt eget, og rapporten går ut i byråets navn.
+Et webbyrå bruker samme slags konto som alle andre, med ett nettsted for hver kunde. Dere ser alle, og kundene ser bare sitt eget. Vil dere at rapporten skal gå ut i byråets navn, legger dere til [whitelabel](help:agencies/name-and-logo).
 
-![Kontrollpanelet for et webbyrå, med en rad per kunde.](bilde:agency-panel "Kontrollpanelet, med oppdiktede kunder.")
+![Siden Nettstedene dine for et webbyrå, med ett kort per kunde.](bilde:agency-panel "Nettstedene dine, med oppdiktede kunder.")
 
 ## Fem steg {#five-steps}
 
-1. **Sett navn, logo og svaradresse.** Det er dette kundene ser. Se [Byråets navn og logo](help:agencies/name-and-logo).
-2. **Legg til kollegene.** Alle på byrået får sin egen innlogging. Se [Legg til en kollega](help:agencies/colleagues).
-3. **Legg til kundens nettsted**, og lim kodelinjen inn på nettsiden. Se [Administrer kundenes nettsteder](help:agencies/client-sites).
-4. **Sjekk at tallene kommer.** Se [Sjekk at det virker](help:getting-started/check-it-works).
+1. **Legg til kollegene.** Alle på byrået får sin egen innlogging. Se [Legg til en kollega](help:agencies/colleagues).
+2. **Legg til kundens nettsted**, og lim kodelinjen inn på nettsiden. Se [Administrer kundenes nettsteder](help:agencies/client-sites).
+3. **Sjekk at tallene kommer.** Se [Sjekk at det virker](help:getting-started/check-it-works).
+4. **Bestem hvilket navn kundene skal se.** Uten tillegget whitelabel står det %navn%. Med det setter dere eget navn, logo og svaradresse. Se [Whitelabel](help:agencies/name-and-logo).
 5. **Gi kunden tilgang.** Mandagsmailen er nok for de fleste. Se [Gi kunden tilgang](help:agencies/client-access).
 
 Regn med ti minutter for den første kunden, og et par minutter for hver av de neste.
@@ -25,7 +25,7 @@ Regn med ti minutter for den første kunden, og et par minutter for hver av de n
 | Kan endre innstillinger | Ja | Nei | Nei |
 | Kan legge til og slette nettsteder | Ja | Nei | Nei |
 | Trenger passord | Ja | Ja | Nei |
-| Ser byråets navn og logo | Nei, de ser %navn% | Ja | Ja |
+| Ser byråets navn og logo | Nei, de ser %navn% | Med whitelabel | Med whitelabel |
 
 ## Før dere legger inn koden hos en kunde {#before-installing-for-a-client}
 

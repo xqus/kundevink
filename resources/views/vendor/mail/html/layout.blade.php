@@ -1,4 +1,4 @@
-{{-- Laravel's own file, except for the title, so an agency's client does not see the product name. --}}
+{{-- Laravel's own file, except for the title, so the product name does not show with white label. --}}
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>

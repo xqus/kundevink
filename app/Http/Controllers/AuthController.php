@@ -56,14 +56,13 @@ class AuthController extends Controller
         abort_unless(config('kundevink.registration'), 404);
 
         $data = $request->validate([
-            'type' => 'required|in:standalone,agency',
             'company' => 'required|string|max:100',
             'name' => 'required|string|max:100',
             'email' => 'required|email|max:255|unique:users',
             'password' => ['required', 'string', PasswordRule::default()],
         ]);
         $user = DB::transaction(fn () => User::create([
-            'account_id' => Account::create(['type' => $data['type'], 'name' => $data['company']])->id,
+            'account_id' => Account::create(['name' => $data['company']])->id,
             'name' => $data['name'],
             'email' => $data['email'],
             'password' => $data['password'],

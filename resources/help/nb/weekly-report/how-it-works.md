@@ -48,9 +48,7 @@ Siden **Mandagsmail** viser hvordan den siste ser ut. Med **Send en test til meg
 
 ## Hvem står som avsender {#sender}
 
-For en vanlig bedrift kommer den fra %navn%. Er nettstedet lagt inn av et webbyrå, kommer den med byråets navn og logo. Se [Navn og logo](help:agencies/name-and-logo).
-
-Svarer noen på e-posten, går svaret til svaradressen som er satt under **Konto**.
+Den kommer fra %navn%, og svar på den går til oss. Har kontoen tillegget [whitelabel](help:agencies/name-and-logo), kommer den i stedet med kontoens eget navn og logo, og svarene går til svaradressen som er satt under **Konto**.
 
 ## Melde seg av {#unsubscribe}
 

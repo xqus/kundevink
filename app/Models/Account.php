@@ -7,7 +7,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Account extends Model
 {
-    protected $fillable = ['type', 'name', 'reply_to', 'logo_path'];
+    protected $fillable = ['name', 'white_label', 'reply_to', 'logo_path'];
+
+    protected $attributes = ['white_label' => false];
+
+    protected function casts(): array
+    {
+        return ['white_label' => 'boolean'];
+    }
 
     public function users(): HasMany
     {
@@ -19,14 +26,15 @@ class Account extends Model
         return $this->hasMany(Site::class);
     }
 
-    public function isAgency(): bool
+    /** An add-on: reports, invitations and shared dashboards carry the account's own name, logo and reply address. */
+    public function hasWhiteLabel(): bool
     {
-        return $this->type === 'agency';
+        return $this->white_label;
     }
 
     /** The name reports and shared pages are sent under. */
     public function senderName(): string
     {
-        return $this->isAgency() ? $this->name : config('app.name');
+        return $this->hasWhiteLabel() ? $this->name : config('app.name');
     }
 }

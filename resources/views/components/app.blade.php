@@ -3,7 +3,7 @@
 @php
     $user = $shared ? null : auth()->user();
     $brand = $site?->account ?? $user?->account;
-    // An agency sees the product. Its clients see the agency.
+    // Those who own the site see the product. Those they share it with see their name, when they have white label.
     $asClient = $site && ! $user?->manages($site);
 @endphp
 <x-base :title="$title.' · '.($asClient ? $brand->senderName() : config('app.name'))">
@@ -38,7 +38,7 @@
             @endif
             @if ($user)
                 <div class="end">
-                    @if ($user->account?->isAgency())<a class="btn plain" href="{{ route('home') }}">Kontrollpanel</a>@endif
+                    @if ($severalSites)<a class="btn plain" href="{{ route('home') }}" @if (request()->routeIs('home')) aria-current="page" @endif>Nettsteder</a>@endif
                     <details class="menu user-menu">
                         <summary class="btn plain" title="{{ $user->name }}"><span class="avatar" aria-hidden="true">{{ $user->initials() }}</span><span class="user-name"><span class="sr-only">Meny for </span>{{ $user->name }}</span> <x-icon name="down" /></summary>
                         <div class="drop">
@@ -80,13 +80,13 @@
         </main>
 
         @if ($site && $live !== null && ! $shared)@include('partials.live-map')@endif
-        {{-- A client sees the agency here too. --}}
-        @if ($asClient && $brand->isAgency())
+        {{-- White label leaves our name out here too. --}}
+        @if ($asClient && $brand->hasWhiteLabel())
             <footer class="foot">
                 <span>Lagret i Norge, på servere fra et finsk selskap. Ingen informasjonskapsler på nettsiden din.</span>
                 <span><a href="{{ route('help') }}">Hjelp</a> · <a href="{{ route('privacy') }}">Personvern</a>@if (config('kundevink.provider.name')) · <a href="{{ route('terms') }}">Vilkår</a>@endif · <a href="https://db-ip.com">Stedsdata: DB-IP</a></span>
             </footer>
         @endif
     </div>
-    @unless ($asClient && $brand->isAgency())<x-site-footer :places="$site !== null" />@endunless
+    @unless ($asClient && $brand->hasWhiteLabel())<x-site-footer :places="$site !== null" />@endunless
 </x-base>

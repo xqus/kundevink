@@ -44,15 +44,15 @@ class DatabaseSeeder extends Seeder
         abort_if(app()->isProduction(), 1, 'Eksempeldata skal ikke inn i produksjon.');
         mt_srand(20);
 
-        $standalone = Account::create(['type' => 'standalone', 'name' => 'Eksempel Rørlegger AS']);
-        $agency = Account::create(['type' => 'agency', 'name' => 'Nordlys Web (eksempel)', 'reply_to' => 'post@nordlys.example']);
-        User::create(['account_id' => $standalone->id, 'name' => 'Kari Eksempel', 'email' => 'kari@example.com', 'password' => 'passord-til-test']);
+        $business = Account::create(['name' => 'Eksempel Rørlegger AS']);
+        $agency = Account::create(['name' => 'Nordlys Web (eksempel)', 'white_label' => true, 'reply_to' => 'post@nordlys.example']);
+        User::create(['account_id' => $business->id, 'name' => 'Kari Eksempel', 'email' => 'kari@example.com', 'password' => 'passord-til-test']);
         User::create(['account_id' => $agency->id, 'name' => 'Ola Eksempel', 'email' => 'byra@example.com', 'password' => 'passord-til-test']);
 
         DB::table('places')->insertOrIgnore(array_map(fn ($place) => array_combine(['country', 'city', 'lat', 'lon'], $place), [
             ['NO', 'Bergen', 60.4, 5.3], ['NO', 'Askøy', 60.5, 5.1], ['NO', 'Os', 60.2, 5.5], ['NO', 'Oslo', 59.9, 10.8], ['NO', 'Stavanger', 59.0, 5.7], ['DK', 'København', 55.7, 12.6],
         ]));
-        $this->fill($standalone->sites()->create(['name' => 'Eksempel Rørlegger AS', 'domain' => 'eksempel-rorlegger.example']), 40, 180);
+        $this->fill($business->sites()->create(['name' => 'Eksempel Rørlegger AS', 'domain' => 'eksempel-rorlegger.example']), 40, 180);
         foreach ([['Fjordvik Rør', 'fjordvik.example', 24], ['Solsiden Tannlege', 'solsiden.example', 34], ['Hagen Regnskap', 'hagen.example', 9], ['Bakke Bygg', 'bakke.example', 16], ['Lia Fysioterapi', 'lia.example', 20], ['Vestre Frisør', 'vestre.example', 12]] as [$name, $domain, $size]) {
             $this->fill($agency->sites()->create(['name' => $name, 'domain' => $domain]), $size, 60);
         }

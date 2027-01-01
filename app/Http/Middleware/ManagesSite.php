@@ -6,7 +6,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/** An agency's client can look, but only the account that owns the site can change things. */
+/** Someone who was invited can look, but only the account that owns the site can change things. */
 class ManagesSite
 {
     public function handle(Request $request, Closure $next): Response

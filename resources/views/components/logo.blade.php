@@ -1,5 +1,5 @@
 @props(['account' => null, 'href' => null])
-@if ($account?->isAgency())
+@if ($account?->hasWhiteLabel())
     <a href="{{ $href ?? '#' }}" class="logo">@if ($account->logo_path)<img src="{{ Storage::disk('public')->url($account->logo_path) }}" alt="{{ $account->name }}">@else{{ $account->name }}@endif</a>
 @else
     {{-- The wordmark is live text, so it follows the name in the config. "vink" gets the marker stroke. --}}

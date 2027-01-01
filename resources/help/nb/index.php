@@ -38,7 +38,7 @@ return [
     ],
     'agencies' => [
         'title' => 'For webbyråer',
-        'summary' => 'Legg til kolleger, hold orden på kundenes nettsteder, og gi kundene tilgang i byråets navn.',
+        'summary' => 'Legg til kolleger, hold orden på kundenes nettsteder, og gi kundene tilgang, også i byråets eget navn.',
         'art' => 'emne-byra',
         'articles' => ['getting-started', 'control-panel', 'colleagues', 'client-sites', 'name-and-logo', 'client-access'],
     ],

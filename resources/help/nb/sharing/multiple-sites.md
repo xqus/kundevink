@@ -6,15 +6,15 @@ En konto kan ha så mange nettsteder du trenger. Hvert nettsted har sin egen kod
 
 ## Legg til et nettsted {#add-a-site}
 
-Trykk på navnet på nettstedet øverst i dashbordet, og velg **Legg til nettsted**. Skriv navn og nettadresse. Etterpå får du kodelinjen for det nye nettstedet.
+Trykk på navnet på nettstedet øverst i dashbordet, og velg **Legg til nettsted**. Skriv navn og nettadresse, og velg om du vil ha mandagsmailen for det. Etterpå får du kodelinjen for det nye nettstedet.
 
 ## Bytt mellom nettsteder {#switch-sites}
 
-Trykk på navnet på nettstedet øverst. Menyen viser de andre nettstedene dine med navn og adresse, og **Alle nettsteder**.
+Trykk på navnet på nettstedet øverst. Menyen viser de andre nettstedene dine med navn og adresse, og **Alle nettsteder**. Knappen **Nettsteder** øverst går til den samme siden.
 
 ## Alle nettsteder på én side {#all-sites}
 
-**Alle nettsteder** viser ett kort for hvert nettsted, med kundevink og besøkende de siste sju dagene og om sporingen virker. Kurven i bakgrunnen er besøkende per dag. Trykk på et kort for å åpne dashbordet.
+**Alle nettsteder** viser ett kort for hvert nettsted, med kundevink og besøkende de siste sju dagene og om sporingen virker. Kurven i bakgrunnen er besøkende per dag. Nederst på kortet ser du hvor mange som får mandagsmailen, og hvor mange som er invitert. Trykk på et kort for å åpne dashbordet.
 
 ![Tre kort, ett for hvert nettsted, med kundevink og besøkende på en svak kurve.](bilde:all-sites)
 

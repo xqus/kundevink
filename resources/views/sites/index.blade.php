@@ -1,8 +1,8 @@
-@php($agency = $account?->isAgency())
-<x-app :title="$agency ? 'Kontrollpanel' : 'Nettsteder'">
+@php($whiteLabel = $account?->hasWhiteLabel())
+<x-app title="Nettsteder">
     <div class="head">
         <div>
-            <h1>{{ $agency ? $account->name : 'Nettstedene dine' }}</h1>
+            <h1>Nettstedene dine</h1>
             @if ($rows->isNotEmpty())
                 @php($total = $rows->sum(fn ($row) => $row->now->kundevink))
                 <p>Siste 7 dager: <strong>{{ tall($total) }} kundevink</strong> og {{ tall($rows->sum(fn ($row) => $row->now->visitors)) }} besøkende på {{ $rows->count() === 1 ? 'ett nettsted' : tall($rows->count()).' nettsteder' }}.</p>
@@ -10,20 +10,20 @@
         </div>
         @if ($account)
             <div class="controls">
-                @if ($agency)<a class="btn plain" href="{{ route('help.section', 'agencies') }}">Hjelp for webbyråer</a><a class="btn outline" href="{{ route('account') }}">Navn og logo</a>@endif
+                @if ($whiteLabel)<a class="btn plain" href="{{ route('help.section', 'agencies') }}">Hjelp for webbyråer</a><a class="btn outline" href="{{ route('account') }}">Navn og logo</a>@endif
                 <a class="btn" href="{{ route('sites.create') }}">Legg til nettsted</a>
             </div>
         @endif
     </div>
 
-    @if ($agency && $rows->isNotEmpty() && (! $account->logo_path || ! $account->reply_to))
-        <p class="notice">Mandagsmailen går ut i navnet {{ $account->name }}. <a href="{{ route('account') }}">Legg til {{ ! $account->logo_path && ! $account->reply_to ? 'logo og svaradresse' : ($account->logo_path ? 'svaradresse' : 'logo') }}</a>, så kundene kjenner dere igjen.</p>
+    @if ($whiteLabel && $rows->isNotEmpty() && (! $account->logo_path || ! $account->reply_to))
+        <p class="notice">Mandagsmailen går ut i navnet {{ $account->name }}. <a href="{{ route('account') }}">Legg til {{ ! $account->logo_path && ! $account->reply_to ? 'logo og svaradresse' : ($account->logo_path ? 'svaradresse' : 'logo') }}</a>, så mottakerne kjenner dere igjen.</p>
     @endif
 
     @if ($rows->isEmpty())
         <section class="card">
             <h2>{{ $account ? 'Legg til det første nettstedet' : 'Du har ikke tilgang til noen nettsteder' }}</h2>
-            <p class="muted">{{ $account ? 'Du får en kodelinje som limes inn på nettsiden. Etterpå ser du tallene her.' : 'Be byrået ditt om å gi deg tilgang.' }}</p>
+            <p class="muted">{{ $account ? 'Du får en kodelinje som limes inn på nettsiden. Etterpå ser du tallene her.' : 'Be den som har nettstedet, om å gi deg tilgang.' }}</p>
         </section>
     @else
         @if ($rows->count() > 5)
@@ -55,10 +55,10 @@
                             @endforeach
                         </dl>
                     @endif
-                    @if ($agency)
+                    @if ($account?->id === $site->account_id)
                         <p class="site-card-links small">
                             <span>Mandagsmail: <a href="{{ route('reports', $site) }}">{{ $site->report_frequency === 'off' ? 'Av' : ($site->recipients_count === 0 ? 'Legg til mottaker' : ($site->recipients_count === 1 ? '1 mottaker' : $site->recipients_count.' mottakere')) }}</a></span>
-                            <span>Tilgang: <a href="{{ route('settings', $site) }}#clients">{{ $site->clients_count === 0 ? 'Inviter kunde' : ($site->clients_count === 1 ? '1 kunde' : $site->clients_count.' kunder') }}</a></span>
+                            <span>Tilgang: <a href="{{ route('settings', $site) }}#clients">{{ $site->clients_count === 0 ? 'Inviter noen' : ($site->clients_count === 1 ? '1 invitert' : $site->clients_count.' inviterte') }}</a></span>
                         </p>
                     @endif
                 </li>

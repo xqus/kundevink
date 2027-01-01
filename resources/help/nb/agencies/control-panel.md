@@ -1,10 +1,10 @@
 ---
-title: Kontrollpanelet
+title: Alle kundene på én side
 summary: Alle kundenes nettsteder på én side, med kundevink og besøk de siste sju dagene.
 ---
-En byråkonto er laget for å holde orden på mange nettsteder. Kontrollpanelet er forsiden når du logger inn.
+Har kontoen flere nettsteder, er siden **Nettstedene dine** det første du ser når du logger inn. Knappen **Nettsteder** øverst tar deg tilbake dit. Med bare ett nettsted kommer du rett til dashbordet.
 
-![Kontrollpanelet for et webbyrå: ett kort for hvert nettsted med kundevink og besøkende siste sju dager, en svak kurve i bakgrunnen, status for sporingen, og lenker for mottakere og tilgang.](bilde:agency-panel "Kontrollpanelet, med oppdiktede kunder.")
+![Siden Nettstedene dine for et webbyrå: ett kort for hvert nettsted med kundevink og besøkende siste sju dager, en svak kurve i bakgrunnen, status for sporingen, og lenker for mottakere og tilgang.](bilde:agency-panel "Nettstedene dine, med oppdiktede kunder.")
 
 ## Hva du ser {#what-you-see}
 
@@ -18,13 +18,13 @@ En byråkonto er laget for å holde orden på mange nettsteder. Kontrollpanelet 
 | **Kurven i bakgrunnen** | Besøkende per dag de siste sju dagene. Hvert kort har sin egen skala, så sammenlign nettsteder med tallene og ikke med høyden på kurven. |
 | **Sporing** | «Virker» når det kommer treff. «Hent sporingskode» når koden ikke er lagt inn ennå. «Ingen besøk på 3 dager» når det har stoppet opp. |
 | **Mandagsmail** | Hvem som får rapporten, eller en lenke for å legge til mottaker. |
-| **Tilgang** | Kunder med egen innlogging, eller en lenke for å invitere. |
+| **Tilgang** | De inviterte med egen innlogging, eller en lenke for å invitere. |
 
 Søk, sortering, nye kunder og opprydding står i [Administrer kundenes nettsteder](help:agencies/client-sites).
 
 ## En god rutine {#routine}
 
-Se gjennom kontrollpanelet mandag morgen, samtidig som kundene får rapporten sin.
+Se gjennom nettstedene mandag morgen, samtidig som kundene får rapporten sin.
 
 - **Nettsteder der sporingen har stoppet.** Da har noe skjedd med nettsiden, ofte etter en oppdatering.
 - **Kundevink som faller.** Ring kunden før kunden ringer deg.
@@ -32,4 +32,4 @@ Se gjennom kontrollpanelet mandag morgen, samtidig som kundene får rapporten si
 
 ## Kolleger {#colleagues}
 
-Alle på byråets konto ser og kan endre alle nettstedene. Se [Legg til en kollega](help:agencies/colleagues).
+Alle på kontoen ser og kan endre alle nettstedene. Se [Legg til en kollega](help:agencies/colleagues).

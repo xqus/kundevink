@@ -1,14 +1,18 @@
 ---
 title: Kontoen din
-summary: Navn, svaradresse, passord og utseende.
+summary: Navn, whitelabel, kolleger, passord og utseende.
 ---
 Trykk på navnet ditt øverst til høyre når du er logget inn, og velg **Konto**.
 
 ![Menyen under navnet øverst til høyre, med konto, hjelp, utseende og utlogging.](bilde:user-menu)
 
-## Bedriftens navn og svaradresse {#name-and-reply-address}
+## Bedriftens navn {#name-and-reply-address}
 
-Navnet brukes i mandagsmailen. **Svaradresse** er dit svarene går når noen svarer på mandagsmailen.
+Navnet står i invitasjonene du sender, så den som får dem, ser hvem de kommer fra.
+
+## Eget navn og logo {#white-label}
+
+Med tillegget whitelabel får mandagsmailen, invitasjonene og dashbordet du deler, deres eget navn og logo i stedet for %navn%. Du kan også sette en svaradresse. Se [Whitelabel](help:agencies/name-and-logo).
 
 ## Kolleger {#colleagues}
 

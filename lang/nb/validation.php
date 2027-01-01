@@ -38,6 +38,5 @@ return [
         'domain' => 'nettadresse',
         'reply_to' => 'svaradresse',
         'logo' => 'logo',
-        'type' => 'type konto',
     ],
 ];

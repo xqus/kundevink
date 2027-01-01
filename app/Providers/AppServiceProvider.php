@@ -44,7 +44,9 @@ class AppServiceProvider extends ServiceProvider
             $data = $view->getData();
             $site = $data['site'] ?? null;
             $user = ($data['shared'] ?? false) ? null : Auth::user();
-            $view->with('otherSites', $site && $user ? $user->visibleSites()->whereKeyNot($site->id)->limit(200)->get() : collect());
+            $others = $site && $user ? $user->visibleSites()->whereKeyNot($site->id)->limit(200)->get() : collect();
+            $view->with('otherSites', $others);
+            $view->with('severalSites', $site ? $others->isNotEmpty() : (bool) $user?->visibleSites()->skip(1)->take(1)->exists());
         });
 
         // A site in the address is only found when the signed-in user may see it.

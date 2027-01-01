@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Account;
 use App\Models\Site;
 use App\Models\User;
 use App\Notifications\SetPassword;
@@ -23,7 +24,7 @@ class Invitations
     }
 
     /** Sends a link where the person chooses a password, and returns it so it can also be passed on by hand. */
-    public static function send(User $user, string $invitedBy, ?Site $site = null): string
+    public static function send(User $user, Account $invitedBy, ?Site $site = null): string
     {
         $token = Password::broker('invitations')->createToken($user);
 
