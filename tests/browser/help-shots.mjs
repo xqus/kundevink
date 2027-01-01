@@ -51,7 +51,12 @@ const SHOTS = {
     'nytt-nettsted': ['kari', '/nettsteder/nytt', 'main'],
     'konto': ['kari', '/konto', 'main'],
     'byra-kontrollpanel': ['byra', '/oversikt', 'top'],
-    'byra-konto': ['byra', '/konto', 'main'],
+    'byra-konto': ['byra', '/konto', 'main > form.card:first-of-type'],
+    'byra-kolleger': ['byra', '/konto', 'main > section.card'],
+    'byra-nytt-nettsted': ['byra', '/nettsteder/nytt', 'main'],
+    'byra-nettstedet': ['byra', '/n/{site}/innstillinger', 'form.card[action$="/innstillinger"]'],
+    'byra-mottakere': ['byra', '/n/{site}/mandagsmail', 'top'],
+    'byra-eposten': ['byra', '/n/{site}/mandagsmail/visning', { cut: 'page', width: 680 }],
     'byra-kunder': ['byra', '/n/{site}/innstillinger', '#del'],
     // What a link to the site shows when it is shared. A PNG, since not every service reads WebP.
     '../deling': [null, '/hjelp', { cut: 'top', width: 1200, height: 630, png: true, before: (page) => page.addStyleTag({ content: '.help-top kbd, .help-login { visibility: hidden }' }) }],

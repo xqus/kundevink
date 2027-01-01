@@ -2,11 +2,34 @@
 title: Gi kunden tilgang
 summary: Tre måter å la kunden se tallene sine på: mandagsmailen, egen innlogging eller en lenke.
 ---
+## Velg måte
+
+| | Mandagsmailen | Egen innlogging | En lenke |
+| --- | --- | --- | --- |
+| Passer for | De fleste kunder | Kunder som vil følge med selv | Et møte eller en rask titt |
+| Kunden trenger passord | Nei | Ja | Nei |
+| Kunden ser | Rapporten, og dashbordet fra knappen i e-posten | Dashbordet, kundevink og økter | Dashbordet |
+| Slik stopper du det | Fjern mottakeren | Fjern tilgangen | Slå av lenken |
+
+Du kan bruke flere samtidig. Uansett måte ser kunden bare sitt eget nettsted og kan ikke endre noe.
+
 ## Mandagsmailen
 
-Det enkleste, og for de fleste kunder nok. Kunden får rapporten hver mandag med logoen deres øverst, og kan åpne dashbordet fra e-posten uten å logge inn.
+Det enkleste, og for de fleste kunder nok. Kunden får rapporten hver mandag med byråets navn og logo øverst, og kan åpne dashbordet fra e-posten uten å logge inn.
 
-Legg til kunden under **Mandagsmail** for nettstedet, eller med **Legg til mottaker** i kontrollpanelet. Se [Mottakere](hjelp:mandagsmailen/mottakere).
+![Siden Mandagsmail for en kunde, med mottakere og forhåndsvisning.](bilde:byra-mottakere)
+
+1. Åpne kundens dashbord, og gå til **Mandagsmail**. Fra kontrollpanelet kommer du rett dit med **Legg til mottaker**.
+2. Skriv e-postadressen under **Mottakere**. Navn er valgfritt.
+3. Trykk **Legg til mottaker**.
+
+Legg gjerne til flere hos kunden, for eksempel daglig leder og den som svarer på telefonen. Mer i [Mottakere](hjelp:mandagsmailen/mottakere).
+
+### Slik ser kunden den
+
+![Mandagsmailen slik en kunde av byrået får den, med byråets navn øverst og som avsender.](bilde:byra-eposten "Med logo lastet opp står logoen her i stedet for navnet.")
+
+Svarer kunden på e-posten, går svaret til byråets svaradresse. Se [Byråets navn og logo](hjelp:byra/navn-og-logo).
 
 ## Egen innlogging
 
@@ -19,7 +42,11 @@ For kunder som vil følge med selv.
 3. La krysset for mandagsmailen stå, hvis kunden skal ha den også.
 4. Trykk **Inviter kunden**.
 
-Kunden får en e-post med en lenke for å velge passord. Lenken virker i sju dager.
+Kunden får en e-post fra byrået med knappen **Velg passord**. Lenken virker i sju dager og kan brukes én gang. Siden viser også lenken etterpå, så du kan sende den selv hvis e-posten ikke kommer fram.
+
+Har samme person flere nettsteder hos dere, inviterer du samme adresse på hvert av dem. Da får kunden én innlogging med alle sine nettsteder.
+
+> **Merk:** Får du beskjed om at adressen ikke kan inviteres, har den en konto fra før, for eksempel som kollega hos dere eller som kunde et annet sted. Bruk en annen adresse, eller del med en lenke.
 
 ### Hva kunden ser
 
@@ -30,7 +57,7 @@ Kunden får en e-post med en lenke for å velge passord. Lenken virker i sju dag
 
 ### Fjern tilgangen
 
-Trykk **Fjern tilgang** ved siden av kunden, samme sted.
+Trykk **Fjern tilgang** ved siden av kunden, samme sted. Kunden mister tilgangen med en gang. Får kunden også mandagsmailen, fjerner du mottakeren under **Mandagsmail**.
 
 ## En lenke
 
@@ -38,6 +65,4 @@ Skal kunden bare ta en rask titt, eller vil du vise tallene i et møte, kan du l
 
 ## Når kundeforholdet tar slutt
 
-- Fjern kundens tilgang og mottakere.
-- Avtal med kunden hva som skal skje med tallene.
-- Sletter dere nettstedet, slettes alle tallene for godt. Se [Flere nettsteder](hjelp:deling/flere-nettsteder#slett-et-nettsted).
+Se [Administrer kundenes nettsteder](hjelp:byra/kundenes-nettsteder#nar-en-kunde-slutter).

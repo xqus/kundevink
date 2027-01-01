@@ -20,16 +20,7 @@ En byråkonto er laget for å holde orden på mange nettsteder. Kontrollpanelet 
 | **Mandagsmail** | Hvem som får rapporten, eller en lenke for å legge til mottaker. |
 | **Tilgang** | Kunder med egen innlogging, eller en lenke for å invitere. |
 
-## Finn og sorter
-
-Har du flere enn fem nettsteder, får du et søkefelt som filtrerer kortene mens du skriver. **Sorter etter** velger rekkefølgen: flest kundevink, flest besøkende, størst nedgang først eller navn.
-
-## Legg til en kunde
-
-1. Trykk **Legg til nettsted**.
-2. Skriv kundens navn og nettadresse.
-3. Lim kodelinjen inn på kundens nettside. Se [Legg inn sporingskoden](hjelp:kom-i-gang/legg-inn-koden).
-4. Legg til kunden som [mottaker av mandagsmailen](hjelp:mandagsmailen/mottakere).
+Søk, sortering, nye kunder og opprydding står i [Administrer kundenes nettsteder](hjelp:byra/kundenes-nettsteder).
 
 ## En god rutine
 
@@ -41,8 +32,4 @@ Se gjennom kontrollpanelet mandag morgen, samtidig som kundene får rapporten si
 
 ## Kolleger
 
-Alle på byråets konto ser og kan endre alle nettstedene. Inviter kolleger under **Konto**.
-
-## Vi går ikke bak ryggen på dere
-
-Vi tar ikke kontakt med kundene deres for å selge direkte.
+Alle på byråets konto ser og kan endre alle nettstedene. Se [Legg til en kollega](hjelp:byra/kolleger).

@@ -184,3 +184,4 @@ svg.art .a-ink { fill: #14312a; }
 svg.art .a-dot { fill: var(--dot); stroke: var(--dot-edge); stroke-width: 2.5; }
 .drawing svg.art { min-width: 620px; }
 .drawing { overflow-x: auto; }
+.help-also { margin: 14px 0 0; color: var(--muted); }

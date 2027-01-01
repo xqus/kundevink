@@ -10,7 +10,7 @@
         </div>
         @if ($account)
             <div class="controls">
-                @if ($agency)<a class="btn outline" href="{{ route('account') }}">Navn og logo</a>@endif
+                @if ($agency)<a class="btn plain" href="{{ route('help.section', 'byra') }}">Hjelp for webbyråer</a><a class="btn outline" href="{{ route('account') }}">Navn og logo</a>@endif
                 <a class="btn" href="{{ route('sites.create') }}">Legg til nettsted</a>
             </div>
         @endif
