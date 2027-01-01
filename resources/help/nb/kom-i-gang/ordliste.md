@@ -13,13 +13,13 @@ summary: Ordene vi bruker i %navn% og i resten av hjelpen, forklart på en linje
 | **Besøk** | En sammenhengende økt på nettsiden. Etter 30 minutter uten aktivitet begynner et nytt besøk. |
 | **Sidevisning** | At en side ble åpnet. |
 | **Økt** | Det samme som et besøk. Siden **Økter** viser ett besøk per rad. |
-| **Tok kontakt** | Andelen av besøkene der det kom minst ett kundevink. |
+| **Ga et vink** | Andelen av besøkene som ga minst ett kundevink. |
 | **Henviser** | Nettstedet den besøkende kom fra, for eksempel Google eller Facebook. |
 | **Kanal** | Henviserne sortert i grupper: Søk, Sosiale medier, Annonser, E-post, Kataloger, KI-assistenter, Andre nettsteder og Direkte. |
 | **Direkte** | Besøk der vi ikke vet hvor de kom fra. Adressen ble skrevet inn, åpnet fra et bokmerke, eller henviseren ble skjult. |
 | **Meta** | Korte, navngitte opplysninger som følger med et treff, for eksempel `avdeling = Bergen`. |
 | **Mandagsmailen** | Den ukentlige e-posten med tallene fra uka som gikk. |
-| **Et vink** | Et forslag til noe du kan gjøre, som vi bare viser når tallene gir grunn til det. |
+| **Et vink** | Et forslag til noe du kan gjøre, som vi bare viser når tallene gir grunn til det. Har ikke noe med tallet **Ga et vink** å gjøre. |
 | **Treff** | Én melding fra kodelinjen til oss: en sidevisning, en hendelse, eller hvor lenge siden var synlig. |
 
 ## Ord om sporing og personvern

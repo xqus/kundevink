@@ -19,7 +19,7 @@ class PublicParts
         'henvisere' => ['Hvor de besøkende kommer fra', [], ['henviser', 'kanal']],
         'steder' => ['Byer og land', [], ['by', 'land']],
         'enheter' => ['Enhet, nettleser og system', [], ['enhet', 'nettleser', 'system']],
-        'kundevink' => ['Kundevink: antall, type og hvor mange som tok kontakt', ['kundevink', 'andel'], ['kundevink']],
+        'kundevink' => ['Kundevink: antall, type og andelen som ga et vink', ['kundevink', 'andel'], ['kundevink']],
     ];
 
     private const DEFAULT = ['sidevisninger'];

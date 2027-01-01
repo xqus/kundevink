@@ -1,6 +1,6 @@
 ---
 title: Nøkkeltallene
-summary: Hva Kundevink, Besøkende, Sidevisninger, Besøk, Tok kontakt og Tid på siden egentlig måler.
+summary: Hva Kundevink, Besøkende, Sidevisninger, Besøk, Ga et vink og Tid på siden egentlig måler.
 ---
 ![Grafen når nøkkeltallet Besøkende er valgt.](bilde:dashbord-besokende "Trykk på et nøkkeltall for å se det i grafen.")
 
@@ -26,9 +26,9 @@ Antall ganger en side ble åpnet. Laster noen samme side på nytt, er det to sid
 
 Antall økter. Ett besøk er alt en besøkende gjør uten en pause på mer enn 30 minutter. Kommer de tilbake etter lunsj, er det et nytt besøk, men fortsatt samme besøkende den dagen.
 
-## Tok kontakt
+## Ga et vink
 
-Andelen av besøkene som ga minst ett kundevink. Står det 6,3 %, endte omtrent ett av seksten besøk med en henvendelse.
+Andelen av besøkene som ga minst ett kundevink. Står det 6,3 %, ga omtrent ett av seksten besøk et kundevink. Alt du har valgt å telle som kundevink, er med, så det trenger ikke bety at noen skrev eller ringte.
 
 Dette er tallet som sier mest om hvor godt nettsiden gjør jobben sin. Mange besøk og lav andel tyder på at folk ikke finner det de leter etter, eller at det er vanskelig å ta kontakt.
 

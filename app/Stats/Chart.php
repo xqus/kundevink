@@ -15,8 +15,13 @@ class Chart
         'besokende' => 'Besøkende',
         'sidevisninger' => 'Sidevisninger',
         'besok' => 'Besøk',
-        'andel' => 'Tok kontakt',
+        'andel' => 'Ga et vink',
         'tid' => 'Tid på siden',
+    ];
+
+    /** Shown when the pointer rests on a key figure whose name does not say it all. */
+    public const HINTS = [
+        'andel' => 'Andelen av besøkene som ga minst ett kundevink',
     ];
 
     public function __construct(private readonly Site $site, private readonly SiteStats $stats, private readonly Period $period) {}

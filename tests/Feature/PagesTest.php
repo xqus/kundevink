@@ -254,7 +254,7 @@ class PagesTest extends TestCase
         $this->assertEmpty($this->get($url)->headers->getCookies());
 
         $save(['is_public' => 1, 'parts' => ['kundevink']]);
-        $this->get($url)->assertOk()->assertSee('Tok kontakt')->assertDontSee('Sidevisninger');
+        $this->get($url)->assertOk()->assertSee('Ga et vink')->assertSee('Andelen av besøkene som ga minst ett kundevink')->assertDontSee('Sidevisninger');
         $save(['is_public' => 1, 'parts' => ['okter']])->assertSessionHasErrors('parts.0');
         $save(['parts' => ['kundevink']]);
         $this->get($url)->assertNotFound();

@@ -32,7 +32,7 @@ Menyen under har fem sider:
 
 ## Nøkkeltallene
 
-Seks tall oppsummerer perioden: **Kundevink**, **Besøkende**, **Sidevisninger**, **Besøk**, **Tok kontakt** og **Tid på siden**. Under hvert tall står endringen og tallet fra perioden du sammenligner med.
+Seks tall oppsummerer perioden: **Kundevink**, **Besøkende**, **Sidevisninger**, **Besøk**, **Ga et vink** og **Tid på siden**. Under hvert tall står endringen og tallet fra perioden du sammenligner med.
 
 Tallene er også knapper. Trykk på ett, og grafen under viser det tallet. Hva hvert av dem betyr, står i [Nøkkeltallene](hjelp:dashbordet/nokkeltall).
 

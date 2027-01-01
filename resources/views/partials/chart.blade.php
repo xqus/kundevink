@@ -2,7 +2,7 @@
 <section class="card" data-chart data-metric="{{ $metric }}" aria-label="Nøkkeltall">
     <div class="figures" role="tablist" aria-label="Velg nøkkeltall">
         @foreach ($chart['metrics'] as $item)
-            <button class="figure" role="tab" data-metric="{{ $item['id'] }}" data-label="{{ $item['label'] }}" aria-controls="graf"
+            <button class="figure" role="tab" data-metric="{{ $item['id'] }}" data-label="{{ $item['label'] }}" aria-controls="graf" @isset(App\Stats\Chart::HINTS[$item['id']]) title="{{ App\Stats\Chart::HINTS[$item['id']] }}" @endisset
                 aria-selected="{{ $item['id'] === $metric ? 'true' : 'false' }}" tabindex="{{ $item['id'] === $metric ? 0 : -1 }}">
                 <span class="name">{{ $item['label'] }}</span>
                 <span class="numbers">

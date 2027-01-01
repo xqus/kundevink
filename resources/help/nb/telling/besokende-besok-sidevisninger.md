@@ -50,7 +50,7 @@ Forklaringen på hvordan det gjøres, står i [Telling uten informasjonskapsler]
 
 | Du lurer på | Se på |
 | --- | --- |
-| Gir nettsiden henvendelser? | Kundevink og Tok kontakt |
+| Gir nettsiden henvendelser? | Kundevink og Ga et vink |
 | Når flere ut enn før? | Besøkende |
 | Kommer folk tilbake samme dag? | Besøk delt på besøkende |
 | Leser de mer enn én side? | Sidevisninger delt på besøk |

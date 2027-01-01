@@ -28,7 +28,7 @@ Besøkende er alltid med. Resten velger du:
 - Hvor de besøkende kommer fra
 - Byer og land
 - Enhet, nettleser og system
-- Kundevink: antall, type og hvor mange som tok kontakt
+- Kundevink: antall, type og andelen som ga et vink
 
 ![Den offentlige siden, med besøkende, grafen og delene eieren har valgt.](bilde:offentlig-side "Slik ser siden ut for den som åpner den.")
 
