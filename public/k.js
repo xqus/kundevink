@@ -82,11 +82,29 @@
         for (var i = 0; i < marked.length; i++) action('kundevink', marked[i].getAttribute('data-kundevink-visning'));
     }
 
-    // The element, when there is one, tells which part of the page was used.
-    function action(type, name, element) {
+    // The element, when there is one, tells which part of the page was used. The button is the one that sent a form.
+    function action(type, name, element, button) {
         var data = { e: String(name || 'Annet').trim().slice(0, 100) || 'Annet' };
         if (element) data.p = place(element);
+        var text = button && label(button);
+        if (text) data.b = text;
         send(type, data);
+    }
+
+    function isSubmit(element) {
+        return element.type === 'submit' || element.type === 'image';
+    }
+
+    // The text on a submit button, never anything typed in the form.
+    function label(button) {
+        if (!isSubmit(button)) return '';
+        var text = button.localName === 'button' ? button.textContent : button.type === 'image' ? button.alt : button.value;
+        return (text.trim() || button.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    }
+
+    // Some forms are sent by code that does not say which button was used. Then it is the first one.
+    function submitButton(form) {
+        return Array.prototype.filter.call(form.querySelectorAll('button, input'), isSubmit)[0];
     }
 
     // "footer nav" for a link in a menu in the footer. Only the names of these parts are sent.
@@ -101,13 +119,13 @@
     }
 
     // Returns true when the element carries the owner's own code.
-    function marked(element) {
+    function marked(element, button) {
         if (element.hasAttribute('data-kundevink')) {
-            action('kundevink', element.getAttribute('data-kundevink'), element);
+            action('kundevink', element.getAttribute('data-kundevink'), element, button);
             return true;
         }
         if (element.hasAttribute('data-hendelse')) {
-            action('hendelse', element.getAttribute('data-hendelse'), element);
+            action('hendelse', element.getAttribute('data-hendelse'), element, button);
             return true;
         }
         return false;
@@ -125,7 +143,7 @@
 
         // Submit buttons are counted when the form is actually sent.
         var button = element.closest('button, input');
-        if (button && button.form && (button.type === 'submit' || button.type === 'image')) return;
+        if (button && button.form && isSubmit(button)) return;
 
         var own = element.closest('[data-kundevink]:not(form), [data-hendelse]:not(form)');
         if (own) {
@@ -154,8 +172,9 @@
         if (button && button.hasAttribute('data-kundevink-ignorer')) return;
         // Contact Form 7 tells us when the message was sent, so wait for that.
         if (form.matches('.wpcf7-form') && event.type === 'submit') return;
-        if ((button && marked(button)) || marked(form)) return;
-        if (isEnquiry(form)) action('kundevink', 'skjema', form);
+        var used = button || submitButton(form);
+        if ((button && marked(button, button)) || marked(form, used)) return;
+        if (isEnquiry(form)) action('kundevink', 'skjema', form, used);
     }
 
     d.addEventListener('click', onClick, true);
@@ -163,7 +182,9 @@
     d.addEventListener('submit', onSubmit, true);
     d.addEventListener('wpcf7mailsent', function (event) {
         var form = event.target.matches('form') ? event.target : event.target.querySelector('form');
-        if (counting && form && !form.closest('[data-kundevink-ignorer]') && !marked(form)) action('kundevink', 'skjema', form);
+        if (!counting || !form || form.closest('[data-kundevink-ignorer]')) return;
+        var used = submitButton(form);
+        if (!marked(form, used)) action('kundevink', 'skjema', form, used);
     });
 
     d.addEventListener('visibilitychange', function () {

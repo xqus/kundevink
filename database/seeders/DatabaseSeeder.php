@@ -118,6 +118,7 @@ class DatabaseSeeder extends Seeder
             'hour' => $at->copy()->timezone(config('kundevink.timezone'))->hour, 'occurred_at' => $at->copy(),
             'kind' => $kind, 'name' => $name, 'is_kundevink' => $isKundevink, 'path' => $path,
             'place' => $kind === 'action' ? ['header', 'header nav', 'main', 'main', 'footer'][mt_rand(0, 4)] : null,
+            'button' => $name === 'skjema' ? ['Send forespørsel', 'Send forespørsel', 'Få pristilbud'][mt_rand(0, 2)] : null,
         ];
     }
 

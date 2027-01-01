@@ -1,4 +1,4 @@
-{{-- How many of one kind of kundevink came from each part of the page. Expects $places, $name and $period. --}}
+{{-- How many of one kind of kundevink came from each part of the page. Forms also show how many used each button. Expects $places, $buttons, $name and $period. --}}
 @php($sum = $places->sum('actions'))
 <h2>Hvor på siden</h2>
 @if ($sum === 0)
@@ -17,5 +17,24 @@
             @endforeach
         </tbody>
     </table>
-    <p class="small muted">Teller det første trykket i hvert besøk. Trykker noen både øverst og nederst, er bare det første med.@if ($places->contains('place', null)) «Ikke registrert» er kundevink der koden ikke sendte plasseringen.@endif @if ($period->from->lt(App\Stats\SiteStats::rawSince()))Plasseringen finnes bare for de siste {{ config('kundevink.retention_days') }} dagene.@endif</p>
+    @if ($buttons->whereNotNull('button')->isNotEmpty())
+        <h2>Tekst på knappen</h2>
+        <table class="bars warm">
+            <thead><tr><th scope="col">Tekst</th><th scope="col" class="num">Antall</th><th scope="col" class="num">Andel</th></tr></thead>
+            <tbody>
+                @foreach ($buttons as $button)
+                    <tr style="--w: {{ round($button->actions / $buttons->max('actions') * 100, 1) }}%">
+                        <th scope="row">{{ $button->button === null ? 'Ikke registrert' : "«{$button->button}»" }}</th>
+                        <td class="num">{{ tall($button->actions) }}</td>
+                        <td class="num"><strong>{{ App\Support\Format::percent($button->actions / $sum) }}</strong></td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    @endif
+    <p class="small muted">{{ $name === 'skjema'
+        ? 'Teller det første skjemaet i hvert besøk. Sender noen to skjemaer, er bare det første med.'
+        : 'Teller det første trykket i hvert besøk. Trykker noen både øverst og nederst, er bare det første med.' }}
+        @if ($places->contains('place', null) || ($buttons->contains('button', null) && $buttons->count() > 1)) «Ikke registrert» er kundevink der koden ikke sendte dette.@endif
+        @if ($period->from->lt(App\Stats\SiteStats::rawSince()))Dette finnes bare for de siste {{ config('kundevink.retention_days') }} dagene.@endif</p>
 @endif

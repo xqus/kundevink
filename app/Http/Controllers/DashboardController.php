@@ -100,6 +100,7 @@ class DashboardController extends Controller
             'rows' => $rows,
             'kinds' => $stats->top('kundevink', $period->from, $period->to, 50),
             'places' => isset($filters['kundevink']) ? $stats->places($filters['kundevink'], $period->from, $period->to) : null,
+            'buttons' => isset($filters['kundevink']) ? $stats->buttons($filters['kundevink'], $period->from, $period->to) : null,
             'periodQuery' => array_filter($request->only(['periode', 'fra', 'til']), is_string(...)),
             'titles' => PageTitles::for($site, $rows->pluck('path')),
         ]);
@@ -121,6 +122,7 @@ class DashboardController extends Controller
             'row' => $row,
             'period' => $period,
             'places' => $stats->places($row->name, $period->from, $period->to),
+            'buttons' => $stats->buttons($row->name, $period->from, $period->to),
             'trail' => $trail,
             'titles' => PageTitles::for($site, $trail->pluck('path')->push($row->path)),
         ]);

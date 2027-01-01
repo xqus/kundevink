@@ -18,6 +18,7 @@
                 @else{{ App\Tracking\Place::label($row->place) }} @if ($row->place !== '')<code>{{ App\Tracking\Place::tags($row->place) }}</code>@endif
                 @endif
             </dd></div>
+            @if ($row->button !== null)<div><dt>Tekst på knappen</dt><dd>«{{ $row->button }}»</dd></div>@endif
             <div><dt>Kom fra</dt><dd>{{ $row->source }} <span class="muted">{{ $row->channel !== $row->source ? $row->channel : '' }}</span></dd></div>
             <div><dt>Enhet</dt><dd>{{ implode(', ', array_filter([$row->device, $row->browser, $row->system])) ?: 'Ukjent' }}</dd></div>
             <div><dt>Omtrentlig sted</dt><dd>{{ $location ?: 'Ukjent' }}</dd></div>

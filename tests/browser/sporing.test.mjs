@@ -127,6 +127,21 @@ test('forms count once when they are sent, and never when they are not enquiries
     assert.ok(!JSON.stringify(hits).includes('Hemmelig'), 'field contents are never sent');
 });
 
+test('a form tells the text on the button that sent it, and nothing from the fields', async () => {
+    const { page } = await open(`
+        <form id="a"><input name="navn" value="Hemmelig"><button name="x" value="Hemmelig">\n  Send <b>forespørsel</b> </button><button id="a2">Ring meg</button></form>
+        <form id="b" data-kundevink="Tilbud"><input type="submit" value="Få tilbud"></form>
+        <form id="c"><button aria-label="Send inn"><svg></svg></button></form>
+        <form id="d"><textarea>Hemmelig</textarea><button type="button">Legg ved</button><button>Bestill</button></form>
+        <form id="e"><input value="Hemmelig"></form>`);
+    await page.evaluate(() => addEventListener('submit', (event) => event.preventDefault()));
+    for (const id of ['#a button', '#a2', '#b input', '#c button']) await page.click(id);
+    await page.evaluate(() => ['d', 'e'].forEach((id) => document.getElementById(id).requestSubmit()));
+    await page.waitForTimeout(80);
+    assert.deepEqual(hits.filter((hit) => hit.e).map((hit) => hit.b), ['Send forespørsel', 'Ring meg', 'Få tilbud', 'Send inn', 'Bestill', undefined]);
+    assert.ok(!JSON.stringify(hits).includes('Hemmelig'));
+});
+
 test('Contact Form 7 counts when the message was sent', async () => {
     const { page, actions } = await open('<div class="wpcf7"><form class="wpcf7-form"><button>Send</button></form></div>');
     await page.evaluate(() => addEventListener('submit', (event) => event.preventDefault()));

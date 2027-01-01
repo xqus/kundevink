@@ -99,7 +99,8 @@
                     const status = document.createElement('span');
                     status.className = 'muted';
                     status.textContent = ' · sendes';
-                    line.append(what + where, status);
+                    const button = hit.b ? ` · knappen «${hit.b}»` : '';
+                    line.append(what + button + where, status);
                     log.querySelector('[data-empty]')?.remove();
                     log.prepend(line);
                     answer.then(({ status: code }) => (status.textContent = ` · ${answers[code] ?? 'feil ' + code}`), () => (status.textContent = ' · kom ikke fram'));
