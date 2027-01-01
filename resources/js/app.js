@@ -105,6 +105,12 @@ document.querySelectorAll('[data-live]').forEach((element) => {
     }, 30000);
 });
 
+/* A dialog the server has opened: make the rest of the page wait for it. */
+document.querySelectorAll('dialog[open][data-modal]').forEach((dialog) => {
+    dialog.close();
+    dialog.showModal();
+});
+
 document.querySelectorAll('[data-list]').forEach(mountList);
 const listDialog = document.querySelector('[data-list-dialog]');
 if (listDialog) mountListDialog(listDialog);

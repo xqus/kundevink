@@ -30,6 +30,7 @@ const SHOTS = {
     'dashboard-full-list': ['kari', '/n/{site}', { cut: '#liste', before: openFullList }],
     'dashboard-search-terms': ['kari', '/n/{site}', '#sokeord'],
     'search-terms-full-list': ['kari', '/n/{site}', { cut: '#liste', before: openSearchTerms }],
+    'google-choice': ['kari', '/n/{site}/innstillinger', { cut: '#google-valg', before: openGoogleChoice }],
     'settings-google': ['kari', '/n/{site}/innstillinger', '#google'],
     'live-map': ['kari', '/n/{site}', { cut: '#kart', before: openLiveMap }],
     'dashboard-period': ['kari', '/n/{site}', { cut: 'top', height: 860, before: (page) => page.locator('.controls .end summary').first().click() }],
@@ -101,6 +102,21 @@ async function openSearchTerms(page) {
     await page.locator('#sokeord [data-full-list]').click();
     await page.locator('#liste .toggle button').nth(1).click();
     await page.locator('#liste .row-more').waitFor();
+}
+
+/** The real dialog opens after a visit to Google, which the example data has never made. */
+async function openGoogleChoice(page) {
+    const html = execFileSync('php', ['artisan', 'tinker', '--execute', `
+        $site = App\\Models\\Site::orderBy("id")->first();
+        $own = "sc-domain:".$site->domain;
+        echo view("partials.google-choice", ["site" => $site, "google" => $site->searchConnection->fill(["property" => null]), "choice" => ["connected" => true, "properties" => [$own, "https://www.hytte-eksempel.example/"], "selected" => $own]])->render();
+    `]).toString();
+    await page.evaluate((html) => {
+        document.querySelector('#google').insertAdjacentHTML('beforeend', html);
+        const dialog = document.querySelector('#google-valg');
+        dialog.close();
+        dialog.showModal();
+    }, html);
 }
 
 /** Turns the public page on when it is off, then opens it. */

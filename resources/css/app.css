@@ -467,6 +467,7 @@ dialog.map { width: min(1040px, calc(100vw - 32px)); }
 dialog.modal { max-width: none; max-height: calc(100dvh - 32px); padding: 20px 24px 24px; border: 0; border-radius: 16px; background: var(--card); color: var(--text); box-shadow: 0 24px 64px rgba(12, 20, 18, 0.35); }
 dialog.modal::backdrop { background: rgba(12, 20, 18, 0.55); }
 dialog.modal > * + * { margin-top: 14px; }
+#google-valg { width: min(520px, calc(100vw - 32px)); }
 .map-head { display: flex; align-items: center; gap: 12px; }
 .map-head .end { margin-left: auto; display: flex; align-items: center; }
 .map-head h2:focus-visible { outline: 0; }
