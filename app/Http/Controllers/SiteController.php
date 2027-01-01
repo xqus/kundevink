@@ -14,7 +14,7 @@ use Illuminate\View\View;
 
 class SiteController extends Controller
 {
-    private const SORTS = ['kundevink' => 'Flest kundevink', 'besokende' => 'Flest besøkende', 'endring' => 'Størst nedgang først', 'navn' => 'Navn'];
+    private const SORTS = ['leads' => 'Flest kundevink', 'visitors' => 'Flest besøkende', 'change' => 'Størst nedgang først', 'name' => 'Navn'];
 
     /** The control panel for an agency, and the same cards for everyone else with several sites. */
     public function index(Request $request): View|RedirectResponse
@@ -51,11 +51,11 @@ class SiteController extends Controller
             ];
         });
 
-        $sort = is_string($request->input('sorter')) && isset(self::SORTS[$request->input('sorter')]) ? $request->input('sorter') : 'kundevink';
+        $sort = is_string($request->input('sort')) && isset(self::SORTS[$request->input('sort')]) ? $request->input('sort') : 'leads';
         $rows = match ($sort) {
-            'navn' => $rows,
-            'endring' => $rows->sortBy(fn ($row) => $row->now->kundevink - $row->before->kundevink),
-            'besokende' => $rows->sortByDesc(fn ($row) => [$row->now->visitors, $row->now->kundevink]),
+            'name' => $rows,
+            'change' => $rows->sortBy(fn ($row) => $row->now->kundevink - $row->before->kundevink),
+            'visitors' => $rows->sortByDesc(fn ($row) => [$row->now->visitors, $row->now->kundevink]),
             default => $rows->sortByDesc(fn ($row) => [$row->now->kundevink, $row->now->visitors]),
         };
 

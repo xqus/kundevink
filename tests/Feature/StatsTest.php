@@ -164,11 +164,11 @@ class StatsTest extends TestCase
 
         $this->assertSame(['2026-10-22', '2026-11-18', 28], [$period([])->from->toDateString(), $period([])->to->toDateString(), $period([])->days()]);
         $this->assertSame('2026-10-21', $period([])->previous()->to->toDateString());
-        $this->assertSame('2026-11-18', $period(['fra' => '2026-11-01', 'til' => '2030-01-01'])->to->toDateString());
-        $this->assertSame('4u', $period(['fra' => '2026-02-31', 'til' => 'tull'])->preset);
-        $this->assertNull($period(['mot' => 'ingen'])->previous());
+        $this->assertSame('2026-11-18', $period(['from' => '2026-11-01', 'to' => '2030-01-01'])->to->toDateString());
+        $this->assertSame('4w', $period(['from' => '2026-02-31', 'to' => 'tull'])->preset);
+        $this->assertNull($period(['compare' => 'none'])->previous());
         // Across the change from summer time.
-        $this->assertSame(7, $period(['fra' => '2026-10-20', 'til' => '2026-10-26'])->days());
+        $this->assertSame(7, $period(['from' => '2026-10-20', 'to' => '2026-10-26'])->days());
     }
 
     public function test_the_previous_period_can_match_weekdays(): void
@@ -178,33 +178,33 @@ class StatsTest extends TestCase
 
             return [$period->from->toDateString(), $period->to->toDateString()];
         };
-        $own = ['fra' => '2026-11-10', 'til' => '2026-11-18'];
+        $own = ['from' => '2026-11-10', 'to' => '2026-11-18'];
 
         // Nine days are compared with nine days two weeks earlier, or with the nine days before.
         $this->assertSame(['2026-10-27', '2026-11-04'], $previous($own));
-        $this->assertSame(['2026-11-01', '2026-11-09'], $previous($own + ['ukedager' => '0']));
-        $this->assertSame(['2026-11-05', '2026-11-11'], $previous(['periode' => '7d']));
-        $this->assertSame($previous(['periode' => '4u']), $previous(['periode' => '4u', 'ukedager' => '0']));
-        $this->assertSame(['2025-11-11', '2025-11-19'], $previous($own + ['mot' => 'ifjor']));
-        $this->assertSame(['2025-11-10', '2025-11-18'], $previous($own + ['mot' => 'ifjor', 'ukedager' => '0']));
+        $this->assertSame(['2026-11-01', '2026-11-09'], $previous($own + ['weekdays' => '0']));
+        $this->assertSame(['2026-11-05', '2026-11-11'], $previous(['period' => '7d']));
+        $this->assertSame($previous(['period' => '4w']), $previous(['period' => '4w', 'weekdays' => '0']));
+        $this->assertSame(['2025-11-11', '2025-11-19'], $previous($own + ['compare' => 'last-year']));
+        $this->assertSame(['2025-11-10', '2025-11-18'], $previous($own + ['compare' => 'last-year', 'weekdays' => '0']));
         // A month is compared with the month before, and never with itself.
-        $this->assertSame(['2026-10-01', '2026-10-18'], $previous(['periode' => 'maned', 'ukedager' => '0']));
-        $this->assertSame(['2026-08-31', '2026-09-30'], $previous(['periode' => 'forrige-maned', 'ukedager' => '0']));
+        $this->assertSame(['2026-10-01', '2026-10-18'], $previous(['period' => 'month', 'weekdays' => '0']));
+        $this->assertSame(['2026-08-31', '2026-09-30'], $previous(['period' => 'last-month', 'weekdays' => '0']));
     }
 
     public function test_the_steps_in_the_chart_follow_the_period(): void
     {
         $period = fn (array $query) => Period::fromRequest(Request::create('/', 'GET', $query), new Site);
-        $year = ['fra' => '2025-11-19', 'til' => '2026-11-18'];
+        $year = ['from' => '2025-11-19', 'to' => '2026-11-18'];
 
         $this->assertSame('week', $period($year)->bucket());
-        $months = $period($year + ['steg' => 'maned'])->points();
+        $months = $period($year + ['step' => 'month'])->points();
         $this->assertSame([13, 12, 31, 'november 2025'], [count($months), $months[0]['length'], $months[1]['length'], $months[0]['label']]);
-        $this->assertSame([43, 322], array_column($period($year + ['steg' => 'ar'])->points(), 'length'));
+        $this->assertSame([43, 322], array_column($period($year + ['step' => 'year'])->points(), 'length'));
         // A step that does not suit the period is ignored.
-        $this->assertSame('day', $period(['periode' => '7d', 'steg' => 'ar'])->bucket());
-        $this->assertSame('hour', $period(['periode' => 'idag', 'steg' => 'uke'])->bucket());
-        $this->assertSame(['fra' => '2026-09-01', 'til' => '2026-09-30'], $period(['periode' => 'forrige-maned'])->step(-1));
+        $this->assertSame('day', $period(['period' => '7d', 'step' => 'year'])->bucket());
+        $this->assertSame('hour', $period(['period' => 'today', 'step' => 'week'])->bucket());
+        $this->assertSame(['from' => '2026-09-01', 'to' => '2026-09-30'], $period(['period' => 'last-month'])->step(-1));
     }
 
     public function test_the_last_hour_counts_only_what_happened_in_it(): void
@@ -217,7 +217,7 @@ class StatsTest extends TestCase
         $this->visit('2026-11-18', ['started_at' => '2026-11-18 08:10:00', 'last_seen_at' => '2026-11-18 08:12:00']);
 
         $this->travelTo('2026-11-18 10:02:00');
-        $period = Period::fromRequest(Request::create('/', 'GET', ['periode' => 'time']), $this->site);
+        $period = Period::fromRequest(Request::create('/', 'GET', ['period' => 'hour']), $this->site);
         $stats = (new SiteStats($this->site))->within($period);
         $total = $stats->totals($period->from, $period->to);
         $this->assertSame([1, 1, 1, 1], [$total->visitors, $total->visits, $total->pageviews, $total->kundevink]);
@@ -234,7 +234,7 @@ class StatsTest extends TestCase
     {
         $this->someVisits();
         app(Rollup::class)->catchUp($this->site);
-        $period = Period::fromRequest(Request::create('/', 'GET', ['periode' => 'alt']), $this->site->fresh());
+        $period = Period::fromRequest(Request::create('/', 'GET', ['period' => 'all']), $this->site->fresh());
 
         $this->assertSame('2026-11-12', $period->from->toDateString());
         $this->assertNull($period->previous());
@@ -246,7 +246,7 @@ class StatsTest extends TestCase
         $this->actingAs($user)->patch(route('account.weekdays'), ['match_weekdays' => '0'])->assertRedirect();
 
         $this->assertFalse($user->fresh()->match_weekdays);
-        $this->get(route('dashboard', $this->site).'?periode=time')->assertOk();
-        $this->get(route('dashboard', $this->site).'?periode=alt&steg=uke')->assertOk();
+        $this->get(route('dashboard', $this->site).'?period=hour')->assertOk();
+        $this->get(route('dashboard', $this->site).'?period=all&step=week')->assertOk();
     }
 }

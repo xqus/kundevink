@@ -6,7 +6,7 @@
                 aria-selected="{{ $item['id'] === $metric ? 'true' : 'false' }}" tabindex="{{ $item['id'] === $metric ? 0 : -1 }}">
                 <span class="name">{{ $item['label'] }}</span>
                 <span class="numbers">
-                    <span class="total">@if ($item['id'] === 'kundevink')<span class="marker">{{ $item['total'] }}</span>@else{{ $item['total'] }}@endif</span>
+                    <span class="total">@if ($item['id'] === 'leads')<span class="marker">{{ $item['total'] }}</span>@else{{ $item['total'] }}@endif</span>
                     @if ($item['previous'] !== null)
                         <span class="change">
                             @if ($item['change'])<span @class(['up' => $item['change']['up'] === true, 'down' => $item['change']['up'] === false])>{{ $item['change']['text'] }}</span>@endif

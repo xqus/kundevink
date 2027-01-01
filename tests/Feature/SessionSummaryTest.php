@@ -21,11 +21,11 @@ class SessionSummaryTest extends TestCase
 
     public function test_unknown_values_get_a_neutral_picture(): void
     {
-        $this->assertStringEndsWith('flagg/no.svg', Symbol::url('land', 'NO'));
+        $this->assertStringEndsWith('flags/no.svg', Symbol::url('land', 'NO'));
         foreach (['', 'ZZ', '../..'] as $country) {
-            $this->assertStringEndsWith('ukjent-land.svg', Symbol::url('land', $country));
+            $this->assertStringEndsWith('unknown-country.svg', Symbol::url('land', $country));
         }
-        $this->assertStringEndsWith('ukjent-nettleser.svg', Symbol::url('nettleser', 'Samsung Internet'));
-        $this->assertStringEndsWith('ukjent-system.svg', Symbol::url('system', ''));
+        $this->assertStringEndsWith('unknown-browser.svg', Symbol::url('nettleser', 'Samsung Internet'));
+        $this->assertStringEndsWith('unknown-system.svg', Symbol::url('system', ''));
     }
 }

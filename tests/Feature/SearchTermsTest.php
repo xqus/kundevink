@@ -53,8 +53,8 @@ class SearchTermsTest extends TestCase
                     && (int) $search['total']->clicks === 11 && $search['named'] === 7
                     && $search['newest']->toDateString() === '2027-01-08';
             });
-        $this->get(route('search-terms', ['site' => $this->site, 'rad' => 'rørlegger askøy']))->assertOk()->assertSee('Klikk per dag')->assertSee('Visninger per dag');
-        $this->get(route('dashboard', ['site' => $this->site, 'periode' => 'idag']))->assertOk()->assertSee('Ingen søk i perioden');
+        $this->get(route('search-terms', ['site' => $this->site, 'row' => 'rørlegger askøy']))->assertOk()->assertSee('Klikk per dag')->assertSee('Visninger per dag');
+        $this->get(route('dashboard', ['site' => $this->site, 'period' => 'today']))->assertOk()->assertSee('Ingen søk i perioden');
     }
 
     public function test_a_callback_nobody_started_is_refused(): void
@@ -158,10 +158,10 @@ class SearchTermsTest extends TestCase
         ]);
         $this->site->forceFill(['share_token' => 'delt', 'is_public' => true])->save();
 
-        $this->get('/statistikk/'.$this->site->public_id)->assertOk()->assertDontSee('hemmelig søk');
-        $this->get('/delt/delt')->assertOk()->assertSee('hemmelig søk')->assertDontSee('/innstillinger');
-        $this->get('/delt/delt/sokeord')->assertRedirect('/delt/delt/search-terms');
-        $this->get('/delt/delt/search-terms')->assertOk()->assertSee('hemmelig søk');
+        $this->get('/stats/'.$this->site->public_id)->assertOk()->assertDontSee('hemmelig søk');
+        $this->get('/shared/delt')->assertOk()->assertSee('hemmelig søk')->assertDontSee('/settings');
+        $this->get('/delt/delt/sokeord')->assertRedirect('/shared/delt/search-terms');
+        $this->get('/shared/delt/search-terms')->assertOk()->assertSee('hemmelig søk');
 
         $client = User::factory()->create(['account_id' => null])->fresh();
         $client->invitedSites()->attach($this->site);

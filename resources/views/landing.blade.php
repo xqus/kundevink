@@ -9,26 +9,26 @@
 @endphp
 <x-base :canonical="canonical(route('landing'))" :title="config('app.name').': se hvor mange kunder nettsiden gir deg'" :description="'Nettstatistikk for små bedrifter. '.config('app.name').' teller hvor mange som trykker på telefonnummeret eller e-posten og sender skjema, og forteller det på vanlig norsk hver mandag.'">
     <x-slot:head><x-own-tracking /></x-slot:head>
-    <a class="skip" href="#innhold">Hopp til innholdet</a>
+    <a class="skip" href="#content">Hopp til innholdet</a>
     <div class="landing">
         <header class="top">
             <x-logo />
             <nav aria-label="Meny">
-                <a href="#dashbord">Dashbordet</a>
-                <a href="#slik">Slik virker det</a>
-                <a href="#byra">For byråer</a>
-                @if ($showPrices)<a href="#pris">Pris</a>@endif
+                <a href="#dashboard">Dashbordet</a>
+                <a href="#how">Slik virker det</a>
+                <a href="#agencies">For byråer</a>
+                @if ($showPrices)<a href="#pricing">Pris</a>@endif
                 <a href="{{ route('help') }}">Hjelp</a>
                 <a class="btn" href="{{ route('login') }}">Logg inn</a>
             </nav>
         </header>
 
-        <main id="innhold" style="display: contents">
+        <main id="content" style="display: contents">
             <section class="hero">
                 <div>
                     <h1>Se hvor mange kunder nettsiden <span class="marker">faktisk</span> gir deg.</h1>
                     <p class="lead">{{ config('app.name') }} teller hvor mange som trykket på telefonnummeret, trykket på e-posten eller sendte et skjema, og hvor de kom fra. Hver mandag får du svaret på vanlig norsk.</p>
-                    <div class="controls"><a class="btn" href="{{ $start }}">{{ $startText }}</a><a class="btn plain" href="#dashbord">Se dashbordet</a></div>
+                    <div class="controls"><a class="btn" href="{{ $start }}">{{ $startText }}</a><a class="btn plain" href="#dashboard">Se dashbordet</a></div>
                     <p class="muted" style="font-size: 14px">Lagret i Norge, på servere fra et finsk selskap. Ingen informasjonskapsler.</p>
                 </div>
                 <div class="card sample">
@@ -39,14 +39,14 @@
                 </div>
             </section>
 
-            <section id="dashbord">
+            <section id="dashboard">
                 <h2>All statistikken, med kundene tegnet inn.</h2>
                 <p class="muted">Besøkende, sider, kilder og enheter slik du kjenner det fra andre verktøy. Forskjellen er at hvert kundevink vises som en prikk i grafen og som en egen kolonne overalt.</p>
-                <img class="shot" src="/bilder/dashbord.png" width="2560" height="1680" loading="lazy" alt="Dashbordet i {{ config('app.name') }} med nøkkeltall, en kurve over besøkende der hvert kundevink er en prikk, og tabeller over sider og henvisere.">
+                <img class="shot" src="/images/dashboard.png" width="2560" height="1680" loading="lazy" alt="Dashbordet i {{ config('app.name') }} med nøkkeltall, en kurve over besøkende der hvert kundevink er en prikk, og tabeller over sider og henvisere.">
                 <p class="small muted" style="font-size: 14px">Eksempel med oppdiktede tall. Mørkt utseende kan slås på av dem som vil.</p>
             </section>
 
-            <section id="slik">
+            <section id="how">
                 <h2>Besøkstall sier hvor mange som var innom. Kundevink sier hva det ga deg.</h2>
                 <div class="columns">
                     <div class="card"><h3>1. Legg inn én linje</h3><p class="muted">Lim inn en kodelinje på nettsiden, eller la byrået ditt gjøre det.</p></div>
@@ -60,14 +60,14 @@
                     <h2>Ingen informasjonskapsler. Ingen lagrede IP-adresser.</h2>
                     <p>Vi lagrer ikke hvem de besøkende er, bare hva som skjedde. Alt ligger i Norge, på servere fra et finsk selskap. <a href="{{ route('privacy') }}" style="color: inherit">Les hvordan det virker</a></p>
                 </div>
-                <div class="card" id="byra">
+                <div class="card" id="agencies">
                     <h2>For webbyråer: rapporten går ut i deres navn.</h2>
                     <p class="muted">Kundene ser logoen deres hver mandag, og hvor mange henvendelser nettsiden dere laget gir. Dere får alle kundene i ett kontrollpanel. Vi tar ikke kontakt med kundene deres for å selge direkte.</p>
                 </div>
             </section>
 
             @if ($showPrices)
-            <section id="pris">
+            <section id="pricing">
                 <h2>Pris</h2>
                 <div class="columns" style="max-width: 760px">
                     <div class="card"><h3>For bedriften</h3><p class="price">{{ tall($prices['business']) }} kr <small>per måned</small></p><p class="muted">Ett nettsted, full statistikk og mandagsmail.</p><a class="btn" href="{{ $start }}">{{ $startText }}</a></div>

@@ -5,7 +5,7 @@
             <summary class="btn outline"><x-icon name="calendar" />{{ $period->label() }}</summary>
             <div class="drop">
                 @foreach ($periods as $key => $label)
-                    <a href="{{ route('public', ['publicId' => $site->public_id, 'periode' => $key, 'tall' => $metric]) }}" @if ($period->preset === $key) aria-current="true" @endif>{{ $label }}</a>
+                    <a href="{{ route('public', ['publicId' => $site->public_id, 'period' => $key, 'metric' => $metric]) }}" @if ($period->preset === $key) aria-current="true" @endif>{{ $label }}</a>
                 @endforeach
             </div>
         </details>

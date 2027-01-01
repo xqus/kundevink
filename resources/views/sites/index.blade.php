@@ -29,8 +29,8 @@
         @if ($rows->count() > 5)
             <form class="row" method="get">
                 <div class="field" style="flex: 1 1 260px; max-width: 420px"><label for="sok">Finn nettsted</label><input type="search" id="sok" data-search="#nettsteder > li" data-none="ingen-treff" autocomplete="off"></div>
-                <div class="field" style="flex: 0 1 240px"><label for="sorter">Sorter etter</label>
-                    <select id="sorter" name="sorter" data-submit-on-change>@foreach ($sorts as $key => $label)<option value="{{ $key }}" @selected($key === $sort)>{{ $label }}</option>@endforeach</select></div>
+                <div class="field" style="flex: 0 1 240px"><label for="sort">Sorter etter</label>
+                    <select id="sort" name="sort" data-submit-on-change>@foreach ($sorts as $key => $label)<option value="{{ $key }}" @selected($key === $sort)>{{ $label }}</option>@endforeach</select></div>
             </form>
         @endif
         <ul class="sites" id="nettsteder">
@@ -58,7 +58,7 @@
                     @if ($agency)
                         <p class="site-card-links small">
                             <span>Mandagsmail: <a href="{{ route('reports', $site) }}">{{ $site->report_frequency === 'off' ? 'Av' : ($site->recipients_count === 0 ? 'Legg til mottaker' : ($site->recipients_count === 1 ? '1 mottaker' : $site->recipients_count.' mottakere')) }}</a></span>
-                            <span>Tilgang: <a href="{{ route('settings', $site) }}#kunder">{{ $site->clients_count === 0 ? 'Inviter kunde' : ($site->clients_count === 1 ? '1 kunde' : $site->clients_count.' kunder') }}</a></span>
+                            <span>Tilgang: <a href="{{ route('settings', $site) }}#clients">{{ $site->clients_count === 0 ? 'Inviter kunde' : ($site->clients_count === 1 ? '1 kunde' : $site->clients_count.' kunder') }}</a></span>
                         </p>
                     @endif
                 </li>

@@ -2,7 +2,7 @@
     $link = fn (string $section, string $article) => route('help.article', [$section, $article]);
 @endphp
 <x-help title="Hjelp: nettstatistikk, GDPR, informasjonskapsler og personvern" :data="[['@'.'type' => 'WebSite', 'name' => config('app.name'), 'url' => canonical(route('landing'))]]" :description="'Alt om '.config('app.name').', og om telling av besøk, GDPR, informasjonskapsler og hvordan du beskytter deg på nett.'" :sections="$sections" current="forside">
-    <main id="innhold" class="help-front" tabindex="-1">
+    <main id="content" class="help-front" tabindex="-1">
         <section class="help-hero">
             <div>
                 <h1>Hva lurer du <span class="marker">på</span>?</h1>

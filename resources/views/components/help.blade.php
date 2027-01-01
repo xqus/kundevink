@@ -9,7 +9,7 @@
         {{-- The title of a search holds what the person wrote, so searches are not counted. --}}
         @if ($current !== 'sok')<x-own-tracking />@endif
     </x-slot:head>
-    <a class="skip" href="#innhold">Hopp til innholdet</a>
+    <a class="skip" href="#content">Hopp til innholdet</a>
     <div class="help">
         <header class="help-top">
             <div class="help-brand"><x-logo /><a class="help-home" href="{{ route('help') }}">Hjelp</a></div>

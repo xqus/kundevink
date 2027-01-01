@@ -135,21 +135,21 @@ class ReportTest extends TestCase
         $this->travelTo('2026-11-16 06:05:00');
         $site = $this->site();
         $recipient = $site->recipients()->first();
-        $this->get('/delt/'.$recipient->token)->assertOk()->assertDontSee('Innstillinger');
-        $this->get("/delt/{$recipient->token}/detaljer/side")->assertOk();
-        $this->get('/delt/feil')->assertNotFound();
+        $this->get('/shared/'.$recipient->token)->assertOk()->assertDontSee('Innstillinger');
+        $this->get("/shared/{$recipient->token}/details/page")->assertOk();
+        $this->get('/shared/feil')->assertNotFound();
 
         // Opening the link must not unsubscribe, because mail scanners open links too.
-        $this->get('/avmeld/'.$recipient->token)->assertOk();
+        $this->get('/unsubscribe/'.$recipient->token)->assertOk();
         $this->assertNull($recipient->fresh()->unsubscribed_at);
-        $this->post('/avmeld/'.$recipient->token, ['List-Unsubscribe' => 'One-Click'])->assertNoContent();
-        $this->get('/delt/'.$recipient->token)->assertNotFound();
+        $this->post('/unsubscribe/'.$recipient->token, ['List-Unsubscribe' => 'One-Click'])->assertNoContent();
+        $this->get('/shared/'.$recipient->token)->assertNotFound();
 
         Mail::fake();
         $this->artisan('reports:send');
         Mail::assertNothingSent();
 
         $this->actingAs(User::factory()->create(['account_id' => $site->account_id]))
-            ->post("/n/{$site->public_id}/mandagsmail/mottakere", ['email' => 'kari@example.com'])->assertSessionHasErrors('email');
+            ->post("/sites/{$site->public_id}/weekly-report/recipients", ['email' => 'kari@example.com'])->assertSessionHasErrors('email');
     }
 }

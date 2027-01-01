@@ -51,7 +51,7 @@ Dataene lagres i Norge.
 Rettslig grunnlag: [fyll inn, for eksempel samtykke eller berettiget interesse,
 etter din egen vurdering].
 
-Les mer om hvordan statistikken virker: https://%adresse%/personvern
+Les mer om hvordan statistikken virker: https://%adresse%/privacy
 ```
 
 > **Merk:** Grunnlaget må du fylle inn selv. Vi kan ikke gjøre den vurderingen for deg. Se [Samtykke](help:privacy/consent#hva-vi-kan-si-om-var-egen-statistikk).

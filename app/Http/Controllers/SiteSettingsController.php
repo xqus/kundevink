@@ -90,14 +90,14 @@ class SiteSettingsController extends Controller
             $site->forceFill(['share_token' => Str::random(40)])->save();
         }
 
-        return redirect()->to(route('settings', $site).'#del')->with('status', 'Lenken er klar til å deles.');
+        return redirect()->to(route('settings', $site).'#share')->with('status', 'Lenken er klar til å deles.');
     }
 
     public function unshare(Site $site): RedirectResponse
     {
         $site->forceFill(['share_token' => null])->save();
 
-        return redirect()->to(route('settings', $site).'#del')->with('status', 'Lenken er slått av og virker ikke lenger.');
+        return redirect()->to(route('settings', $site).'#share')->with('status', 'Lenken er slått av og virker ikke lenger.');
     }
 
     public function publish(Request $request, Site $site): RedirectResponse
@@ -109,7 +109,7 @@ class SiteSettingsController extends Controller
         ]);
         $site->update(['is_public' => $request->boolean('is_public'), 'public_parts' => array_values($data['parts'] ?? [])]);
 
-        return redirect()->to(route('settings', $site).'#offentlig')
+        return redirect()->to(route('settings', $site).'#public')
             ->with('status', $site->is_public ? 'Lagret. Den offentlige siden er åpen for alle.' : 'Lagret. Det finnes ingen offentlig side.');
     }
 

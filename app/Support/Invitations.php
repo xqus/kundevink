@@ -39,7 +39,7 @@ class Invitations
 
     public static function link(User $user, string $token): string
     {
-        return route('password.reset', ['token' => $token, 'email' => $user->email, 'invitasjon' => 1]);
+        return route('password.reset', ['token' => $token, 'email' => $user->email, 'invitation' => 1]);
     }
 
     /** True until the person has used the invitation to choose a password. */

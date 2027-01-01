@@ -12,19 +12,19 @@ use Illuminate\Support\Collection;
 class Chart
 {
     public const METRICS = [
-        'kundevink' => 'Kundevink',
-        'besokende' => 'Besøkende',
-        'sidevisninger' => 'Sidevisninger',
-        'besok' => 'Besøk',
-        'andel' => 'Ga et vink',
-        'tid' => 'Tid på siden',
+        'leads' => 'Kundevink',
+        'visitors' => 'Besøkende',
+        'pageviews' => 'Sidevisninger',
+        'visits' => 'Besøk',
+        'share' => 'Ga et vink',
+        'time' => 'Tid på siden',
     ];
 
     /** Shown when the pointer rests on a key figure whose name does not say it all. */
     public const HINTS = [
-        'kundevink' => 'Et trykk på telefonnummeret betyr ikke alltid at samtalen ble gjennomført',
-        'besokende' => 'En besøkende telles på nytt hver dag, fordi vi ikke kjenner igjen folk fra dag til dag',
-        'andel' => 'Andelen av besøkene som ga minst ett kundevink',
+        'leads' => 'Et trykk på telefonnummeret betyr ikke alltid at samtalen ble gjennomført',
+        'visitors' => 'En besøkende telles på nytt hver dag, fordi vi ikke kjenner igjen folk fra dag til dag',
+        'share' => 'Andelen av besøkene som ga minst ett kundevink',
     ];
 
     public function __construct(private readonly Site $site, private readonly SiteStats $stats, private readonly Period $period) {}
@@ -68,7 +68,7 @@ class Chart
             $values = [];
             // The kundevink tab draws visitors, with the kundevink as dots above.
             foreach (array_keys($chosen) as $id) {
-                $draw = $id === 'kundevink' ? 'besokende' : $id;
+                $draw = $id === 'leads' ? 'visitors' : $id;
                 $value = $point['future'] ? null : self::value($draw, $point['totals']);
                 $old = $earlier ? self::value($draw, $earlier['totals']) : null;
                 $values[$id] = [
@@ -83,7 +83,7 @@ class Chart
                 'label' => $point['label'],
                 'short' => $point['short'],
                 'values' => $values,
-            ] + (isset($chosen['kundevink']) ? [
+            ] + (isset($chosen['leads']) ? [
                 'kundevink' => $point['totals']->kundevink,
                 'detail' => $point['kinds'] ? Format::actions($point['kinds']) : 'Ingen kundevink',
             ] : []);
@@ -216,20 +216,20 @@ class Chart
     private static function value(string $metric, Totals $totals): float
     {
         return match ($metric) {
-            'kundevink' => $totals->kundevink,
-            'besokende' => $totals->visitors,
-            'sidevisninger' => $totals->pageviews,
-            'besok' => $totals->visits,
-            'andel' => round($totals->rate() * 100, 2),
-            'tid' => round($totals->averageSeconds()),
+            'leads' => $totals->kundevink,
+            'visitors' => $totals->visitors,
+            'pageviews' => $totals->pageviews,
+            'visits' => $totals->visits,
+            'share' => round($totals->rate() * 100, 2),
+            'time' => round($totals->averageSeconds()),
         };
     }
 
     private static function format(string $metric, float $value): string
     {
         return match ($metric) {
-            'andel' => Format::number($value, 1)."\u{00A0}%",
-            'tid' => Format::duration($value),
+            'share' => Format::number($value, 1)."\u{00A0}%",
+            'time' => Format::duration($value),
             default => Format::number($value),
         };
     }
@@ -237,7 +237,7 @@ class Chart
     private static function change(string $metric, float $now, float $before): ?array
     {
         $difference = $now - $before;
-        if ($metric === 'andel') {
+        if ($metric === 'share') {
             $text = Format::number(abs($difference), 1).' poeng';
             $same = round(abs($difference), 1) === 0.0;
         } elseif ($before == 0) {

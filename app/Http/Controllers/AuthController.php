@@ -91,7 +91,7 @@ class AuthController extends Controller
 
     public function showReset(Request $request, string $token): View
     {
-        return view('auth.reset', ['token' => $token, 'email' => $request->string('email'), 'invitation' => $request->boolean('invitasjon')]);
+        return view('auth.reset', ['token' => $token, 'email' => $request->string('email'), 'invitation' => $request->boolean('invitation')]);
     }
 
     public function reset(Request $request): RedirectResponse

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ReportRecipient;
 use App\Models\Site;
+use App\Support\Address;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
@@ -18,7 +19,7 @@ class SharedController extends Controller
         return view('dashboard.show', DashboardController::data($request, $site) + [
             'shared' => true,
             'savedViews' => collect(),
-            'detailsUrl' => fn (string $dimension, ?string $key = null) => route('shared.details', ['token' => $token, 'dimension' => $dimension, 'nokkel' => $key] + DashboardController::viewQuery($request)),
+            'detailsUrl' => fn (string $dimension, ?string $key = null) => route('shared.details', ['token' => $token, 'dimension' => Address::dimension($dimension), 'key' => $key === null ? null : Address::metaKey($key)] + DashboardController::viewQuery($request)),
             'termsUrl' => route('shared.search-terms', ['token' => $token] + DashboardController::viewQuery($request)),
         ]);
     }

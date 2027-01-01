@@ -2,14 +2,14 @@
 
 namespace App\Support;
 
-/** Flags and logos from public/ikoner, so that no picture is fetched from others. */
+/** Flags and logos from public/icons, so that no picture is fetched from others. */
 class Symbol
 {
     private const BROWSERS = ['Chrome' => 'chrome', 'Safari' => 'safari', 'Firefox' => 'firefox', 'Edge' => 'edge', 'Opera' => 'opera', 'Facebook-appen' => 'facebook', 'Instagram-appen' => 'instagram'];
 
     private const SYSTEMS = ['iOS' => 'apple', 'macOS' => 'macos', 'Android' => 'android', 'Windows' => 'windows', 'ChromeOS' => 'chrome', 'Linux' => 'linux'];
 
-    private const DEVICES = ['PC' => 'pc', 'Mobil' => 'mobil', 'Nettbrett' => 'nettbrett'];
+    private const DEVICES = ['PC' => 'pc', 'Mobil' => 'mobile', 'Nettbrett' => 'tablet'];
 
     /** Which dimensions have pictures. A city has the flag of its country. */
     public static function has(string $dimension): bool
@@ -21,10 +21,10 @@ class Symbol
     public static function url(string $dimension, string $value): string
     {
         $name = match ($dimension) {
-            'land' => preg_match('/^[A-Z]{2}$/', $value) && is_file(public_path($flag = 'ikoner/flagg/'.strtolower($value).'.svg')) ? $flag : 'ikoner/ukjent-land.svg',
-            'enhet' => 'ikoner/'.(self::DEVICES[$value] ?? 'ukjent-enhet').'.svg',
-            'nettleser' => 'ikoner/'.(self::BROWSERS[$value] ?? 'ukjent-nettleser').'.svg',
-            'system' => 'ikoner/'.(self::SYSTEMS[$value] ?? 'ukjent-system').'.svg',
+            'land' => preg_match('/^[A-Z]{2}$/', $value) && is_file(public_path($flag = 'icons/flags/'.strtolower($value).'.svg')) ? $flag : 'icons/unknown-country.svg',
+            'enhet' => 'icons/'.(self::DEVICES[$value] ?? 'unknown-device').'.svg',
+            'nettleser' => 'icons/'.(self::BROWSERS[$value] ?? 'unknown-browser').'.svg',
+            'system' => 'icons/'.(self::SYSTEMS[$value] ?? 'unknown-system').'.svg',
         };
 
         return asset($name);

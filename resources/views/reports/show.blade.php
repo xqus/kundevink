@@ -39,7 +39,7 @@
                 </section>
             @endif
 
-            <section class="card" id="tidligere">
+            <section class="card" id="earlier">
                 <h2>Tidligere vink</h2>
                 @forelse ($earlierTips as $week => $text)
                     <p><strong>{{ $week }}</strong><br>{{ $text }}</p>

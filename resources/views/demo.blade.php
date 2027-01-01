@@ -1,4 +1,4 @@
-@php($link = fn (?string $page = null) => route('demo', array_filter(['page' => $page, 'nettsted' => $id])))
+@php($link = fn (?string $page = null) => route('demo', array_filter(['page' => $page, 'site' => $id])))
 <x-base :title="$thanks ? 'Takk for bestillingen | Demoside' : 'Demoside'">
     <div class="page demo">
         <section class="card" data-site-ignore>
@@ -11,7 +11,7 @@
                     <li>Lim inn sporingskoden du får, eller bare ID-en.</li>
                 </ol>
                 <form class="row narrow" method="get" action="{{ route('demo') }}">
-                    <div class="field"><label for="nettsted">Sporingskode eller ID</label><input id="nettsted" name="nettsted" required autocomplete="off" autocapitalize="none" spellcheck="false" @if ($invalid) aria-invalid="true" aria-describedby="feil" @endif>
+                    <div class="field"><label for="site">Sporingskode eller ID</label><input id="site" name="site" required autocomplete="off" autocapitalize="none" spellcheck="false" @if ($invalid) aria-invalid="true" aria-describedby="feil" @endif>
                         @if ($invalid)<p class="error" id="feil">Fant ingen ID. Kopier kodelinjen fra Innstillinger på nytt.</p>@endif</div>
                     <div><button class="btn">Start testen</button></div>
                 </form>
@@ -27,11 +27,11 @@
             <p><a href="tel:+4700000000">Ring 00 00 00 00</a></p>
             <nav class="part">
                 <code>&lt;nav&gt;</code>
-                <p><a href="{{ $link() }}">Forsiden</a> · <a href="{{ $link('takk') }}">Takkeside</a> · <a href="#kontakt" data-site-event="Trykket på Kontakt i menyen" data-site-lead>Kontakt</a></p>
+                <p><a href="{{ $link() }}">Forsiden</a> · <a href="{{ $link('thanks') }}">Takkeside</a> · <a href="#kontakt" data-site-event="Trykket på Kontakt i menyen" data-site-lead>Kontakt</a></p>
             </nav>
         </header>
 
-        <main class="card part" id="innhold">
+        <main class="card part" id="content">
             <code>&lt;main&gt;</code>
             @if ($thanks)
                 <h2 data-site-event-view="Fullførte bestilling" data-site-lead>Takk for bestillingen</h2>

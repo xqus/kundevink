@@ -10,45 +10,43 @@ use Illuminate\Support\Carbon;
 class Period
 {
     public const PRESETS = [
-        'time' => 'Siste time',
-        'idag' => 'I dag',
-        'igar' => 'I går',
-        'maned' => 'Denne måneden',
-        'forrige-maned' => 'Forrige måned',
+        'hour' => 'Siste time',
+        'today' => 'I dag',
+        'yesterday' => 'I går',
+        'month' => 'Denne måneden',
+        'last-month' => 'Forrige måned',
         '7d' => 'Siste 7 dager',
         '14d' => 'Siste 14 dager',
-        '4u' => 'Siste 4 uker',
+        '4w' => 'Siste 4 uker',
         '30d' => 'Siste 30 dager',
         '3m' => 'Siste 3 måneder',
         '6m' => 'Siste 6 måneder',
         '12m' => 'Siste 12 måneder',
-        'alt' => 'Hele tiden',
+        'all' => 'Hele tiden',
     ];
 
     /** The quick choices as the menu groups them, each with the key that picks it. */
     public const GROUPS = [
-        ['time' => 'T', 'idag' => 'D', 'igar' => 'G'],
-        ['maned' => 'M', 'forrige-maned' => 'F'],
-        ['7d' => 'S', '14d' => 'J', '4u' => 'U', '30d' => 'R'],
+        ['hour' => 'T', 'today' => 'D', 'yesterday' => 'G'],
+        ['month' => 'M', 'last-month' => 'F'],
+        ['7d' => 'S', '14d' => 'J', '4w' => 'U', '30d' => 'R'],
         ['3m' => 'K', '6m' => 'H', '12m' => 'A'],
-        ['alt' => 'E'],
+        ['all' => 'E'],
     ];
 
     /** The key that opens the map over visitors right now. */
     public const LIVE_KEY = 'N';
 
     public const COMPARISONS = [
-        'forrige' => 'Forrige periode',
-        'ifjor' => 'Samme tid i fjor',
-        'ingen' => 'Ikke sammenlign',
+        'previous' => 'Forrige periode',
+        'last-year' => 'Samme tid i fjor',
+        'none' => 'Ikke sammenlign',
     ];
 
-    public const STEPS = ['dag' => 'Dag', 'uke' => 'Uke', 'maned' => 'Måned', 'ar' => 'År'];
+    public const STEPS = ['day' => 'Dag', 'week' => 'Uke', 'month' => 'Måned', 'year' => 'År'];
 
     /** The last hour is drawn in steps of this many minutes. */
     public const MINUTES = 5;
-
-    private const BUCKETS = ['dag' => 'day', 'uke' => 'week', 'maned' => 'month', 'ar' => 'year'];
 
     private const MAX_DAYS = 731;
 
@@ -59,8 +57,8 @@ class Period
     public function __construct(
         public readonly Carbon $from,
         public readonly Carbon $to,
-        public readonly string $preset = 'egen',
-        public readonly string $comparison = 'forrige',
+        public readonly string $preset = 'custom',
+        public readonly string $comparison = 'previous',
         public readonly bool $matchWeekdays = true,
         private readonly ?string $step = null,
         public readonly ?Carbon $since = null,
@@ -71,45 +69,45 @@ class Period
         $today = $site->today();
         // Anything can be typed into the address, including lists.
         $text = fn (string $key) => is_string($request->input($key)) ? $request->input($key) : '';
-        $preset = $text('periode');
-        $comparison = isset(self::COMPARISONS[$text('mot')]) ? $text('mot') : 'forrige';
-        $weekdays = match ($text('ukedager')) {
+        $preset = $text('period');
+        $comparison = isset(self::COMPARISONS[$text('compare')]) ? $text('compare') : 'previous';
+        $weekdays = match ($text('weekdays')) {
             '1' => true,
             '0' => false,
             default => $request->user()->match_weekdays ?? true,
         };
 
-        $from = self::date($request->input('fra'), $site->timezone);
-        $to = self::date($request->input('til'), $site->timezone);
+        $from = self::date($request->input('from'), $site->timezone);
+        $to = self::date($request->input('to'), $site->timezone);
         if (! isset(self::PRESETS[$preset]) && $from && $to) {
             [$from, $to] = $from->lte($to) ? [$from, $to] : [$to, $from];
             $to = $to->min($today);
             $from = $from->min($to)->max($to->copy()->subDays(self::MAX_DAYS - 1));
 
-            return new self($from, $to, 'egen', $comparison, $weekdays, $text('steg'));
+            return new self($from, $to, 'custom', $comparison, $weekdays, $text('step'));
         }
 
-        $preset = isset(self::PRESETS[$preset]) ? $preset : '4u';
-        $since = $preset === 'time' ? now($site->timezone)->floorMinutes(self::MINUTES)->subMinutes(60 - self::MINUTES) : null;
+        $preset = isset(self::PRESETS[$preset]) ? $preset : '4w';
+        $since = $preset === 'hour' ? now($site->timezone)->floorMinutes(self::MINUTES)->subMinutes(60 - self::MINUTES) : null;
         $back = fn (int $days) => [$today->copy()->subDays($days - 1), $today];
         $months = fn (int $months) => [$today->copy()->subMonthsNoOverflow($months)->addDay(), $today];
         [$from, $to] = match ($preset) {
-            'time' => [$since->copy()->startOfDay(), $today],
-            'idag' => $back(1),
-            'igar' => [$today->copy()->subDay(), $today->copy()->subDay()],
-            'maned' => [$today->copy()->startOfMonth(), $today],
-            'forrige-maned' => [$today->copy()->startOfMonth()->subMonth(), $today->copy()->startOfMonth()->subDay()],
+            'hour' => [$since->copy()->startOfDay(), $today],
+            'today' => $back(1),
+            'yesterday' => [$today->copy()->subDay(), $today->copy()->subDay()],
+            'month' => [$today->copy()->startOfMonth(), $today],
+            'last-month' => [$today->copy()->startOfMonth()->subMonth(), $today->copy()->startOfMonth()->subDay()],
             '7d' => $back(7),
             '14d' => $back(14),
-            '4u' => $back(28),
+            '4w' => $back(28),
             '30d' => $back(30),
             '3m' => $months(3),
             '6m' => $months(6),
             '12m' => $months(12),
-            'alt' => [$site->firstDay()->min($today), $today],
+            'all' => [$site->firstDay()->min($today), $today],
         };
 
-        return new self($from->copy(), $to->copy(), $preset, $comparison, $weekdays, $text('steg'), $since);
+        return new self($from->copy(), $to->copy(), $preset, $comparison, $weekdays, $text('step'), $since);
     }
 
     private static function date(mixed $value, string $timezone): ?Carbon
@@ -141,10 +139,10 @@ class Period
     /** The days to compare with: always just as many, so the curves can lie on top of each other. */
     public function previous(): ?self
     {
-        if (! $this->canCompare() || $this->comparison === 'ingen') {
+        if (! $this->canCompare() || $this->comparison === 'none') {
             return null;
         }
-        if ($this->comparison === 'ifjor') {
+        if ($this->comparison === 'last-year') {
             return $this->moved(fn (Carbon $time) => $this->matchWeekdays ? $time->subWeeks(52) : $time->subYearNoOverflow());
         }
         if ($this->since) {
@@ -158,13 +156,13 @@ class Period
     /** Nothing comes before all time. */
     public function canCompare(): bool
     {
-        return $this->preset !== 'alt';
+        return $this->preset !== 'all';
     }
 
     /** Whole weeks start on the same weekday as the weeks before them, whatever is chosen. */
     public function alwaysMatchesWeekdays(): bool
     {
-        return ! $this->since && $this->comparison === 'forrige' && $this->daysBack() % 7 === 0;
+        return ! $this->since && $this->comparison === 'previous' && $this->daysBack() % 7 === 0;
     }
 
     /** How far back the previous period starts: a calendar month is compared with the month before, and the two never overlap. */
@@ -186,14 +184,14 @@ class Period
     /** A calendar month, or the part of it that has been. */
     private function isMonth(): bool
     {
-        return in_array($this->preset, ['maned', 'forrige-maned'], true)
+        return in_array($this->preset, ['month', 'last-month'], true)
             || ($this->from->day === 1 && $this->to->isSameMonth($this->from) && $this->to->isLastOfMonth());
     }
 
     /** Query for the same length of time, one step earlier or later. */
     public function step(int $direction): ?array
     {
-        if ($this->since || $this->preset === 'alt') {
+        if ($this->since || $this->preset === 'all') {
             return null;
         }
         $from = $this->isMonth() ? $this->from->copy()->addMonths($direction) : $this->from->copy()->addDays($direction * $this->days());
@@ -202,7 +200,7 @@ class Period
         }
         $to = $this->isMonth() ? $from->copy()->endOfMonth() : $from->copy()->addDays($this->days() - 1);
 
-        return ['fra' => $from->toDateString(), 'til' => $to->toDateString()];
+        return ['from' => $from->toDateString(), 'to' => $to->toDateString()];
     }
 
     public function label(): string
@@ -229,7 +227,7 @@ class Period
         return match (true) {
             $this->since !== null => 'minutes',
             $this->days() === 1 => 'hour',
-            $this->allows((string) $this->step) => self::BUCKETS[$this->step],
+            $this->allows((string) $this->step) => $this->step,
             $this->days() <= 92 => 'day',
             $this->days() <= 731 => 'week',
             default => 'month',
@@ -242,10 +240,10 @@ class Period
         $days = $this->since ? 1 : $this->days();
 
         return match ($step) {
-            'dag' => $days > 1 && $days <= 366,
-            'uke' => $days >= 14,
-            'maned' => $days > 31,
-            'ar' => $days >= 365,
+            'day' => $days > 1 && $days <= 366,
+            'week' => $days >= 14,
+            'month' => $days > 31,
+            'year' => $days >= 365,
             default => false,
         };
     }

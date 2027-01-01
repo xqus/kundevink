@@ -22,43 +22,43 @@ const PASSWORD = 'passord-til-test';
  *       An object can add `before`, which runs on the page first, and `height` for the window.
  */
 const SHOTS = {
-    'dashboard': ['kari', '/n/{site}', 'top'],
-    'dashboard-chart': ['kari', '/n/{site}', '[data-chart]'],
-    'dashboard-visitors': ['kari', '/n/{site}', { cut: '[data-chart]', before: (page) => page.getByRole('tab', { name: /Besøkende/ }).first().click() }],
-    'dashboard-panels': ['kari', '/n/{site}', '.panels'],
-    'dashboard-meta': ['kari', '/n/{site}', '.panels.fill'],
-    'dashboard-full-list': ['kari', '/n/{site}', { cut: '#liste', before: openFullList }],
-    'dashboard-search-terms': ['kari', '/n/{site}', '#sokeord'],
-    'search-terms-full-list': ['kari', '/n/{site}', { cut: '#liste', before: openSearchTerms }],
-    'settings-google': ['kari', '/n/{site}/innstillinger', '#google'],
-    'live-map': ['kari', '/n/{site}', { cut: '#kart', before: openLiveMap }],
-    'dashboard-period': ['kari', '/n/{site}', { cut: 'top', height: 860, before: (page) => page.locator('.controls .end summary').first().click() }],
-    'dashboard-comparison': ['kari', '/n/{site}?periode=30d', { cut: 'top', height: 620, before: (page) => page.locator('.controls .end summary').last().click() }],
-    'dashboard-filter': ['kari', '/n/{site}?filter[kanal]=Søk', { cut: 'top', height: 620 }],
-    'dashboard-dark': ['kari', '/n/{site}', { cut: 'top', before: (page) => page.evaluate(() => (document.documentElement.dataset.theme = 'dark')) }],
-    'leads': ['kari', '/n/{site}/kundevink', 'top'],
-    'lead-details': ['kari', '/n/{site}/kundevink', { cut: 'page', before: (page) => Promise.all([page.waitForURL(/kundevink\/\d/), page.locator('tr.open a').first().click()]) }],
-    'sessions': ['kari', '/n/{site}/okter', 'top'],
-    'session': ['kari', '/n/{site}/okter', { cut: 'page', before: (page) => Promise.all([page.waitForURL(/okter\/\d/), page.locator('tr', { has: page.locator('.tag') }).first().locator('th a').click()]) }],
-    'weekly-report': ['kari', '/n/{site}/mandagsmail', 'top'],
-    'weekly-report-email': ['kari', '/n/{site}/mandagsmail/visning', { cut: 'page', width: 680 }],
-    'settings-code': ['kari', '/n/{site}/innstillinger', 'main > section.card:first-of-type'],
-    'settings-actions': ['kari', '/n/{site}/innstillinger', '#tell table'],
-    'settings-share': ['kari', '/n/{site}/innstillinger', '#del'],
-    'settings-public': ['kari', '/n/{site}/innstillinger', '#offentlig'],
-    'public-page': ['kari', '/n/{site}/innstillinger', { cut: 'top', before: openPublicPage }],
-    'user-menu': ['kari', '/n/{site}', { cut: '.user-menu .drop', before: (page) => page.locator('.user-menu summary').click() }],
-    'all-sites': ['kari', '/n/{site}', { cut: '.sites', before: (page) => borrowSites(page, true), after: (page) => borrowSites(page, false) }],
-    'new-site': ['kari', '/nettsteder/nytt', 'main'],
-    'account': ['kari', '/konto', 'main'],
-    'agency-panel': ['byra', '/oversikt', 'top'],
-    'agency-account': ['byra', '/konto', 'main > form.card:first-of-type'],
-    'agency-colleagues': ['byra', '/konto', 'main > section.card'],
-    'agency-new-site': ['byra', '/nettsteder/nytt', 'main'],
-    'agency-site': ['byra', '/n/{site}/innstillinger', 'form.card[action$="/innstillinger"]'],
-    'agency-recipients': ['byra', '/n/{site}/mandagsmail', 'top'],
-    'agency-email': ['byra', '/n/{site}/mandagsmail/visning', { cut: 'page', width: 680 }],
-    'agency-clients': ['byra', '/n/{site}/innstillinger', '#del'],
+    'dashboard': ['kari', '/sites/{site}', 'top'],
+    'dashboard-chart': ['kari', '/sites/{site}', '[data-chart]'],
+    'dashboard-visitors': ['kari', '/sites/{site}', { cut: '[data-chart]', before: (page) => page.getByRole('tab', { name: /Besøkende/ }).first().click() }],
+    'dashboard-panels': ['kari', '/sites/{site}', '.panels'],
+    'dashboard-meta': ['kari', '/sites/{site}', '.panels.fill'],
+    'dashboard-full-list': ['kari', '/sites/{site}', { cut: '#liste', before: openFullList }],
+    'dashboard-search-terms': ['kari', '/sites/{site}', '#sokeord'],
+    'search-terms-full-list': ['kari', '/sites/{site}', { cut: '#liste', before: openSearchTerms }],
+    'settings-google': ['kari', '/sites/{site}/settings', '#google'],
+    'live-map': ['kari', '/sites/{site}', { cut: '#kart', before: openLiveMap }],
+    'dashboard-period': ['kari', '/sites/{site}', { cut: 'top', height: 860, before: (page) => page.locator('.controls .end summary').first().click() }],
+    'dashboard-comparison': ['kari', '/sites/{site}?period=30d', { cut: 'top', height: 620, before: (page) => page.locator('.controls .end summary').last().click() }],
+    'dashboard-filter': ['kari', '/sites/{site}?filter[channel]=Søk', { cut: 'top', height: 620 }],
+    'dashboard-dark': ['kari', '/sites/{site}', { cut: 'top', before: (page) => page.evaluate(() => (document.documentElement.dataset.theme = 'dark')) }],
+    'leads': ['kari', '/sites/{site}/leads', 'top'],
+    'lead-details': ['kari', '/sites/{site}/leads', { cut: 'page', before: (page) => Promise.all([page.waitForURL(/leads\/\d/), page.locator('tr.open a').first().click()]) }],
+    'sessions': ['kari', '/sites/{site}/sessions', 'top'],
+    'session': ['kari', '/sites/{site}/sessions', { cut: 'page', before: (page) => Promise.all([page.waitForURL(/sessions\/\d/), page.locator('tr', { has: page.locator('.tag') }).first().locator('th a').click()]) }],
+    'weekly-report': ['kari', '/sites/{site}/weekly-report', 'top'],
+    'weekly-report-email': ['kari', '/sites/{site}/weekly-report/preview', { cut: 'page', width: 680 }],
+    'settings-code': ['kari', '/sites/{site}/settings', 'main > section.card:first-of-type'],
+    'settings-actions': ['kari', '/sites/{site}/settings', '#actions table'],
+    'settings-share': ['kari', '/sites/{site}/settings', '#share'],
+    'settings-public': ['kari', '/sites/{site}/settings', '#public'],
+    'public-page': ['kari', '/sites/{site}/settings', { cut: 'top', before: openPublicPage }],
+    'user-menu': ['kari', '/sites/{site}', { cut: '.user-menu .drop', before: (page) => page.locator('.user-menu summary').click() }],
+    'all-sites': ['kari', '/sites/{site}', { cut: '.sites', before: (page) => borrowSites(page, true), after: (page) => borrowSites(page, false) }],
+    'new-site': ['kari', '/sites/new', 'main'],
+    'account': ['kari', '/account', 'main'],
+    'agency-panel': ['byra', '/sites', 'top'],
+    'agency-account': ['byra', '/account', 'main > form.card:first-of-type'],
+    'agency-colleagues': ['byra', '/account', 'main > section.card'],
+    'agency-new-site': ['byra', '/sites/new', 'main'],
+    'agency-site': ['byra', '/sites/{site}/settings', 'form.card[action$="/settings"]'],
+    'agency-recipients': ['byra', '/sites/{site}/weekly-report', 'top'],
+    'agency-email': ['byra', '/sites/{site}/weekly-report/preview', { cut: 'page', width: 680 }],
+    'agency-clients': ['byra', '/sites/{site}/settings', '#share'],
     // What a link to the site shows when it is shared. A PNG, since not every service reads WebP.
     '../share': [null, '/help', { cut: 'top', width: 1200, height: 630, png: true, before: (page) => page.addStyleTag({ content: '.help-top kbd, .help-login { visibility: hidden }' }) }],
 };
@@ -88,7 +88,7 @@ async function borrowSites(page, borrow) {
         $owner = App\\Models\\User::firstWhere("email", "${borrow ? 'kari' : 'byra'}@example.com")->account_id;
         App\\Models\\Site::whereIn("domain", ["fjordvik.example", "lia.example"])->update(["account_id" => $owner]);
     `], { stdio: 'ignore' });
-    if (borrow) await page.goto(BASE + '/oversikt', { waitUntil: 'networkidle' });
+    if (borrow) await page.goto(BASE + '/sites', { waitUntil: 'networkidle' });
 }
 
 async function openFullList(page) {
@@ -105,18 +105,18 @@ async function openSearchTerms(page) {
 
 /** Turns the public page on when it is off, then opens it. */
 async function openPublicPage(page) {
-    const box = page.locator('#offentlig input[name=is_public]');
+    const box = page.locator('#public input[name=is_public]');
     if (!(await box.isChecked())) {
         await box.check();
-        await page.locator('#offentlig button.btn').click();
+        await page.locator('#public button.btn').click();
         await page.waitForLoadState('networkidle');
     }
-    await page.goto(await page.locator('#offentlig a', { hasText: 'Åpne siden' }).getAttribute('href'));
+    await page.goto(await page.locator('#public a', { hasText: 'Åpne siden' }).getAttribute('href'));
 }
 
 async function serverIsUp() {
     try {
-        return (await fetch(BASE + '/logg-inn')).ok;
+        return (await fetch(BASE + '/login')).ok;
     } catch {
         return false;
     }
@@ -138,11 +138,11 @@ async function signIn(browser, who) {
     const page = await context.newPage();
     let site = '';
     if (who) {
-        await page.goto(BASE + '/logg-inn');
+        await page.goto(BASE + '/login');
         await page.fill('input[name=email]', who === 'kari' ? 'kari@example.com' : 'byra@example.com');
         await page.fill('input[name=password]', PASSWORD);
-        await Promise.all([page.waitForURL((url) => !url.pathname.startsWith('/logg-inn')), page.locator('form button.btn').click()]);
-        if (!page.url().includes('/n/')) await page.goto(BASE + (await page.locator('a[href*="/n/"]').first().getAttribute('href')).replace(/^https?:\/\/[^/]+/, ''));
+        await Promise.all([page.waitForURL((url) => !url.pathname.startsWith('/login')), page.locator('form button.btn').click()]);
+        if (!page.url().includes('/sites/')) await page.goto(BASE + (await page.locator('a[href*="/sites/"]:not([href$="/new"])').first().getAttribute('href')).replace(/^https?:\/\/[^/]+/, ''));
         site = new URL(page.url()).pathname.split('/')[2];
     }
     return { context, page, site };

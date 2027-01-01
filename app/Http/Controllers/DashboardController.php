@@ -10,6 +10,7 @@ use App\Stats\Dimension;
 use App\Stats\PageTitles;
 use App\Stats\SiteStats;
 use App\Stats\Tip;
+use App\Support\Address;
 use App\Support\Format;
 use App\Support\Period;
 use App\Support\Symbol;
@@ -30,13 +31,13 @@ class DashboardController extends Controller
     public const LIST_ROWS = 500;
 
     /** Query keys that make up a view, for saved views and links. */
-    private const VIEW_KEYS = ['periode', 'fra', 'til', 'mot', 'steg', 'ukedager', 'filter', 'tall'];
+    private const VIEW_KEYS = ['period', 'from', 'to', 'compare', 'step', 'weekdays', 'filter', 'metric'];
 
     public function show(Request $request, Site $site): View
     {
         return view('dashboard.show', self::data($request, $site) + [
             'savedViews' => $site->savedViews()->orderBy('name')->get(),
-            'detailsUrl' => fn (string $dimension, ?string $key = null) => route('details', ['site' => $site, 'dimension' => $dimension, 'nokkel' => $key] + self::viewQuery($request)),
+            'detailsUrl' => fn (string $dimension, ?string $key = null) => route('details', ['site' => $site, 'dimension' => Address::dimension($dimension), 'key' => $key === null ? null : Address::metaKey($key)] + self::viewQuery($request)),
             'termsUrl' => route('search-terms', ['site' => $site] + self::viewQuery($request)),
         ]);
     }
@@ -56,12 +57,12 @@ class DashboardController extends Controller
         return response()->json(['visitors' => (new SiteStats($site))->liveVisitors()]);
     }
 
-    /** The map over visitors right now. Without "etter" the hits are what has just happened, and are not played. */
+    /** The map over visitors right now. Without "after" the hits are what has just happened, and are not played. */
     public function liveMap(Request $request, Site $site): JsonResponse
     {
         $stats = new SiteStats($site);
         $home = TimeZones::country($site->timezone);
-        $after = $request->has('etter') ? max(0, $request->integer('etter')) : null;
+        $after = $request->has('after') ? max(0, $request->integer('after')) : null;
         $cursor = $after ?? $stats->lastEventId();
         $hits = $after === null ? $stats->recentHits() : $stats->hitsAfter($after);
 
@@ -129,7 +130,7 @@ class DashboardController extends Controller
             'filters' => $filters,
             'covered' => $covered,
             'chart' => (new Chart($site, $stats, $period))->data(),
-            'metric' => array_key_exists(is_string($request->input('tall')) ? $request->input('tall') : '', Chart::METRICS) ? $request->input('tall') : 'kundevink',
+            'metric' => array_key_exists(is_string($request->input('metric')) ? $request->input('metric') : '', Chart::METRICS) ? $request->input('metric') : 'leads',
             'panels' => $panels,
             'meta' => $stats->meta($period->from, $period->to),
             'tip' => $filters || $period->since ? null : Tip::find($site, $stats, $period->from, $period->to)?->text,
@@ -150,8 +151,8 @@ class DashboardController extends Controller
         $terms = new SearchTerms($site, $period);
         $search = $terms->overview(self::LIST_ROWS) ?? abort(404);
 
-        if (is_string($request->input('rad'))) {
-            return view('partials.search-term-row', ['bucket' => $period->bucket(), 'points' => $terms->points($request->input('rad'))]);
+        if (is_string($request->input('row'))) {
+            return view('partials.search-term-row', ['bucket' => $period->bucket(), 'points' => $terms->points($request->input('row'))]);
         }
 
         return view('dashboard.search-terms', [
@@ -170,12 +171,12 @@ class DashboardController extends Controller
      */
     public static function list(Request $request, Site $site, string $dimension, callable $dashboard, bool $shared = false): View
     {
-        abort_unless(Dimension::exists($dimension), 404);
+        $dimension = Address::readDimension($dimension) ?? abort(404);
         [$period, $filters, $stats] = self::context($request, $site);
 
-        if ($request->has('rad')) {
+        if ($request->has('row')) {
             // Laravel turns an empty value into null. Empty means "Ukjent" here.
-            $value = is_string($request->input('rad')) ? $request->input('rad') : '';
+            $value = Address::readValue($dimension, is_string($request->input('row')) ? $request->input('row') : '');
 
             $raw = $site->rawSince()->toDateString();
 
@@ -190,7 +191,7 @@ class DashboardController extends Controller
         }
 
         $meta = $stats->meta($period->from, $period->to);
-        $key = $dimension === 'meta' && is_string($request->input('nokkel')) ? $request->input('nokkel') : null;
+        $key = $dimension === 'meta' && is_string($request->input('key')) ? Address::readMetaKey($request->input('key')) : null;
         $query = self::viewQuery($request);
 
         return view('dashboard.details', [
@@ -203,8 +204,8 @@ class DashboardController extends Controller
             'rows' => $key === null ? $stats->top($dimension, $period->from, $period->to, self::LIST_ROWS) : $meta->get($key, collect()),
             'shared' => $shared,
             'backUrl' => $dashboard($query),
-            'rowUrl' => fn (string $value) => $dashboard(['filter' => [$dimension => $value] + $filters] + $query),
-            'metaUrl' => fn (string $value) => $request->fullUrlWithQuery(['rad' => $value]),
+            'rowUrl' => fn (string $value) => $dashboard(['filter' => Address::filters([$dimension => $value] + $filters)] + $query),
+            'metaUrl' => fn (string $value) => $request->fullUrlWithQuery(['row' => Address::value($dimension, $value)]),
         ]);
     }
 
@@ -222,7 +223,7 @@ class DashboardController extends Controller
             'kinds' => $stats->top('kundevink', $period->from, $period->to, 50),
             'meta' => isset($filters['kundevink']) ? $stats->meta($period->from, $period->to, 'kundevink') : null,
             'total' => $stats->totals($period->from, $period->to)->kundevink,
-            'periodQuery' => array_filter($request->only(['periode', 'fra', 'til']), is_string(...)),
+            'periodQuery' => array_filter($request->only(['period', 'from', 'to']), is_string(...)),
             'titles' => PageTitles::for($site, $rows->pluck('path')),
         ]);
     }
@@ -314,10 +315,11 @@ class DashboardController extends Controller
     private static function context(Request $request, Site $site): array
     {
         $filters = [];
-        foreach ((array) $request->input('filter', []) as $dimension => $value) {
+        foreach ((array) $request->input('filter', []) as $name => $value) {
+            $dimension = Address::readDimension((string) $name);
             // Laravel turns an empty value into null. Empty means "Ukjent" here.
-            if (Dimension::exists((string) $dimension) && ($value === null || is_string($value))) {
-                $filters[$dimension] = mb_substr((string) $value, 0, 255);
+            if ($dimension !== null && ($value === null || is_string($value))) {
+                $filters[$dimension] = Address::readValue($dimension, mb_substr((string) $value, 0, 255));
             }
         }
 

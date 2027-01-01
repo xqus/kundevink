@@ -101,9 +101,13 @@ Under Innstillinger kan eieren også lage en lenke som viser dashbordet uten inn
 
 Lag den første kontoen med `php artisan account:create`. Åpen registrering er av til `KUNDEVINK_REGISTRATION=true`.
 
+## Adresser
+
+Alle adresser er på engelsk, også navnene etter spørsmålstegnet (`?period=4w&filter[page]=/priser`). De første dagene var de norske, og slike lenker ligger i e-poster, delte lenker og lagrede visninger. `App\Support\Address` oversetter dem. `MovedController` sender gamle stier videre, og `EnglishAddresses` gjør det samme med gamle ord i spørringen. Fjern aldri noe derfra. Inne i koden og databasen heter dimensjonene fortsatt `side`, `by` og så videre, så bruk `Address::filters()` og `Address::dimension()` når du lager en lenke.
+
 ## Flagg og ikoner
 
-Flagg og logoer ligger i `public/ikoner`, med lisensene i `LICENSES.txt`. `App\Support\Symbol` velger riktig bilde, og et grått når noe er ukjent. Legg til et bilde der når `App\Tracking\UserAgent` lærer en ny nettleser.
+Flagg og logoer ligger i `public/icons`, med lisensene i `LICENSES.txt`. `App\Support\Symbol` velger riktig bilde, og et grått når noe er ukjent. Legg til et bilde der når `App\Tracking\UserAgent` lærer en ny nettleser.
 
 ## Sporing på våre egne sider
 
@@ -144,7 +148,7 @@ Innlogging og registrering telles av serveren når de lykkes (`App\Tracking\OwnS
 - Hent stedsdata med `php artisan geo:download`. Mangler filen, henter serveren den selv innen fem minutter. Senere oppdateres de automatisk hver måned. Uten filen vises sted som «Ukjent».
 - Søkeord fra Google er skjult til `GOOGLE_CLIENT_ID` og `GOOGLE_CLIENT_SECRET` er satt. Lag dem i Google Cloud:
   1. Lag et prosjekt, og slå på «Google Search Console API».
-  2. Sett opp «Google Auth Platform» med målgruppen «External». Hjemmeside: `https://tvinkle.com`. Personvern: `https://tvinkle.com/personvern`.
+  2. Sett opp «Google Auth Platform» med målgruppen «External». Hjemmeside: `https://tvinkle.com`. Personvern: `https://tvinkle.com/privacy`.
   3. Legg til tilgangen `https://www.googleapis.com/auth/webmasters.readonly` under «Data Access».
   4. Lag en OAuth-klient av typen «Web application» med videresending til `https://tvinkle.com/google/callback`.
   5. Publiser appen («In production»). Så lenge den står i «Testing», slutter tilkoblingene å virke etter sju dager.

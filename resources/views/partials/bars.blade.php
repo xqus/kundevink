@@ -3,7 +3,7 @@
     $public ??= false;
     $showKundevink ??= true;
     $metaKey ??= null;
-    $rowUrl ??= fn (string $value) => view_url(['filter' => [$dimension => $value] + $filters]);
+    $rowUrl ??= fn (string $value) => view_url(['filter' => App\Support\Address::filters([$dimension => $value] + $filters)]);
     $metaUrl ??= null;
     $pictures = App\Support\Symbol::has($dimension);
     $actions = App\Stats\Dimension::countsActions($dimension);

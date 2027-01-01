@@ -23,39 +23,39 @@ class PagesTest extends TestCase
         $this->seed(DatabaseSeeder::class);
         $this->actingAs(User::firstWhere('email', 'kari@example.com'));
         $site = Site::first();
-        $base = '/n/'.$site->public_id;
+        $base = '/sites/'.$site->public_id;
 
-        foreach (['', '/live', '/kundevink', '/okter', '/mandagsmail', '/mandagsmail/visning', '/innstillinger', '/detaljer/land', '/detaljer/sprak', '/detaljer/meta', '/search-terms', '/search-terms?rad=akutt+r%C3%B8rlegger'] as $page) {
+        foreach (['', '/live', '/leads', '/sessions', '/weekly-report', '/weekly-report/preview', '/settings', '/details/country', '/details/language', '/details/meta', '/search-terms', '/search-terms?row=akutt+r%C3%B8rlegger'] as $page) {
             $this->get($base.$page)->assertOk();
         }
-        foreach (['periode=idag', 'periode=igar', 'periode=12m&mot=ifjor', 'fra=2026-06-01&til=2026-06-01', 'filter[henviser]=Google&filter[kilde]=', 'filter[side]=/priser&periode=12m', 'filter[kundevink]=skjema&periode=idag', 'filter[meta]=sidetype%3Dtjeneste', 'filter[meta]=', 'filter=tull&periode[]=x&fra[]=1', 'mot=ingen'] as $query) {
+        foreach (['period=today', 'period=yesterday', 'period=12m&compare=last-year', 'from=2026-06-01&to=2026-06-01', 'filter[referrer]=Google&filter[source]=', 'filter[page]=/priser&period=12m', 'filter[lead]=form&period=today', 'filter[meta]=sidetype%3Dtjeneste', 'filter[meta]=', 'filter=tull&period[]=x&from[]=1', 'compare=none'] as $query) {
             $this->get("$base?$query")->assertOk();
         }
-        $this->get('/konto')->assertOk();
-        $this->get('/oversikt')->assertRedirect(route('dashboard', $site));
+        $this->get('/account')->assertOk();
+        $this->get('/sites')->assertRedirect(route('dashboard', $site));
 
         $this->actingAs(User::firstWhere('email', 'byra@example.com'));
-        $this->get('/oversikt?sorter=endring')->assertOk()->assertSee('Fjordvik Rør')->assertSee('Hent sporingskode');
-        $this->get('/konto')->assertOk();
-        $this->get('/nettsteder/nytt')->assertOk();
+        $this->get('/sites?sort=change')->assertOk()->assertSee('Fjordvik Rør')->assertSee('Hent sporingskode');
+        $this->get('/account')->assertOk();
+        $this->get('/sites/new')->assertOk();
     }
 
     public function test_public_pages(): void
     {
-        foreach (['/', '/personvern', '/logg-inn', '/glemt-passord'] as $page) {
+        foreach (['/', '/privacy', '/login', '/forgot-password'] as $page) {
             $this->get($page)->assertOk();
         }
         config(['kundevink.registration' => false]);
-        $this->get('/registrer')->assertNotFound();
-        $this->post('/registrer')->assertNotFound();
-        $this->get('/oversikt')->assertRedirect('/logg-inn');
+        $this->get('/register')->assertNotFound();
+        $this->post('/register')->assertNotFound();
+        $this->get('/sites')->assertRedirect('/login');
     }
 
     public function test_the_product_name_comes_from_the_config(): void
     {
         config(['app.name' => 'Prøvenavn']);
 
-        foreach (['/', '/personvern', '/logg-inn'] as $page) {
+        foreach (['/', '/privacy', '/login'] as $page) {
             $this->get($page)->assertSee('Prøvenavn')->assertDontSee('Tvinkle');
         }
         $mail = (new SetPassword('kode'))->toMail(User::factory()->create()->fresh());
@@ -66,12 +66,12 @@ class PagesTest extends TestCase
     public function test_the_demo_page_runs_the_script_with_the_chosen_site(): void
     {
         $this->get('/demo')->assertOk()->assertDontSee('data-site=', false);
-        $this->get('/demo?nettsted=abc123def456')->assertOk()->assertSee('data-site="abc123def456"', false);
-        $this->get('/demo?'.http_build_query(['nettsted' => '<script defer src="https://x.example/k.js" data-nettsted="abc123def456"></script>']))
-            ->assertRedirect('/demo?nettsted=abc123def456');
-        $this->get('/demo?'.http_build_query(['nettsted' => '"><script>alert(1)</script>']))->assertOk()
+        $this->get('/demo?site=abc123def456')->assertOk()->assertSee('data-site="abc123def456"', false);
+        $this->get('/demo?'.http_build_query(['site' => '<script defer src="https://x.example/k.js" data-nettsted="abc123def456"></script>']))
+            ->assertRedirect('/demo?site=abc123def456');
+        $this->get('/demo?'.http_build_query(['site' => '"><script>alert(1)</script>']))->assertOk()
             ->assertSee('Fant ingen ID')->assertDontSee('alert(1)', false);
-        $this->get('/demo/takk?nettsted=abc123def456')->assertOk()->assertSee('data-site-event-view', false);
+        $this->get('/demo/thanks?site=abc123def456')->assertOk()->assertSee('data-site-event-view', false);
         $this->assertEmpty($this->get('/demo')->headers->getCookies());
         $this->get('/demo')->assertHeader('X-Robots-Tag', 'noindex');
         $this->get('/help/events/meta')->assertHeaderMissing('X-Robots-Tag');
@@ -79,24 +79,24 @@ class PagesTest extends TestCase
 
     public function test_open_pages_set_no_cookies(): void
     {
-        foreach (['/', '/personvern'] as $page) {
+        foreach (['/', '/privacy'] as $page) {
             $this->assertSame([], $this->get($page)->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff')->headers->getCookies());
         }
-        $this->actingAs(User::factory()->create()->fresh())->get('/logg-inn')->assertRedirect('/oversikt');
+        $this->actingAs(User::factory()->create()->fresh())->get('/login')->assertRedirect('/sites');
     }
 
     public function test_prices_are_hidden_until_all_are_decided(): void
     {
         config(['kundevink.prices' => ['business' => 100, 'agency' => null, 'agency_sites' => 5]]);
-        $this->get('/')->assertOk()->assertDontSee('id="pris"', false)->assertDontSee('#pris');
+        $this->get('/')->assertOk()->assertDontSee('id="pricing"', false)->assertDontSee('#pricing');
 
         config(['kundevink.prices' => ['business' => 100, 'agency' => 300, 'agency_sites' => 5]]);
-        $this->get('/')->assertSee('id="pris"', false)->assertSee('300 kr')->assertSee('Opptil 5 nettsteder');
+        $this->get('/')->assertSee('id="pricing"', false)->assertSee('300 kr')->assertSee('Opptil 5 nettsteder');
     }
 
     public function test_login_is_limited_per_email_address(): void
     {
-        $login = fn (string $email) => $this->post('/logg-inn', ['email' => $email, 'password' => 'feil']);
+        $login = fn (string $email) => $this->post('/login', ['email' => $email, 'password' => 'feil']);
         foreach (range(1, 5) as $attempt) {
             $login('kari@example.com')->assertSessionHasErrors('email');
         }
@@ -110,7 +110,7 @@ class PagesTest extends TestCase
         [$site, $other] = Site::factory()->count(2)->create(['account_id' => $user->account_id]);
         $hidden = Site::factory()->create();
 
-        $this->actingAs($user)->get('/n/'.$site->public_id)->assertOk()
+        $this->actingAs($user)->get('/sites/'.$site->public_id)->assertOk()
             ->assertSee(route('dashboard', $other))->assertDontSee(route('dashboard', $hidden));
     }
 
@@ -118,15 +118,15 @@ class PagesTest extends TestCase
     {
         $user = User::factory()->create()->fresh();
         $first = Site::factory()->create(['account_id' => $user->account_id]);
-        $this->actingAs($user)->get('/n/'.$first->public_id)->assertSee(route('sites.create'))->assertDontSee('Alle nettsteder');
+        $this->actingAs($user)->get('/sites/'.$first->public_id)->assertSee(route('sites.create'))->assertDontSee('Alle nettsteder');
 
-        $this->post('/nettsteder', ['name' => 'Nummer to', 'domain' => 'nummer-to.example', 'timezone' => 'Europe/London'])->assertSessionHasNoErrors();
+        $this->post('/sites', ['name' => 'Nummer to', 'domain' => 'nummer-to.example', 'timezone' => 'Europe/London'])->assertSessionHasNoErrors();
         $second = Site::firstWhere('domain', 'nummer-to.example');
-        $this->get("/n/{$second->public_id}")->assertSee('Storbritannia');
-        $this->post('/nettsteder', ['name' => 'x', 'domain' => 'x.example', 'timezone' => 'Mars/Olympus'])->assertSessionHasErrors('timezone');
+        $this->get("/sites/{$second->public_id}")->assertSee('Storbritannia');
+        $this->post('/sites', ['name' => 'x', 'domain' => 'x.example', 'timezone' => 'Mars/Olympus'])->assertSessionHasErrors('timezone');
 
-        $this->get('/n/'.$first->public_id)->assertSee(route('dashboard', $second))->assertSee('Alle nettsteder');
-        $this->get('/oversikt')->assertOk()->assertSee($first->domain)->assertSee($second->domain)
+        $this->get('/sites/'.$first->public_id)->assertSee(route('dashboard', $second))->assertSee('Alle nettsteder');
+        $this->get('/sites')->assertOk()->assertSee($first->domain)->assertSee($second->domain)
             ->assertSee('Ingen besøk ennå')->assertDontSee('<svg class="sparkline"', false);
     }
 
@@ -136,7 +136,7 @@ class PagesTest extends TestCase
         $sites = Site::factory()->count(2)->create();
         $client->invitedSites()->attach($sites);
 
-        $this->actingAs($client)->get('/n/'.$sites[0]->public_id)
+        $this->actingAs($client)->get('/sites/'.$sites[0]->public_id)
             ->assertSee(route('dashboard', $sites[1]))->assertDontSee(route('sites.create'));
     }
 
@@ -145,10 +145,10 @@ class PagesTest extends TestCase
         $site = Site::factory()->create();
         $this->actingAs(User::factory()->agency()->create());
 
-        foreach (['', '/kundevink', '/okter', '/mandagsmail', '/innstillinger'] as $page) {
-            $this->get('/n/'.$site->public_id.$page)->assertNotFound();
+        foreach (['', '/leads', '/sessions', '/weekly-report', '/settings'] as $page) {
+            $this->get('/sites/'.$site->public_id.$page)->assertNotFound();
         }
-        $this->delete('/n/'.$site->public_id.'/innstillinger', ['confirm' => $site->domain])->assertNotFound();
+        $this->delete('/sites/'.$site->public_id.'/settings', ['confirm' => $site->domain])->assertNotFound();
         $this->assertModelExists($site);
     }
 
@@ -159,7 +159,7 @@ class PagesTest extends TestCase
         $site = Site::factory()->create(['account_id' => $agency->account_id]);
         $hidden = Site::factory()->create(['account_id' => $agency->account_id, 'domain' => 'annen.example']);
 
-        $this->actingAs($agency)->post("/n/{$site->public_id}/innstillinger/kunder", ['name' => 'Kari', 'email' => 'Kari@Fjordvik.example', 'report' => 1])->assertSessionHasNoErrors();
+        $this->actingAs($agency)->post("/sites/{$site->public_id}/settings/clients", ['name' => 'Kari', 'email' => 'Kari@Fjordvik.example', 'report' => 1])->assertSessionHasNoErrors();
         $client = User::firstWhere('email', 'kari@fjordvik.example');
         $link = null;
         Notification::assertSentTo($client, SetPassword::class, function ($notification) use ($client, &$link) {
@@ -176,17 +176,17 @@ class PagesTest extends TestCase
         // The client chooses a password from the invitation.
         auth()->logout();
         $this->get($link)->assertOk()->assertSee('name="invitation"', false);
-        preg_match('#nytt-passord/([^?]+)#', $link, $token);
-        $this->post('/nytt-passord', ['token' => $token[1], 'email' => $client->email, 'password' => 'et-langt-passord', 'invitation' => 1])->assertRedirect('/oversikt');
+        preg_match('#reset-password/([^?]+)#', $link, $token);
+        $this->post('/reset-password', ['token' => $token[1], 'email' => $client->email, 'password' => 'et-langt-passord', 'invitation' => 1])->assertRedirect('/sites');
         $this->assertAuthenticatedAs($client);
 
-        $this->get("/n/{$site->public_id}")->assertOk()->assertSee('Nordlys Web')->assertDontSee('Innstillinger');
-        $this->get("/n/{$site->public_id}/mandagsmail")->assertOk()->assertDontSee('Mottakere');
-        $this->get("/n/{$site->public_id}/innstillinger")->assertForbidden();
-        $this->patch("/n/{$site->public_id}/innstillinger", ['name' => 'x', 'domain' => 'x.no'])->assertForbidden();
-        $this->post('/nettsteder', ['name' => 'x', 'domain' => 'x.no'])->assertForbidden();
-        $this->patch('/konto', ['name' => 'x'])->assertForbidden();
-        $this->get("/n/{$hidden->public_id}")->assertNotFound();
+        $this->get("/sites/{$site->public_id}")->assertOk()->assertSee('Nordlys Web')->assertDontSee('Innstillinger');
+        $this->get("/sites/{$site->public_id}/weekly-report")->assertOk()->assertDontSee('Mottakere');
+        $this->get("/sites/{$site->public_id}/settings")->assertForbidden();
+        $this->patch("/sites/{$site->public_id}/settings", ['name' => 'x', 'domain' => 'x.no'])->assertForbidden();
+        $this->post('/sites', ['name' => 'x', 'domain' => 'x.no'])->assertForbidden();
+        $this->patch('/account', ['name' => 'x'])->assertForbidden();
+        $this->get("/sites/{$hidden->public_id}")->assertNotFound();
     }
 
     public function test_a_business_invites_someone_who_can_only_look(): void
@@ -194,7 +194,7 @@ class PagesTest extends TestCase
         Notification::fake();
         $owner = User::factory()->create()->fresh();
         [$site, $hidden] = Site::factory()->count(2)->create(['account_id' => $owner->account_id]);
-        $invite = fn () => $this->actingAs($owner)->post("/n/{$site->public_id}/innstillinger/kunder", ['name' => 'Per', 'email' => 'per@example.com']);
+        $invite = fn () => $this->actingAs($owner)->post("/sites/{$site->public_id}/settings/clients", ['name' => 'Per', 'email' => 'per@example.com']);
 
         $first = $invite()->assertSessionHasNoErrors()->getSession()->get('invitation_link');
         $guest = User::firstWhere('email', 'per@example.com');
@@ -205,15 +205,15 @@ class PagesTest extends TestCase
         $link = $invite()->assertSessionHasNoErrors()->getSession()->get('invitation_link');
         $this->assertNotSame($first, $link);
         auth()->logout();
-        preg_match('#nytt-passord/([^?]+)#', $link, $token);
-        $this->post('/nytt-passord', ['token' => $token[1], 'email' => $guest->email, 'password' => 'et-langt-passord', 'invitation' => 1])->assertRedirect('/oversikt');
-        $this->get("/n/{$site->public_id}")->assertOk();
-        $this->get("/n/{$hidden->public_id}")->assertNotFound();
-        $this->post("/n/{$site->public_id}/innstillinger/lenke")->assertForbidden();
+        preg_match('#reset-password/([^?]+)#', $link, $token);
+        $this->post('/reset-password', ['token' => $token[1], 'email' => $guest->email, 'password' => 'et-langt-passord', 'invitation' => 1])->assertRedirect('/sites');
+        $this->get("/sites/{$site->public_id}")->assertOk();
+        $this->get("/sites/{$hidden->public_id}")->assertNotFound();
+        $this->post("/sites/{$site->public_id}/settings/link")->assertForbidden();
         session()->flush();
         $invite()->assertSessionMissing('invitation_link');
 
-        $this->delete("/n/{$site->public_id}/innstillinger/kunder/{$guest->id}")->assertSessionHasNoErrors();
+        $this->delete("/sites/{$site->public_id}/settings/clients/{$guest->id}")->assertSessionHasNoErrors();
         $this->assertModelMissing($guest);
     }
 
@@ -221,16 +221,16 @@ class PagesTest extends TestCase
     {
         $owner = User::factory()->create()->fresh();
         $site = Site::factory()->create(['account_id' => $owner->account_id]);
-        $this->actingAs($owner)->post("/n/{$site->public_id}/innstillinger/lenke")->assertRedirect();
+        $this->actingAs($owner)->post("/sites/{$site->public_id}/settings/link")->assertRedirect();
         $link = route('shared', $site->fresh()->share_token);
-        $this->get("/n/{$site->public_id}/innstillinger")->assertSee($link);
+        $this->get("/sites/{$site->public_id}/settings")->assertSee($link);
 
         auth()->logout();
         $this->get($link)->assertOk()->assertSee($site->name)->assertDontSee('Innstillinger');
-        $this->get($link.'/detaljer/side')->assertOk();
-        $this->get("/n/{$site->public_id}")->assertRedirect('/logg-inn');
+        $this->get($link.'/details/page')->assertOk();
+        $this->get("/sites/{$site->public_id}")->assertRedirect('/login');
 
-        $this->actingAs($owner)->delete("/n/{$site->public_id}/innstillinger/lenke");
+        $this->actingAs($owner)->delete("/sites/{$site->public_id}/settings/link");
         $this->get($link)->assertNotFound();
     }
 
@@ -239,17 +239,17 @@ class PagesTest extends TestCase
         $this->seed(DatabaseSeeder::class);
         $owner = User::firstWhere('email', 'kari@example.com');
         $site = $owner->account->sites()->first();
-        $url = '/statistikk/'.$site->public_id;
-        $save = fn (array $data) => $this->actingAs($owner)->put("/n/{$site->public_id}/innstillinger/offentlig", $data);
+        $url = '/stats/'.$site->public_id;
+        $save = fn (array $data) => $this->actingAs($owner)->put("/sites/{$site->public_id}/settings/public", $data);
         $this->get($url)->assertNotFound();
 
         $save(['is_public' => 1, 'parts' => ['sidevisninger', 'sider']])->assertSessionHasNoErrors();
         auth()->logout();
-        $this->get($url.'?tall=kundevink&periode=idag&filter[kundevink]=ringte')->assertOk()
+        $this->get($url.'?metric=leads&period=today&filter[lead]=ringte')->assertOk()
             ->assertSee('/priser')->assertSee('Siste 4 uker')
-            ->assertViewHas('metric', 'besokende')
-            ->assertViewHas('chart', fn (array $chart) => array_column($chart['metrics'], 'id') === ['besokende', 'sidevisninger']
-                && array_keys($chart['points'][0]['values']) === ['besokende', 'sidevisninger'] && ! isset($chart['points'][0]['kundevink']))
+            ->assertViewHas('metric', 'visitors')
+            ->assertViewHas('chart', fn (array $chart) => array_column($chart['metrics'], 'id') === ['visitors', 'pageviews']
+                && array_keys($chart['points'][0]['values']) === ['visitors', 'pageviews'] && ! isset($chart['points'][0]['kundevink']))
             ->assertViewHas('panels', fn (array $panels) => array_keys($panels[0]) === ['side'] && count($panels) === 1)
             ->assertDontSee('<th scope="col" class="num">Kundevink</th>', false)->assertDontSee('Innstillinger');
         $this->assertEmpty($this->get($url)->headers->getCookies());
@@ -267,24 +267,24 @@ class PagesTest extends TestCase
         $site = Site::factory()->create(['account_id' => $agency->account_id]);
         $stranger = User::factory()->create();
 
-        $this->actingAs($agency)->post("/n/{$site->public_id}/innstillinger/kunder", ['name' => 'x', 'email' => $stranger->email])->assertSessionHasErrors('email');
-        $this->delete("/n/{$site->public_id}/innstillinger/kunder/{$stranger->id}")->assertNotFound();
-        $this->delete("/konto/brukere/{$stranger->id}")->assertNotFound();
+        $this->actingAs($agency)->post("/sites/{$site->public_id}/settings/clients", ['name' => 'x', 'email' => $stranger->email])->assertSessionHasErrors('email');
+        $this->delete("/sites/{$site->public_id}/settings/clients/{$stranger->id}")->assertNotFound();
+        $this->delete("/account/users/{$stranger->id}")->assertNotFound();
         $this->assertModelExists($stranger);
     }
 
     public function test_adding_and_deleting_a_site(): void
     {
         $user = User::factory()->create();
-        $this->actingAs($user)->post('/nettsteder', ['name' => 'Eksempel', 'domain' => 'ikke en adresse'])->assertSessionHasErrors('domain');
-        $this->post('/nettsteder', ['name' => 'Eksempel', 'domain' => 'https://www.Eksempel.no/om'])->assertSessionHasNoErrors();
+        $this->actingAs($user)->post('/sites', ['name' => 'Eksempel', 'domain' => 'ikke en adresse'])->assertSessionHasErrors('domain');
+        $this->post('/sites', ['name' => 'Eksempel', 'domain' => 'https://www.Eksempel.no/om'])->assertSessionHasNoErrors();
         $site = Site::firstWhere('domain', 'eksempel.no');
         $this->assertSame([$user->email], $site->recipients()->pluck('email')->all());
-        $this->get("/n/{$site->public_id}/innstillinger")->assertSee($site->public_id);
+        $this->get("/sites/{$site->public_id}/settings")->assertSee($site->public_id);
 
         DB::table('daily_stats')->insert(['site_id' => $site->id, 'dimension' => 'alt', 'day' => '2026-11-01']);
-        $this->delete("/n/{$site->public_id}/innstillinger", ['confirm' => 'feil'])->assertSessionHasErrors('confirm');
-        $this->delete("/n/{$site->public_id}/innstillinger", ['confirm' => 'eksempel.no'])->assertRedirect('/oversikt');
+        $this->delete("/sites/{$site->public_id}/settings", ['confirm' => 'feil'])->assertSessionHasErrors('confirm');
+        $this->delete("/sites/{$site->public_id}/settings", ['confirm' => 'eksempel.no'])->assertRedirect('/sites');
         $this->assertModelMissing($site);
         $this->assertDatabaseCount('daily_stats', 0);
     }
@@ -294,10 +294,45 @@ class PagesTest extends TestCase
         Storage::fake('public');
         $agency = User::factory()->agency()->create();
 
-        $this->actingAs($agency)->patch('/konto', ['name' => 'Nytt navn', 'logo' => UploadedFile::fake()->createWithContent('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>')])->assertSessionHasErrors('logo');
-        $this->patch('/konto', ['name' => 'Nytt navn', 'reply_to' => 'post@nordlys.example', 'logo' => UploadedFile::fake()->image('logo.png', 300, 80)])->assertSessionHasNoErrors();
+        $this->actingAs($agency)->patch('/account', ['name' => 'Nytt navn', 'logo' => UploadedFile::fake()->createWithContent('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>')])->assertSessionHasErrors('logo');
+        $this->patch('/account', ['name' => 'Nytt navn', 'reply_to' => 'post@nordlys.example', 'logo' => UploadedFile::fake()->image('logo.png', 300, 80)])->assertSessionHasNoErrors();
         $account = $agency->account()->first();
         $this->assertSame('Nytt navn', $account->senderName());
         Storage::disk('public')->assertExists($account->logo_path);
+    }
+
+    public function test_norwegian_addresses_from_before_still_lead_to_the_right_page(): void
+    {
+        foreach ([
+            '/personvern' => '/privacy',
+            '/logg-inn' => '/login',
+            '/nettsteder/nytt' => '/sites/new',
+            '/statistikk/abc?periode=4u&tall=besokende' => '/stats/abc?period=4w&metric=visitors',
+            '/nytt-passord/delt?email=kari%40example.com&invitasjon=1' => '/reset-password/delt?email=kari%40example.com&invitation=1',
+            // A secret that looks like one of the words is left alone.
+            '/delt/kart/detaljer/side?rad=%2Fpriser' => '/shared/kart/details/page?row=%2Fpriser',
+            '/avmeld/hemmelig' => '/unsubscribe/hemmelig',
+            '/n/abc/okter/2026-12-31/12' => '/sites/abc/sessions/2026-12-31/12',
+            '/n/abc/kundevink?filter[kundevink]=telefon&filter[by]=&mot=ifjor' => '/sites/abc/leads?filter%5Blead%5D=phone&filter%5Bcity%5D=&compare=last-year',
+            '/n/abc?filter[meta]=plassering%3Dfooter' => '/sites/abc?filter%5Bmeta%5D=placement%3Dfooter',
+            '/n/abc/mandagsmail/visning' => '/sites/abc/weekly-report/preview',
+            '/bilder/dashbord.png' => '/images/dashboard.png',
+        ] as $old => $new) {
+            $this->get($old)->assertStatus(301)->assertRedirect($new);
+        }
+    }
+
+    public function test_old_words_in_the_query_are_sent_on_once_and_saved_views_keep_working(): void
+    {
+        $user = User::factory()->create()->fresh();
+        $site = Site::factory()->create(['account_id' => $user->account_id]);
+        $site->savedViews()->create(['name' => 'Fra Google', 'query' => ['periode' => 'igar', 'filter' => ['henviser' => 'Google'], 'steg' => 'uke']]);
+        $page = route('dashboard', $site);
+
+        $this->actingAs($user)->get($page.'?periode=alt&filter[side]=/priser')->assertStatus(301)
+            ->assertRedirect($new = $page.'?period=all&filter%5Bpage%5D=%2Fpriser');
+        $this->get($new)->assertOk()->assertViewHas('filters', ['side' => '/priser'])
+            ->assertSee('?step=week&amp;filter%5Breferrer%5D=Google&amp;period=yesterday', false);
+        $this->get($page.'?filter[lead]=phone')->assertViewHas('filters', ['kundevink' => 'telefon']);
     }
 }

@@ -160,16 +160,16 @@ class TrackingTest extends TestCase
 
         $user = User::factory()->create(['account_id' => $this->site->account_id])->fresh();
         $event = DB::table('events')->where('name', 'skjema')->first();
-        $base = "/n/{$this->site->public_id}";
+        $base = "/sites/{$this->site->public_id}";
         $matches = fn ($meta) => $meta->map(fn ($rows) => $rows->pluck('kundevink', 'text')->all())->all() === ['knapp' => ['Send <b>' => 2, 'Få tilbud' => 1]];
 
-        $this->actingAs($user)->get("{$base}/kundevink/{$event->day}/{$event->id}")->assertOk()
+        $this->actingAs($user)->get("{$base}/leads/{$event->day}/{$event->id}")->assertOk()
             ->assertViewHas('meta', $matches)->assertSee('«Send <b>»')->assertSee('Ikke registrert');
-        $this->get("{$base}/kundevink/{$event->day}/{$event->id}?periode=igar")->assertOk()->assertSee('Ingen slike kundevink i perioden');
-        $this->get("{$base}/kundevink?filter[kundevink]=skjema&periode=7d")->assertOk()->assertViewHas('meta', $matches)
-            ->assertSee("{$event->day}/{$event->id}?periode=7d");
-        $this->get("{$base}?filter[kundevink]=skjema")->assertOk()->assertViewHas('meta', $matches)->assertSee('Tekst på knappen');
-        $this->get("{$base}?filter[meta]=plassering%3Dfooter")->assertOk()->assertSee('<strong>Bunn</strong>', false);
+        $this->get("{$base}/leads/{$event->day}/{$event->id}?period=yesterday")->assertOk()->assertSee('Ingen slike kundevink i perioden');
+        $this->get("{$base}/leads?filter[lead]=form&period=7d")->assertOk()->assertViewHas('meta', $matches)
+            ->assertSee("{$event->day}/{$event->id}?period=7d");
+        $this->get("{$base}?filter[lead]=form")->assertOk()->assertViewHas('meta', $matches)->assertSee('Tekst på knappen');
+        $this->get("{$base}?filter[meta]=placement%3Dfooter")->assertOk()->assertSee('<strong>Bunn</strong>', false);
     }
 
     public function test_the_live_map_shows_places_and_only_new_hits(): void
@@ -177,7 +177,7 @@ class TrackingTest extends TestCase
         $bergen = ['country' => 'NO', 'city' => 'Bergen', 'spot' => [60.4, 5.3]];
         $this->mock(Geo::class)->shouldReceive('lookup')->andReturn($bergen, $bergen, ['country' => '', 'city' => '', 'spot' => null], $bergen);
         $user = User::factory()->create(['account_id' => $this->site->account_id])->fresh();
-        $url = "/n/{$this->site->public_id}/live/kart";
+        $url = "/sites/{$this->site->public_id}/live/map";
 
         $this->hit();
         $this->hit(server: ['REMOTE_ADDR' => '203.0.113.78']);
@@ -190,10 +190,10 @@ class TrackingTest extends TestCase
 
         $this->hit(['k' => 'kundevink', 'e' => 'telefon']);
         $this->process();
-        $second = $this->getJson("{$url}?etter={$first['cursor']}")->assertJsonCount(1, 'hits')
+        $second = $this->getJson("{$url}?after={$first['cursor']}")->assertJsonCount(1, 'hits')
             ->assertJson(['hits' => [['name' => 'Bergen', 'lat' => 60.4, 'text' => 'Trykket på telefonnummer', 'time' => '11.00']]]);
-        $this->assertStringContainsString('/kundevink/', $second['hits'][0]['kundevink']);
-        $this->getJson("{$url}?etter={$second['cursor']}")->assertJsonCount(0, 'hits')->assertJson(['cursor' => $second['cursor']]);
+        $this->assertStringContainsString('/leads/', $second['hits'][0]['kundevink']);
+        $this->getJson("{$url}?after={$second['cursor']}")->assertJsonCount(0, 'hits')->assertJson(['cursor' => $second['cursor']]);
 
         $this->hit(['u' => 'https://eksempel-rorlegger.example/kontakt']);
         $this->process();
@@ -215,19 +215,19 @@ class TrackingTest extends TestCase
 
         $visit = DB::table('visits')->first();
         $event = DB::table('events')->where('is_kundevink', true)->first();
-        $page = "/n/{$this->site->public_id}/okter/{$visit->day}/{$visit->id}";
+        $page = "/sites/{$this->site->public_id}/sessions/{$visit->day}/{$visit->id}";
         $name = Format::session($visit->id);
         $this->assertSame(['Arctic Otter 340', 'Cosmic Lynx 341'], [Format::session(340), Format::session(341)]);
         $this->actingAs($user)->get($page)->assertOk()->assertSee($name)
             ->assertSee('Bergen, Norge')->assertSee('Hovedinnhold › Sidefelt')
             ->assertSee(route('kundevink.show', [$this->site, $event->day, $event->id]));
-        $this->get("/n/{$this->site->public_id}/okter")->assertSee($page)->assertSee($name);
-        $this->get("/n/{$this->site->public_id}/kundevink/{$event->day}/{$event->id}")->assertSee($name);
-        $this->getJson("/n/{$this->site->public_id}/live/kart")
+        $this->get("/sites/{$this->site->public_id}/sessions")->assertSee($page)->assertSee($name);
+        $this->get("/sites/{$this->site->public_id}/leads/{$event->day}/{$event->id}")->assertSee($name);
+        $this->getJson("/sites/{$this->site->public_id}/live/map")
             ->assertJson(['places' => [['name' => 'Bergen', 'sessions' => 1]], 'sessions' => [['session' => $visit->id, 'title' => $name, 'url' => url($page), 'page' => '/priser', 'name' => 'Bergen']]]);
 
         $other = Site::factory()->create(['account_id' => $this->site->account_id, 'domain' => 'annet.example']);
-        $this->get("/n/{$other->public_id}/okter/{$visit->day}/{$visit->id}")->assertNotFound();
+        $this->get("/sites/{$other->public_id}/sessions/{$visit->day}/{$visit->id}")->assertNotFound();
         $this->actingAs(User::factory()->create()->fresh())->get($page)->assertNotFound();
     }
 
@@ -409,20 +409,20 @@ class TrackingTest extends TestCase
         $this->hit(['k' => 'hendelse', 'e' => 'Lastet ned', 'm' => ['placement' => 'aside']]);
         $this->hit(['k' => 'kundevink', 'e' => 'telefon'], ['REMOTE_ADDR' => '203.0.113.80']);
         $this->process();
-        $base = "/n/{$this->site->public_id}/detaljer";
+        $base = "/sites/{$this->site->public_id}/details";
 
-        $this->actingAs($user)->get("{$base}/kundevink?rad=telefon")->assertOk()
+        $this->actingAs($user)->get("{$base}/lead?row=phone")->assertOk()
             ->assertSeeInOrder(['Bunn', '1', 'Ikke registrert', '1'])->assertDontSee('Topp')->assertDontSee('Sidefelt')->assertDontSee('<html', false)
             ->assertSee('50')->assertSee('Mest: 2 onsdag 18. november');
-        $this->get("{$base}/kundevink?rad=telefon&periode=idag")->assertSee('Antall per time')->assertSee('Mest: 2 kl. 11–12');
-        $this->get("{$base}/side?rad=/priser&periode=12m")->assertSee('Besøkende per uke');
-        $this->get("{$base}/by?rad=&periode=idag")->assertSee('Besøkende per time');
-        $this->get("{$base}/hendelse?rad=Lastet+ned")->assertSee('Sidefelt')->assertDontSee('Bunn');
-        $this->get("{$base}/side?rad=/priser")->assertSee('Type')->assertSee('Bunn')->assertSee('Topp');
-        $this->get("{$base}/side?rad=/finnes-ikke")->assertOk()->assertSee('Ingen meta');
-        $this->get("{$base}/meta?nokkel=plassering")->assertOk()->assertSee('Sidefelt')->assertDontSee('pris</a>', false);
-        $this->get("{$base}/kundevink")->assertSee("/n/{$this->site->public_id}?filter%5Bkundevink%5D=telefon", false);
-        $this->actingAs(User::factory()->create()->fresh())->get("{$base}/kundevink?rad=telefon")->assertNotFound();
+        $this->get("{$base}/lead?row=phone&period=today")->assertSee('Antall per time')->assertSee('Mest: 2 kl. 11–12');
+        $this->get("{$base}/page?row=/priser&period=12m")->assertSee('Besøkende per uke');
+        $this->get("{$base}/city?row=&period=today")->assertSee('Besøkende per time');
+        $this->get("{$base}/event?row=Lastet+ned")->assertSee('Sidefelt')->assertDontSee('Bunn');
+        $this->get("{$base}/page?row=/priser")->assertSee('Type')->assertSee('Bunn')->assertSee('Topp');
+        $this->get("{$base}/page?row=/finnes-ikke")->assertOk()->assertSee('Ingen meta');
+        $this->get("{$base}/meta?key=placement")->assertOk()->assertSee('Sidefelt')->assertDontSee('pris</a>', false);
+        $this->get("{$base}/lead")->assertSee("/sites/{$this->site->public_id}?filter%5Blead%5D=phone", false);
+        $this->actingAs(User::factory()->create()->fresh())->get("{$base}/lead?row=phone")->assertNotFound();
     }
 
     public function test_cities_have_the_flag_of_their_country(): void
@@ -433,7 +433,7 @@ class TrackingTest extends TestCase
         $this->process();
 
         $this->actingAs(User::factory()->create(['account_id' => $this->site->account_id])->fresh())
-            ->get("/n/{$this->site->public_id}/detaljer/by")->assertOk()
-            ->assertSee('flagg/dk.svg')->assertSee('ukjent-land.svg');
+            ->get("/sites/{$this->site->public_id}/details/city")->assertOk()
+            ->assertSee('flags/dk.svg')->assertSee('unknown-country.svg');
     }
 }

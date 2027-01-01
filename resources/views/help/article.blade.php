@@ -13,7 +13,7 @@
     ];
 @endphp
 <x-help :title="$article['search']" type="article" :data="$data" :description="$article['summary']" :sections="$sections" :current="$article['section'].'/'.$article['slug']">
-    <main id="innhold" class="help-article" tabindex="-1">
+    <main id="content" class="help-article" tabindex="-1">
         <nav class="help-crumbs" aria-label="Du er her"><a href="{{ route('help') }}">Hjelp</a><span aria-hidden="true">/</span><a href="{{ route('help.section', $article['section']) }}">{{ $section['title'] }}</a></nav>
         <h1>{{ $article['title'] }}</h1>
         <p class="help-lead">{{ $article['summary'] }}</p>

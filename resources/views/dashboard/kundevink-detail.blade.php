@@ -5,7 +5,7 @@
 <x-app :title="App\Support\Format::action($row->name)" :site="$site">
     <div class="head">
         <div>
-            <p><a href="{{ route('kundevink', ['site' => $site] + array_filter(request()->only(['periode', 'fra', 'til']), is_string(...))) }}">Alle kundevink</a></p>
+            <p><a href="{{ route('kundevink', ['site' => $site] + array_filter(request()->only(['period', 'from', 'to']), is_string(...))) }}">Alle kundevink</a></p>
             <h1>{{ App\Support\Format::action($row->name) }}</h1>
         </div>
     </div>

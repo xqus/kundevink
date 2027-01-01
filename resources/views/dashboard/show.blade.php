@@ -26,7 +26,7 @@
                         <select id="filter-d" name="d">
                             @foreach (App\Stats\Dimension::LABELS as $key => $labels)
                                 @continue(in_array($key, ['land', 'sprak', 'kundevink', 'hendelse', 'meta']))
-                                <option value="{{ $key }}">{{ App\Stats\Dimension::label($key) }}</option>
+                                <option value="{{ App\Support\Address::dimension($key) }}">{{ App\Stats\Dimension::label($key) }}</option>
                             @endforeach
                         </select></div>
                     <div class="field"><label for="filter-v">er nøyaktig</label><input id="filter-v" name="v" required placeholder="/priser"></div>
@@ -35,14 +35,14 @@
                 </form>
             </div>
         </details>
-        @if (! $shared && auth()->user()->manages($site))<a class="btn plain" href="{{ route('settings', $site) }}#del">Del</a>@endif
+        @if (! $shared && auth()->user()->manages($site))<a class="btn plain" href="{{ route('settings', $site) }}#share">Del</a>@endif
         @unless ($shared)
             <details class="menu">
                 <summary class="btn plain">Lagrede visninger</summary>
                 <div class="drop">
                     @forelse ($savedViews as $view)
                         <div style="display: flex">
-                            <a href="{{ route('dashboard', ['site' => $site] + $view->query) }}">{{ $view->name }}</a>
+                            <a href="{{ route('dashboard', ['site' => $site] + App\Support\Address::query($view->query)) }}">{{ $view->name }}</a>
                             @if (auth()->user()->manages($site))
                                 <form method="post" action="{{ route('views.destroy', [$site, $view]) }}">@csrf @method('delete')<button class="btn plain" aria-label="Slett visningen {{ $view->name }}"><x-icon name="close" /></button></form>
                             @endif
@@ -71,7 +71,7 @@
 
     @if ($tip)
         <aside class="tip"><strong>{{ $period->days() === 7 ? 'Ukas vink' : 'Et vink' }}</strong><p>{{ $tip }}</p>
-            @unless ($shared)<a href="{{ route('reports', $site) }}#tidligere">Se tidligere vink</a>@endunless</aside>
+            @unless ($shared)<a href="{{ route('reports', $site) }}#earlier">Se tidligere vink</a>@endunless</aside>
     @endif
 
     <div class="grid panels">

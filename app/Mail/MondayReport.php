@@ -38,7 +38,7 @@ class MondayReport extends Mailable
     public function content(): Content
     {
         $site = $this->report->site;
-        $range = ['fra' => $this->report->from->toDateString(), 'til' => $this->report->to->toDateString()];
+        $range = ['from' => $this->report->from->toDateString(), 'to' => $this->report->to->toDateString()];
         $logo = $site->account->isAgency() ? $site->account->logo_path : null;
 
         return new Content(

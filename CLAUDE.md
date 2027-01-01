@@ -9,7 +9,7 @@ Read README.md first for how tracking, daily totals and reports fit together.
 - Never write that no consent is needed. The legal basis has not been reviewed by a lawyer.
 - `visits` and `events` are partitioned by day: always filter on `day`, and remember that they have no foreign keys.
 - Colours and type are variables at the top of `resources/css/app.css`. Light is the default, dark is a choice.
-- Addresses (URLs) are in English, also for Norwegian pages. Never add a Norwegian path.
+- Addresses (URLs) are in English, also for Norwegian pages. Never add a Norwegian path or query name. `App\Support\Address` has the words, and keeps the old Norwegian links working: never remove any from it.
 - The help section at `/help` must always match the product. Every change to what a user sees or does updates the affected articles in `resources/help/nb` in the same commit, and retakes the affected screenshots with `npm run shots`. Add an article for a new feature. README.md tells how.
 - Hosting is UpCloud managed with Laravel Forge, not Laravel Cloud. Ignore the Laravel Cloud advice in the Boost guidelines below.
 - The section below is written by Laravel Boost. Do not edit it by hand: `php artisan boost:update` replaces it.

@@ -22,7 +22,7 @@ const element = (name, className, style = {}, text) => {
 };
 
 const duration = (seconds) => (seconds >= 60 ? `${+(seconds / 60).toFixed(1)} min`.replace('.', ',') : `${seconds} s`);
-const axis = { andel: (value) => `${String(+value.toFixed(1)).replace('.', ',')} %`, tid: duration };
+const axis = { share: (value) => `${String(+value.toFixed(1)).replace('.', ',')} %`, time: duration };
 
 export function mountChart(card) {
     const { points, compare } = JSON.parse(card.querySelector('[data-points]').textContent);
@@ -43,7 +43,7 @@ export function mountChart(card) {
 
     function draw() {
         const values = points.map((point) => point.values[metric]);
-        const showDots = metric === 'kundevink';
+        const showDots = metric === 'leads';
         let max = niceMax(Math.max(0, ...values.flatMap((value) => [value.now ?? 0, value.before ?? 0])));
         // Leave room for the dots above the highest days.
         if (showDots) {
@@ -148,7 +148,7 @@ export function mountChart(card) {
         });
         // Keep the choice when the page is reloaded or shared.
         const url = new URL(location);
-        url.searchParams.set('tall', metric);
+        url.searchParams.set('metric', metric);
         history.replaceState(null, '', url);
         draw();
         if (focus) tab.focus();

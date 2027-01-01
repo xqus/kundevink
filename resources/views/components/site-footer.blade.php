@@ -4,9 +4,9 @@
     $contact = config('kundevink.contact_email');
     $columns = [
         config('app.name') => array_filter([
-            'Slik virker det' => route('landing').'#slik',
-            'For webbyråer' => route('landing').'#byra',
-            'Pris' => ! in_array(null, config('kundevink.prices'), true) ? route('landing').'#pris' : null,
+            'Slik virker det' => route('landing').'#how',
+            'For webbyråer' => route('landing').'#agencies',
+            'Pris' => ! in_array(null, config('kundevink.prices'), true) ? route('landing').'#pricing' : null,
             auth()->check() ? 'Til dashbordet' : 'Logg inn' => auth()->check() ? route('home') : route('login'),
         ]),
         'Hjelp' => [
@@ -30,7 +30,7 @@
             <x-logo />
             <p>Statistikk som viser hva nettsiden gir deg.</p>
             <p>Lagret i Norge, på servere fra et finsk selskap.</p>
-            <p class="made"><img src="/ikoner/flagg/no.svg" alt="" width="20" height="15">Laget i Bergen</p>
+            <p class="made"><img src="/icons/flags/no.svg" alt="" width="20" height="15">Laget i Bergen</p>
         </div>
         @foreach ($columns as $heading => $links)
             <nav aria-label="{{ $heading }}">

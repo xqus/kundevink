@@ -13,7 +13,7 @@ use Illuminate\View\View;
 /** The page anyone can open, with only the parts the owner has chosen. */
 class PublicController extends Controller
 {
-    private const PERIODS = ['7d', '4u', '3m', '12m'];
+    private const PERIODS = ['7d', '4w', '3m', '12m'];
 
     public function __invoke(Request $request, string $publicId): View
     {
@@ -21,8 +21,8 @@ class PublicController extends Controller
         $parts = PublicParts::chosen($site);
 
         // Filters, free dates and single days could reveal what the owner has left out.
-        $preset = in_array($request->query('periode'), self::PERIODS, true) ? $request->query('periode') : '4u';
-        $period = Period::fromRequest(new Request(['periode' => $preset]), $site);
+        $preset = in_array($request->query('period'), self::PERIODS, true) ? $request->query('period') : '4w';
+        $period = Period::fromRequest(new Request(['period' => $preset]), $site);
         $stats = new SiteStats($site);
 
         $panels = [];
@@ -45,7 +45,7 @@ class PublicController extends Controller
             'period' => $period,
             'periods' => array_intersect_key(Period::PRESETS, array_flip(self::PERIODS)),
             'chart' => (new Chart($site, $stats, $period))->data($metrics),
-            'metric' => in_array($request->query('tall'), $metrics, true) ? $request->query('tall') : $metrics[0],
+            'metric' => in_array($request->query('metric'), $metrics, true) ? $request->query('metric') : $metrics[0],
             'panels' => $panels,
             'sum' => $sum,
             'showKundevink' => in_array('kundevink', $parts, true),

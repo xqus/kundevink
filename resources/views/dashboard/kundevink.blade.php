@@ -12,7 +12,7 @@
         @else
             <div class="chips">
                 @foreach ($kinds as $kind)
-                    <a class="chip" href="{{ view_url(['filter' => ['kundevink' => $kind->value] + $filters]) }}">{{ App\Support\Format::action($kind->value) }} <strong>{{ tall($kind->actions) }}</strong></a>
+                    <a class="chip" href="{{ view_url(['filter' => App\Support\Address::filters(['kundevink' => $kind->value] + $filters)]) }}">{{ App\Support\Format::action($kind->value) }} <strong>{{ tall($kind->actions) }}</strong></a>
                 @endforeach
             </div>
             <table class="list cards-on-phone">

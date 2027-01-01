@@ -12,14 +12,14 @@ class PublicParts
 {
     /** Part => [label, key figures, dimensions]. */
     public const ALL = [
-        'sidevisninger' => ['Sidevisninger', ['sidevisninger'], []],
-        'besok' => ['Besøk', ['besok'], []],
-        'tid' => ['Tid på siden', ['tid'], []],
+        'sidevisninger' => ['Sidevisninger', ['pageviews'], []],
+        'besok' => ['Besøk', ['visits'], []],
+        'tid' => ['Tid på siden', ['time'], []],
         'sider' => ['Mest besøkte sider', [], ['side']],
         'henvisere' => ['Hvor de besøkende kommer fra', [], ['henviser', 'kanal']],
         'steder' => ['Byer og land', [], ['by', 'land']],
         'enheter' => ['Enhet, nettleser og system', [], ['enhet', 'nettleser', 'system']],
-        'kundevink' => ['Kundevink: antall, type og andelen som ga et vink', ['kundevink', 'andel'], ['kundevink']],
+        'kundevink' => ['Kundevink: antall, type og andelen som ga et vink', ['leads', 'share'], ['kundevink']],
     ];
 
     private const DEFAULT = ['sidevisninger'];
@@ -39,7 +39,7 @@ class PublicParts
      */
     public static function metrics(array $parts): array
     {
-        $chosen = array_merge(['besokende'], ...array_map(fn (string $part) => self::ALL[$part][1], $parts));
+        $chosen = array_merge(['visitors'], ...array_map(fn (string $part) => self::ALL[$part][1], $parts));
 
         return array_values(array_intersect(array_keys(Chart::METRICS), $chosen));
     }

@@ -7,7 +7,7 @@
     $asClient = $site && ! $user?->manages($site);
 @endphp
 <x-base :title="$title.' · '.($asClient ? $brand->senderName() : config('app.name'))">
-    <a class="skip" href="#innhold">Hopp til innholdet</a>
+    <a class="skip" href="#content">Hopp til innholdet</a>
     <div class="page">
         <header class="top">
             <x-logo :account="$asClient ? $brand : null" :href="$shared ? url()->current() : route('home')" />
@@ -67,7 +67,7 @@
             </nav>
         @endif
 
-        <main id="innhold" tabindex="-1">
+        <main id="content" tabindex="-1">
             @if (session('status'))<p class="notice" role="status">{{ session('status') }}</p>@endif
             @if (session('invitation_link'))
                 <section class="card">

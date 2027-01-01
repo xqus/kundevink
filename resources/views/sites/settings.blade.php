@@ -18,7 +18,7 @@
         </ul>
     </section>
 
-    <section class="card" id="tell">
+    <section class="card" id="actions">
         <h2>Hva som telles som kundevink</h2>
         <p>Trykk på telefonnummer og e-post, og skjemaer som sendes, telles av seg selv. Alt annet kan du merke selv.</p>
         <ul class="links">
@@ -88,7 +88,7 @@
     @endif
 
     @php($agency = $site->account->isAgency())
-    <section class="card" id="del">
+    <section class="card" id="share">
         <h2>Del statistikken</h2>
 
         <h3>Med en lenke</h3>
@@ -101,7 +101,7 @@
             <form method="post" action="{{ route('settings.share', $site) }}">@csrf<button class="btn outline">Lag en lenke</button></form>
         @endif
 
-        <h3 id="kunder">{{ $agency ? 'Kunder med egen innlogging' : 'Med egen innlogging' }}</h3>
+        <h3 id="clients">{{ $agency ? 'Kunder med egen innlogging' : 'Med egen innlogging' }}</h3>
         <p>{{ $agency ? "Kunden ser dashbordet, kundevink og økter for {$site->host}, med logoen deres øverst. De kan ikke endre noe eller se de andre kundene deres." : "Den du inviterer, ser dashbordet, kundevink og økter for {$site->host}, men ikke de andre nettstedene dine. De kan ikke endre noe." }}</p>
         @if ($clients->isNotEmpty())
             <table class="list cards-on-phone"><thead><tr><th scope="col">Navn</th><th scope="col">E-post</th><th></th></tr></thead><tbody>
@@ -119,7 +119,7 @@
         </form>
     </section>
 
-    <form class="card" id="offentlig" method="post" action="{{ route('settings.publish', $site) }}">
+    <form class="card" id="public" method="post" action="{{ route('settings.publish', $site) }}">
         @csrf @method('put')
         <h2>Offentlig statistikk</h2>
         <p>En egen side som hvem som helst kan åpne, med bare det du krysser av her. Enkeltbesøk vises aldri.</p>

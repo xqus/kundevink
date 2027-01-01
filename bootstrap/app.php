@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\TrackController;
+use App\Http\Middleware\EnglishAddresses;
 use App\Http\Middleware\ManagesSite;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
@@ -17,12 +18,12 @@ return Application::configure(basePath: dirname(__DIR__))
         then: fn () => Route::post('/h', TrackController::class)->name('track'),
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(append: SecurityHeaders::class);
+        $middleware->web(append: [SecurityHeaders::class, EnglishAddresses::class]);
         $middleware->alias(['manage' => ManagesSite::class]);
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('home'));
         // Mail clients unsubscribe with a plain POST.
-        $middleware->preventRequestForgery(except: ['avmeld/*']);
+        $middleware->preventRequestForgery(except: ['unsubscribe/*', 'avmeld/*']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

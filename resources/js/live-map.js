@@ -207,7 +207,7 @@ export function mountLiveMap(dialog, opener, number) {
         const mine = round;
         try {
             if (!document.hidden) {
-                const address = dialog.dataset.liveMap + (cursor === null ? '' : `?etter=${cursor}`);
+                const address = dialog.dataset.liveMap + (cursor === null ? '' : `?after=${cursor}`);
                 const response = await fetch(address, { headers: { Accept: 'application/json' } });
                 if (!response.ok) throw new Error(response.status);
                 const data = await response.json();

@@ -5,12 +5,15 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\HelpController;
+use App\Http\Controllers\MovedController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SearchConsoleController;
 use App\Http\Controllers\SharedController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\SiteSettingsController;
+use App\Http\Middleware\EnglishAddresses;
+use App\Support\Address;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
@@ -19,9 +22,9 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 // No session here, so that people who only read about the product get no cookies.
 Route::withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class])->group(function () {
     Route::view('/', 'landing')->name('landing');
-    Route::view('/personvern', 'privacy')->name('privacy');
-    Route::get('/demo/{page?}', DemoController::class)->where('page', 'takk')->name('demo');
-    Route::get('/statistikk/{publicId}', PublicController::class)->middleware('throttle:60,1')->name('public');
+    Route::view('/privacy', 'privacy')->name('privacy');
+    Route::get('/demo/{page?}', DemoController::class)->where('page', 'thanks')->name('demo');
+    Route::get('/stats/{publicId}', PublicController::class)->middleware('throttle:60,1')->name('public');
 
     Route::get('/sitemap.xml', [HelpController::class, 'sitemap'])->name('sitemap');
 
@@ -34,98 +37,101 @@ Route::withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, Pr
     });
     // The help section lived under /hjelp on its first day.
     Route::get('/hjelp/{path?}', [HelpController::class, 'moved'])->where('path', '.*');
+
+    // Every other address was Norwegian on the first days too. Links to them are out in emails and shared links.
+    Route::get('/{old}/{path?}', MovedController::class)->withoutMiddleware(EnglishAddresses::class)->where(['old' => implode('|', array_keys(Address::ROOTS)), 'path' => '.*']);
+    Route::permanentRedirect('/demo/takk', '/demo/thanks');
+    Route::permanentRedirect('/bilder/dashbord.png', '/images/dashboard.png');
 });
 
 Route::middleware('guest')->controller(AuthController::class)->group(function () {
-    Route::get('/logg-inn', 'showLogin')->name('login');
-    Route::post('/logg-inn', 'login')->middleware('throttle:login');
-    Route::get('/registrer', 'showRegister')->name('register');
-    Route::post('/registrer', 'register')->middleware('throttle:10,1');
-    Route::get('/glemt-passord', 'showForgot')->name('password.request');
-    Route::post('/glemt-passord', 'sendReset')->middleware('throttle:5,1')->name('password.email');
-    Route::get('/nytt-passord/{token}', 'showReset')->name('password.reset');
-    Route::post('/nytt-passord', 'reset')->middleware('throttle:10,1')->name('password.update');
+    Route::get('/login', 'showLogin')->name('login');
+    Route::post('/login', 'login')->middleware('throttle:login');
+    Route::get('/register', 'showRegister')->name('register');
+    Route::post('/register', 'register')->middleware('throttle:10,1');
+    Route::get('/forgot-password', 'showForgot')->name('password.request');
+    Route::post('/forgot-password', 'sendReset')->middleware('throttle:5,1')->name('password.email');
+    Route::get('/reset-password/{token}', 'showReset')->name('password.reset');
+    Route::post('/reset-password', 'reset')->middleware('throttle:10,1')->name('password.update');
 });
 
 // Links in the Monday email and links the owner shares, which work without signing in.
 Route::controller(SharedController::class)->middleware('throttle:120,1')->group(function () {
-    Route::get('/delt/{token}', 'dashboard')->name('shared');
-    Route::get('/delt/{token}/detaljer/{dimension}', 'details')->name('shared.details');
-    Route::get('/delt/{token}/search-terms', 'searchTerms')->name('shared.search-terms');
-    Route::get('/avmeld/{token}', 'confirmUnsubscribe')->name('reports.unsubscribe');
+    Route::get('/shared/{token}', 'dashboard')->name('shared');
+    Route::get('/shared/{token}/details/{dimension}', 'details')->name('shared.details');
+    Route::get('/shared/{token}/search-terms', 'searchTerms')->name('shared.search-terms');
+    Route::get('/unsubscribe/{token}', 'confirmUnsubscribe')->name('reports.unsubscribe');
+    Route::post('/unsubscribe/{token}', 'unsubscribe');
+    // Mail clients post straight to the address in emails we sent before it was in English.
     Route::post('/avmeld/{token}', 'unsubscribe');
 });
 
-// The address from before.
-Route::permanentRedirect('/n/{site}/sokeord', '/n/{site}/search-terms');
-Route::permanentRedirect('/delt/{token}/sokeord', '/delt/{token}/search-terms');
-
 Route::middleware('auth')->group(function () {
-    Route::post('/logg-ut', [AuthController::class, 'logout'])->name('logout');
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     Route::get('/google/callback', [SearchConsoleController::class, 'callback'])->name('search.callback');
 
-    Route::get('/oversikt', [SiteController::class, 'index'])->name('home');
+    Route::get('/sites', [SiteController::class, 'index'])->name('home');
 
-    Route::controller(AccountController::class)->prefix('konto')->group(function () {
+    Route::controller(AccountController::class)->prefix('account')->group(function () {
         Route::get('/', 'edit')->name('account');
-        Route::patch('/utseende', 'theme')->name('account.theme');
-        Route::patch('/ukedager', 'weekdays')->name('account.weekdays');
-        Route::patch('/passord', 'password')->name('account.password');
+        Route::patch('/theme', 'theme')->name('account.theme');
+        Route::patch('/weekdays', 'weekdays')->name('account.weekdays');
+        Route::patch('/password', 'password')->name('account.password');
         Route::middleware('manage')->group(function () {
             Route::patch('/', 'update')->name('account.update');
             Route::delete('/logo', 'removeLogo')->name('account.logo.remove');
-            Route::post('/brukere', 'invite')->middleware('throttle:20,1')->name('account.invite');
-            Route::delete('/brukere/{user}', 'removeUser')->name('account.users.remove');
+            Route::post('/users', 'invite')->middleware('throttle:20,1')->name('account.invite');
+            Route::delete('/users/{user}', 'removeUser')->name('account.users.remove');
         });
     });
 
     Route::middleware('manage')->group(function () {
-        Route::get('/nettsteder/nytt', [SiteController::class, 'create'])->name('sites.create');
-        Route::post('/nettsteder', [SiteController::class, 'store'])->name('sites.store');
+        Route::get('/sites/new', [SiteController::class, 'create'])->name('sites.create');
+        Route::post('/sites', [SiteController::class, 'store'])->name('sites.store');
     });
 
-    Route::prefix('n/{site}')->group(function () {
+    Route::prefix('sites/{site}')->group(function () {
         Route::controller(DashboardController::class)->group(function () {
             Route::get('/', 'show')->name('dashboard');
             Route::get('/live', 'live')->name('live');
-            Route::get('/live/kart', 'liveMap')->name('live.map');
-            Route::get('/detaljer/{dimension}', 'details')->name('details');
+            Route::get('/live/map', 'liveMap')->name('live.map');
+            Route::get('/details/{dimension}', 'details')->name('details');
             Route::get('/search-terms', 'searchTerms')->name('search-terms');
-            Route::get('/kundevink', 'kundevink')->name('kundevink');
-            Route::get('/kundevink/{day}/{event}', 'kundevinkDetail')->where('day', '\d{4}-\d{2}-\d{2}')->whereNumber('event')->name('kundevink.show');
-            Route::get('/okter', 'visits')->name('visits');
-            Route::get('/okter/{day}/{visit}', 'visitDetail')->where('day', '\d{4}-\d{2}-\d{2}')->whereNumber('visit')->name('visits.show');
+            Route::get('/leads', 'kundevink')->name('kundevink');
+            Route::get('/leads/{day}/{event}', 'kundevinkDetail')->where('day', '\d{4}-\d{2}-\d{2}')->whereNumber('event')->name('kundevink.show');
+            Route::get('/sessions', 'visits')->name('visits');
+            Route::get('/sessions/{day}/{visit}', 'visitDetail')->where('day', '\d{4}-\d{2}-\d{2}')->whereNumber('visit')->name('visits.show');
         });
-        Route::get('/mandagsmail', [ReportController::class, 'show'])->name('reports');
-        Route::get('/mandagsmail/visning', [ReportController::class, 'preview'])->name('reports.preview');
+        Route::get('/weekly-report', [ReportController::class, 'show'])->name('reports');
+        Route::get('/weekly-report/preview', [ReportController::class, 'preview'])->name('reports.preview');
 
         Route::middleware('manage')->group(function () {
             Route::controller(DashboardController::class)->group(function () {
-                Route::post('/visninger', 'saveView')->name('views.store');
-                Route::delete('/visninger/{view}', 'deleteView')->name('views.destroy');
+                Route::post('/views', 'saveView')->name('views.store');
+                Route::delete('/views/{view}', 'deleteView')->name('views.destroy');
             });
-            Route::controller(ReportController::class)->prefix('mandagsmail')->group(function () {
+            Route::controller(ReportController::class)->prefix('weekly-report')->group(function () {
                 Route::patch('/', 'update')->name('reports.update');
                 Route::post('/test', 'test')->middleware('throttle:5,1')->name('reports.test');
-                Route::post('/mottakere', 'addRecipient')->name('reports.recipients.store');
-                Route::delete('/mottakere/{recipient}', 'removeRecipient')->name('reports.recipients.destroy');
+                Route::post('/recipients', 'addRecipient')->name('reports.recipients.store');
+                Route::delete('/recipients/{recipient}', 'removeRecipient')->name('reports.recipients.destroy');
             });
-            Route::controller(SearchConsoleController::class)->prefix('innstillinger/google')->group(function () {
+            Route::controller(SearchConsoleController::class)->prefix('settings/google')->group(function () {
                 Route::post('/', 'connect')->middleware('throttle:20,1')->name('search.connect');
                 Route::get('/', 'choose')->name('search.choose');
                 Route::put('/', 'update')->name('search.update');
                 Route::delete('/', 'disconnect')->name('search.disconnect');
             });
-            Route::controller(SiteSettingsController::class)->prefix('innstillinger')->group(function () {
+            Route::controller(SiteSettingsController::class)->prefix('settings')->group(function () {
                 Route::get('/', 'edit')->name('settings');
                 Route::patch('/', 'update')->name('settings.update');
-                Route::patch('/handlinger', 'action')->name('settings.action');
-                Route::put('/offentlig', 'publish')->name('settings.publish');
-                Route::post('/lenke', 'share')->name('settings.share');
-                Route::delete('/lenke', 'unshare')->name('settings.unshare');
-                Route::post('/kunder', 'inviteClient')->middleware('throttle:20,1')->name('settings.clients.store');
-                Route::delete('/kunder/{user}', 'removeClient')->name('settings.clients.destroy');
+                Route::patch('/actions', 'action')->name('settings.action');
+                Route::put('/public', 'publish')->name('settings.publish');
+                Route::post('/link', 'share')->name('settings.share');
+                Route::delete('/link', 'unshare')->name('settings.unshare');
+                Route::post('/clients', 'inviteClient')->middleware('throttle:20,1')->name('settings.clients.store');
+                Route::delete('/clients/{user}', 'removeClient')->name('settings.clients.destroy');
                 Route::delete('/', 'destroy')->name('settings.destroy');
             });
         });
