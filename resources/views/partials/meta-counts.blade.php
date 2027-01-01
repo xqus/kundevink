@@ -35,7 +35,7 @@
             </div>
         @endforeach
     </div>
-    <p class="small muted">{{ $name === 'skjema'
+    <p class="small muted">{{ $name === 'form'
         ? 'Teller det første skjemaet i hvert besøk. Sender noen to skjemaer, er bare det første med.'
         : 'Teller det første trykket i hvert besøk. Trykker noen både øverst og nederst, er bare det første med.' }}
         @if ($period->from->lt($site->rawSince()))Dette finnes bare for de siste {{ config('product.retention_days') }} dagene.@endif</p>

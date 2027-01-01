@@ -12,7 +12,11 @@ class Format
     private const COUNTRIES = ['NO' => 'Norge', 'SE' => 'Sverige', 'DK' => 'Danmark', 'FI' => 'Finland', 'IS' => 'Island'];
 
     /** We see a click on the number or address, not whether anyone called or wrote. */
-    private const ACTIONS = ['phone' => 'Trykket på telefonnummer', 'email' => 'Trykket på e-post', 'form' => 'Sendte skjema', 'other' => 'Annet'];
+    private const ACTIONS = [
+        'phone' => 'Trykket på telefonnummer', 'email' => 'Trykket på e-post', 'form' => 'Sendte skjema', 'other' => 'Annet',
+        // What our own site sends.
+        'Logged in' => 'Logget inn', 'Created account' => 'Opprettet konto',
+    ];
 
     /** Stored values that have a Norwegian word. Other sources and browsers are shown as they are. */
     private const VALUES = [

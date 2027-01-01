@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Contracts\Cache\Lock;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Cache;
@@ -42,8 +43,14 @@ return new class extends Migration
 
     public function up(): void
     {
-        $this->holdOlderRelease();
-        $this->rename(fn (array $names) => $names, 'utenfor', 'outside');
+        $lock = $this->holdOlderRelease();
+        try {
+            $this->rename(fn (array $names) => $names, 'utenfor', 'outside');
+        } catch (Throwable $error) {
+            // Nothing is changed, so the older release can go on.
+            $lock->release();
+            throw $error;
+        }
         foreach (self::COLUMNS as [$table, $old, $new]) {
             $this->column($table, $old, $new);
         }
@@ -61,12 +68,15 @@ return new class extends Migration
      * The release before this one keeps running until the new one is activated, and for up to a minute after. It would
      * mark every waiting hit as failed once the columns have new names. It uses this lock, and the new one another.
      */
-    private function holdOlderRelease(): void
+    private function holdOlderRelease(): Lock
     {
         $store = config('cache.stores.'.config('cache.default'));
         $prefix = config('cache.prefix') === 'cache-' ? 'kundevink-cache-' : config('cache.prefix');
-        // Not released. It runs out by itself. When it cannot be had, the deploy stops here, before anything is changed.
-        Cache::build(['prefix' => $prefix] + $store)->lock('treff-behandling', 900)->block(60);
+        $lock = Cache::build(['prefix' => $prefix] + $store)->lock('treff-behandling', 900);
+        // Not released when all goes well. It runs out by itself. When it cannot be had, the deploy stops here, before anything is changed.
+        $lock->block(60);
+
+        return $lock;
     }
 
     /** Safe to run again if it was stopped halfway. */

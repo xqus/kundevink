@@ -187,7 +187,7 @@ class TrackingTest extends TestCase
         $matches = fn ($meta) => $meta->map(fn ($rows) => $rows->pluck('leads', 'text')->all())->all() === ['button' => ['Send <b>' => 2, 'Få tilbud' => 1]];
 
         $this->actingAs($user)->get("{$base}/leads/{$event->day}/{$event->id}")->assertOk()
-            ->assertViewHas('meta', $matches)->assertSee('«Send <b>»')->assertSee('Ikke registrert');
+            ->assertViewHas('meta', $matches)->assertSee('«Send <b>»')->assertSee('Ikke registrert')->assertSee('Teller det første skjemaet');
         $this->get("{$base}/leads/{$event->day}/{$event->id}?period=yesterday")->assertOk()->assertSee('Ingen slike kundevink i perioden');
         $this->get("{$base}/leads?filter[lead]=form&period=7d")->assertOk()->assertViewHas('meta', $matches)
             ->assertSee("{$event->day}/{$event->id}?period=7d");

@@ -85,11 +85,11 @@ export function mountChart(card) {
             points.forEach((point, index) => {
                 const top = scale(values[index].now ?? 0);
                 if (point.leads > MAX_DOTS) {
-                    plot.append(element('span', 'kdot many', { left: `${x(index)}%`, top: `${top - 18}px` }, point.leads));
+                    plot.append(element('span', 'lead-dot many', { left: `${x(index)}%`, top: `${top - 18}px` }, point.leads));
                     return;
                 }
                 for (let dot = 0; dot < point.leads; dot++) {
-                    plot.append(element('span', 'kdot', { left: `${x(index)}%`, top: `${top - 14 - dot * DOT_STEP}px` }));
+                    plot.append(element('span', 'lead-dot', { left: `${x(index)}%`, top: `${top - 14 - dot * DOT_STEP}px` }));
                 }
             });
         }

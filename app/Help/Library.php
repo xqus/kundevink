@@ -155,7 +155,7 @@ class Library
     private function path(string $section, string $article): string
     {
         if (! $this->has($section, $article)) {
-            throw new RuntimeException("Ukjent hjelpeartikkel: {$section}/{$article}");
+            throw new RuntimeException("Unknown help article: {$section}/{$article}");
         }
 
         return "{$this->root}/{$section}/{$article}.md";
@@ -165,7 +165,7 @@ class Library
     private function read(string $path): array
     {
         if (! preg_match('/\A---\n(.*?)\n---\n(.*)\z/s', str_replace("\r\n", "\n", (string) file_get_contents($path)), $parts)) {
-            throw new RuntimeException("Mangler tittel og sammendrag øverst i {$path}");
+            throw new RuntimeException("Missing title and summary at the top of {$path}");
         }
         $head = ['title' => '', 'summary' => '', 'search' => ''];
         foreach (explode("\n", $parts[1]) as $line) {
@@ -194,7 +194,7 @@ class Library
     {
         $markdown = preg_replace_callback('/\]\(help:([a-z0-9-]+)\/([a-z0-9-]+)(#[a-z0-9-]+)?\)/', function (array $link): string {
             if (! $this->has($link[1], $link[2])) {
-                throw new RuntimeException("Lenke til en hjelpeartikkel som ikke finnes: {$link[1]}/{$link[2]}");
+                throw new RuntimeException("Link to a help article that does not exist: {$link[1]}/{$link[2]}");
             }
 
             return ']('.route('help.article', [$link[1], $link[2]], false).($link[3] ?? '').')';
@@ -215,7 +215,7 @@ class Library
     {
         $file = public_path("images/help/{$name}.webp");
         if (! is_file($file)) {
-            throw new RuntimeException("Mangler skjermbildet {$name}. Kjør npm run shots.");
+            throw new RuntimeException("Missing screenshot {$name}. Run npm run shots.");
         }
         [$width, $height] = getimagesize($file);
 
@@ -235,7 +235,7 @@ class Library
     {
         $file = resource_path("help/art/{$name}.svg");
         if (! is_file($file)) {
-            throw new RuntimeException("Mangler tegningen {$name}.");
+            throw new RuntimeException("Missing drawing {$name}.");
         }
         $accessible = $label === '' ? 'aria-hidden="true"' : 'role="img" aria-label="'.e($label).'"';
 

@@ -38,9 +38,9 @@ class HelpTest extends TestCase
         }
 
         foreach ($links as [$from, $to, $anchor]) {
-            $this->assertArrayHasKey($to, $anchors, "{$from} lenker til {$to}, som ikke finnes");
+            $this->assertArrayHasKey($to, $anchors, "{$from} links to {$to}, which does not exist");
             if ($anchor !== null) {
-                $this->assertContains($anchor, $anchors[$to], "{$from} lenker til #{$anchor} i {$to}, som ikke finnes");
+                $this->assertContains($anchor, $anchors[$to], "{$from} links to #{$anchor} in {$to}, which does not exist");
             }
         }
     }
@@ -49,9 +49,9 @@ class HelpTest extends TestCase
     {
         foreach (glob(resource_path('help/*/*/*.md')) as $file) {
             $text = file_get_contents($file);
-            $this->assertStringNotContainsString(config('app.name'), $text, "{$file} skal bruke %navn%");
-            $this->assertDoesNotMatchRegularExpression('/^##+ (?!.* \{#[a-z0-9-]+\}$).*$/m', $text, "{$file} har en overskrift uten engelsk merke");
-            $this->assertDoesNotMatchRegularExpression('/data-kundevink|data-nettsted|data-hendelse|data-bare|kundevink\(/', $text, "{$file} viser eldre navn i koden");
+            $this->assertStringNotContainsString(config('app.name'), $text, "{$file} should use %name%");
+            $this->assertDoesNotMatchRegularExpression('/^##+ (?!.* \{#[a-z0-9-]+\}$).*$/m', $text, "{$file} has a heading without an English anchor");
+            $this->assertDoesNotMatchRegularExpression('/data-kundevink|data-nettsted|data-hendelse|data-bare|kundevink\(/', $text, "{$file} shows older names in code");
         }
     }
 
