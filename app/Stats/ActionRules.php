@@ -12,12 +12,12 @@ class ActionRules
 {
     public function __construct(private readonly Rollup $rollup) {}
 
-    /** @return Collection<int, object> name, is_lead and count for every action seen lately */
+    /** @return Collection<int, object> name, is_lead and count for every action the site has sent lately. Pages that are goals are not here. */
     public function known(Site $site): Collection
     {
         $rules = $site->actionRules()->pluck('is_lead', 'name');
 
-        return DB::table('events')->where(['site_id' => $site->id, 'kind' => 'action'])
+        return DB::table('events')->where(['site_id' => $site->id, 'kind' => 'action'])->whereNull('goal_id')
             ->selectRaw('name, max(is_lead) as is_lead, count(*) as total')
             ->groupBy('name')->orderByDesc('total')->get()
             ->each(fn ($row) => $row->is_lead = (bool) ($rules[$row->name] ?? $row->is_lead));
@@ -38,9 +38,7 @@ class ActionRules
                     $first = $mine()->whereIn('visit_id', $chunk)->groupBy('visit_id')->selectRaw('min(id) as id')->pluck('id');
                     $mine()->whereIn('id', $first)->update(['is_lead' => true]);
                 }
-                DB::table('visits')->where('site_id', $site->id)->whereIn('id', $chunk)->update([
-                    'leads' => DB::raw('(select count(*) from events where events.visit_id = visits.id and events.day = visits.day and events.is_lead = 1)'),
-                ]);
+                Leads::recount($site, $chunk);
             }
         });
 

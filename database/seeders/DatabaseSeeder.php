@@ -29,7 +29,10 @@ class DatabaseSeeder extends Seeder
 
     private const CITIES = [['Bergen', 'NO', 62], ['Askøy', 'NO', 12], ['Os', 'NO', 8], ['Oslo', 'NO', 7], ['Stavanger', 'NO', 5], ['', 'NO', 4], ['København', 'DK', 2]];
 
-    private const ACTIONS = [['phone', 52], ['form', 28], ['email', 14], ['Bestilte befaring', 6]];
+    /** The page that is a goal, and the name of the goal. */
+    private const GOAL = ['/befaring/takk', 'Bestilte befaring'];
+
+    private const ACTIONS = [['phone', 52], ['form', 28], ['email', 14], [self::GOAL[1], 6]];
 
     /** Search term => [impressions per day, share that clicks, position]. */
     private const SEARCHES = [
@@ -68,6 +71,7 @@ class DatabaseSeeder extends Seeder
     private function fill(Site $site, int $size, int $days): void
     {
         $now = now(config('product.timezone'));
+        $goal = $site->goals()->create(['name' => self::GOAL[1], 'pattern' => self::GOAL[0]]);
         $visits = $events = [];
         $id = (int) DB::table('visits')->max('id');
 
@@ -91,14 +95,24 @@ class DatabaseSeeder extends Seeder
                 $at = $start->copy()->utc();
                 $paths = $this->paths();
                 $contacted = false;
+                $thanked = null;
 
                 foreach ($paths as $i => $path) {
                     $time = $at->copy()->addSeconds($i * 45);
                     $events[] = $this->event($site, $id, $day, $time, 'pageview', '', false, $path);
                     if (! $contacted && mt_rand(1, 300) <= self::PAGES[$path][2] * ($device === 'desktop' ? 2 : 3)) {
                         $contacted = true;
-                        $events[] = $this->event($site, $id, $day, $time->copy()->addSeconds(30), 'action', $this->pick(self::ACTIONS)[0], true, $path);
+                        $action = $this->event($site, $id, $day, $time->copy()->addSeconds(30), 'action', $this->pick(self::ACTIONS)[0], true, $path);
+                        if ($action['name'] === $goal->name) {
+                            $thanked = $i;
+                            $events[] = $this->event($site, $id, $day, $time->copy()->addSeconds(30), 'pageview', '', false, $goal->pattern);
+                            $action = ['path' => $goal->pattern, 'goal_id' => $goal->id, 'meta' => null] + $action;
+                        }
+                        $events[] = $action;
                     }
+                }
+                if ($thanked !== null) {
+                    array_splice($paths, $thanked + 1, 0, [$goal->pattern]);
                 }
                 if (mt_rand(1, 40) === 1) {
                     $events[] = $this->event($site, $id, $day, $at, 'action', 'Lastet ned prisliste', false, $paths[0]);
@@ -123,6 +137,7 @@ class DatabaseSeeder extends Seeder
             }
         }
         DB::table('pages')->insert(array_map(fn ($path, $page) => ['site_id' => $site->id, 'path' => $path, 'title' => $page[0]], array_keys(self::PAGES), self::PAGES));
+        DB::table('pages')->insert(['site_id' => $site->id, 'path' => $goal->pattern, 'title' => 'Takk for bestillingen | Eksempel Rørlegger']);
         $site->update(['first_hit_at' => $now->copy()->subDays($days)->utc()]);
         app(Rollup::class)->catchUp($site->fresh());
     }
@@ -163,7 +178,7 @@ class DatabaseSeeder extends Seeder
         return [
             'site_id' => $site->id, 'visit_id' => $visit, 'day' => $day->toDateString(),
             'hour' => $at->copy()->timezone(config('product.timezone'))->hour, 'occurred_at' => $at->copy(),
-            'kind' => $kind, 'name' => $name, 'is_lead' => $isLead, 'path' => $path,
+            'kind' => $kind, 'goal_id' => null, 'name' => $name, 'is_lead' => $isLead, 'path' => $path,
             'meta' => json_encode(array_filter([
                 'sidetype' => match ($path) {
                     '/' => 'forside',

@@ -28,7 +28,7 @@ class GoalTest extends TestCase
         parent::setUp();
         $this->travelTo('2026-11-18 10:00:00');
         $this->site = Site::factory()->create(['domain' => 'eksempel.no', 'first_hit_at' => '2026-11-10 08:00:00']);
-        $this->owner = User::factory()->create(['account_id' => $this->site->account_id]);
+        $this->owner = User::factory()->create(['account_id' => $this->site->account_id])->fresh();
     }
 
     /** A visit that opens some pages a minute apart. "!phone" is a click on the page before it. */
@@ -38,7 +38,7 @@ class GoalTest extends TestCase
         $pages = array_values(array_filter($steps, fn (string $step) => $step[0] !== '!'));
         $id = DB::table('visits')->insertGetId([
             'site_id' => $this->site->id, 'day' => $day, 'hour' => 9, 'visitor' => md5(uniqid('', true)), 'started_at' => $start, 'last_seen_at' => $start->copy()->addMinutes(count($steps)),
-            'pageviews' => count($pages), 'leads' => count($steps) - count($pages), 'source' => $source, 'entry_path' => $pages[0], 'device' => 'Mobil',
+            'pageviews' => count($pages), 'leads' => count($steps) - count($pages), 'source' => $source, 'entry_path' => $pages[0], 'device' => 'mobile',
         ]);
         $path = '/';
         foreach ($steps as $i => $step) {
@@ -223,7 +223,7 @@ class GoalTest extends TestCase
     public function test_only_those_who_manage_the_site_can_change_goals(): void
     {
         $goal = $this->createGoal();
-        $client = User::factory()->client()->create();
+        $client = User::factory()->client()->create()->fresh();
         $this->site->clients()->attach($client);
 
         $this->actingAs($client)->get(route('goals.show', ['site' => $this->site, 'goal' => 'Bestilte']))->assertOk()->assertDontSee('Endre målet');
@@ -236,7 +236,7 @@ class GoalTest extends TestCase
     {
         $goal = $this->createGoal();
         $other = Site::factory()->create();
-        $stranger = User::factory()->create(['account_id' => $other->account_id]);
+        $stranger = User::factory()->create(['account_id' => $other->account_id])->fresh();
 
         $this->actingAs($stranger)->delete(route('goals.destroy', [$other, $goal]))->assertNotFound();
         $this->patch(route('goals.update', [$other, $goal]), ['pattern' => '/a', 'name' => 'A'])->assertNotFound();

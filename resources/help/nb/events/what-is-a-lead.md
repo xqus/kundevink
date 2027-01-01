@@ -14,9 +14,9 @@ Et kundevink er et tegn på at noen ville ha tak i deg: de trykket på telefonnu
 | **Trykket på telefonnummer** | Noen trykker på en lenke til et telefonnummer. |
 | **Trykket på e-post** | Noen trykker på en lenke til en e-postadresse. |
 | **Sendte skjema** | Et skjema sendes inn. Søk, innlogging og handlekurv er holdt utenfor. |
-| **Egne** | Noe du har merket selv, som «Bestilte befaring». |
+| **Egne** | Et mål du har laget selv, som at noen åpnet takkesiden, eller noe du har merket i nettsiden. |
 
-De tre første [telles av seg selv](help:events/counted-automatically). Egne [merker du i nettsiden](help:events/mark-your-own).
+De tre første [telles av seg selv](help:events/counted-automatically). Egne lager du som [mål](help:events/goals), eller [merker i nettsiden](help:events/mark-your-own).
 
 ## Kundevink og andre hendelser {#leads-and-events}
 
@@ -31,7 +31,7 @@ Du bestemmer selv hva som er hva. Se [Velg hva som teller](help:events/choose-wh
 
 ## Lista over kundevink {#list}
 
-Siden **Kundevink** i menyen viser hver enkelt henvendelse, med de nyeste øverst.
+Siden **Kundevink** i menyen viser først [målene dine](help:events/goals), som er hver type kundevink med antall og endring. Trykk på et mål for å se hvordan de besøkende kom dit. Under står hver enkelt henvendelse, med de nyeste øverst.
 
 ![Lista over kundevink med tidspunkt, type, siden det skjedde på, og hvor besøket kom fra.](image:leads)
 

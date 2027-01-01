@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DemoController;
+use App\Http\Controllers\GoalController;
 use App\Http\Controllers\HelpController;
 use App\Http\Controllers\MovedController;
 use App\Http\Controllers\PublicController;
@@ -105,6 +106,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/sessions', 'visits')->name('visits');
             Route::get('/sessions/{day}/{visit}', 'visitDetail')->where('day', '\d{4}-\d{2}-\d{2}')->whereNumber('visit')->name('visits.show');
         });
+        Route::get('/goals', [GoalController::class, 'show'])->name('goals.show');
         Route::get('/weekly-report', [ReportController::class, 'show'])->name('reports');
         Route::get('/weekly-report/preview', [ReportController::class, 'preview'])->name('reports.preview');
 
@@ -112,6 +114,13 @@ Route::middleware('auth')->group(function () {
             Route::controller(DashboardController::class)->group(function () {
                 Route::post('/views', 'saveView')->name('views.store');
                 Route::delete('/views/{view}', 'deleteView')->name('views.destroy');
+            });
+            Route::controller(GoalController::class)->prefix('goals')->group(function () {
+                Route::get('/new', 'create')->name('goals.create');
+                Route::post('/', 'store')->name('goals.store');
+                Route::get('/{goal}/edit', 'edit')->name('goals.edit');
+                Route::patch('/{goal}', 'update')->name('goals.update');
+                Route::delete('/{goal}', 'destroy')->name('goals.destroy');
             });
             Route::controller(ReportController::class)->prefix('weekly-report')->group(function () {
                 Route::patch('/', 'update')->name('reports.update');

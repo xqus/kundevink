@@ -234,7 +234,8 @@ class Chart
         };
     }
 
-    private static function change(string $metric, float $now, float $before): ?array
+    /** @return array{text: string, up: ?bool}|null */
+    public static function change(string $metric, float $now, float $before): ?array
     {
         $difference = $now - $before;
         if ($metric === 'share') {

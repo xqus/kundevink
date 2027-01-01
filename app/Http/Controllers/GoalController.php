@@ -9,7 +9,6 @@ use App\Stats\Chart;
 use App\Stats\Goals;
 use App\Stats\GoalStats;
 use App\Stats\PageTitles;
-use App\Support\Address;
 use App\Support\Format;
 use App\Support\PathPattern;
 use Illuminate\Contracts\Cache\LockTimeoutException;
@@ -30,7 +29,7 @@ class GoalController extends Controller
         if (! is_string($request->input('goal'))) {
             return redirect()->route('leads', $site);
         }
-        $name = Address::readValue('lead', $request->input('goal'));
+        $name = $request->input('goal');
         [$period, $filters, $everyone] = DashboardController::context($request, $site);
         unset($filters['lead']);
         $everyone = $everyone->filtered($filters);
@@ -72,12 +71,13 @@ class GoalController extends Controller
 
         if ($request->input('type') === 'event') {
             $name = trim($request->validate(['event' => 'required|string|max:100'])['event']);
-            $name = collect(['phone', 'email', 'form'])->first(fn (string $stored) => Format::action($stored) === $name) ?? $name;
+            $name = $rules->known($site)->pluck('name')->concat(['phone', 'email', 'form'])->first(fn (string $stored) => Format::action($stored) === $name) ?? $name;
             if ($site->goals()->where('name', $name)->exists()) {
                 throw ValidationException::withMessages(['event' => 'Du har allerede et mål med dette navnet.']);
             }
             $rules->set($site, $name, true);
-            $count = DB::table('events')->where(['site_id' => $site->id, 'kind' => 'action', 'name' => $name, 'is_lead' => true])->count();
+            $count = DB::table('events')->where(['site_id' => $site->id, 'kind' => 'action', 'name' => $name, 'is_lead' => true])
+                ->where('day', '>=', $site->rawSince()->toDateString())->count();
 
             return self::saved($site, $name, $count, 'Vi teller det fra første gang nettsiden melder fra om «'.Format::action($name).'».');
         }
@@ -118,7 +118,7 @@ class GoalController extends Controller
             'name' => trim($request->string('name')->toString()),
             'pattern' => $request->filled('pattern') ? PathPattern::normalise($request->string('pattern')->toString(), $site->host) : null,
         ]);
-        $taken = DB::table('events')->where(['site_id' => $site->id, 'kind' => 'action'])->whereNull('goal_id')->distinct()->pluck('name')
+        $taken = DB::table('events')->where(['site_id' => $site->id, 'kind' => 'action'])->where('day', '>=', $site->rawSince()->toDateString())->whereNull('goal_id')->distinct()->pluck('name')
             ->concat($site->actionRules()->pluck('name'))->concat(['phone', 'email', 'form', 'other']);
 
         return $request->validate([
@@ -147,7 +147,7 @@ class GoalController extends Controller
 
     private static function saved(Site $site, string $name, int $count, string $none): RedirectResponse
     {
-        return redirect()->route('goals.show', ['site' => $site, 'goal' => Address::value('lead', $name)])
+        return redirect()->route('goals.show', ['site' => $site, 'goal' => $name])
             ->with('status', 'Målet er lagret. '.($count ? 'Det ble nådd i '.Format::number($count).' besøk de siste '.config('product.retention_days').' dagene.' : $none));
     }
 

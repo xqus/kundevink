@@ -5,16 +5,13 @@
     </div>
     @include('partials.filters')
     @if ($meta?->isNotEmpty())<section class="card">@include('partials.meta-counts', ['name' => $filters['lead']])</section>@endif
+    @includeWhen($goals !== null, 'goals.list')
     <section class="card">
         @if ($rows->isEmpty())
             <h2>Ingen kundevink i perioden</h2>
-            <p class="muted">Telefonnumre og e-postadresser må være lenker for at trykk skal telles.@if (auth()->user()->manages($site)) Du kan også <a href="{{ route('help.article', ['events', 'mark-your-own']) }}">telle andre knapper og lenker</a>.@endif</p>
+            <p class="muted">Telefonnumre og e-postadresser må være lenker for at trykk skal telles.@if (auth()->user()->manages($site)) Du kan også <a href="{{ route('goals.create', $site) }}">lage et mål</a> for noe annet.@endif</p>
         @else
-            <div class="chips">
-                @foreach ($kinds as $kind)
-                    <a class="chip" href="{{ view_url(['filter' => ['lead' => $kind->value] + $filters]) }}">{{ App\Support\Format::action($kind->value) }} <strong>{{ num($kind->actions) }}</strong></a>
-                @endforeach
-            </div>
+            @if ($goals)<h2>Hvert kundevink</h2>@endif
             <table class="list cards-on-phone">
                 <thead><tr><th scope="col">Hva</th><th scope="col">Når</th><th scope="col">På siden</th><th scope="col">Kom fra</th><th scope="col">Enhet</th></tr></thead>
                 <tbody>

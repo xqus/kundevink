@@ -80,6 +80,11 @@ class Site extends Model
         return $this->hasMany(ActionRule::class);
     }
 
+    public function goals(): HasMany
+    {
+        return $this->hasMany(Goal::class);
+    }
+
     public function searchConnection(): HasOne
     {
         return $this->hasOne(SearchConnection::class);

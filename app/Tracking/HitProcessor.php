@@ -3,8 +3,10 @@
 namespace App\Tracking;
 
 use App\Models\ActionRule;
+use App\Models\Goal;
 use App\Support\OlderNames;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -13,10 +15,16 @@ use Throwable;
 /** Turns waiting hits into visits and events, in the order they arrived. */
 class HitProcessor
 {
+    /** Held while hits are processed, and while old ones are counted again. */
+    public const LOCK = 'hits-processing';
+
     private const BATCH = 500;
 
     /** @var array<int, array<string, bool>> */
     private array $rules = [];
+
+    /** @var array<int, Collection<int, Goal>> */
+    private array $goals = [];
 
     /** @var array<string, string> */
     private array $titles = [];
@@ -27,7 +35,7 @@ class HitProcessor
     /** Processes everything that waits. One run at a time keeps visits consistent. */
     public function drain(): int
     {
-        $lock = Cache::lock('hits-processing', 300);
+        $lock = Cache::lock(self::LOCK, 300);
         if (! $lock->get()) {
             return 0;
         }
@@ -40,7 +48,7 @@ class HitProcessor
                 if ($rows->isEmpty()) {
                     break;
                 }
-                $this->rules = $this->titles = $this->places = [];
+                $this->rules = $this->goals = $this->titles = $this->places = [];
                 try {
                     DB::transaction(fn () => $this->store($rows->all()));
                 } catch (Throwable) {
@@ -59,7 +67,7 @@ class HitProcessor
     private function storeOneByOne(array $rows): void
     {
         foreach ($rows as $row) {
-            $this->rules = $this->titles = $this->places = [];
+            $this->rules = $this->goals = $this->titles = $this->places = [];
             try {
                 DB::transaction(fn () => $this->store([$row]));
             } catch (Throwable $e) {
@@ -108,6 +116,7 @@ class HitProcessor
             $this->event($visitId, $hit, 'pageview', '', false);
             $this->update($visitId, $hit, ['pageviews' => DB::raw('pageviews + 1'), 'exit_path' => $hit['path']]);
             $this->rememberTitle($hit);
+            $this->reachGoals($visitId, $hit);
 
             return;
         }
@@ -116,13 +125,28 @@ class HitProcessor
         $counts = $this->rules($hit['site_id'])[$name] ?? $hit['kind'] === 'lead';
 
         // Trying the same number twice is still one enquiry.
-        $repeated = $counts && DB::table('events')
-            ->where(['visit_id' => $visitId, 'day' => $hit['day'], 'name' => $name, 'is_lead' => true])
-            ->exists();
+        $repeated = $counts && $this->hasLead($visitId, $hit, $name);
         if (! $repeated) {
             $this->event($visitId, $hit, 'action', $name, $counts);
         }
         $this->update($visitId, $hit, $counts && ! $repeated ? ['leads' => DB::raw('leads + 1')] : []);
+    }
+
+    /** The page can be a goal in itself. Then it also becomes an action, which counts once in each visit. */
+    private function reachGoals(int $visitId, array $hit): void
+    {
+        $this->goals[$hit['site_id']] ??= Goal::where('site_id', $hit['site_id'])->orderBy('id')->get();
+        foreach ($this->goals[$hit['site_id']] as $goal) {
+            if ($goal->matches($hit['path']) && ! $this->hasLead($visitId, $hit, $goal->name)) {
+                $this->event($visitId, ['meta' => null] + $hit, 'action', $goal->name, true, $goal->id);
+                $this->update($visitId, $hit, ['leads' => DB::raw('leads + 1')]);
+            }
+        }
+    }
+
+    private function hasLead(int $visitId, array $hit, string $name): bool
+    {
+        return DB::table('events')->where(['visit_id' => $visitId, 'day' => $hit['day'], 'name' => $name, 'is_lead' => true])->exists();
     }
 
     private function start(array $hit): int
@@ -146,7 +170,7 @@ class HitProcessor
         DB::table('visits')->where(['id' => $visitId, 'day' => $hit['day']])->update(['last_seen_at' => $hit['at']] + $values);
     }
 
-    private function event(int $visitId, array $hit, string $kind, string $name, bool $isLead): void
+    private function event(int $visitId, array $hit, string $kind, string $name, bool $isLead, ?int $goalId = null): void
     {
         DB::table('events')->insert([
             'site_id' => $hit['site_id'],
@@ -159,6 +183,7 @@ class HitProcessor
             'is_lead' => $isLead,
             'path' => $hit['path'],
             'meta' => empty($hit['meta']) ? null : json_encode($hit['meta'], JSON_THROW_ON_ERROR),
+            'goal_id' => $goalId,
         ]);
     }
 

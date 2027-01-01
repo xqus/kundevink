@@ -40,6 +40,8 @@ Noen ganger kan vi ikke se selve handlingen, for eksempel når skjemaet ligger i
 <div data-site-event-view="Fullførte bestilling" data-site-lead></div>
 ```
 
+Kan du ikke endre nettsiden, lager du heller et [mål](help:events/goals) med adressen til takkesiden. Bruk bare en av måtene, ellers telles det to ganger.
+
 Legg linjen hvor som helst på siden kunden kommer til etterpå. Hendelsen telles idet siden åpnes.
 
 > **Merk:** Pass på at takkesiden bare kan nås etter at handlingen er gjort. Lenker du til den fra menyen, teller du feil.

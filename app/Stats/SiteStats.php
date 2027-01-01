@@ -32,7 +32,7 @@ class SiteStats
     }
 
     /** @param array<string, string> $filters */
-    private function filtered(array $filters): self
+    public function filtered(array $filters): self
     {
         return new self($this->site, $filters, $this->since, $this->until);
     }
@@ -155,10 +155,10 @@ class SiteStats
             ->get(['v.id as visit_id', 'v.day', 'v.exit_path', 'v.browser', 'v.system', 'v.city', 'v.country', 'p.lat', 'p.lon']);
     }
 
-    /** @return Collection<int, object> page views and actions stored after one event, oldest first */
+    /** @return Collection<int, object> page views and actions stored after one event, oldest first. A new goal stores actions for old visits, which are left out. */
     public function hitsAfter(int $eventId, int $limit = 40): Collection
     {
-        return $this->hits()->where('e.id', '>', $eventId)->limit($limit)->get()->reverse()->values();
+        return $this->hits()->where('e.id', '>', $eventId)->where('e.occurred_at', '>=', now()->subMinutes(10))->limit($limit)->get()->reverse()->values();
     }
 
     /** @return Collection<int, object> what the sessions right now did last, and every lead in them, oldest first */

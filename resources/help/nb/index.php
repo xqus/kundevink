@@ -22,7 +22,7 @@ return [
         'title' => 'Kundevink og hendelser',
         'summary' => 'Tell henvendelsene, og alt annet du vil vite om.',
         'art' => 'topic-events',
-        'articles' => ['what-is-a-lead', 'counted-automatically', 'mark-your-own', 'javascript', 'meta', 'inside-a-lead', 'choose-what-counts'],
+        'articles' => ['what-is-a-lead', 'counted-automatically', 'goals', 'mark-your-own', 'javascript', 'meta', 'inside-a-lead', 'choose-what-counts'],
     ],
     'weekly-report' => [
         'title' => 'Mandagsmailen',

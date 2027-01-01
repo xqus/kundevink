@@ -19,9 +19,13 @@ Eksempler på når det er nyttig:
 
 Endringen gjelder framover, og for de siste %days% dagene. Eldre tall blir stående slik de var, fordi vi da bare har summene igjen.
 
+## Sider som er mål {#goals}
+
+Et [mål](help:events/goals) for en bestemt side står ikke i denne lista. Det endrer og sletter du fra siden **Kundevink**.
+
 ## Når dukker en handling opp i lista? {#when-an-action-appears}
 
-Første gang den skjer. Har du nettopp merket en ny knapp, trykk på den selv, og last inn Innstillinger på nytt.
+Første gang den skjer. Vil du bestemme det før det, lager du et [mål](help:events/goals) med navnet på hendelsen. Har du nettopp merket en ny knapp, trykk på den selv, og last inn Innstillinger på nytt.
 
 ## Valget her går foran merkingen {#choice-overrides-marking}
 

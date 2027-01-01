@@ -1,5 +1,5 @@
 {{-- Tabs with the visits that reached the goal, split by one thing at a time. Expects $split, $title and $id. --}}
-<section class="card" style="gap: 10px">
+<section class="card goal-split" style="gap: 10px">
     <h2>{{ $title }}</h2>
     <div class="tabs" role="tablist" data-panes aria-label="{{ $title }}">
         @foreach ($split as $dimension => $rows)
@@ -15,7 +15,7 @@
                     @foreach ($rows as $item)
                         <tr style="--w: {{ round($item->reached / $max * 100, 1) }}%">
                             <th scope="row" title="{{ $label = App\Support\Format::value($dimension, $item->value) }}">@if (App\Support\Symbol::has($dimension))<x-symbol :dimension="$dimension === 'city' ? 'country' : $dimension" :value="$dimension === 'city' ? $item->country : $item->value" /> @endif{{ $dimension === 'campaign' && $item->value === '' ? 'Ingen kampanje' : $label }}</th>
-                            <td class="num"><strong>{{ tall($item->reached) }}</strong></td>
+                            <td class="num"><strong>{{ num($item->reached) }}</strong></td>
                             <td class="num">{{ App\Support\Format::percent($item->share, 1) }}</td>
                         </tr>
                     @endforeach

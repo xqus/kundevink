@@ -62,7 +62,7 @@
             <nav class="nav" aria-label="Nettsted">
                 @foreach (['dashboard' => 'Dashbord', 'leads' => 'Kundevink', 'visits' => 'Økter', 'reports' => 'Mandagsmail', 'settings' => 'Innstillinger'] as $route => $label)
                     @continue($route === 'settings' && ! $user->manages($site))
-                    <a href="{{ route($route, $site) }}" @if (request()->routeIs($route) || ($route === 'dashboard' && request()->routeIs('details', 'search-terms'))) aria-current="page" @endif>{{ $label }}</a>
+                    <a href="{{ route($route, $site) }}" @if (request()->routeIs($route) || ($route === 'leads' && request()->routeIs('goals.*')) || ($route === 'dashboard' && request()->routeIs('details', 'search-terms'))) aria-current="page" @endif>{{ $label }}</a>
                 @endforeach
             </nav>
         @endif

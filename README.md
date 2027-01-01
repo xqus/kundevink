@@ -55,6 +55,8 @@ window.siteEvent && siteEvent('Spilte film');
 
 Alt er en hendelse (`event`). De som er merket med `lead`, er kundevink.
 
+En side kan også være et mål, uten noe i koden på nettstedet. Eieren lager det under «Nytt mål» på siden Kundevink. `goals` har navnet og en sti, som `/takk` eller `/ordre/*` (`App\Support\PathPattern`). Når en sidevisning passer, legger `HitProcessor` til en handling med `goal_id` og `is_lead`, én gang per besøk. `App\Stats\Goals` gjør det samme for besøkene vi allerede har når et mål lages eller endres. Mål som er hendelser, er rader i `action_rules`. `GoalStats` regner ut hvor ofte hvert mål nås, og veien dit.
+
 Når deler av nettstedet krever innlogging, legg `data-pages="/ /priser /hjelp*"` på script-linjen. Da sendes ingenting om de andre sidene. Kall fra JavaScript telles fortsatt, men knyttes til den siste åpne siden.
 
 Bruker nettstedet Content-Security-Policy, må `connect-src` tillate `https://tvinkle.com`, og script-linjen må ha nettstedets nonce eller `script-src` tillate samme adresse.

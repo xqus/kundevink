@@ -11,13 +11,13 @@ Trykk på telefonnummer og e-post, og skjemaer som sendes, er mål fra starten a
 
 Øverst på siden **Kundevink** står alle målene dine, med antall, endring fra perioden før, og hvor stor andel av besøkene som nådde målet.
 
-![Lista over mål, med hva som skal til, antall kundevink, endring og andel av besøkene.](bilde:goals)
+![Lista over mål, med hva som skal til, antall kundevink, endring og andel av besøkene.](image:goals)
 
 ## Lag et nytt mål {#new-goal}
 
 Trykk på **Nytt mål** på siden **Kundevink**, og velg når målet er nådd.
 
-![Skjemaet for et nytt mål, med valget mellom en side og en hendelse, adressen til siden og navnet på målet.](bilde:goal-new)
+![Skjemaet for et nytt mål, med valget mellom en side og en hendelse, adressen til siden og navnet på målet.](image:goal-new)
 
 ### Noen åpner en bestemt side {#page}
 
@@ -44,13 +44,13 @@ Passer for knapper og annet som ikke åpner en ny side. Velg en hendelse vi har 
 
 ## Gamle besøk telles med {#old-visits}
 
-Et nytt mål gjelder også de siste %dager% dagene, så du ser tall med en gang. Det samme gjelder når du endrer et mål. Eldre tall blir stående slik de var, fordi vi da bare har summene igjen.
+Et nytt mål gjelder også de siste %days% dagene, så du ser tall med en gang. Det samme gjelder når du endrer et mål. Eldre tall blir stående slik de var, fordi vi da bare har summene igjen.
 
 ## Se hvordan de kom dit {#the-way-there}
 
 Trykk på et mål for å åpne siden om det.
 
-![Siden om et mål, med antall, andel av besøkene, de vanligste veiene, hvor de besøkende kom fra og de siste som nådde målet.](bilde:goal)
+![Siden om et mål, med antall, andel av besøkene, de vanligste veiene, hvor de besøkende kom fra og de siste som nådde målet.](image:goal)
 
 | Del | Svarer på |
 | --- | --- |
@@ -67,7 +67,7 @@ Trykk på et mål for å åpne siden om det.
 ## Det vi ikke kan se {#limits}
 
 - Veien gjelder det ene besøket. Leste noen om deg på mandag og bestilte på onsdag, ser vi bare onsdagen, fordi vi ikke kjenner igjen folk fra dag til dag.
-- Veien finnes i %dager% dager. Etter det er bare antallet igjen.
+- Veien finnes i %days% dager. Etter det er bare antallet igjen.
 
 ## Unngå at det samme telles to ganger {#counted-twice}
 
@@ -78,6 +78,6 @@ Sender noen et skjema og kommer til en takkeside, og takkesiden er et mål, blir
 
 ## Endre eller slett {#change-or-delete}
 
-Åpne målet og trykk på **Endre målet**. For en side kan du endre adressen og navnet, eller slette målet. Sletter du det, forsvinner kundevinkene fra de siste %dager% dagene, mens eldre summer blir stående. En hendelse styrer du under [Innstillinger](help:events/choose-what-counts).
+Åpne målet og trykk på **Endre målet**. For en side kan du endre adressen og navnet, eller slette målet. Sletter du det, forsvinner kundevinkene fra de siste %days% dagene, mens eldre summer blir stående. En hendelse styrer du under [Innstillinger](help:events/choose-what-counts).
 
 Bare de som eier nettstedet, kan lage og endre mål. De du har gitt innsyn, ser målene og tallene.

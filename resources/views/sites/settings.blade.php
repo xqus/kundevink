@@ -23,6 +23,7 @@
         <p>Trykk på telefonnummer og e-post, og skjemaer som sendes, telles av seg selv. Alt annet kan du merke selv.</p>
         <ul class="links">
             <li><a href="{{ route('help.article', ['events', 'counted-automatically']) }}">Dette telles av seg selv</a></li>
+            <li><a href="{{ route('goals.create', $site) }}">Lag et mål, for eksempel når noen åpner takkesiden</a></li>
             <li><a href="{{ route('help.article', ['events', 'mark-your-own']) }}">Tell andre knapper, lenker, skjemaer og takkesider</a></li>
             <li><a href="{{ route('help.article', ['events', 'javascript']) }}">Tell fra JavaScript, for eksempel en booking eller chat</a></li>
             <li><a href="{{ route('help.article', ['events', 'meta']) }}">Send med egne opplysninger, som avdeling eller tjeneste</a></li>

@@ -353,6 +353,21 @@ tr.open th a::after { content: ''; position: absolute; inset: 0; }
 .steps-taken .where { color: var(--muted); font-size: 14px; margin-left: 4px; }
 .steps-taken li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px; }
 
+/* Goals */
+.card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.goal-form:has([value='event']:checked) .for-page, .goal-form:has([value='page']:checked) .for-event { display: none; }
+.goal-form .check { padding: 6px 0; }
+.goal-figures { display: flex; flex-wrap: wrap; gap: 16px 48px; }
+.goal-figures dt { color: var(--muted); font-size: 14px; font-weight: 500; }
+.goal-figures dd { display: flex; align-items: baseline; gap: 10px; }
+.goal-figures strong { font: 700 30px/1.2 var(--display); letter-spacing: -0.02em; }
+.route { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.route .icon { width: 14px; height: 14px; color: var(--muted); }
+.goal-split .bars thead .num { width: 94px; padding-inline: 4px; }
+.goal-split .tabs { gap: 0 14px; }
+.goal-split .tabs button { font-size: 15px; }
+.routes tbody th { white-space: normal; overflow: visible; }
+
 /* Code to copy */
 .code { display: flex; align-items: flex-start; background: var(--ground); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); }
 .code pre { margin: 0; padding: 14px 8px 14px 16px; flex: 1; min-width: 0; overflow-x: auto; font: 14px/1.55 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }

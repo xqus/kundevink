@@ -15,7 +15,7 @@ Dashbordet er bygget for å leses ovenfra og ned. Øverst står det viktigste: h
 Menyen under har fem sider:
 
 - **Dashbord** er oversikten du ser nå.
-- **Kundevink** er lista over hver enkelt henvendelse.
+- **Kundevink** viser [målene dine](help:events/goals) og lista over hver enkelt henvendelse.
 - **[Økter](help:dashboard/sessions)** viser ett besøk per rad.
 - **[Mandagsmail](help:weekly-report/how-it-works)** er rapporten og hvem som får den.
 - **Innstillinger** har kodelinjen, deling, søkeord fra Google og hva som teller som kundevink.

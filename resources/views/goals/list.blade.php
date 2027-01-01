@@ -11,9 +11,9 @@
                 @foreach ($goals as $goal)
                     @php($change = $goal->before === null || $period->isOnlyToday() ? null : App\Stats\Chart::change('leads', $goal->count, $goal->before))
                     <tr class="open">
-                        <th scope="row"><a href="{{ route('goals.show', ['site' => $site, 'goal' => App\Support\Address::value('lead', $goal->name)] + $periodQuery) }}">{{ App\Support\Format::action($goal->name) }}</a></th>
+                        <th scope="row"><a href="{{ route('goals.show', ['site' => $site, 'goal' => $goal->name] + $periodQuery) }}">{{ App\Support\Format::action($goal->name) }}</a></th>
                         <td data-label="Telles når" class="muted">{{ App\Stats\GoalStats::condition($goal->name, $goal->goal) }}</td>
-                        <td data-label="Kundevink" class="num"><strong>{{ tall($goal->count) }}</strong></td>
+                        <td data-label="Kundevink" class="num"><strong>{{ num($goal->count) }}</strong></td>
                         <td data-label="Endring" class="num">@if ($change)<span @class(['up' => $change['up'] === true, 'down' => $change['up'] === false])>{{ $change['text'] }}</span>@else<span class="muted">–</span>@endif</td>
                         <td data-label="Andel av besøkene" class="num">{{ App\Support\Format::percent($goal->share, 1) }}</td>
                     </tr>

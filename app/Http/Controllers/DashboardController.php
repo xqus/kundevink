@@ -7,6 +7,7 @@ use App\Models\Site;
 use App\Search\SearchTerms;
 use App\Stats\Chart;
 use App\Stats\Dimension;
+use App\Stats\GoalStats;
 use App\Stats\PageTitles;
 use App\Stats\SiteStats;
 use App\Stats\Tip;
@@ -219,7 +220,7 @@ class DashboardController extends Controller
             'filters' => $filters,
             'covered' => $period->from->gte($site->rawSince()),
             'rows' => $rows,
-            'kinds' => $stats->top('lead', $period->from, $period->to, 50),
+            'goals' => isset($filters['lead']) ? null : (new GoalStats($site, $stats, $period))->all(),
             'meta' => isset($filters['lead']) ? $stats->meta($period->from, $period->to, 'leads') : null,
             'total' => $stats->totals($period->from, $period->to)->leads,
             'periodQuery' => array_filter($request->only(['period', 'from', 'to']), is_string(...)),
@@ -311,7 +312,7 @@ class DashboardController extends Controller
     }
 
     /** @return array{Period, array<string, string>, SiteStats} */
-    private static function context(Request $request, Site $site): array
+    public static function context(Request $request, Site $site): array
     {
         $filters = [];
         foreach ((array) $request->input('filter', []) as $dimension => $value) {
