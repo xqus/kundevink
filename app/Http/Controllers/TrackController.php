@@ -22,10 +22,16 @@ class TrackController extends Controller
 {
     private const KINDS = ['visning', 'kundevink', 'hendelse', 'tid'];
 
+    /** Field names in a hit => the short ones from older code, which still works. */
+    private const FIELDS = ['site' => 'n', 'url' => 'u', 'referrer' => 'r', 'title' => 't', 'name' => 'e', 'seconds' => 's', 'meta' => 'm'];
+
+    /** What the script counts by itself => the name we store. */
+    private const NAMES = ['phone' => 'telefon', 'email' => 'epost', 'form' => 'skjema'];
+
     public function __invoke(Request $request, Geo $geo, CrawlerDetect $crawlers): Response
     {
         $body = $request->getContent();
-        $data = strlen($body) <= 8192 ? json_decode($body, true) : null;
+        $data = strlen($body) <= 8192 ? self::translate(json_decode($body, true)) : null;
         $kind = self::text($data, 'k', 20);
 
         if (! is_array($data) || ! in_array($kind, self::KINDS, true)) {
@@ -77,6 +83,28 @@ class TrackController extends Controller
         ]);
 
         return response()->noContent();
+    }
+
+    /** Hits with a type use the full English names. The rest of the class reads the short ones. */
+    private static function translate(mixed $data): mixed
+    {
+        if (! is_array($data) || ! isset($data['type'])) {
+            return $data;
+        }
+        $hit = ['k' => match ($data['type']) {
+            'view' => 'visning',
+            'time' => 'tid',
+            'event' => ($data['lead'] ?? false) === true ? 'kundevink' : 'hendelse',
+            default => '',
+        }];
+        foreach (self::FIELDS as $name => $short) {
+            $hit[$short] = $data[$name] ?? null;
+        }
+        if (is_string($hit['e'])) {
+            $hit['e'] = self::NAMES[$hit['e']] ?? $hit['e'];
+        }
+
+        return $hit;
     }
 
     private function origin(array $data, array $url, Site $site): array

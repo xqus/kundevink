@@ -2,23 +2,29 @@
  * Sporingskode. Setter ingen informasjonskapsler og lagrer ingenting i nettleseren.
  * Leser aldri innholdet i skjemafelter.
  *
- * <script defer src="https://…/k.js" data-nettsted="ID"></script>
+ * <script defer src="https://…/k.js" data-site="ID"></script>
  *
  * Tell bare noen sider, for eksempel når resten krever innlogging:
- * data-bare="/ /priser /hjelp*"
+ * data-pages="/ /priser /hjelp*"
+ *
+ * Eldre navn virker fortsatt: data-nettsted, data-bare, data-kundevink*, data-hendelse og kundevink().
  */
 (function (w, d) {
     'use strict';
 
-    var script = d.currentScript || d.querySelector('script[data-nettsted]');
-    if (!script || (w.kundevink && w.kundevink.klar) || navigator.webdriver) return;
+    var script = d.currentScript || d.querySelector('script[data-site][src*="/k.js"], script[data-nettsted]');
+    if (!script || (w.siteEvent && w.siteEvent.ready) || navigator.webdriver) return;
 
     var url = new URL(script.src);
-    var site = script.getAttribute('data-nettsted') || url.searchParams.get('nettsted');
+    var site = script.getAttribute('data-site') || script.getAttribute('data-nettsted') || url.searchParams.get('nettsted');
     var endpoint = url.origin + '/h';
     if (!site) return;
 
-    var only = (script.getAttribute('data-bare') || '').split(/[\s,]+/).filter(Boolean);
+    var only = (script.getAttribute('data-pages') || script.getAttribute('data-bare') || '').split(/[\s,]+/).filter(Boolean);
+    // Each with its older name.
+    var MARKED = '[data-site-event]:not(form), [data-kundevink]:not(form), [data-hendelse]:not(form)';
+    var SHOWN = '[data-site-event-view], [data-kundevink-visning]';
+    var IGNORED = '[data-site-ignore], [data-kundevink-ignorer]';
     var lastPath = null;
     // The address of the last page that may be counted. Nothing is ever sent about the others.
     var current = location.origin + '/';
@@ -53,9 +59,9 @@
     }
 
     function send(type, extra) {
-        var data = { n: site, k: type, u: current };
+        var data = { site: site, type: type, url: current };
         for (var key in extra) data[key] = extra[key];
-        if (data.m && !Object.keys(data.m).length) delete data.m;
+        if (data.meta && !Object.keys(data.meta).length) delete data.meta;
         var body = JSON.stringify(data);
         if (w.fetch && 'keepalive' in Request.prototype) {
             fetch(endpoint, { method: 'POST', body: body, keepalive: true, mode: 'no-cors', credentials: 'omit' }).catch(function () {});
@@ -68,7 +74,7 @@
         if (visibleSince === null) return;
         var seconds = Math.round((Date.now() - visibleSince) / 1000);
         visibleSince = null;
-        if (seconds > 0) send('tid', { s: seconds });
+        if (seconds > 0) send('time', { seconds: seconds });
     }
 
     function view(from, hiddenTitle) {
@@ -78,25 +84,28 @@
         if (!counting) return;
         current = page();
         visibleSince = d.visibilityState === 'visible' ? Date.now() : null;
-        send('visning', { r: referrer(from), t: d.title === hiddenTitle ? '' : d.title, m: metaFor(d.body) });
-        var marked = d.querySelectorAll('[data-kundevink-visning]');
-        for (var i = 0; i < marked.length; i++) {
-            action('kundevink', marked[i].getAttribute('data-kundevink-visning'), null, null, metaFor(marked[i]));
+        send('view', { referrer: referrer(from), title: d.title === hiddenTitle ? '' : d.title, meta: metaFor(d.body) });
+        var shown = d.querySelectorAll(SHOWN);
+        for (var i = 0; i < shown.length; i++) {
+            var name = shown[i].getAttribute('data-site-event-view');
+            if (name === null) track(shown[i].getAttribute('data-kundevink-visning'), true, null, null, metaFor(shown[i]));
+            else track(name, isLead(shown[i]), null, null, metaFor(shown[i]));
         }
     }
 
+    // A lead is a kundevink. Other events are counted on their own.
     // The element, when there is one, tells which part of the page was used. The button is the one that sent a form.
-    function action(type, name, element, button, own) {
+    function track(name, lead, element, button, own) {
         // Code can run on a page that is not counted. Then nothing is read from that page.
         var meta = metaFor(element || (counting ? d.body : null));
-        if (element) set(meta, 'plassering', place(element));
+        if (element) set(meta, 'placement', place(element));
         var text = button && label(button);
-        if (text) set(meta, 'knapp', text);
+        if (text) set(meta, 'button', text);
         for (var key in own) {
             delete meta[key];
             set(meta, key, own[key]);
         }
-        send(type, { e: String(name || 'Annet').trim().slice(0, 100) || 'Annet', m: meta });
+        send('event', { name: String(name || 'Annet').trim().slice(0, 100) || 'Annet', lead: !!lead, meta: meta });
     }
 
     // Keeps the first value for a key, so the closest element wins.
@@ -104,7 +113,7 @@
         if (!meta[key] && /^(string|number|boolean)$/.test(typeof value)) meta[key] = String(value).trim().slice(0, 100);
     }
 
-    // data-kundevink-meta-plan="Pro" on the element, anything around it, or the script itself.
+    // data-site-meta-plan="Pro" on the element, anything around it, or the script itself.
     function metaFor(element) {
         var meta = {};
         for (var node = element; node; node = parent(node)) read(node, meta);
@@ -113,7 +122,7 @@
     }
     function read(node, meta) {
         for (var i = 0; i < node.attributes.length; i++) {
-            var found = /^data-kundevink-meta-(.+)$/.exec(node.attributes[i].name);
+            var found = /^data-(?:site|kundevink)-meta-(.+)$/.exec(node.attributes[i].name);
             if (found) set(meta, found[1], node.attributes[i].value);
         }
     }
@@ -150,15 +159,19 @@
 
     // Returns true when the element carries the owner's own code.
     function marked(element, button) {
-        if (element.hasAttribute('data-kundevink')) {
-            action('kundevink', element.getAttribute('data-kundevink'), element, button);
-            return true;
+        var name = element.getAttribute('data-site-event');
+        var lead = isLead(element);
+        if (name === null) {
+            lead = element.hasAttribute('data-kundevink');
+            name = element.getAttribute(lead ? 'data-kundevink' : 'data-hendelse');
         }
-        if (element.hasAttribute('data-hendelse')) {
-            action('hendelse', element.getAttribute('data-hendelse'), element, button);
-            return true;
-        }
-        return false;
+        if (name === null) return false;
+        track(name, lead, element, button);
+        return true;
+    }
+
+    function isLead(element) {
+        return element.hasAttribute('data-site-lead') && element.getAttribute('data-site-lead') !== 'false';
     }
 
     function target(event) {
@@ -169,13 +182,13 @@
     function onClick(event) {
         var element = target(event);
         if (!counting || !element || (event.type === 'auxclick' && event.button !== 1)) return;
-        if (element.closest('[data-kundevink-ignorer]')) return;
+        if (element.closest(IGNORED)) return;
 
         // Submit buttons are counted when the form is actually sent.
         var button = element.closest('button, input');
         if (button && button.form && isSubmit(button)) return;
 
-        var own = element.closest('[data-kundevink]:not(form), [data-hendelse]:not(form)');
+        var own = element.closest(MARKED);
         if (own) {
             marked(own);
             return;
@@ -184,8 +197,8 @@
         var link = element.closest('a[href]');
         if (!link) return;
         var href = link.getAttribute('href').trim().toLowerCase();
-        if (href.indexOf('tel:') === 0) action('kundevink', 'telefon', link);
-        else if (href.indexOf('mailto:') === 0) action('kundevink', 'epost', link);
+        if (href.indexOf('tel:') === 0) track('phone', true, link);
+        else if (href.indexOf('mailto:') === 0) track('email', true, link);
     }
 
     // Searches, logins, carts and blog comments are not enquiries.
@@ -197,14 +210,14 @@
 
     function onSubmit(event) {
         var form = event.target;
-        if (!counting || !form || !form.closest || form.closest('[data-kundevink-ignorer]')) return;
+        if (!counting || !form || !form.closest || form.closest(IGNORED)) return;
         var button = event.submitter;
-        if (button && button.hasAttribute('data-kundevink-ignorer')) return;
+        if (button && button.matches(IGNORED)) return;
         // Contact Form 7 tells us when the message was sent, so wait for that.
         if (form.matches('.wpcf7-form') && event.type === 'submit') return;
         var used = button || submitButton(form);
         if ((button && marked(button, button)) || marked(form, used)) return;
-        if (isEnquiry(form)) action('kundevink', 'skjema', form, used);
+        if (isEnquiry(form)) track('form', true, form, used);
     }
 
     d.addEventListener('click', onClick, true);
@@ -212,9 +225,9 @@
     d.addEventListener('submit', onSubmit, true);
     d.addEventListener('wpcf7mailsent', function (event) {
         var form = event.target.matches('form') ? event.target : event.target.querySelector('form');
-        if (!counting || !form || form.closest('[data-kundevink-ignorer]')) return;
+        if (!counting || !form || form.closest(IGNORED)) return;
         var used = submitButton(form);
-        if (!marked(form, used)) action('kundevink', 'skjema', form, used);
+        if (!marked(form, used)) track('form', true, form, used);
     });
 
     d.addEventListener('visibilitychange', function () {
@@ -244,14 +257,22 @@
         }, 50);
     }
 
-    var waiting = (w.kundevink && w.kundevink.q) || [];
-    w.kundevink = function (name, meta) { action('kundevink', name, null, null, meta); };
-    w.kundevink.hendelse = function (name, meta) { action('hendelse', name, null, null, meta); };
-    w.kundevink.klar = true;
+    // siteEvent('Booked', { lead: true, meta: { plan: 'Pro' } })
+    var waiting = (w.siteEvent && w.siteEvent.q) || [];
+    w.siteEvent = function (name, options) {
+        options = options || {};
+        track(name, options.lead, null, null, options.meta);
+    };
+    w.siteEvent.ready = true;
+
+    var older = (w.kundevink && w.kundevink.q) || [];
+    w.kundevink = function (name, meta) { track(name, true, null, null, meta); };
+    w.kundevink.hendelse = function (name, meta) { track(name, false, null, null, meta); };
 
     function start() {
         view(d.referrer);
-        for (var i = 0; i < waiting.length; i++) w.kundevink.apply(null, waiting[i]);
+        for (var i = 0; i < waiting.length; i++) w.siteEvent.apply(null, waiting[i]);
+        for (i = 0; i < older.length; i++) w.kundevink.apply(null, older[i]);
     }
     if (d.prerendering) d.addEventListener('prerenderingchange', start, { once: true });
     else start();

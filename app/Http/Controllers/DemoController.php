@@ -12,7 +12,7 @@ class DemoController extends Controller
     public function __invoke(Request $request, ?string $page = null): View|RedirectResponse
     {
         $input = is_string($request->query('nettsted')) ? trim($request->query('nettsted')) : '';
-        $id = preg_match('/^[a-z0-9]{12}$|data-nettsted=["\']?([a-z0-9]{12})\b/', $input, $found) ? ($found[1] ?? $found[0]) : null;
+        $id = preg_match('/^[a-z0-9]{12}$|data-(?:site|nettsted)=["\']?([a-z0-9]{12})\b/', $input, $found) ? ($found[1] ?? $found[0]) : null;
 
         // The whole line of code can be pasted. Keep only the id in the address.
         if ($id !== null && $id !== $input) {

@@ -65,7 +65,7 @@ class Site extends Model
 
     public function snippet(): string
     {
-        return '<script defer src="'.url('/k.js').'" data-nettsted="'.$this->public_id.'"></script>';
+        return '<script defer src="'.url('/k.js').'" data-site="'.$this->public_id.'"></script>';
     }
 
     /** Turns "https://www.Eksempel.no/side" into "eksempel.no". */

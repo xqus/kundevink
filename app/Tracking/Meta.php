@@ -14,12 +14,15 @@ class Meta
 
     private const LABELS = [self::PLACE => 'Hvor på siden', self::BUTTON => 'Tekst på knappen'];
 
+    /** What the script calls the automatic ones => the key we store. */
+    private const SENT_AS = ['placement' => self::PLACE, 'button' => self::BUTTON];
+
     private const MAX_KEYS = 10;
 
     private const MAX_LENGTH = 100;
 
     /**
-     * Keeps short, plain values. Hits can also send the two automatic ones as "p" and "b".
+     * Keeps short, plain values. Older code sends the two automatic ones as "p" and "b".
      *
      * @return array<string, string>
      */
@@ -45,7 +48,7 @@ class Meta
     {
         $key = preg_replace('/[\s_-]+/u', '-', mb_strtolower(trim(mb_scrub($key))));
 
-        return self::isKey($key) ? $key : null;
+        return self::isKey($key) ? self::SENT_AS[$key] ?? $key : null;
     }
 
     private static function isKey(string $key): bool

@@ -78,6 +78,44 @@ class TrackingTest extends TestCase
         ], $this->metaByName());
     }
 
+    public function test_english_and_older_names_are_stored_the_same_way(): void
+    {
+        $url = 'https://www.eksempel-rorlegger.example/priser';
+        $meta = ['plan' => 'Pro'];
+        $english = [
+            ['type' => 'view', 'title' => 'Priser', 'referrer' => 'https://www.google.com'],
+            ['type' => 'event', 'name' => 'phone', 'lead' => true, 'meta' => $meta + ['placement' => 'footer']],
+            ['type' => 'event', 'name' => 'form', 'lead' => true, 'meta' => $meta + ['button' => 'Send']],
+            ['type' => 'event', 'name' => 'Prisliste', 'lead' => 'nei', 'meta' => $meta],
+            ['type' => 'time', 'seconds' => 12],
+        ];
+        $older = [
+            ['k' => 'visning', 't' => 'Priser', 'r' => 'https://www.google.com'],
+            ['k' => 'kundevink', 'e' => 'telefon', 'm' => $meta, 'p' => 'footer'],
+            ['k' => 'kundevink', 'e' => 'skjema', 'm' => $meta, 'b' => 'Send'],
+            ['k' => 'hendelse', 'e' => 'Prisliste', 'm' => $meta],
+            ['k' => 'tid', 's' => 12],
+        ];
+        $stored = [];
+        foreach ([$english, $older] as $i => $hits) {
+            foreach ($hits as $hit) {
+                $site = $i === 0 ? ['site' => $this->site->public_id, 'url' => $url] : ['n' => $this->site->public_id, 'u' => $url];
+                $this->call('POST', '/h', server: ['REMOTE_ADDR' => "203.0.113.{$i}", 'HTTP_USER_AGENT' => self::IPHONE], content: json_encode($hit + $site))->assertNoContent();
+            }
+            $this->process();
+            $visit = DB::table('visits')->orderByDesc('id')->first();
+            $stored[] = [
+                $visit->source, $visit->seconds, $visit->pageviews, $visit->kundevink,
+                DB::table('events')->where('visit_id', $visit->id)->orderBy('id')->get(['kind', 'name', 'is_kundevink', 'path', 'meta'])->all(),
+            ];
+        }
+
+        $this->assertEquals($stored[0], $stored[1]);
+        $this->assertSame(['Google', 12, 1, 2], array_slice($stored[0], 0, 4));
+        $this->assertSame(['', 'telefon', 'skjema', 'Prisliste'], array_column($stored[0][4], 'name'));
+        $this->assertSame([0, 1, 1, 0], array_column($stored[0][4], 'is_kundevink'));
+    }
+
     public function test_hits_from_older_code_become_meta(): void
     {
         $this->hit();

@@ -17,23 +17,23 @@
     <section class="card" id="tell">
         <h2>Hva som telles som kundevink</h2>
         <p>Dette telles uten at du gjør noe: trykk på lenker til telefonnummer og e-post, og skjemaer som sendes. Søk, innlogging, handlekurv og kommentarfelt telles ikke.</p>
-        <p>Alt annet kan du merke selv. Velg navnet fritt, det er det som vises i statistikken.</p>
+        <p>Alt annet kan du merke selv. Velg navnet fritt, det er det som vises i statistikken. Med <code>data-site-lead</code> telles det som kundevink, uten havner det under «Andre hendelser».</p>
         <div class="steps">
-            <div><h3>En lenke eller knapp</h3><x-code code='<a href="/befaring" data-kundevink="Bestilte befaring">Bestill befaring</a>' /></div>
-            <div><h3>Et skjema med eget navn</h3><x-code code='<form data-kundevink="Ba om pristilbud">' /></div>
-            <div><h3>En takkeside, som teller når den vises</h3><x-code code='<div data-kundevink-visning="Fullførte bestilling"></div>' /></div>
-            <div><h3>Fra JavaScript, for eksempel i en bookingløsning eller chat</h3><x-code code="window.kundevink && kundevink('Booket time');" /></div>
-            <div><h3>Noe du vil telle, men som ikke er en henvendelse</h3><x-code code='<a href="/prisliste.pdf" data-hendelse="Lastet ned prisliste">Prisliste</a>' /></div>
-            <div><h3>Noe som ikke skal telles</h3><x-code code='<a href="tel:22334455" data-kundevink-ignorer>Vakttelefon for ansatte</a>' /></div>
-            <div><h3>Bare noen av sidene, når resten krever innlogging</h3><p>Legg til dette i kodelinjen. En stjerne betyr «alt som begynner med». Ingenting sendes fra de andre sidene.</p><x-code code='data-bare="/ /priser /hjelp*"' /></div>
+            <div><h3>En lenke eller knapp</h3><x-code code='<a href="/befaring" data-site-event="Bestilte befaring" data-site-lead>Bestill befaring</a>' /></div>
+            <div><h3>Et skjema med eget navn</h3><x-code code='<form data-site-event="Ba om pristilbud" data-site-lead>' /></div>
+            <div><h3>En takkeside, som teller når den vises</h3><x-code code='<div data-site-event-view="Fullførte bestilling" data-site-lead></div>' /></div>
+            <div><h3>Fra JavaScript, for eksempel i en bookingløsning eller chat</h3><x-code code="window.siteEvent && siteEvent('Booket time', { lead: true });" /></div>
+            <div><h3>Noe du vil telle, men som ikke er en henvendelse</h3><x-code code='<a href="/prisliste.pdf" data-site-event="Lastet ned prisliste">Prisliste</a>' /></div>
+            <div><h3>Noe som ikke skal telles</h3><x-code code='<a href="tel:22334455" data-site-ignore>Vakttelefon for ansatte</a>' /></div>
+            <div><h3>Bare noen av sidene, når resten krever innlogging</h3><p>Legg til dette i kodelinjen. En stjerne betyr «alt som begynner med». Ingenting sendes fra de andre sidene.</p><x-code code='data-pages="/ /priser /hjelp*"' /></div>
         </div>
         <h3 id="meta">Meta: send med egne opplysninger</h3>
         <p>Legg til korte opplysninger på alt som telles, for eksempel hvilken tjeneste eller avdeling det gjelder. Dashbordet viser antall for hver verdi. Hvor på siden det skjedde og teksten på skjemaknappen kommer med av seg selv.</p>
         <div class="steps">
-            <div><h3>På en lenke, en knapp eller et skjema</h3><x-code code='<a href="tel:22334455" data-kundevink-meta-avdeling="Bergen">' /></div>
-            <div><h3>På en del av siden. Gjelder alt inni</h3><x-code code='<section data-kundevink-meta-tjeneste="Bad">' /></div>
-            <div><h3>På hele siden, også sidevisningen</h3><x-code code='<body data-kundevink-meta-sidetype="produkt">' /></div>
-            <div><h3>Fra JavaScript</h3><x-code code="window.kundevink && kundevink('Booket time', { avdeling: 'Bergen' });" /></div>
+            <div><h3>På en lenke, en knapp eller et skjema</h3><x-code code='<a href="tel:22334455" data-site-meta-avdeling="Bergen">' /></div>
+            <div><h3>På en del av siden. Gjelder alt inni</h3><x-code code='<section data-site-meta-tjeneste="Bad">' /></div>
+            <div><h3>På hele siden, også sidevisningen</h3><x-code code='<body data-site-meta-sidetype="produkt">' /></div>
+            <div><h3>Fra JavaScript</h3><x-code code="window.siteEvent && siteEvent('Booket time', { lead: true, meta: { avdeling: 'Bergen' } });" /></div>
         </div>
         <p class="muted small">Opptil ti opplysninger om gangen, med navn på høyst 40 tegn og verdier på høyst 100. Ikke send navn eller annet som peker på en person. Verdier med e-postadresse eller åtte sifre eller flere på rad blir ikke lagret.</p>
 

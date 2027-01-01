@@ -35,38 +35,50 @@ En besøkende telles én gang per dag. Koden som skiller besøkende fra hverandr
 ## Telle hva som helst
 
 ```html
-<a href="/befaring" data-kundevink="Bestilte befaring">Bestill befaring</a>
-<form data-kundevink="Ba om pristilbud">
-<div data-kundevink-visning="Fullførte bestilling"></div>          <!-- takkeside -->
-<a href="/prisliste.pdf" data-hendelse="Lastet ned prisliste">     <!-- telles, men er ikke et kundevink -->
-<a href="tel:22334455" data-kundevink-ignorer>Internt nummer</a>
+<a href="/befaring" data-site-event="Bestilte befaring" data-site-lead>Bestill befaring</a>
+<form data-site-event="Ba om pristilbud" data-site-lead>
+<div data-site-event-view="Fullførte bestilling" data-site-lead></div>   <!-- takkeside -->
+<a href="/prisliste.pdf" data-site-event="Lastet ned prisliste">         <!-- telles, men er ikke et kundevink -->
+<a href="tel:22334455" data-site-ignore>Internt nummer</a>
 ```
 
 ```js
-window.kundevink && kundevink('Booket time');
-window.kundevink && kundevink.hendelse('Spilte film');
+window.siteEvent && siteEvent('Booket time', { lead: true });
+window.siteEvent && siteEvent('Spilte film');
 ```
 
-Når deler av nettstedet krever innlogging, legg `data-bare="/ /priser /hjelp*"` på script-linjen. Da sendes ingenting om de andre sidene. Kall fra JavaScript telles fortsatt, men knyttes til den siste åpne siden.
+Alt er en hendelse (`event`). De som er merket med `lead`, er kundevink.
+
+Når deler av nettstedet krever innlogging, legg `data-pages="/ /priser /hjelp*"` på script-linjen. Da sendes ingenting om de andre sidene. Kall fra JavaScript telles fortsatt, men knyttes til den siste åpne siden.
 
 Bruker nettstedet Content-Security-Policy, må `connect-src` tillate `https://tvinkle.com`, og script-linjen må ha nettstedets nonce eller `script-src` tillate samme adresse.
 
 `/demo` er en oppdiktet nettside som kjører `k.js` med en valgfri ID og viser hva som sendes. Nettstedet må være lagt til med samme adresse som Tvinkle selv kjører på.
+
+### Det som sendes
+
+```json
+{ "site": "ID", "type": "event", "url": "https://…", "name": "Booket time", "lead": true, "meta": { "avdeling": "Bergen" } }
+```
+
+`type` er `view` (med `title` og `referrer`), `event` eller `time` (med `seconds`). `phone`, `email` og `form` er navnene på det som telles av seg selv. `TrackController` oversetter til navnene vi lagrer.
+
+Eldre kode virker fortsatt: `data-nettsted`, `data-bare`, `data-kundevink*`, `data-hendelse`, `kundevink()` og treff med korte feltnavn (`n`, `k`, `u` og så videre). terminapp.no sender slike treff.
 
 ### Meta
 
 Alle treff kan ha med korte, navngitte verdier. Koden fyller selv inn `plassering` (delen av siden, som `footer nav`) og `knapp` (teksten på knappen som sendte skjemaet, aldri det som er skrevet i feltene). Eieren kan legge til egne:
 
 ```html
-<a href="tel:22334455" data-kundevink-meta-avdeling="Bergen">   <!-- på elementet eller noe rundt det -->
-<body data-kundevink-meta-sidetype="produkt">                   <!-- hele siden, også sidevisningen. Virker også på script-linjen -->
+<a href="tel:22334455" data-site-meta-avdeling="Bergen">   <!-- på elementet eller noe rundt det -->
+<body data-site-meta-sidetype="produkt">                   <!-- hele siden, også sidevisningen. Virker også på script-linjen -->
 ```
 
 ```js
-window.kundevink && kundevink('Booket time', { avdeling: 'Bergen' });
+window.siteEvent && siteEvent('Booket time', { lead: true, meta: { avdeling: 'Bergen' } });
 ```
 
-I treffet ligger verdiene i `m`. `p` og `b` fra eldre kode blir til `plassering` og `knapp`. `App\Tracking\Meta` rydder i navn og verdier og kaster det som ligner e-postadresser og telefonnumre. Verdiene lagres i `events.meta` og summeres i `daily_stats` som `navn=verdi`.
+I treffet heter de automatiske `placement` og `button`. `App\Tracking\Meta` rydder i navn og verdier og kaster det som ligner e-postadresser og telefonnumre. Verdiene lagres i `events.meta` og summeres i `daily_stats` som `navn=verdi`.
 
 Et filter på kundevink, hendelse eller meta velger både besøkene og hvilke kundevink som telles.
 

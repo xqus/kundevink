@@ -65,13 +65,13 @@ class PagesTest extends TestCase
 
     public function test_the_demo_page_runs_the_script_with_the_chosen_site(): void
     {
-        $this->get('/demo')->assertOk()->assertDontSee('data-nettsted=', false);
-        $this->get('/demo?nettsted=abc123def456')->assertOk()->assertSee('data-nettsted="abc123def456"', false);
+        $this->get('/demo')->assertOk()->assertDontSee('data-site=', false);
+        $this->get('/demo?nettsted=abc123def456')->assertOk()->assertSee('data-site="abc123def456"', false);
         $this->get('/demo?'.http_build_query(['nettsted' => '<script defer src="https://x.example/k.js" data-nettsted="abc123def456"></script>']))
             ->assertRedirect('/demo?nettsted=abc123def456');
         $this->get('/demo?'.http_build_query(['nettsted' => '"><script>alert(1)</script>']))->assertOk()
             ->assertSee('Fant ingen ID')->assertDontSee('alert(1)', false);
-        $this->get('/demo/takk?nettsted=abc123def456')->assertOk()->assertSee('data-kundevink-visning', false);
+        $this->get('/demo/takk?nettsted=abc123def456')->assertOk()->assertSee('data-site-event-view', false);
         $this->assertEmpty($this->get('/demo')->headers->getCookies());
     }
 
