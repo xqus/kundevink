@@ -148,6 +148,7 @@ class HitProcessor
             'name' => $name,
             'is_kundevink' => $isKundevink,
             'path' => $hit['path'],
+            'place' => $hit['place'] ?? null,
         ]);
     }
 

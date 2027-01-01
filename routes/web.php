@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DemoController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SharedController;
@@ -17,6 +18,7 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 Route::withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class])->group(function () {
     Route::view('/', 'landing')->name('landing');
     Route::view('/personvern', 'privacy')->name('privacy');
+    Route::get('/demo/{page?}', DemoController::class)->where('page', 'takk')->name('demo');
     Route::get('/statistikk/{publicId}', PublicController::class)->middleware('throttle:60,1')->name('public');
 });
 
@@ -67,6 +69,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/live', 'live')->name('live');
             Route::get('/detaljer/{dimension}', 'details')->name('details');
             Route::get('/kundevink', 'kundevink')->name('kundevink');
+            Route::get('/kundevink/{day}/{event}', 'kundevinkDetail')->where('day', '\d{4}-\d{2}-\d{2}')->whereNumber('event')->name('kundevink.show');
             Route::get('/okter', 'visits')->name('visits');
         });
         Route::get('/mandagsmail', [ReportController::class, 'show'])->name('reports');

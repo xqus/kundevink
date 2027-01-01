@@ -10,6 +10,7 @@
         @endif
         <p>Lim inn linjen i &lt;head&gt; på alle sidene. I WordPress gjør du det i temaet, eller med et tillegg for kode i toppfeltet.</p>
         <x-code :code="$site->snippet()" />
+        @if ($site->ownsHost(request()->getHost()))<p><a href="{{ route('demo', ['nettsted' => $site->public_id]) }}">Prøv koden på demosiden</a></p>@endif
         <p class="muted small">Koden setter ingen informasjonskapsler, lagrer ikke IP-adresser og leser aldri det folk skriver i skjemaer. Nevn statistikken i personvernerklæringen på nettsiden.</p>
     </section>
 

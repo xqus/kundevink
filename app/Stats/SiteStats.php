@@ -112,7 +112,7 @@ class SiteStats
     public function kundevink(Carbon $from, Carbon $to): Builder
     {
         return $this->events([$from->toDateString(), $to->toDateString()])->where('e.is_kundevink', true)
-            ->select('e.occurred_at', 'e.name', 'e.path', 'v.source', 'v.device', 'v.entry_path')
+            ->select('e.id', 'e.day', 'e.visit_id', 'e.occurred_at', 'e.name', 'e.path', 'e.place', 'v.source', 'v.channel', 'v.device', 'v.browser', 'v.system', 'v.city', 'v.country', 'v.entry_path')
             ->orderByDesc('e.occurred_at')->orderByDesc('e.id');
     }
 

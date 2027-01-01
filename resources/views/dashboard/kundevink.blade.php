@@ -18,8 +18,8 @@
                 <thead><tr><th scope="col">Hva</th><th scope="col">Når</th><th scope="col">På siden</th><th scope="col">Kom fra</th><th scope="col">Enhet</th></tr></thead>
                 <tbody>
                     @foreach ($rows as $row)
-                        <tr>
-                            <th scope="row"><span class="tag">{{ App\Support\Format::action($row->name) }}</span></th>
+                        <tr class="open">
+                            <th scope="row"><a href="{{ route('kundevink.show', [$site, $row->day, $row->id]) }}"><span class="tag">{{ App\Support\Format::action($row->name) }}</span></a></th>
                             <td data-label="Når">{{ Carbon\Carbon::parse($row->occurred_at)->timezone(config('kundevink.timezone'))->locale('nb')->isoFormat('ddd D. MMM [kl.] HH.mm') }}</td>
                             <td data-label="På siden">{{ $titles[$row->path] }}</td>
                             <td data-label="Kom fra">{{ $row->source }}</td>

@@ -87,7 +87,7 @@
                         @include('partials.bars', ['dimension' => $dimension, 'rows' => $content['rows']])
                         @if ($content['more'])<p style="padding: 6px 8px 0"><a href="{{ $detailsUrl($dimension) }}">Vis alle</a></p>@endif
                         @if ($dimension === 'kundevink' && $latest)
-                            <p class="small muted" style="padding: 8px 8px 0">Siste: {{ mb_lcfirst(App\Support\Format::action($latest->name)) }} {{ Carbon\Carbon::parse($latest->occurred_at)->timezone(config('kundevink.timezone'))->locale('nb')->isoFormat('dddd D. MMMM [kl.] HH.mm') }} fra {{ $latest->path }}, kom fra {{ $latest->source }}. Vi lagrer ikke hvem det var.</p>
+                            <p class="small muted" style="padding: 8px 8px 0">Siste: {{ mb_lcfirst(App\Support\Format::action($latest->name)) }} {{ Carbon\Carbon::parse($latest->occurred_at)->timezone(config('kundevink.timezone'))->locale('nb')->isoFormat('dddd D. MMMM [kl.] HH.mm') }} fra {{ $latest->path }}, kom fra {{ $latest->source }}. Vi lagrer ikke hvem det var. @unless ($shared)<a href="{{ route('kundevink.show', [$site, $latest->day, $latest->id]) }}">Se mer</a>@endunless</p>
                         @endif
                         @if (in_array($dimension, ['by', 'land']) && $content['rows']->contains(fn ($row) => $row->value !== ''))
                             <p class="small muted" style="padding: 8px 8px 0">Omtrentlig sted. Data fra <a href="https://db-ip.com" rel="noopener">DB-IP</a>.</p>

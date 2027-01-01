@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Site;
+use App\Models\User;
 use App\Tracking\HitProcessor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -53,6 +54,32 @@ class TrackingTest extends TestCase
         $this->assertDatabaseHas('pages', ['path' => '/priser', 'title' => 'Priser | Eksempel']);
         $this->assertNotNull($this->site->fresh()->first_hit_at);
         $this->assertDatabaseCount('incoming_hits', 0);
+    }
+
+    public function test_a_kundevink_remembers_which_part_of_the_page_was_used(): void
+    {
+        $this->hit();
+        $this->hit(['k' => 'kundevink', 'e' => 'telefon', 'p' => 'footer nav']);
+        $this->hit(['k' => 'kundevink', 'e' => 'epost', 'p' => 'header <script> navn@example.com']);
+        $this->hit(['k' => 'kundevink', 'e' => 'Utenfor', 'p' => '']);
+        $this->hit(['k' => 'kundevink', 'e' => 'Uten felt']);
+        $this->hit(['k' => 'kundevink', 'e' => 'Feil type', 'p' => ['footer']]);
+        $this->process();
+
+        $places = DB::table('events')->where('is_kundevink', true)->pluck('place', 'name')->all();
+        $this->assertSame(['telefon' => 'footer nav', 'epost' => 'header', 'Utenfor' => '', 'Uten felt' => null, 'Feil type' => null], $places);
+
+        $user = User::factory()->create(['account_id' => $this->site->account_id])->fresh();
+        $events = DB::table('events')->where('is_kundevink', true)->pluck('id', 'name');
+        $url = "/n/{$this->site->public_id}/kundevink";
+        $this->actingAs($user)->get($url)->assertOk()->assertSee("{$url}/2026-11-18/{$events['telefon']}");
+        $this->get("{$url}/2026-11-18/{$events['telefon']}")->assertOk()->assertSee('Trykket på telefonnummer')->assertSee('Bunn › Meny')->assertSee('<footer> <nav>');
+        $this->get("{$url}/2026-11-18/{$events['Uten felt']}")->assertOk()->assertSee('Ikke registrert');
+        $this->get("{$url}/2026-11-17/{$events['telefon']}")->assertNotFound();
+        $this->get("{$url}/2026-99-99/{$events['telefon']}")->assertNotFound();
+
+        $other = Site::factory()->create(['account_id' => $this->site->account_id]);
+        $this->get("/n/{$other->public_id}/kundevink/2026-11-18/{$events['telefon']}")->assertNotFound();
     }
 
     public function test_the_ip_address_is_never_stored(): void

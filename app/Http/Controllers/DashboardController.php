@@ -13,6 +13,7 @@ use App\Support\Period;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -99,6 +100,23 @@ class DashboardController extends Controller
             'rows' => $rows,
             'kinds' => $stats->top('kundevink', $period->from, $period->to, 50),
             'titles' => PageTitles::for($site, $rows->pluck('path')),
+        ]);
+    }
+
+    /** One kundevink, with what happened before and after it in the same visit. */
+    public function kundevinkDetail(Site $site, string $day, int $event): View
+    {
+        abort_unless(Carbon::canBeCreatedFromFormat($day, 'Y-m-d'), 404);
+        $day = Carbon::parse($day);
+        $row = (new SiteStats($site))->kundevink($day, $day)->where('e.id', $event)->first() ?? abort(404);
+        $trail = DB::table('events')->where(['site_id' => $site->id, 'visit_id' => $row->visit_id, 'day' => $row->day])
+            ->orderBy('occurred_at')->orderBy('id')->limit(100)->get();
+
+        return view('dashboard.kundevink-detail', [
+            'site' => $site,
+            'row' => $row,
+            'trail' => $trail,
+            'titles' => PageTitles::for($site, $trail->pluck('path')->push($row->path)),
         ]);
     }
 

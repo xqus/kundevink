@@ -79,6 +79,23 @@ test('phone and email links count by themselves', async () => {
     assert.deepEqual(await actions(), ['kundevink:telefon', 'kundevink:epost']);
 });
 
+test('a click tells which part of the page it was in', async () => {
+    const { page } = await open(`
+        <header><a id="a" href="tel:1">1</a><nav><a id="b" href="mailto:a@b.example">2</a></nav></header>
+        <main><article><button id="c" data-kundevink="Chat"><i>3</i></button></article><form id="f"><input name="navn"><button>Send</button></form></main>
+        <div role="contentinfo"><div role="navigation"><a id="d" href="#" data-hendelse="Prisliste">4</a></div></div>
+        <div class="hemmelig" id="e" data-kundevink="Utenfor">5</div>`);
+    await page.evaluate(() => {
+        addEventListener('click', (event) => event.target.closest('a') && event.preventDefault());
+        addEventListener('submit', (event) => event.preventDefault());
+    });
+    for (const id of ['#a', '#b', '#c i', '#f button', '#d', '#e']) await page.click(id);
+    await page.evaluate(() => window.kundevink('Fra kode'));
+    await page.waitForTimeout(80);
+    const places = hits.filter((hit) => hit.e).map((hit) => hit.p);
+    assert.deepEqual(places, ['header', 'header nav', 'main', 'main', 'footer nav', '', undefined]);
+});
+
 test('any element can be marked, and a mark replaces the automatic name', async () => {
     const { page, actions } = await open(`
         <button id="a" type="button" data-kundevink="Bestilte befaring"><i>Bestill</i></button>
