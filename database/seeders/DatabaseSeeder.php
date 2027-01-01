@@ -57,6 +57,10 @@ class DatabaseSeeder extends Seeder
             $this->fill($agency->sites()->create(['name' => $name, 'domain' => $domain]), $size, 60);
         }
         $agency->sites()->create(['name' => 'Ny Kunde AS', 'domain' => 'nykunde.example']);
+        User::create(['account_id' => $agency->id, 'name' => 'Ingrid Eksempel', 'email' => 'ingrid@nordlys.example', 'password' => 'passord-til-test']);
+        $client = $agency->sites()->orderBy('id')->first();
+        $client->clients()->attach(User::create(['name' => 'Jon Fjordvik', 'email' => 'jon@fjordvik.example', 'password' => 'passord-til-test']));
+        $client->recipients()->create(['name' => 'Jon Fjordvik', 'email' => 'jon@fjordvik.example']);
         Site::first()->recipients()->create(['name' => 'Kari Eksempel', 'email' => 'kari@example.com']);
         $this->search(Site::first());
     }

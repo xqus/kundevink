@@ -31,6 +31,7 @@
                 <a href="{{ $link('kom-i-gang', 'sjekk-at-det-virker') }}"><strong>Sjekk at det virker</strong><span>Åpne nettsiden, trykk på telefonnummeret, og se det dukke opp.</span></a>
                 <a href="{{ $link('dashbordet', 'oversikt') }}"><strong>Les dashbordet</strong><span>En rundtur i tallene, fra kundevink til kilder.</span></a>
             </div>
+            <p class="help-also">Er dere et webbyrå? <a href="{{ $link('byra', 'kom-i-gang') }}">Kom i gang med kundenes nettsteder</a>, <a href="{{ $link('byra', 'kolleger') }}">legg til en kollega</a> eller <a href="{{ $link('byra', 'gi-kunden-tilgang') }}">gi kunden tilgang</a>.</p>
         </section>
 
         <section aria-labelledby="emner-tittel">

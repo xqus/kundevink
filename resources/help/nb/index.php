@@ -38,9 +38,9 @@ return [
     ],
     'byra' => [
         'title' => 'For webbyråer',
-        'summary' => 'Alle kundene i ett kontrollpanel, med byråets navn på rapporten.',
+        'summary' => 'Legg til kolleger, hold orden på kundenes nettsteder, og gi kundene tilgang i byråets navn.',
         'art' => 'emne-byra',
-        'articles' => ['kontrollpanelet', 'navn-og-logo', 'gi-kunden-tilgang'],
+        'articles' => ['kom-i-gang', 'kontrollpanelet', 'kolleger', 'kundenes-nettsteder', 'navn-og-logo', 'gi-kunden-tilgang'],
     ],
     'telling' => [
         'title' => 'Slik telles besøk',
