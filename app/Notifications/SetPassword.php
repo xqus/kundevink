@@ -30,9 +30,9 @@ class SetPassword extends Notification
             ->from(config('mail.from.address'), $sender)->greeting('Hei!')->salutation('Hilsen '.$sender);
 
         if ($this->invitedBy) {
-            $what = $this->site ? "statistikken for {$this->site->domain}" : 'kontoen deres i '.config('app.name');
+            $what = $this->site ? "statistikken for {$this->site->host}" : 'kontoen deres i '.config('app.name');
 
-            return $mail->subject($this->site ? "Se hvem som tar kontakt via {$this->site->domain}" : 'Du er invitert til '.config('app.name'))
+            return $mail->subject($this->site ? "Se hvem som tar kontakt via {$this->site->host}" : 'Du er invitert til '.config('app.name'))
                 ->line("{$this->invitedBy} har gitt deg tilgang til {$what}.")
                 ->action('Velg passord', $link)
                 ->line('Lenken virker i '.intdiv($hours, 24).' dager.');

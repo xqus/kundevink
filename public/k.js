@@ -105,12 +105,17 @@
             delete meta[key];
             set(meta, key, own[key]);
         }
-        send('event', { name: String(name || 'Annet').trim().slice(0, 100) || 'Annet', lead: !!lead, meta: meta });
+        send('event', { name: cut(String(name || 'Annet').trim(), 100) || 'Annet', lead: !!lead, meta: meta });
+    }
+
+    // Never half an emoji or half a rare character, which could not be read by the server.
+    function cut(text, length) {
+        return text.slice(0, length).replace(/[\uD800-\uDBFF]$/, '');
     }
 
     // Keeps the first value for a key, so the closest element wins.
     function set(meta, key, value) {
-        if (!meta[key] && /^(string|number|boolean)$/.test(typeof value)) meta[key] = String(value).trim().slice(0, 100);
+        if (!meta[key] && /^(string|number|boolean)$/.test(typeof value)) meta[key] = cut(String(value).trim(), 100);
     }
 
     // data-site-meta-plan="Pro" on the element, anything around it, or the script itself.
@@ -138,7 +143,7 @@
     function label(button) {
         if (!isSubmit(button)) return '';
         var text = button.localName === 'button' ? button.textContent : button.type === 'image' ? button.alt : button.value;
-        return (text.trim() || button.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+        return cut((text.trim() || button.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim(), 60);
     }
 
     // Some forms are sent by code that does not say which button was used. Then it is the first one.

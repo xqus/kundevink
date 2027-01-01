@@ -118,8 +118,10 @@ class PagesTest extends TestCase
         $first = Site::factory()->create(['account_id' => $user->account_id]);
         $this->actingAs($user)->get('/n/'.$first->public_id)->assertSee(route('sites.create'))->assertDontSee('Alle nettsteder');
 
-        $this->post('/nettsteder', ['name' => 'Nummer to', 'domain' => 'nummer-to.example'])->assertSessionHasNoErrors();
+        $this->post('/nettsteder', ['name' => 'Nummer to', 'domain' => 'nummer-to.example', 'timezone' => 'Europe/London'])->assertSessionHasNoErrors();
         $second = Site::firstWhere('domain', 'nummer-to.example');
+        $this->get("/n/{$second->public_id}")->assertSee('Storbritannia');
+        $this->post('/nettsteder', ['name' => 'x', 'domain' => 'x.example', 'timezone' => 'Mars/Olympus'])->assertSessionHasErrors('timezone');
 
         $this->get('/n/'.$first->public_id)->assertSee(route('dashboard', $second))->assertSee('Alle nettsteder');
         $this->get('/oversikt')->assertOk()->assertSee($first->domain)->assertSee($second->domain);

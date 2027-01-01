@@ -28,7 +28,9 @@ Logg inn med `kari@example.com` (frittstående bedrift) eller `byra@example.com`
 3. `kundevink:behandle` gjør treffene om til rader i `visits` og `events`, hvert tiende sekund.
 4. `kundevink:vedlikehold` lagrer dagssummer i `daily_stats`, sletter gårsdagens salt og sletter enkeltbesøk etter 90 dager.
 5. `SiteStats` leser dagssummer for ferdige dager og enkeltbesøk for resten.
-6. `kundevink:mandagsmail` sender rapporten mandag fra kl. 07. Den kan kjøres flere ganger uten at noen får den dobbelt.
+6. `kundevink:mandagsmail` sender rapporten mandag fra kl. 07 etter klokka der nettstedet hører til. Uten nettsteder i det tidsrommet gjør den ingenting. Den kan kjøres flere ganger uten at noen får den dobbelt.
+
+Hvert nettsted har sin egen tidssone (`sites.timezone`). Dager, timer, grafer og mandagsmailen følger den, så bruk `$site->today()` og ikke serverens klokke. Saltet for en dag slettes når dagen er over for alle nettstedene. Landet i tidssonen styrer også hvilket utsnitt kartet starter med.
 
 Trykk på «besøkende akkurat nå» åpner et kart (`resources/js/live-map.js`). Det spør etter nye treff hvert femte sekund. `places` husker hvor hver by ligger, avrundet til én desimal, fra det første treffet derfra. Landene i `resources/js/map.json` er fra Natural Earth (fritt tilgjengelig), gjort om til én tegning i Mercator-projeksjon. Ingenting hentes fra en karttjeneste.
 

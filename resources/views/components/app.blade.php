@@ -14,11 +14,11 @@
             @if ($site)
                 @if ($otherSites->isNotEmpty() || $user?->manages($site))
                     <details class="menu">
-                        <summary class="btn plain" style="font-size: 17px; font-weight: 600">{{ $site->domain }} <x-icon name="down" /></summary>
+                        <summary class="btn plain" style="font-size: 17px; font-weight: 600">{{ $site->host }} <x-icon name="down" /></summary>
                         <div class="drop">
-                            <a href="{{ route('dashboard', $site) }}" aria-current="true">{{ $site->domain }}</a>
+                            <a href="{{ route('dashboard', $site) }}" aria-current="true">{{ $site->host }}</a>
                             @foreach ($otherSites as $other)
-                                <a href="{{ route('dashboard', $other) }}">{{ $other->domain }}</a>
+                                <a href="{{ route('dashboard', $other) }}">{{ $other->host }}</a>
                             @endforeach
                             <hr>
                             @if ($otherSites->isNotEmpty())<a href="{{ route('home') }}">Alle nettsteder</a>@endif
@@ -26,7 +26,7 @@
                         </div>
                     </details>
                 @else
-                    <span style="font-size: 17px; font-weight: 600">{{ $site->domain }}</span>
+                    <span style="font-size: 17px; font-weight: 600">{{ $site->host }}</span>
                 @endif
                 @if ($live !== null)
                     @if ($shared)

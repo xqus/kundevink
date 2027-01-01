@@ -232,6 +232,47 @@ class TrackingTest extends TestCase
         $this->assertDatabaseHas('visits', ['day' => '2026-11-19', 'hour' => 0]);
     }
 
+    public function test_each_site_counts_days_in_its_own_time_zone(): void
+    {
+        $abroad = Site::factory()->create(['timezone' => 'America/Los_Angeles', 'domain' => 'example.com', 'rolled_through' => '2026-11-17']);
+        $this->site->update(['rolled_through' => '2026-11-17']);
+        $this->travelTo('2026-11-19 03:30:00');
+        $this->hit();
+        $this->hit(['n' => $abroad->public_id, 'u' => 'https://example.com/']);
+        $this->process();
+        $this->assertDatabaseHas('visits', ['site_id' => $this->site->id, 'day' => '2026-11-19', 'hour' => 4]);
+        $this->assertDatabaseHas('visits', ['site_id' => $abroad->id, 'day' => '2026-11-18', 'hour' => 19]);
+
+        // The day is not over in the west, so its total and its salt must wait.
+        $this->artisan('kundevink:vedlikehold')->assertSuccessful();
+        $this->assertSame('2026-11-18', $this->site->fresh()->rolled_through);
+        $this->assertSame('2026-11-17', $abroad->fresh()->rolled_through);
+        $this->assertDatabaseHas('daily_salts', ['day' => '2026-11-18']);
+
+        $this->travelTo('2026-11-19 08:30:00');
+        $this->artisan('kundevink:vedlikehold')->assertSuccessful();
+        $this->assertSame('2026-11-18', $abroad->fresh()->rolled_through);
+        $this->assertDatabaseMissing('daily_salts', ['day' => '2026-11-18']);
+
+        // Moved further west, where it is the 18th again.
+        $abroad->fresh()->update(['timezone' => 'Pacific/Honolulu']);
+        $this->assertSame('2026-11-17', $abroad->fresh()->rolled_through);
+    }
+
+    public function test_addresses_names_and_languages_from_other_countries(): void
+    {
+        $this->site->update(['domain' => Site::normaliseDomain('https://Пример.рф')]);
+        $this->hit([
+            'u' => 'https://xn--e1afmkfd.xn--p1ai/'.rawurlencode('услуги').'/', 'r' => 'https://xn--bcher-kva.example', 't' => '料金｜例',
+            'm' => ['शहर' => 'दिल्ली', 'phone' => '٠٢٠ ٧٩٤٦ ٠٩٥٨', 'local' => '(555) 010-9999', 'email' => 'a＠example.com', 'button' => '送信する'],
+        ], ['HTTP_ACCEPT_LANGUAGE' => 'fil-PH,en;q=0.8'])->assertNoContent();
+        $this->process();
+
+        $this->assertSame('пример.рф', $this->site->host);
+        $this->assertDatabaseHas('visits', ['entry_path' => '/услуги', 'source' => 'bücher.example', 'language' => 'fil']);
+        $this->assertEquals(['शहर' => 'दिल्ली', 'knapp' => '送信する'], json_decode(DB::table('events')->value('meta'), true));
+    }
+
     public function test_pages_within_half_an_hour_belong_to_one_visit(): void
     {
         $this->hit(['r' => 'https://l.facebook.com']);

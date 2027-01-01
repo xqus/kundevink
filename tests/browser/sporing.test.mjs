@@ -143,6 +143,13 @@ test('a form tells the text on the button that sent it, and nothing from the fie
     assert.ok(!JSON.stringify(hits).includes('Hemmelig'));
 });
 
+test('long texts are never cut in the middle of a character', async () => {
+    const { page, actions } = await open(`<form onsubmit="return false"><button>${'a'.repeat(59)}😀</button></form>`);
+    await page.click('button');
+    await actions();
+    assert.equal(hits.at(-1).meta.button, 'a'.repeat(59));
+});
+
 test('meta comes from the closest element, the page, the script line and code', async () => {
     attributes = ' data-site-meta-kilde="script" data-site-meta-side="script"';
     const { page } = await open(`<body data-site-meta-side="produkt">

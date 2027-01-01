@@ -11,6 +11,7 @@ use App\Stats\SiteStats;
 use App\Stats\Tip;
 use App\Support\Format;
 use App\Support\Period;
+use App\Support\TimeZones;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -47,18 +48,19 @@ class DashboardController extends Controller
     public function liveMap(Request $request, Site $site): JsonResponse
     {
         $stats = new SiteStats($site);
+        $home = TimeZones::country($site->timezone);
         $after = $request->has('etter') ? max(0, $request->integer('etter')) : null;
         $hits = $after === null ? collect() : $stats->hitsAfter($after);
 
         return response()->json([
             'visitors' => $stats->liveVisitors(),
-            'places' => $stats->livePlaces()->map(fn ($row) => self::spot($row) + ['visitors' => (int) $row->visitors]),
-            'hits' => $hits->map(function ($row) {
+            'places' => $stats->livePlaces()->map(fn ($row) => self::spot($row, $home) + ['visitors' => (int) $row->visitors]),
+            'hits' => $hits->map(function ($row) use ($site, $home) {
                 $at = Carbon::parse($row->occurred_at);
 
-                return self::spot($row) + [
+                return self::spot($row, $home) + [
                     'at' => $at->timestamp,
-                    'time' => $at->timezone(config('kundevink.timezone'))->format('H.i'),
+                    'time' => $at->timezone($site->timezone)->format('H.i'),
                     'text' => $row->kind === 'pageview' ? $row->path : Format::action($row->name),
                     'kundevink' => (bool) $row->is_kundevink,
                 ];
@@ -68,14 +70,14 @@ class DashboardController extends Controller
     }
 
     /** @return array{key: string, name: string, lat: float|null, lon: float|null} */
-    private static function spot(object $row): array
+    private static function spot(object $row, string $home): array
     {
         $country = $row->country === '' ? '' : Format::country($row->country);
 
         return [
             'key' => $row->country.'/'.$row->city,
             'name' => match (true) {
-                $row->city !== '' => in_array($row->country, ['NO', ''], true) ? $row->city : "{$row->city}, {$country}",
+                $row->city !== '' => in_array($row->country, [$home, ''], true) ? $row->city : "{$row->city}, {$country}",
                 $country !== '' => "{$country}, ukjent by",
                 default => 'Ukjent sted',
             },
@@ -105,12 +107,12 @@ class DashboardController extends Controller
             'period' => $period,
             'filters' => $filters,
             'covered' => $covered,
-            'chart' => (new Chart($stats, $period))->data(),
+            'chart' => (new Chart($site, $stats, $period))->data(),
             'metric' => array_key_exists(is_string($request->input('tall')) ? $request->input('tall') : '', Chart::METRICS) ? $request->input('tall') : 'kundevink',
             'panels' => $panels,
             'meta' => $stats->meta($period->from, $period->to),
             'tip' => $filters ? null : Tip::find($site, $stats, $period->from, $period->to)?->text,
-            'latest' => $stats->kundevink($period->from->max(SiteStats::rawSince()), $period->to)->first(),
+            'latest' => $stats->kundevink($period->from->max($site->rawSince()), $period->to)->first(),
             'live' => (new SiteStats($site))->liveVisitors(),
         ];
     }
@@ -139,7 +141,7 @@ class DashboardController extends Controller
             'site' => $site,
             'period' => $period,
             'filters' => $filters,
-            'covered' => $period->from->gte(SiteStats::rawSince()),
+            'covered' => $period->from->gte($site->rawSince()),
             'rows' => $rows,
             'kinds' => $stats->top('kundevink', $period->from, $period->to, 50),
             'meta' => isset($filters['kundevink']) ? $stats->meta($period->from, $period->to, 'kundevink') : null,
@@ -155,7 +157,7 @@ class DashboardController extends Controller
         abort_unless(Carbon::canBeCreatedFromFormat($day, 'Y-m-d'), 404);
         $day = Carbon::parse($day);
         $stats = new SiteStats($site);
-        $period = Period::fromRequest($request);
+        $period = Period::fromRequest($request, $site);
         $row = $stats->kundevink($day, $day)->where('e.id', $event)->first() ?? abort(404);
         $same = new SiteStats($site, ['kundevink' => $row->name]);
         $trail = DB::table('events')->where(['site_id' => $site->id, 'visit_id' => $row->visit_id, 'day' => $row->day])
@@ -184,7 +186,7 @@ class DashboardController extends Controller
             'site' => $site,
             'period' => $period,
             'filters' => $filters,
-            'covered' => $period->from->gte(SiteStats::rawSince()),
+            'covered' => $period->from->gte($site->rawSince()),
             'visits' => $visits,
             'events' => $events,
         ]);
@@ -221,7 +223,7 @@ class DashboardController extends Controller
             }
         }
 
-        return [Period::fromRequest($request), $filters, new SiteStats($site, $filters)];
+        return [Period::fromRequest($request, $site), $filters, new SiteStats($site, $filters)];
     }
 
     public static function viewQuery(Request $request): array

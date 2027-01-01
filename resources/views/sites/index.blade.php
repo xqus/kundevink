@@ -40,8 +40,8 @@
                 <tbody>
                     @foreach ($rows as $row)
                         @php($site = $row->site)
-                        <tr data-words="{{ mb_strtolower($site->name.' '.$site->domain) }}">
-                            <th scope="row"><a href="{{ route('dashboard', $site) }}">{{ $site->name }}</a><br><span class="muted small">{{ $site->domain }}</span></th>
+                        <tr data-words="{{ mb_strtolower($site->name.' '.$site->host) }}">
+                            <th scope="row"><a href="{{ route('dashboard', $site) }}">{{ $site->name }}</a><br><span class="muted small">{{ $site->host }}</span></th>
                             @foreach (['kundevink' => 'Kundevink', 'visitors' => 'Besøkende'] as $key => $label)
                                 @php($change = $row->now->$key - $row->before->$key)
                                 <td class="num" data-label="{{ $label }}"><span><strong>{{ tall($row->now->$key) }}</strong>

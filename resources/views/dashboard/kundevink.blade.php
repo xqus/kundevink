@@ -21,7 +21,7 @@
                     @foreach ($rows as $row)
                         <tr class="open">
                             <th scope="row"><a href="{{ route('kundevink.show', [$site, $row->day, $row->id] + $periodQuery) }}"><span class="tag">{{ App\Support\Format::action($row->name) }}</span></a>@if ($row->meta !== null) <div class="small muted">{{ App\Tracking\Meta::summary($row->meta) }}</div>@endif</th>
-                            <td data-label="Når">{{ Carbon\Carbon::parse($row->occurred_at)->timezone(config('kundevink.timezone'))->locale('nb')->isoFormat('ddd D. MMM [kl.] HH.mm') }}</td>
+                            <td data-label="Når">{{ Carbon\Carbon::parse($row->occurred_at)->timezone($site->timezone)->locale('nb')->isoFormat('ddd D. MMM [kl.] HH.mm') }}</td>
                             <td data-label="På siden">{{ $titles[$row->path] }}</td>
                             <td data-label="Kom fra">{{ $row->source }}</td>
                             <td data-label="Enhet">{{ $row->device }}</td>

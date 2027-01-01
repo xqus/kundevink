@@ -12,8 +12,8 @@
         <hr>
         <form class="stack" method="get">
             @include('partials.keep-query', ['except' => ['periode', 'fra', 'til', 'page']])
-            <div class="field"><label for="fra">Fra</label><input type="date" id="fra" name="fra" value="{{ $period->from->toDateString() }}" max="{{ local_now()->toDateString() }}" required></div>
-            <div class="field"><label for="til">Til</label><input type="date" id="til" name="til" value="{{ $period->to->toDateString() }}" max="{{ local_now()->toDateString() }}" required></div>
+            <div class="field"><label for="fra">Fra</label><input type="date" id="fra" name="fra" value="{{ $period->from->toDateString() }}" max="{{ $period->today()->toDateString() }}" required></div>
+            <div class="field"><label for="til">Til</label><input type="date" id="til" name="til" value="{{ $period->to->toDateString() }}" max="{{ $period->today()->toDateString() }}" required></div>
             <button class="btn">Vis perioden</button>
         </form>
     </div>

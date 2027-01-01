@@ -158,7 +158,7 @@ class StatsTest extends TestCase
 
     public function test_periods(): void
     {
-        $period = fn (array $query) => Period::fromRequest(Request::create('/', 'GET', $query));
+        $period = fn (array $query) => Period::fromRequest(Request::create('/', 'GET', $query), new Site);
 
         $this->assertSame(['2026-10-22', '2026-11-18', 28], [$period([])->from->toDateString(), $period([])->to->toDateString(), $period([])->days()]);
         $this->assertSame('2026-10-21', $period([])->previous()->to->toDateString());

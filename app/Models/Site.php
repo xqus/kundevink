@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -14,7 +16,10 @@ class Site extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['account_id', 'name', 'domain', 'report_frequency', 'first_hit_at', 'rolled_through', 'is_public', 'public_parts'];
+    protected $fillable = ['account_id', 'name', 'domain', 'timezone', 'report_frequency', 'first_hit_at', 'rolled_through', 'is_public', 'public_parts'];
+
+    /** Days, hours and the Monday email follow the clock where the site belongs. */
+    protected $attributes = ['timezone' => 'Europe/Oslo'];
 
     protected function casts(): array
     {
@@ -24,6 +29,13 @@ class Site extends Model
     protected static function booted(): void
     {
         static::creating(fn (Site $site) => $site->public_id ??= Str::lower(Str::random(12)));
+
+        // Further west it may still be a day that already has its total. Then that day must be counted again.
+        static::updating(function (Site $site) {
+            if ($site->isDirty('timezone') && $site->rolled_through) {
+                $site->rolled_through = min($site->rolled_through, $site->today()->subDay()->toDateString());
+            }
+        });
 
         // These tables are partitioned, so MySQL cannot cascade to them.
         static::deleting(function (Site $site) {
@@ -61,6 +73,30 @@ class Site extends Model
     public function actionRules(): HasMany
     {
         return $this->hasMany(ActionRule::class);
+    }
+
+    public function today(): Carbon
+    {
+        return now($this->timezone)->startOfDay();
+    }
+
+    /** The first day that still has single visits. */
+    public function rawSince(): Carbon
+    {
+        return $this->today()->subDays(config('kundevink.retention_days') - 1);
+    }
+
+    /** The date in the time zone that is furthest behind. Days before this are over for every site. */
+    public static function earliestToday(): string
+    {
+        return self::query()->distinct()->pluck('timezone')->push(config('kundevink.timezone'))
+            ->map(fn (string $zone) => now($zone)->toDateString())->min();
+    }
+
+    /** The domain as people write it: "blåbær.no" instead of "xn--blbr-roah.no". */
+    protected function host(): Attribute
+    {
+        return Attribute::get(fn () => readable_host($this->domain));
     }
 
     public function snippet(): string

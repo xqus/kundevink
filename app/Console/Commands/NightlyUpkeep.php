@@ -28,7 +28,7 @@ class NightlyUpkeep extends Command
             }
         }
 
-        VisitorHash::forgetBefore(local_now()->toDateString());
+        VisitorHash::forgetBefore(Site::earliestToday());
         $partitions->extend();
 
         // Raw visits are only deleted once every daily total is safely stored.

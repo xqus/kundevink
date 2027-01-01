@@ -25,11 +25,11 @@ class SiteController extends Controller
             return redirect()->route('dashboard', $sites->first());
         }
 
-        $today = local_now()->startOfDay();
         $lastSeen = DB::table('visits')->whereIn('site_id', $sites->modelKeys())
             ->groupBy('site_id')->selectRaw('site_id, max(last_seen_at) as seen')->pluck('seen', 'site_id');
 
-        $rows = $sites->map(function (Site $site) use ($today, $lastSeen) {
+        $rows = $sites->map(function (Site $site) use ($lastSeen) {
+            $today = $site->today();
             $stats = new SiteStats($site);
             $seen = isset($lastSeen[$site->id]) ? Carbon::parse($lastSeen[$site->id]) : null;
 
@@ -88,6 +88,7 @@ class SiteController extends Controller
     {
         return [
             'name' => 'required|string|max:100',
+            'timezone' => 'sometimes|required|timezone',
             'domain' => ['required', 'string', 'max:255', 'regex:/^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z0-9-]{2,}$|^localhost$/'],
         ];
     }

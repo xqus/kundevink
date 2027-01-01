@@ -2,6 +2,7 @@
 
 namespace App\Stats;
 
+use App\Models\Site;
 use App\Support\Format;
 use App\Support\Period;
 use Illuminate\Support\Collection;
@@ -18,7 +19,7 @@ class Chart
         'tid' => 'Tid på siden',
     ];
 
-    public function __construct(private readonly SiteStats $stats, private readonly Period $period) {}
+    public function __construct(private readonly Site $site, private readonly SiteStats $stats, private readonly Period $period) {}
 
     /**
      * @param  list<string>|null  $only  the key figures to include. Nothing about the others is returned
@@ -124,12 +125,12 @@ class Chart
     private function hours(Period $period): Collection
     {
         // Single days older than the raw visits have a total, but no hours.
-        if ($period->from->toDateString() < SiteStats::rawSince()->toDateString()) {
+        if ($period->from->toDateString() < $this->site->rawSince()->toDateString()) {
             return $this->days($period);
         }
         $totals = $this->stats->byHour($period->from);
         $kinds = $this->stats->kundevinkKinds($period->from, $period->to, byHour: true);
-        $now = local_now();
+        $now = now($this->site->timezone);
 
         return collect(range(0, 23))->map(fn (int $hour) => [
             'label' => sprintf('Kl. %02d–%02d', $hour, $hour + 1),

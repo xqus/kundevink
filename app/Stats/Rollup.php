@@ -12,7 +12,7 @@ class Rollup
     /** Rolls up every finished day the site is missing. */
     public function catchUp(Site $site): void
     {
-        $yesterday = local_now()->subDay()->toDateString();
+        $yesterday = $site->today()->subDay()->toDateString();
         $next = $site->rolled_through
             ? Carbon::parse($site->rolled_through)->addDay()->toDateString()
             : DB::table('visits')->where('site_id', $site->id)->min('day');

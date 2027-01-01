@@ -18,8 +18,15 @@ class Source
         '/(^|\.)bing\.com$/' => ['Bing', 'Søk'],
         '/(^|\.)duckduckgo\.com$/' => ['DuckDuckGo', 'Søk'],
         '/(^|\.)ecosia\.org$/' => ['Ecosia', 'Søk'],
-        '/(^|\.)yahoo\.com$/' => ['Yahoo', 'Søk'],
+        '/(^|\.)yahoo\.(com|co\.jp)$/' => ['Yahoo', 'Søk'],
         '/(^|\.)kvasir\.no$/' => ['Kvasir', 'Søk'],
+        '/(^|\.)yandex\.(com|com\.tr|ru|kz|by|uz)$|^ya\.ru$/' => ['Yandex', 'Søk'],
+        '/(^|\.)baidu\.com$/' => ['Baidu', 'Søk'],
+        '/(^|\.)naver\.com$/' => ['Naver', 'Søk'],
+        '/(^|\.)seznam\.cz$/' => ['Seznam', 'Søk'],
+        '/(^|\.)qwant\.com$/' => ['Qwant', 'Søk'],
+        '/(^|\.)startpage\.com$/' => ['Startpage', 'Søk'],
+        '/^search\.brave\.com$/' => ['Brave Search', 'Søk'],
         '/(^|\.)(facebook\.com|fb\.me|fb\.com)$|^com\.facebook\./' => ['Facebook', 'Sosiale medier'],
         '/(^|\.)instagram\.com$|^com\.instagram\./' => ['Instagram', 'Sosiale medier'],
         '/(^|\.)(linkedin\.com|lnkd\.in)$|^com\.linkedin\./' => ['LinkedIn', 'Sosiale medier'],
@@ -29,6 +36,19 @@ class Source
         '/(^|\.)pinterest\./' => ['Pinterest', 'Sosiale medier'],
         '/(^|\.)(youtube\.com|youtu\.be)$/' => ['YouTube', 'Sosiale medier'],
         '/(^|\.)reddit\.com$/' => ['Reddit', 'Sosiale medier'],
+        '/(^|\.)(threads\.net|threads\.com)$/' => ['Threads', 'Sosiale medier'],
+        '/(^|\.)bsky\.app$/' => ['Bluesky', 'Sosiale medier'],
+        '/(^|\.)(whatsapp\.com|wa\.me)$|^com\.whatsapp/' => ['WhatsApp', 'Sosiale medier'],
+        '/^t\.me$|^web\.telegram\.org$|^org\.telegram\./' => ['Telegram', 'Sosiale medier'],
+        '/(^|\.)(vk\.com|vk\.ru)$/' => ['VK', 'Sosiale medier'],
+        '/(^|\.)weibo\.(com|cn)$/' => ['Weibo', 'Sosiale medier'],
+        '/(^|\.)xing\.com$/' => ['XING', 'Sosiale medier'],
+        '/(^|\.)yelp\.[a-z.]+$/' => ['Yelp', 'Kataloger'],
+        '/(^|\.)tripadvisor\.[a-z.]+$/' => ['Tripadvisor', 'Kataloger'],
+        '/(^|\.)trustpilot\.com$/' => ['Trustpilot', 'Kataloger'],
+        '/(^|\.)yell\.com$/' => ['Yell', 'Kataloger'],
+        '/(^|\.)gelbeseiten\.de$/' => ['Gelbe Seiten', 'Kataloger'],
+        '/(^|\.)pagesjaunes\.fr$/' => ['PagesJaunes', 'Kataloger'],
         '/(^|\.)gulesider\.no$/' => ['Gule Sider', 'Kataloger'],
         '/(^|\.)1881\.no$/' => ['1881', 'Kataloger'],
         '/(^|\.)proff\.no$/' => ['Proff', 'Kataloger'],
@@ -67,6 +87,6 @@ class Source
             }
         }
 
-        return [preg_replace('/^www\./', '', $host), 'Andre nettsteder'];
+        return [readable_host(preg_replace('/^www\./', '', $host)), 'Andre nettsteder'];
     }
 }

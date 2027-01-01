@@ -1,6 +1,6 @@
-<x-app :title="'Statistikk for '.$site->domain" :site="$site" :shared="true">
+<x-app :title="'Statistikk for '.$site->host" :site="$site" :shared="true">
     <div class="head">
-        <div><h1>Statistikk</h1><p>{{ $site->domain }} har valgt å vise disse tallene til alle.</p></div>
+        <div><h1>Statistikk</h1><p>{{ $site->host }} har valgt å vise disse tallene til alle.</p></div>
         <details class="menu">
             <summary class="btn outline"><x-icon name="calendar" />{{ $period->label() }}</summary>
             <div class="drop">

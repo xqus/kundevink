@@ -53,10 +53,10 @@ class Meta
 
     private static function isKey(string $key): bool
     {
-        return preg_match('/^\p{L}[\p{L}\p{N}-]{0,39}$/uD', $key) === 1;
+        return preg_match('/^\p{L}[\p{L}\p{M}\p{N}-]{0,39}$/uD', $key) === 1;
     }
 
-    /** Email addresses and numbers as long as a phone number could point to a person, so they are not kept. */
+    /** Email addresses and numbers as long as a phone number, in any digits, could point to a person. They are not kept. */
     private static function value(mixed $value): ?string
     {
         if (is_bool($value)) {
@@ -65,9 +65,9 @@ class Meta
         if (! is_string($value) && ! is_int($value) && ! is_float($value)) {
             return null;
         }
-        $text = trim(mb_substr(trim(preg_replace('/[\x00-\x20\x7F\x{A0}]+/u', ' ', mb_scrub((string) $value))), 0, self::MAX_LENGTH));
+        $text = trim(mb_substr(trim(preg_replace(['/[\x{200E}\x{200F}\x{202A}-\x{202E}\x{2066}-\x{2069}]+/u', '/[\x00-\x20\x7F\p{Z}]+/u'], ['', ' '], mb_scrub((string) $value))), 0, self::MAX_LENGTH));
 
-        return $text === '' || preg_match('/@|\d(?:[\s.\/()-]{0,2}\d){7}/u', $text) === 1 ? null : $text;
+        return $text === '' || preg_match('/[@＠]|\p{Nd}(?:[ .\/()\p{Pd}]{0,3}\p{Nd}){6}/u', $text) === 1 ? null : $text;
     }
 
     /** @return array{string, string}|null key and value from "plan=Pro", the form used in addresses and daily_stats */

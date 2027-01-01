@@ -1,5 +1,5 @@
 @php
-    $when = fn (string $time, string $format) => Carbon\Carbon::parse($time)->timezone(config('kundevink.timezone'))->locale('nb')->isoFormat($format);
+    $when = fn (string $time, string $format) => Carbon\Carbon::parse($time)->timezone($site->timezone)->locale('nb')->isoFormat($format);
     $location = implode(', ', array_filter([$row->city, $row->country ? App\Support\Format::country($row->country) : '']));
 @endphp
 <x-app :title="App\Support\Format::action($row->name)" :site="$site">

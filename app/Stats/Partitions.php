@@ -2,6 +2,7 @@
 
 namespace App\Stats;
 
+use App\Models\Site;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -15,12 +16,12 @@ class Partitions
     /** Makes room for the coming days. */
     public function extend(): void
     {
-        $last = local_now()->startOfDay()->addDays(self::DAYS_AHEAD);
+        $last = now()->addDays(self::DAYS_AHEAD);
 
         foreach (self::TABLES as $table) {
             $ends = array_keys($this->partitions($table));
             // The first partition also takes in everything that came before it.
-            $day = $ends ? Carbon::parse(max($ends)) : Carbon::parse(local_now()->toDateString());
+            $day = $ends ? Carbon::parse(max($ends)) : Carbon::parse(Site::earliestToday());
 
             $new = [];
             for (; $day->toDateString() <= $last->toDateString(); $day->addDay()) {
@@ -36,7 +37,7 @@ class Partitions
     /** Deletes raw visits older than the retention limit. */
     public function prune(): void
     {
-        $keepFrom = SiteStats::rawSince()->toDateString();
+        $keepFrom = Carbon::parse(Site::earliestToday())->subDays(config('kundevink.retention_days') - 1)->toDateString();
         // Never delete a day that some site has not saved totals for.
         $unsaved = DB::table('sites')->whereNotNull('first_hit_at')->selectRaw('min(coalesce(rolled_through, date_sub(date(first_hit_at), interval 1 day))) as day')->value('day');
         if ($unsaved !== null) {

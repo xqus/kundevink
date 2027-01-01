@@ -3,6 +3,13 @@ import { mountLiveMap } from './live-map.js';
 
 document.querySelectorAll('[data-chart]').forEach(mountChart);
 
+/* Suggest the time zone this computer uses. Some browsers still call it by an older name. */
+document.querySelectorAll('[data-detect-timezone]').forEach((select) => {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const match = [...select.options].find((option) => option.value === zone || option.dataset.older === zone);
+    if (match) match.selected = true;
+});
+
 /* On a phone the menu scrolls sideways: start with the current page in view. */
 const nav = document.querySelector('.nav');
 const current = nav?.querySelector('[aria-current]');

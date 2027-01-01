@@ -11,8 +11,8 @@
         <svg aria-hidden="true" data-land></svg>
         <div data-markers></div>
         <div class="map-views" role="group" aria-label="Utsnitt">
-            @foreach (['norge' => 'Norge', 'europa' => 'Europa', 'verden' => 'Verden'] as $view => $label)
-                <button type="button" class="btn outline" data-view="{{ $view }}" aria-pressed="false">{{ $label }}</button>
+            @foreach (App\Support\TimeZones::mapViews($site->timezone) as $label => $box)
+                <button type="button" class="btn outline" data-view="{{ implode(',', $box) }}" aria-pressed="false">{{ $label }}</button>
             @endforeach
         </div>
     </div>

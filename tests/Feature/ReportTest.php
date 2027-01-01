@@ -63,6 +63,19 @@ class ReportTest extends TestCase
         });
     }
 
+    public function test_the_report_comes_on_monday_morning_where_the_site_belongs(): void
+    {
+        Mail::fake();
+        $this->site(values: ['timezone' => 'America/New_York']);
+        $this->site(values: ['timezone' => 'Asia/Tokyo']);
+
+        foreach (['2026-11-15 22:05:00' => 1, '2026-11-16 06:05:00' => 1, '2026-11-16 12:05:00' => 2] as $time => $sent) {
+            $this->travelTo($time);
+            $this->artisan('kundevink:mandagsmail')->assertSuccessful();
+            Mail::assertSentCount($sent);
+        }
+    }
+
     public function test_an_agencys_client_gets_the_report_in_the_agencys_name(): void
     {
         Mail::fake();

@@ -1,13 +1,6 @@
 <?php
 
 use App\Support\Format;
-use Illuminate\Support\Carbon;
-
-/** The current time where the customers are. */
-function local_now(): Carbon
-{
-    return now(config('kundevink.timezone'));
-}
 
 /** ASCII form of a host name, so that "blåbær.no" matches what browsers send. */
 function idn_or_self(string $host): string
@@ -17,6 +10,12 @@ function idn_or_self(string $host): string
     }
 
     return $host;
+}
+
+/** The opposite of idn_or_self, for showing. */
+function readable_host(string $host): string
+{
+    return str_contains($host, 'xn--') ? (idn_to_utf8($host, IDNA_DEFAULT, INTL_IDNA_VARIANT_UTS46) ?: $host) : $host;
 }
 
 function tall(int|float $number, int $decimals = 0): string

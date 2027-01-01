@@ -24,14 +24,9 @@ class SiteStats
     /** @param array<string, string> $filters dimension => value */
     public function __construct(private readonly Site $site, private readonly array $filters = []) {}
 
-    public static function rawSince(): Carbon
-    {
-        return local_now()->startOfDay()->subDays(config('kundevink.retention_days') - 1);
-    }
-
     public function covers(Carbon $from): bool
     {
-        return $this->filters === [] || $from->toDateString() >= self::rawSince()->toDateString();
+        return $this->filters === [] || $from->toDateString() >= $this->site->rawSince()->toDateString();
     }
 
     public function totals(Carbon $from, Carbon $to): Totals
@@ -115,7 +110,7 @@ class SiteStats
     /** @return Collection<int, object> page views and actions stored after one event, oldest first */
     public function hitsAfter(int $eventId, int $limit = 40): Collection
     {
-        $since = local_now()->subDay()->toDateString();
+        $since = $this->site->today()->subDay()->toDateString();
 
         return $this->withPlace(DB::table('events as e')
             ->join('visits as v', fn ($join) => $join->on('v.id', '=', 'e.visit_id')->on('v.day', '=', 'e.day')))
@@ -129,13 +124,13 @@ class SiteStats
     public function lastEventId(): int
     {
         return (int) DB::table('events')->where('site_id', $this->site->id)
-            ->where('day', '>=', local_now()->subDay()->toDateString())->max('id');
+            ->where('day', '>=', $this->site->today()->subDay()->toDateString())->max('id');
     }
 
     private function liveVisits(): Builder
     {
         return DB::table('visits as v')->where('v.site_id', $this->site->id)
-            ->where('v.day', '>=', local_now()->subDay()->toDateString())
+            ->where('v.day', '>=', $this->site->today()->subDay()->toDateString())
             ->where('v.last_seen_at', '>=', now()->subMinutes(5));
     }
 
@@ -178,7 +173,7 @@ class SiteStats
     {
         $from = $from->toDateString();
         $to = $to->toDateString();
-        $rawFrom = max($from, self::rawSince()->toDateString());
+        $rawFrom = max($from, $this->site->rawSince()->toDateString());
 
         if ($this->filters !== []) {
             return $this->raw([$rawFrom, $to], $dimension);

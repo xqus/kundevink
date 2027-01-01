@@ -6,7 +6,7 @@
         <section class="card">
             <h2>Vi venter på det første besøket</h2>
             @if (auth()->user()?->manages($site))
-                <p>Legg inn sporingskoden på {{ $site->domain }}, og åpne siden i en ny fane. Tallene kommer her i løpet av et halvt minutt.</p>
+                <p>Legg inn sporingskoden på {{ $site->host }}, og åpne siden i en ny fane. Tallene kommer her i løpet av et halvt minutt.</p>
                 <x-code :code="$site->snippet()" />
                 <p><a href="{{ route('settings', $site) }}">Se hvordan du legger den inn</a></p>
             @else
@@ -87,7 +87,7 @@
                         @include('partials.bars', ['dimension' => $dimension, 'rows' => $content['rows']])
                         @if ($content['more'])<p style="padding: 6px 8px 0"><a href="{{ $detailsUrl($dimension) }}">Vis alle</a></p>@endif
                         @if ($dimension === 'kundevink' && $latest)
-                            <p class="small muted" style="padding: 8px 8px 0">Siste: {{ mb_lcfirst(App\Support\Format::action($latest->name)) }} {{ Carbon\Carbon::parse($latest->occurred_at)->timezone(config('kundevink.timezone'))->locale('nb')->isoFormat('dddd D. MMMM [kl.] HH.mm') }} fra {{ $latest->path }}, kom fra {{ $latest->source }}. Vi lagrer ikke hvem det var. @unless ($shared)<a href="{{ route('kundevink.show', [$site, $latest->day, $latest->id]) }}">Se mer</a>@endunless</p>
+                            <p class="small muted" style="padding: 8px 8px 0">Siste: {{ mb_lcfirst(App\Support\Format::action($latest->name)) }} {{ Carbon\Carbon::parse($latest->occurred_at)->timezone($site->timezone)->locale('nb')->isoFormat('dddd D. MMMM [kl.] HH.mm') }} fra {{ $latest->path }}, kom fra {{ $latest->source }}. Vi lagrer ikke hvem det var. @unless ($shared)<a href="{{ route('kundevink.show', [$site, $latest->day, $latest->id]) }}">Se mer</a>@endunless</p>
                         @endif
                         @if (in_array($dimension, ['by', 'land']) && $content['rows']->contains(fn ($row) => $row->value !== ''))
                             <p class="small muted" style="padding: 8px 8px 0">Omtrentlig sted. Data fra <a href="https://db-ip.com" rel="noopener">DB-IP</a>.</p>

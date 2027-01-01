@@ -31,7 +31,7 @@ class TrackController extends Controller
     public function __invoke(Request $request, Geo $geo, CrawlerDetect $crawlers): Response
     {
         $body = $request->getContent();
-        $data = strlen($body) <= 8192 ? self::translate(json_decode($body, true)) : null;
+        $data = strlen($body) <= 16384 ? self::translate(json_decode($body, true)) : null;
         $kind = self::text($data, 'k', 20);
 
         if (! is_array($data) || ! in_array($kind, self::KINDS, true)) {
@@ -43,7 +43,7 @@ class TrackController extends Controller
             return response('Ukjent nettsted', 404);
         }
 
-        $url = parse_url(self::text($data, 'u', 2000));
+        $url = parse_url(self::text($data, 'u', 6000));
         if (! is_array($url) || ! $site->ownsHost($url['host'] ?? '')) {
             return response('Adressen hører ikke til nettstedet', 422);
         }
@@ -54,7 +54,7 @@ class TrackController extends Controller
         }
 
         $now = now();
-        $local = $now->copy()->timezone(config('kundevink.timezone'));
+        $local = $now->copy()->timezone($site->timezone);
         $visitor = VisitorHash::make($site->id, $local->toDateString(), (string) $request->ip(), $agent);
 
         if (! RateLimiter::attempt('treff:'.$visitor, 240, fn () => true)) {
@@ -134,12 +134,12 @@ class TrackController extends Controller
 
     private static function language(string $header): string
     {
-        $code = strtolower(substr(trim($header), 0, 2));
+        // Three letters for some, such as Filipino. "fil" must not be read as "fi".
+        $code = preg_match('/^\s*([a-z]{2,3})(?![a-z])/i', $header, $m) ? strtolower($m[1]) : '';
 
         return match (true) {
             in_array($code, ['nb', 'nn', 'no']) => 'no',
-            preg_match('/^[a-z]{2}$/', $code) === 1 => $code,
-            default => '',
+            default => $code,
         };
     }
 

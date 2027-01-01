@@ -1,7 +1,7 @@
 <?php
 
 return [
-    // Days and hours in reports follow this time zone, whatever the server uses.
+    // For example data, and as a guard when there are no sites. Each site has its own time zone.
     'timezone' => 'Europe/Oslo',
 
     // Raw visits and events are deleted after this many days. Daily totals are kept.

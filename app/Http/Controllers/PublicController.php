@@ -22,7 +22,7 @@ class PublicController extends Controller
 
         // Filters, free dates and single days could reveal what the owner has left out.
         $preset = in_array($request->query('periode'), self::PERIODS, true) ? $request->query('periode') : '4u';
-        $period = Period::fromRequest(new Request(['periode' => $preset]));
+        $period = Period::fromRequest(new Request(['periode' => $preset]), $site);
         $stats = new SiteStats($site);
 
         $panels = [];
@@ -41,7 +41,7 @@ class PublicController extends Controller
             'site' => $site,
             'period' => $period,
             'periods' => array_intersect_key(Period::PRESETS, array_flip(self::PERIODS)),
-            'chart' => (new Chart($stats, $period))->data($metrics),
+            'chart' => (new Chart($site, $stats, $period))->data($metrics),
             'metric' => in_array($request->query('tall'), $metrics, true) ? $request->query('tall') : $metrics[0],
             'panels' => $panels,
             'showKundevink' => in_array('kundevink', $parts, true),

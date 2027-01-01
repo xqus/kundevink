@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Site;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 
@@ -32,16 +33,16 @@ class Period
         public readonly string $comparison = 'forrige',
     ) {}
 
-    public static function fromRequest(Request $request): self
+    public static function fromRequest(Request $request, Site $site): self
     {
-        $today = local_now()->startOfDay();
+        $today = $site->today();
         // Anything can be typed into the address, including lists.
         $preset = is_string($request->input('periode')) ? $request->input('periode') : '';
         $comparison = is_string($request->input('mot')) ? $request->input('mot') : '';
         $comparison = isset(self::COMPARISONS[$comparison]) ? $comparison : 'forrige';
 
-        $from = self::date($request->input('fra'));
-        $to = self::date($request->input('til'));
+        $from = self::date($request->input('fra'), $site->timezone);
+        $to = self::date($request->input('til'), $site->timezone);
         if (! isset(self::PRESETS[$preset]) && $from && $to) {
             [$from, $to] = $from->lte($to) ? [$from, $to] : [$to, $from];
             $to = $to->min($today);
@@ -63,13 +64,19 @@ class Period
         return new self($from->copy(), $to->copy(), $preset, $comparison);
     }
 
-    private static function date(mixed $value): ?Carbon
+    private static function date(mixed $value, string $timezone): ?Carbon
     {
         if (! is_string($value) || ! preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $m) || ! checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
             return null;
         }
 
-        return Carbon::parse($value, config('kundevink.timezone'))->startOfDay();
+        return Carbon::parse($value, $timezone)->startOfDay();
+    }
+
+    /** Today where the site belongs. */
+    public function today(): Carbon
+    {
+        return now($this->from->getTimezone())->startOfDay();
     }
 
     public function days(): int
@@ -91,7 +98,7 @@ class Period
     public function step(int $direction): ?array
     {
         $from = $this->from->copy()->addDays($direction * $this->days());
-        if ($from->gt(local_now())) {
+        if ($from->gt(now())) {
             return null;
         }
 
@@ -106,7 +113,7 @@ class Period
     /** Today is not over, so a full earlier day would be an unfair comparison. */
     public function isOnlyToday(): bool
     {
-        return $this->from->isSameDay($this->to) && $this->to->isSameDay(local_now());
+        return $this->from->isSameDay($this->to) && $this->to->isSameDay($this->today());
     }
 
     public function bucket(): string

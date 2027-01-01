@@ -54,7 +54,7 @@ class DatabaseSeeder extends Seeder
 
     private function fill(Site $site, int $size, int $days): void
     {
-        $now = local_now();
+        $now = now(config('kundevink.timezone'));
         $visits = $events = [];
         $id = (int) DB::table('visits')->max('id');
 

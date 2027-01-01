@@ -4,7 +4,7 @@
     <section class="card">
         <h2>Sporingskode</h2>
         @if ($site->first_hit_at)
-            <p><span class="status">Sporingen virker. Første besøk kom {{ $site->first_hit_at->timezone(config('kundevink.timezone'))->locale('nb')->isoFormat('D. MMMM YYYY') }}.</span></p>
+            <p><span class="status">Sporingen virker. Første besøk kom {{ $site->first_hit_at->timezone($site->timezone)->locale('nb')->isoFormat('D. MMMM YYYY') }}.</span></p>
         @else
             <p><span class="status waiting">Vi har ikke sett noen besøk ennå. Åpne nettsiden etter at koden er lagt inn, og last inn denne siden på nytt.</span></p>
         @endif
@@ -35,7 +35,7 @@
             <div><h3>På hele siden, også sidevisningen</h3><x-code code='<body data-site-meta-sidetype="produkt">' /></div>
             <div><h3>Fra JavaScript</h3><x-code code="window.siteEvent && siteEvent('Booket time', { lead: true, meta: { avdeling: 'Bergen' } });" /></div>
         </div>
-        <p class="muted small">Opptil ti opplysninger om gangen, med navn på høyst 40 tegn og verdier på høyst 100. Ikke send navn eller annet som peker på en person. Verdier med e-postadresse eller åtte sifre eller flere på rad blir ikke lagret.</p>
+        <p class="muted small">Opptil ti opplysninger om gangen, med navn på høyst 40 tegn og verdier på høyst 100. Ikke send navn eller annet som peker på en person. Verdier med e-postadresse eller sju sifre eller flere på rad blir ikke lagret.</p>
 
         <p class="muted small">Skjemaer i en ramme fra et annet nettsted, som HubSpot eller Google Forms, kan vi ikke se. Bruk en takkeside til dem.</p>
 
@@ -72,7 +72,7 @@
 
         <h3>Med en lenke</h3>
         @if ($site->share_token)
-            <p>Alle som har lenken, ser dashbordet for {{ $site->domain }} uten å logge inn. De kan ikke endre noe.</p>
+            <p>Alle som har lenken, ser dashbordet for {{ $site->host }} uten å logge inn. De kan ikke endre noe.</p>
             <x-code :code="route('shared', $site->share_token)" />
             <form method="post" action="{{ route('settings.unshare', $site) }}">@csrf @method('delete')<button class="btn outline">Slå av lenken</button></form>
         @else
@@ -81,7 +81,7 @@
         @endif
 
         <h3 id="kunder">{{ $agency ? 'Kunder med egen innlogging' : 'Med egen innlogging' }}</h3>
-        <p>{{ $agency ? "Kunden ser dashbordet, kundevink og økter for {$site->domain}, med logoen deres øverst. De kan ikke endre noe eller se de andre kundene deres." : "Den du inviterer, ser dashbordet, kundevink og økter for {$site->domain}, men ikke de andre nettstedene dine. De kan ikke endre noe." }}</p>
+        <p>{{ $agency ? "Kunden ser dashbordet, kundevink og økter for {$site->host}, med logoen deres øverst. De kan ikke endre noe eller se de andre kundene deres." : "Den du inviterer, ser dashbordet, kundevink og økter for {$site->host}, men ikke de andre nettstedene dine. De kan ikke endre noe." }}</p>
         @if ($clients->isNotEmpty())
             <table class="list cards-on-phone"><thead><tr><th scope="col">Navn</th><th scope="col">E-post</th><th></th></tr></thead><tbody>
                 @foreach ($clients as $client)
@@ -102,7 +102,7 @@
         @csrf @method('put')
         <h2>Offentlig statistikk</h2>
         <p>En egen side som hvem som helst kan åpne, med bare det du krysser av her. Enkeltbesøk vises aldri.</p>
-        <label class="check"><input type="checkbox" name="is_public" value="1" @checked($site->is_public)><span><strong>Vis en offentlig side for {{ $site->domain }}</strong></span></label>
+        <label class="check"><input type="checkbox" name="is_public" value="1" @checked($site->is_public)><span><strong>Vis en offentlig side for {{ $site->host }}</strong></span></label>
         @if ($site->is_public)<x-code :code="route('public', $site->public_id)" /><p><a href="{{ route('public', $site->public_id) }}">Åpne siden</a></p>@endif
         <fieldset class="stack">
             <legend>Dette vises</legend>
@@ -118,7 +118,8 @@
     <form class="card" method="post" action="{{ route('settings.update', $site) }}">
         @csrf @method('patch')
         <h2>Nettstedet</h2>
-        <div class="row narrow"><x-field name="name" label="Navn" :value="$site->name" required /><x-field name="domain" label="Nettadresse" :value="$site->domain" required /></div>
+        <div class="row narrow"><x-field name="name" label="Navn" :value="$site->name" required /><x-field name="domain" label="Nettadresse" :value="$site->host" required /></div>
+        <div class="row narrow"><x-timezone-field :value="$site->timezone">Bestemmer når en dag begynner, og når mandagsmailen kommer. Besøk som alt er telt, blir stående på den dagen og timen de har.</x-timezone-field></div>
         <div><button class="btn">Lagre endringer</button></div>
     </form>
 
@@ -126,8 +127,8 @@
         <summary><strong>Slett nettstedet</strong></summary>
         <form class="stack narrow" method="post" action="{{ route('settings.destroy', $site) }}" style="padding-top: 12px">
             @csrf @method('delete')
-            <p>Alle tall, mottakere og tilganger for {{ $site->domain }} slettes for godt. Dette kan ikke angres.</p>
-            <x-field name="confirm" label="Skriv {{ $site->domain }} for å bekrefte" required autocomplete="off" />
+            <p>Alle tall, mottakere og tilganger for {{ $site->host }} slettes for godt. Dette kan ikke angres.</p>
+            <x-field name="confirm" label="Skriv {{ $site->host }} for å bekrefte" required autocomplete="off" />
             <div><button class="btn danger">Slett nettstedet og alle tallene</button></div>
         </form>
     </details>

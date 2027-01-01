@@ -6,8 +6,6 @@ import landUrl from './map.json?url';
 const x = (lon) => (lon + 180) * 100;
 const y = (lat) => 18000 - (Math.log(Math.tan(Math.PI / 4 + (Math.max(-58, Math.min(83.6, lat)) * Math.PI) / 360)) * 18000) / Math.PI;
 
-// West, south, east, north.
-const VIEWS = { norge: [3, 57.6, 32, 71.4], europa: [-25, 34, 45, 71.5], verden: [-170, -56, 180, 78] };
 const POLL = 5000;
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const element = (tag, className, text) => {
@@ -21,7 +19,9 @@ const inside = ([west, south, east, north], place) => place.lon >= west && place
 export function mountLiveMap(dialog, opener, number) {
     const find = (name) => dialog.querySelector(`[data-${name}]`);
     const [area, land, markers, places, log, count, problem, sound] = ['area', 'land', 'markers', 'places', 'log', 'count', 'problem', 'sound'].map(find);
+    // From the closest view to the whole world. Each is west, south, east, north.
     const views = [...dialog.querySelectorAll('[data-view]')];
+    const bounds = (button) => button.dataset.view.split(',').map(Number);
     let shown = [];
     let cursor = null;
     let chosen = null;
@@ -34,8 +34,8 @@ export function mountLiveMap(dialog, opener, number) {
     /* Which part of the world */
     function fit() {
         const placed = shown.filter((place) => place.lat !== null);
-        const name = chosen ?? (['norge', 'europa'].find((view) => placed.every((place) => inside(VIEWS[view], place))) ?? 'verden');
-        const [west, south, east, north] = VIEWS[name];
+        const view = chosen ?? views.find((button) => placed.every((place) => inside(bounds(button), place))) ?? views.at(-1);
+        const [west, south, east, north] = bounds(view);
         let [left, top, width, height] = [x(west), y(north), x(east) - x(west), y(south) - y(north)];
         const shape = area.clientWidth / area.clientHeight;
         if (width / height < shape) {
@@ -47,7 +47,7 @@ export function mountLiveMap(dialog, opener, number) {
         }
         box = { left, top, width, height };
         land.setAttribute('viewBox', `${left} ${top} ${width} ${height}`);
-        views.forEach((button) => button.setAttribute('aria-pressed', button.dataset.view === name));
+        views.forEach((button) => button.setAttribute('aria-pressed', button === view));
         drawMarkers();
     }
 
@@ -181,7 +181,7 @@ export function mountLiveMap(dialog, opener, number) {
         if (event.target === dialog && (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom)) dialog.close();
     });
     views.forEach((button) => button.addEventListener('click', () => {
-        chosen = button.dataset.view;
+        chosen = button;
         markers.replaceChildren(); // Rings belong to the old view.
         fit();
     }));

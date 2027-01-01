@@ -11,5 +11,5 @@
     </div>
 @endif
 @unless ($covered)
-    <p class="notice warn">Enkeltbesøk slettes etter {{ config('kundevink.retention_days') }} dager. Her ser du derfor bare tall fra {{ App\Stats\SiteStats::rawSince()->locale('nb')->isoFormat('D. MMMM') }} og fram til i dag.</p>
+    <p class="notice warn">Enkeltbesøk slettes etter {{ config('kundevink.retention_days') }} dager. Her ser du derfor bare tall fra {{ $site->rawSince()->locale('nb')->isoFormat('D. MMMM') }} og fram til i dag.</p>
 @endunless

@@ -61,7 +61,7 @@ class Report
     /** The period a report sent today covers: last week, or last month for monthly reports. */
     public static function latest(Site $site): self
     {
-        $today = local_now()->startOfDay();
+        $today = $site->today();
         $monthly = $site->report_frequency === 'monthly';
 
         return $monthly

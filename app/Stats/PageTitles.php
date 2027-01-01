@@ -22,7 +22,7 @@ class PageTitles
             return 'Forsiden';
         }
         // "Bytte bereder | Eksempel Rørlegger" becomes "Bytte bereder".
-        $short = trim(preg_split('/\s+[|–—\-·]\s+/u', $title)[0] ?? '');
+        $short = trim(preg_split('/\s+[|–—\-·]\s+|\s*｜\s*/u', $title)[0] ?? '');
 
         return $short !== '' ? $short : $path;
     }

@@ -19,14 +19,19 @@ class SendReports extends Command
     public function handle(): int
     {
         $sent = $failed = 0;
-        // Monthly reports go out on the first Monday of the month.
-        $frequencies = local_now()->day <= 7 ? ['weekly', 'monthly'] : ['weekly'];
+        // Monday morning comes at different times around the world.
+        $zones = Site::query()->distinct()->pluck('timezone')->filter(function (string $zone) {
+            $now = now($zone);
+
+            return $now->isMonday() && $now->hour >= 7 && $now->hour < 12;
+        });
 
         $sites = Site::with(['account', 'recipients' => fn ($query) => $query->whereNull('unsubscribed_at')])
-            ->whereIn('report_frequency', $frequencies)->whereNotNull('first_hit_at')->lazyById(100);
+            ->whereIn('timezone', $zones)->where('report_frequency', '!=', 'off')->whereNotNull('first_hit_at')->lazyById(100);
 
         foreach ($sites as $site) {
-            if ($site->recipients->isEmpty()) {
+            // Monthly reports go out on the first Monday of the month.
+            if ($site->recipients->isEmpty() || ($site->report_frequency === 'monthly' && $site->today()->day > 7)) {
                 continue;
             }
             $report = Report::latest($site);

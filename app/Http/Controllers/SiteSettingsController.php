@@ -112,7 +112,8 @@ class SiteSettingsController extends Controller
 
     public function destroy(Request $request, Site $site): RedirectResponse
     {
-        $request->validate(['confirm' => ['required', 'in:'.$site->domain]], ['confirm.*' => 'Skriv '.$site->domain.' for å bekrefte.']);
+        $request->merge(['confirm' => Site::normaliseDomain($request->string('confirm')->toString())]);
+        $request->validate(['confirm' => ['required', 'in:'.$site->domain]], ['confirm.*' => 'Skriv '.$site->host.' for å bekrefte.']);
         $clients = $site->clients()->whereNull('account_id')->get();
         $site->delete();
         $clients->reject(fn (User $user) => $user->invitedSites()->exists())->each->delete();

@@ -11,6 +11,7 @@ use App\Stats\Tip;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
 
@@ -71,7 +72,7 @@ class ReportController extends Controller
 
     private function earlierTips(Site $site): array
     {
-        $monday = local_now()->startOfWeek()->startOfDay();
+        $monday = $site->today()->startOfWeek(Carbon::MONDAY);
         $stats = new SiteStats($site);
         $tips = [];
         foreach (range(1, 8) as $weeks) {
