@@ -3,7 +3,7 @@
     <h2>Meta</h2>
     <p class="muted">Ingen slike kundevink i perioden.</p>
 @else
-    <p>{{ App\Support\Format::action($name) }}, {{ mb_strtolower($period->label()) }}: {{ tall($total) }} i alt.</p>
+    <p>Bare «{{ App\Support\Format::action($name) }}», {{ mb_strtolower($period->label()) }}: {{ tall($total) }} i alt.</p>
     @if ($meta->isEmpty())
         <p class="muted">Ingen meta er sendt med disse.</p>
     @endif

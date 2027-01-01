@@ -98,13 +98,20 @@ class SiteStats
         return $this->liveVisits()->distinct()->count('v.visitor');
     }
 
-    /** @return Collection<int, object> city, country, lat, lon and visitors right now. lat and lon are null when the place is unknown. */
+    /** @return Collection<int, object> city, country, lat, lon, visitors and sessions right now. lat and lon are null when the place is unknown. */
     public function livePlaces(): Collection
     {
         return $this->withPlace($this->liveVisits())
-            ->selectRaw('v.city, v.country, p.lat, p.lon, count(distinct v.visitor) as visitors')
+            ->selectRaw('v.city, v.country, p.lat, p.lon, count(distinct v.visitor) as visitors, count(*) as sessions')
             ->groupBy('v.city', 'v.country', 'p.lat', 'p.lon')
             ->orderByRaw('p.lat is null')->orderByDesc('visitors')->orderBy('v.city')->get();
+    }
+
+    /** @return Collection<int, object> the sessions behind livePlaces, the latest first */
+    public function liveSessions(int $limit = 50): Collection
+    {
+        return $this->withPlace($this->liveVisits())->orderByDesc('v.last_seen_at')->orderByDesc('v.id')->limit($limit)
+            ->get(['v.id as visit_id', 'v.day', 'v.exit_path', 'v.city', 'v.country', 'p.lat', 'p.lon']);
     }
 
     /** @return Collection<int, object> page views and actions stored after one event, oldest first */
@@ -117,7 +124,7 @@ class SiteStats
             ->where('e.site_id', $this->site->id)->where('e.day', '>=', $since)->where('v.day', '>=', $since)
             ->where('e.id', '>', $eventId)
             ->orderByDesc('e.id')->limit($limit)
-            ->get(['e.id', 'e.kind', 'e.name', 'e.is_kundevink', 'e.path', 'e.occurred_at', 'v.city', 'v.country', 'p.lat', 'p.lon'])
+            ->get(['e.id', 'e.kind', 'e.name', 'e.is_kundevink', 'e.path', 'e.occurred_at', 'e.visit_id', 'e.day', 'v.city', 'v.country', 'p.lat', 'p.lon'])
             ->reverse()->values();
     }
 

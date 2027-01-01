@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Console\Scheduling\Event;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -37,6 +39,17 @@ class GeoDataTest extends TestCase
             fn ($request): bool => str_ends_with($request->url(), 'dbip-city-lite-2026-02.mmdb.gz'),
         ]);
         $this->assertSame('forrige måned', File::get($this->file));
+    }
+
+    public function test_a_server_without_location_data_downloads_it_right_away(): void
+    {
+        $this->travelTo('2026-03-10 12:05:00');
+        $due = fn (): int => collect(app(Schedule::class)->events())
+            ->filter(fn (Event $event): bool => str_contains($event->command, 'geo:download') && $event->isDue($this->app) && $event->filtersPass($this->app))->count();
+
+        $this->assertSame(0, $due());
+        File::delete($this->file);
+        $this->assertSame(1, $due());
     }
 
     public function test_a_damaged_download_does_not_replace_the_old_file(): void

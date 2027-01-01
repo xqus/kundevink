@@ -34,6 +34,7 @@ const SHOTS = {
     'kundevink': ['kari', '/n/{site}/kundevink', 'top'],
     'kundevink-detaljer': ['kari', '/n/{site}/kundevink', { cut: 'page', before: (page) => Promise.all([page.waitForURL(/kundevink\/\d/), page.locator('tr.open a').first().click()]) }],
     'okter': ['kari', '/n/{site}/okter', 'top'],
+    'okt': ['kari', '/n/{site}/okter', { cut: 'page', before: (page) => Promise.all([page.waitForURL(/okter\/\d/), page.locator('tr', { has: page.locator('.tag') }).first().locator('th a').click()]) }],
     'mandagsmail': ['kari', '/n/{site}/mandagsmail', 'top'],
     'mandagsmail-eposten': ['kari', '/n/{site}/mandagsmail/visning', { cut: 'page', width: 680 }],
     'innstillinger-kode': ['kari', '/n/{site}/innstillinger', 'main > section.card:first-of-type'],

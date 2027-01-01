@@ -4,14 +4,14 @@ summary: Et kart over dem som er inne på nettsiden de siste fem minuttene, med 
 ---
 Øverst i dashbordet står hvor mange som er inne akkurat nå. Tallet er en knapp. Trykk på det, og kartet åpnes.
 
-![Kartet over besøkende akkurat nå, med prikker per by, knapper for utsnitt, og lister over steder og de siste treffene.](bilde:akkurat-na "«Akkurat nå» er de siste fem minuttene.")
+![Kartet over besøkende akkurat nå, med prikker per by, knapper for utsnitt, og lister over økter og de siste treffene.](bilde:akkurat-na "«Akkurat nå» er de siste fem minuttene.")
 
 ## Hva kartet viser
 
-- **En prikk per by** der noen er inne nå.
+- **En prikk per by** der noen er inne nå. Trykk på prikken for å åpne [økten](hjelp:dashbordet/okter#inne-i-en-okt). Er det flere økter i byen, viser lista under bare dem.
 - **En ring** hver gang det kommer et nytt treff. Ringen er ferskenfarget når treffet er et kundevink.
-- **Hvor de er**: en liste over stedene, også besøk der stedet er ukjent.
-- **Dette skjer nå**: de siste treffene etter hvert som de kommer.
+- **Økter akkurat nå**: hver økt, siden den er på og stedet. Økter med ukjent sted står også her. Trykk på nummeret for å åpne økten.
+- **Dette skjer nå**: de siste treffene etter hvert som de kommer, med lenke til økten.
 
 ## Utsnitt
 

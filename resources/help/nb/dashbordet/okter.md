@@ -4,7 +4,7 @@ summary: Ett besøk per rad, med sidene i den rekkefølgen de ble åpnet.
 ---
 Dashbordet viser summer. **Økter** viser enkeltbesøk: hvor det kom fra, hvilke sider som ble åpnet i hvilken rekkefølge, og om det endte med et kundevink.
 
-![Lista over økter. Hver rad har tidspunkt, sidene som ble åpnet, kilde, enhet og tid.](bilde:okter)
+![Lista over økter. Hver rad har nummer, tidspunkt, sidene som ble åpnet, kilde, enhet og tid.](bilde:okter)
 
 ## Hva du kan bruke det til
 
@@ -16,6 +16,7 @@ Dashbordet viser summer. **Økter** viser enkeltbesøk: hvor det kom fra, hvilke
 
 | Kolonne | Viser |
 | --- | --- |
+| Økt | Nummeret på økten. Trykk på det for å åpne den. |
 | Når | Når besøket begynte, i nettstedets tidssone. |
 | Hva skjedde | Hver side i rekkefølge, og hendelsene underveis. Kundevink er markert, og kan trykkes på. |
 | Kom fra | Henviseren. |
@@ -23,6 +24,14 @@ Dashbordet viser summer. **Økter** viser enkeltbesøk: hvor det kom fra, hvilke
 | Tid | Hvor lenge nettsiden var synlig. |
 
 Perioden velger du øverst til høyre.
+
+## Inne i en økt
+
+![En økt. Til venstre når den begynte, kilde, enhet og sted. Til høyre alt som skjedde, i rekkefølge.](bilde:okt)
+
+Hver økt har sin egen side. Der ser du alt som skjedde, med klokkeslett. Ved hvert trykk står det hvor på siden det var, for eksempel Sidefelt eller Bunn. Trykk på et kundevink for å se mer om det.
+
+Nummeret er et løpenummer. Det sier ikke noe om den besøkende, og neste besøk får et nytt.
 
 ## Hva en økt ikke inneholder
 
