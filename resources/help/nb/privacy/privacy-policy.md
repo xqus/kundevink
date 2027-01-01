@@ -46,6 +46,7 @@ eller e-postadressen eller sender et skjema. Det du skriver i skjemaer, blir
 ikke lest av statistikken.
 
 Enkeltbesøk slettes etter %dager% dager. Etter det finnes bare summer per dag.
+Sikkerhetskopier slettes etter 30 dager til.
 Dataene lagres i Norge.
 
 Rettslig grunnlag: [fyll inn, for eksempel samtykke eller berettiget interesse,

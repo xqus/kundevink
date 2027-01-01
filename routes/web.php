@@ -24,6 +24,7 @@ Route::withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, Pr
     Route::view('/', 'landing')->name('landing');
     Route::view('/privacy', 'privacy')->name('privacy');
     Route::get('/terms', fn () => config('kundevink.provider.name') ? view('terms') : abort(404))->name('terms');
+    Route::get('/data-processing-agreement', fn () => config('kundevink.provider.name') ? view('data-processing-agreement') : abort(404))->name('dpa');
     Route::get('/demo/{page?}', DemoController::class)->where('page', 'thanks')->name('demo');
     Route::get('/stats/{publicId}', PublicController::class)->middleware('throttle:60,1')->name('public');
 

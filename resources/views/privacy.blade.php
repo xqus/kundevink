@@ -24,7 +24,7 @@
             <h2>Hvordan vi teller besøkende</h2>
             <p>For å skille besøkende fra hverandre lager vi en kode av IP-adressen, nettleseren og et tilfeldig tall. Tallet byttes hver natt, og det gamle slettes. Derfor kan ikke en besøkende følges fra dag til dag eller fra ett nettsted til et annet.</p>
             <h2>Hvor lenge</h2>
-            <p>Enkeltbesøk slettes etter {{ config('kundevink.retention_days') }} dager. Etter det er bare summer per dag igjen.</p>
+            <p>Enkeltbesøk slettes etter {{ config('kundevink.retention_days') }} dager. Etter det er bare summer per dag igjen. Vi har sikkerhetskopier i 30 dager, så det som slettes, også det tilfeldige tallet, kan ligge der så lenge.</p>
             <h2 id="google">Søkeord fra Google Search Console</h2>
             <p>Eieren av et nettsted kan koble til Google Search Console. Det er frivillig, og gjelder bare eierens egen Google-konto, ikke de besøkende.</p>
             <ul>
@@ -36,6 +36,15 @@
             <p>Vi sender ingenting om de besøkende til Google. Bruken vår av opplysninger fra Googles API-er følger <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">Google API Services User Data Policy</a>, også kravene om begrenset bruk (Limited Use).</p>
             <h2>På våre egne sider</h2>
             <p>Vi bruker {{ config('app.name') }} på våre egne åpne sider også, på samme måte. Når noen logger inn eller oppretter konto, teller vi at det skjedde, men ikke hvem det var. Sidene bak innloggingen teller vi ikke. Innloggingen bruker en informasjonskapsel for å huske at du er logget inn.</p>
+            <h2 id="customers">Når du har konto hos oss</h2>
+            <p>For opplysninger om dem som har konto eller får tilgang, er vi selv behandlingsansvarlig. Om de besøkende på kundenes nettsider er vi databehandler. @if (config('kundevink.provider.name'))Det står mer i <a href="{{ route('dpa') }}">databehandleravtalen</a>. @endif</p>
+            <ul>
+                <li><strong>Dette lagrer vi:</strong> navn, e-postadresse, bedrift, passordet som en enveiskode, og valgene du gjør på kontoen. Når du logger inn eller åpner en delt lenke, lagrer vi også IP-adressen og nettleseren så lenge økten varer.</li>
+                <li><strong>Hvorfor:</strong> for å levere tjenesten vi har avtalt med deg, og for å holde kontoen trygg.</li>
+                <li><strong>Hvem som får dem:</strong> UpCloud, som drifter serveren i Norge, Laravel Forge, som vi styrer serveren med, og Mailgun, som sender e-posten fra EU. Laravel og Mailgun er amerikanske, og kan nå opplysningene fra USA. De oppgir at de er sertifisert under EU-U.S. Data Privacy Framework.</li>
+                <li><strong>Hvor lenge:</strong> til kontoen slettes, og i sikkerhetskopiene i 30 dager til.</li>
+                <li><strong>Rettighetene dine:</strong> du kan be om innsyn, retting og sletting, og protestere mot bruken. Du kan også klage til <a href="https://www.datatilsynet.no" rel="noopener">Datatilsynet</a>.</li>
+            </ul>
             @if ($email = config('kundevink.contact_email'))
                 <h2>Kontakt</h2>
                 <p>Har du spørsmål om personvern, skriv til @if (config('kundevink.provider.name')){{ config('kundevink.provider.name') }}, org.nr. {{ config('kundevink.provider.number') }}, på @endif <a href="mailto:{{ $email }}">{{ $email }}</a>.</p>

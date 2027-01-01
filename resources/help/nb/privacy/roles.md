@@ -51,7 +51,11 @@ Datatilsynet har en mal og en veiledning på [datatilsynet.no](https://www.datat
 
 ### Databehandleravtale med oss {#dpa-with-us}
 
-Trenger du en databehandleravtale med oss, skriv til [%kontakt%](mailto:%kontakt%), så ordner vi det. Resten av det vi avtaler med deg, står i [vilkårene](https://%adresse%/terms).
+[Databehandleravtalen](https://%adresse%/data-processing-agreement) er en del av [vilkårene](https://%adresse%/terms). Du trenger ikke signere den. Den gjelder når du har godtatt vilkårene.
+
+Der står det hva vi behandler for deg, hvor lenge, hvilke underleverandører vi bruker, og hvordan opplysningene er sikret. Er du et webbyrå, gjelder den også for kundene dine sine nettsider.
+
+Trenger du et signert eksemplar, skriv til [%kontakt%](mailto:%kontakt%).
 
 ## For webbyråer {#agencies}
 

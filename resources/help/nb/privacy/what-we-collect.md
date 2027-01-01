@@ -75,6 +75,8 @@ Vi sender ingenting om de besøkende til Google. Vi lagrer e-postadressen til Go
 | Summer per dag | Til nettstedet slettes |
 | Søkeord og nøkkelen fra Google | Til Google kobles fra, eller nettstedet slettes |
 
+Vi har også sikkerhetskopier i 30 dager. Det som slettes, kan ligge der så lenge, også dagens tilfeldige tall.
+
 Summene per dag er rene tall, som «42 besøkende fra Google denne dagen». De inneholder ingen enkeltbesøk.
 
 ## Hvem som får se dataene {#who-sees-the-data}

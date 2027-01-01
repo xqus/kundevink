@@ -1,7 +1,7 @@
 {{-- `canonical` marks a public page search engines may list: it adds the address and what a shared link shows. --}}
 @props(['title', 'description' => null, 'canonical' => null, 'type' => 'website', 'index' => true])
 <!doctype html>
-<html lang="nb" data-theme="{{ auth()->user()?->theme === 'dark' && ! ($shared ?? false) && ! request()->routeIs('landing', 'privacy', 'terms') ? 'dark' : 'light' }}">
+<html lang="nb" data-theme="{{ auth()->user()?->theme === 'dark' && ! ($shared ?? false) && ! request()->routeIs('landing', 'privacy', 'terms', 'dpa') ? 'dark' : 'light' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

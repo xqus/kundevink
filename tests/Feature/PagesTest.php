@@ -98,13 +98,17 @@ class PagesTest extends TestCase
     {
         config(['kundevink.provider' => ['name' => null, 'number' => null], 'kundevink.registration' => true]);
         $this->get('/terms')->assertNotFound();
+        $this->get('/data-processing-agreement')->assertNotFound();
+        $this->get('/privacy')->assertOk()->assertDontSee('data-processing-agreement');
         $this->get('/sitemap.xml')->assertDontSee('/terms');
         $this->get(route('register'))->assertOk()->assertDontSee('vilkårene');
 
         config(['kundevink.provider' => ['name' => 'Eksempel AS', 'number' => '999 999 999'], 'kundevink.contact_email' => 'post@eksempel.example']);
         $terms = $this->get('/terms')->assertOk()->assertSee('Eksempel AS')->assertHeaderMissing('X-Robots-Tag');
         $this->assertEmpty($terms->headers->getCookies());
-        $this->get('/sitemap.xml')->assertSee('/terms');
+        $agreement = $this->get('/data-processing-agreement')->assertOk()->assertSee('Eksempel AS')->assertHeaderMissing('X-Robots-Tag');
+        $this->assertEmpty($agreement->headers->getCookies());
+        $this->get('/sitemap.xml')->assertSee('/terms')->assertSee('/data-processing-agreement');
         $this->get(route('register'))->assertSee(route('terms'));
         // One address and one company, everywhere.
         foreach (['/', '/privacy', '/terms', '/help/privacy/roles'] as $page) {

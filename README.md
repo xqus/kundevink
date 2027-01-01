@@ -144,7 +144,18 @@ Innlogging og registrering telles av serveren når de lykkes (`App\Tracking\OwnS
 - Hovedadressen er `tvinkle.com`. Opprett nettstedet med det domenet i Forge, og pek A-posten for `tvinkle.com` og `www` til serveren hos domeneleverandøren.
 - La `www.tvinkle.com`, `tvinkle.no` og `www.tvinkle.no` videresende til `https://tvinkle.com` med 301. Sertifikatet må dekke alle adressene som videresender fra serveren.
 - Sett `APP_ENV=production`, `APP_DEBUG=false` og `APP_URL=https://tvinkle.com`. `APP_URL` havner i sporingskoden kundene limer inn, så den bør være riktig før det første nettstedet legges til.
-- Sett opp e-post med `MAIL_FROM_ADDRESS=rapport@tvinkle.com` og en europeisk e-postleverandør. Legg inn SPF, DKIM og DMARC for `tvinkle.com`, ellers kan mandagsmailen havne i søppelpost.
+- E-post sendes med Mailgun i EU-regionen. Databehandleravtalen sier EU, så bruk aldri adressene uten `eu`. Legg til `tvinkle.com` som domene med region EU i Mailgun, og legg inn DNS-postene Mailgun viser (SPF og DKIM), pluss DMARC. Slå av sporing av klikk og åpninger for domenet: Ellers går lenkene i e-posten gjennom Mailgun. Brukernavn og passord lages under «SMTP credentials» for domenet:
+
+  ```sh
+  MAIL_MAILER=smtp
+  MAIL_HOST=smtp.eu.mailgun.org
+  MAIL_PORT=587
+  MAIL_USERNAME=postmaster@tvinkle.com
+  MAIL_PASSWORD=passordet-fra-mailgun
+  MAIL_FROM_ADDRESS=rapport@tvinkle.com
+  ```
+
+- Databehandleravtalen (`/data-processing-agreement`) lister underleverandører, lagringstid, sikkerhetskopier og sikkerhetstiltak. Endres noe av dette, må avtalen, personvernsiden og hjelpen endres samtidig, og kundene varsles 30 dager før en ny underleverandør tas i bruk.
 - Hent stedsdata med `php artisan geo:download`. Mangler filen, henter serveren den selv innen fem minutter. Senere oppdateres de automatisk hver måned. Uten filen vises sted som «Ukjent».
 - Søkeord fra Google er skjult til `GOOGLE_CLIENT_ID` og `GOOGLE_CLIENT_SECRET` er satt. Lag dem i Google Cloud:
   1. Lag et prosjekt, og slå på «Google Search Console API».

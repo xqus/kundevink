@@ -36,6 +36,6 @@ Under **Innstillinger**, i delen **Nettstedet**. Navnet er det som står øverst
 
 Nederst under **Innstillinger** ligger **Slett nettstedet**. Du må skrive nettadressen for å bekrefte.
 
-> **Merk:** Sletting kan ikke angres. Alle tall, mottakere og tilganger for nettstedet slettes for godt.
+> **Merk:** Sletting kan ikke angres. Alle tall, mottakere og tilganger for nettstedet slettes for godt. Sikkerhetskopiene slettes i løpet av 30 dager.
 
 Husk å fjerne kodelinjen fra nettsiden også. Treff til et nettsted som ikke finnes, blir avvist.

@@ -57,7 +57,7 @@ Avtal først med kunden hva som skal skje med tallene. Så har dere to valg:
 
 **Slett nettstedet.** Nederst under **Innstillinger** ligger **Slett nettstedet**. Du må skrive nettadressen for å bekrefte.
 
-> **Merk:** Sletting kan ikke angres. Alle tall, mottakere og tilganger for nettstedet slettes for godt.
+> **Merk:** Sletting kan ikke angres. Alle tall, mottakere og tilganger for nettstedet slettes for godt. Sikkerhetskopiene slettes i løpet av 30 dager.
 
 Husk å fjerne kodelinjen fra nettsiden uansett.
 

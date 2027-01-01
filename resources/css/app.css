@@ -403,7 +403,9 @@ tr.open th a::after { content: ''; position: absolute; inset: 0; }
 .shot { border-radius: 20px; box-shadow: 0 0 0 1px var(--selected-line), 0 24px 48px rgba(20, 49, 42, 0.12); width: 100%; height: auto; display: block; }
 .prose { display: flex; flex-direction: column; gap: 16px; max-width: 68ch; }
 .prose h2 { font-size: 22px; margin-top: 12px; }
+.prose h3 { font-size: 17px; }
 .prose li { margin-left: 1.2em; list-style: disc; }
+.prose th, .prose td { padding: 10px 16px 10px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 
 @media (max-width: 900px) {
     .site-foot > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }

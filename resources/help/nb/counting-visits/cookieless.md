@@ -25,13 +25,13 @@ Alt dette kvernes gjennom en regneoperasjon som bare går én vei. Ut kommer en 
 | Koden | Ja, sammen med besøket. |
 | IP-adressen | Nei. Den brukes i minnet i det øyeblikket treffet kommer inn, og kastes. |
 | Nettleserens fulle navn | Nei. Vi beholder bare «Safari», «iOS» og «Mobil». |
-| Dagens tilfeldige tall | Til døgnet er over. Da slettes det. |
+| Dagens tilfeldige tall | Til døgnet er over. Da slettes det. En kopi kan ligge i sikkerhetskopien i 30 dager til. |
 
 ## Hvorfor koden ikke kan føres tilbake {#why-irreversible}
 
 Regneoperasjonen kan ikke kjøres baklengs. Ingen kan ta koden og regne seg fram til IP-adressen.
 
-Noen kunne likevel prøvd seg fram: regnet ut koden for alle tenkelige IP-adresser og sett hvilken som passet. Det er her det tilfeldige tallet kommer inn. Uten det er gjettingen umulig, og tallet slettes når døgnet er over. Etter det kan heller ikke vi finne tilbake.
+Noen kunne likevel prøvd seg fram: regnet ut koden for alle tenkelige IP-adresser og sett hvilken som passet. Det er her det tilfeldige tallet kommer inn. Uten det er gjettingen umulig, og tallet slettes når døgnet er over. Når også sikkerhetskopiene er slettet, etter 30 dager, kan heller ikke vi finne tilbake.
 
 ## Hvorfor ingen kan følges fra dag til dag {#not-across-days}
 

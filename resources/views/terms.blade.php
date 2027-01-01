@@ -26,7 +26,7 @@
             <h2>For webbyråer</h2>
             <p>Byrået er kunden vår, og har ansvar for avtalen med sine egne kunder. Byrået må ha lov fra kunden til å måle nettstedet. Vi kontakter ikke kundene til byrået for å selge direkte til dem. Kunder som selv tar kontakt med oss, kan kjøpe på egen hånd.</p>
             <h2>Dataene</h2>
-            <p>Tallene fra nettstedet ditt er dine. Vi bruker dem til å levere tjenesten til deg, og selger dem ikke. Når vi behandler opplysninger om de besøkende, gjør vi det på dine vegne: du er behandlingsansvarlig, og vi er databehandler. Det krever en egen databehandleravtale. Ta kontakt for å få den.</p>
+            <p>Tallene fra nettstedet ditt er dine. Vi bruker dem til å levere tjenesten til deg, og selger dem ikke. Når vi behandler opplysninger om de besøkende, gjør vi det på dine vegne: du er behandlingsansvarlig, og vi er databehandler. Hva det innebærer, står i <a href="{{ route('dpa') }}">databehandleravtalen</a>, som er en del av vilkårene.</p>
             <p>Hva vi leser og lagrer, og hvor lenge, står på siden om <a href="{{ route('privacy') }}">personvern</a>.</p>
             <h2>Pris</h2>
             <p>Du betaler bare for det du har sagt ja til på forhånd. Endrer vi prisen, får du beskjed på e-post minst 30 dager før, og kan si opp før den nye prisen gjelder.</p>
@@ -34,7 +34,7 @@
             <p>Vi gjør det vi kan for at tjenesten virker, men lover ikke at den alltid er tilgjengelig eller uten feil. Vi kan endre, legge til og fjerne funksjoner. Fjerner vi noe viktig, sier vi fra i god tid.</p>
             <h2>Når avtalen slutter</h2>
             <ul>
-                <li>Du kan slutte når du vil. Fjern sporingskoden, og slett nettstedet under Innstillinger. Da slettes tallene, og det kan ikke angres. Ta kontakt for å slette selve kontoen.</li>
+                <li>Du kan slutte når du vil. Fjern sporingskoden, og slett nettstedet under Innstillinger. Da slettes tallene, og det kan ikke angres. Sikkerhetskopiene slettes i løpet av 30 dager. Ta kontakt for å slette selve kontoen.</li>
                 <li>Vi kan si opp avtalen med 30 dagers varsel på e-post.</li>
                 <li>Vi kan stenge kontoen med en gang ved alvorlig brudd på vilkårene, eller når det er nødvendig for å beskytte tjenesten eller andre.</li>
             </ul>

@@ -79,6 +79,7 @@ class HelpController extends Controller
         $addresses[] = route('privacy');
         if (config('kundevink.provider.name')) {
             $addresses[] = route('terms');
+            $addresses[] = route('dpa');
         }
 
         return response()->view('help.sitemap', ['addresses' => array_map(canonical(...), $addresses)])->header('Content-Type', 'application/xml; charset=utf-8');
