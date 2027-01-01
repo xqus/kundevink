@@ -20,6 +20,7 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 Route::withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class])->group(function () {
     Route::view('/', 'landing')->name('landing');
     Route::view('/personvern', 'privacy')->name('privacy');
+    Route::get('/terms', fn () => config('kundevink.provider.name') ? view('terms') : abort(404))->name('terms');
     Route::get('/demo/{page?}', DemoController::class)->where('page', 'takk')->name('demo');
     Route::get('/statistikk/{publicId}', PublicController::class)->middleware('throttle:60,1')->name('public');
 

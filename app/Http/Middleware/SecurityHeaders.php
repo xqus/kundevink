@@ -18,7 +18,7 @@ class SecurityHeaders
             'Referrer-Policy' => 'same-origin',
         ]);
         // The same pages as in the sitemap.
-        if (! $request->routeIs('landing', 'privacy', 'help', 'help.section', 'help.article')) {
+        if (! $request->routeIs('landing', 'privacy', 'terms', 'help', 'help.section', 'help.article')) {
             $response->headers->set('X-Robots-Tag', 'noindex');
         }
 
