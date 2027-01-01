@@ -72,6 +72,7 @@ Det nærmeste vinner. Står `avdeling` både på lenken og på `<body>`, brukes 
 ## Se tallene
 
 - **På dashbordet** står ett kort per opplysning, med besøkende og kundevink for hver verdi.
+- **I hele lista** bak et kort åpner du en rad for å se hva som fulgte med den, for eksempel hvor på siden folk trykket på telefonnummeret. Se [Se hele lista](hjelp:dashbordet/oversikt#se-hele-lista).
 - **Inne i et kundevink** ser du verdiene for akkurat det kundevinket, og fordelingen for alle av samme type. Se [Inne i et kundevink](hjelp:kundevink/inne-i-et-kundevink).
 - **Som filter**: trykk på en verdi for å se dashbordet bare for den.
 

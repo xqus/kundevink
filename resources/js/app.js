@@ -1,4 +1,5 @@
 import { mountChart } from './chart.js';
+import { mountList, mountListDialog } from './lists.js';
 import { mountLiveMap } from './live-map.js';
 
 document.querySelectorAll('[data-chart]').forEach(mountChart);
@@ -89,6 +90,10 @@ document.querySelectorAll('[data-live]').forEach((element) => {
         }
     }, 30000);
 });
+
+document.querySelectorAll('[data-list]').forEach(mountList);
+const listDialog = document.querySelector('[data-list-dialog]');
+if (listDialog) mountListDialog(listDialog);
 
 const map = document.querySelector('[data-live-map]');
 if (map) {

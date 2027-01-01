@@ -18,18 +18,13 @@ class SharedController extends Controller
         return view('dashboard.show', DashboardController::data($request, $site) + [
             'shared' => true,
             'savedViews' => collect(),
-            'detailsUrl' => fn (string $dimension) => route('shared.details', ['token' => $token, 'dimension' => $dimension] + DashboardController::viewQuery($request)),
+            'detailsUrl' => fn (string $dimension, ?string $key = null) => route('shared.details', ['token' => $token, 'dimension' => $dimension, 'nokkel' => $key] + DashboardController::viewQuery($request)),
         ]);
     }
 
     public function details(Request $request, string $token, string $dimension): View
     {
-        $site = $this->site($token);
-
-        return view('dashboard.details', DashboardController::detailData($request, $site, $dimension) + [
-            'shared' => true,
-            'backUrl' => route('shared', ['token' => $token] + DashboardController::viewQuery($request)),
-        ]);
+        return DashboardController::list($request, $this->site($token), $dimension, fn (array $query) => route('shared', ['token' => $token] + $query), shared: true);
     }
 
     public function confirmUnsubscribe(string $token): View

@@ -1,5 +1,5 @@
 {{-- Opens from the number of visitors in the header. Only for people who are signed in and may see single visits. --}}
-<dialog class="map" id="kart" aria-labelledby="kart-tittel" data-live-map="{{ route('live.map', $site) }}">
+<dialog class="modal map" id="kart" aria-labelledby="kart-tittel" data-live-map="{{ route('live.map', $site) }}">
     <div class="map-head">
         <h2 id="kart-tittel" data-count tabindex="-1" autofocus>{{ tall($live) }} besøkende akkurat nå</h2>
         <div class="end">

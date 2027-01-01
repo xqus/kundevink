@@ -26,10 +26,13 @@ class PublicController extends Controller
         $stats = new SiteStats($site);
 
         $panels = [];
+        $sum = null; // Shares are of every kundevink, also those without a row.
         foreach (PublicParts::panels($parts) as $dimensions) {
             $panel = [];
             foreach ($dimensions as $dimension) {
-                $rows = $stats->top($dimension, $period->from, $period->to, 8);
+                $rows = $stats->top($dimension, $period->from, $period->to, 500);
+                $sum = $dimension === 'kundevink' ? $rows->sum('actions') : $sum;
+                $rows = $rows->take(8);
                 $panel[$dimension] = $dimension === 'kundevink' ? $rows : $rows->where('visitors', '>=', PublicParts::MIN_VISITORS)->values();
             }
             $panels[] = $panel;
@@ -44,6 +47,7 @@ class PublicController extends Controller
             'chart' => (new Chart($site, $stats, $period))->data($metrics),
             'metric' => in_array($request->query('tall'), $metrics, true) ? $request->query('tall') : $metrics[0],
             'panels' => $panels,
+            'sum' => $sum,
             'showKundevink' => in_array('kundevink', $parts, true),
         ]);
     }

@@ -210,10 +210,34 @@ thead th { font-size: 12px; font-weight: 600; color: var(--muted); padding: 0 8p
 tbody th { font-weight: 500; }
 .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .bars thead .num { width: 92px; }
-.bars tbody tr { background: linear-gradient(var(--chart), var(--chart)) left bottom / var(--w) 2px no-repeat; }
-.bars.warm tbody tr { background-image: linear-gradient(var(--bar-kundevink), var(--bar-kundevink)); }
+.bars > tbody > tr { background: linear-gradient(var(--chart), var(--chart)) left bottom / var(--w) 2px no-repeat; }
+.bars.warm > tbody > tr { background-image: linear-gradient(var(--bar-kundevink), var(--bar-kundevink)); }
 .bars tbody th { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bars.warm tbody th { white-space: normal; }
+.tables .bars tbody th, .full-list .bars > tbody > tr > th { white-space: normal; overflow-wrap: anywhere; }
+/* The icon that opens the whole list, in the corner of the card */
+.panels .card { position: relative; }
+.panels .tabs, .panels h3 { padding-right: 40px; }
+.expand { position: absolute; top: 20px; right: 12px; color: var(--muted); }
+.fill .expand { top: 10px; }
+.expand:hover { color: var(--text); }
+.full-list { display: flex; flex-direction: column; gap: 14px; }
+.full-list .field { max-width: 360px; }
+.full-list thead button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.full-list thead button:hover { color: var(--text); text-decoration: underline; }
+.full-list [aria-sort] button { color: var(--text); }
+.full-list [aria-sort='descending'] button::after { content: ' ↓'; }
+.full-list [aria-sort='ascending'] button::after { content: ' ↑'; }
+.full-list .toggle { width: 44px; padding: 0; }
+.full-list .toggle .icon { transition: rotate 0.15s; }
+.full-list .toggle [aria-expanded='true'] .icon { rotate: 180deg; }
+.bars > tbody > tr.extra { background: none; }
+.extra > td { padding: 4px 8px 14px; }
+.row-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); align-items: start; gap: 12px 24px; padding: 12px 14px; border-radius: 12px; background: var(--ground); font-size: 14px; }
+.row-meta th, .row-meta td { padding: 4px 0; }
+.row-meta thead .num { width: auto; padding-left: 12px; white-space: nowrap; overflow-wrap: normal; }
+.bars .row-meta th:not(.num) { white-space: normal; }
+@media (max-width: 600px) { .full-list .bars > thead .num { width: 60px; } .full-list .bars > * > tr > :not(.toggle) { padding-inline: 4px; } .full-list .toggle { width: 40px; } .full-list .toggle .btn { width: 40px; padding: 0; } }
+dialog#liste { width: min(760px, calc(100vw - 32px)); }
 .bars tbody th a { color: var(--text); text-decoration: none; }
 .bars tbody th a:hover { text-decoration: underline; }
 .list td, .list th { border-top: 1px solid var(--line); vertical-align: middle; }
@@ -364,9 +388,10 @@ tr.open th a::after { content: ''; position: absolute; inset: 0; }
 }
 
 /* The map over visitors right now */
-dialog.map { width: min(1040px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 20px 24px 24px; border: 0; border-radius: 16px; background: var(--card); color: var(--text); box-shadow: 0 24px 64px rgba(12, 20, 18, 0.35); }
-dialog.map::backdrop { background: rgba(12, 20, 18, 0.55); }
-dialog.map > * + * { margin-top: 14px; }
+dialog.map { width: min(1040px, calc(100vw - 32px)); }
+dialog.modal { max-width: none; max-height: calc(100dvh - 32px); padding: 20px 24px 24px; border: 0; border-radius: 16px; background: var(--card); color: var(--text); box-shadow: 0 24px 64px rgba(12, 20, 18, 0.35); }
+dialog.modal::backdrop { background: rgba(12, 20, 18, 0.55); }
+dialog.modal > * + * { margin-top: 14px; }
 .map-head { display: flex; align-items: center; gap: 12px; }
 .map-head .end { margin-left: auto; display: flex; align-items: center; }
 .map-head h2:focus-visible { outline: 0; }

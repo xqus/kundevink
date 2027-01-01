@@ -23,6 +23,11 @@ use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
+    /** Rows in each card on the dashboard, and in the whole list behind it. */
+    public const CARD_ROWS = 5;
+
+    public const LIST_ROWS = 500;
+
     /** Query keys that make up a view, for saved views and links. */
     private const VIEW_KEYS = ['periode', 'fra', 'til', 'mot', 'filter', 'tall'];
 
@@ -30,15 +35,13 @@ class DashboardController extends Controller
     {
         return view('dashboard.show', self::data($request, $site) + [
             'savedViews' => $site->savedViews()->orderBy('name')->get(),
-            'detailsUrl' => fn (string $dimension) => route('details', ['site' => $site, 'dimension' => $dimension] + self::viewQuery($request)),
+            'detailsUrl' => fn (string $dimension, ?string $key = null) => route('details', ['site' => $site, 'dimension' => $dimension, 'nokkel' => $key] + self::viewQuery($request)),
         ]);
     }
 
     public function details(Request $request, Site $site, string $dimension): View
     {
-        return view('dashboard.details', self::detailData($request, $site, $dimension) + [
-            'backUrl' => route('dashboard', ['site' => $site] + self::viewQuery($request)),
-        ]);
+        return self::list($request, $site, $dimension, fn (array $query) => route('dashboard', ['site' => $site] + $query));
     }
 
     public function live(Site $site): JsonResponse
@@ -106,8 +109,9 @@ class DashboardController extends Controller
         foreach (Dimension::PANELS as $dimensions) {
             $panel = [];
             foreach ($dimensions as $dimension) {
-                $rows = $stats->top($dimension, $period->from, $period->to, 9);
-                $panel[$dimension] = ['rows' => $rows->take(8), 'more' => $rows->count() > 8];
+                // Shares are of everything, so actions need the whole list.
+                $rows = $stats->top($dimension, $period->from, $period->to, Dimension::countsActions($dimension) ? self::LIST_ROWS : self::CARD_ROWS + 1);
+                $panel[$dimension] = ['rows' => $rows->take(self::CARD_ROWS), 'more' => $rows->count() > self::CARD_ROWS, 'sum' => $rows->sum('actions')];
             }
             $panels[] = $panel;
         }
@@ -127,19 +131,40 @@ class DashboardController extends Controller
         ];
     }
 
-    public static function detailData(Request $request, Site $site, string $dimension): array
+    /**
+     * The whole list behind a card on the dashboard, or what was sent along with one of its rows.
+     *
+     * @param  callable(array<string, mixed>): string  $dashboard  address of the dashboard with a query
+     */
+    public static function list(Request $request, Site $site, string $dimension, callable $dashboard, bool $shared = false): View
     {
         abort_unless(Dimension::exists($dimension), 404);
         [$period, $filters, $stats] = self::context($request, $site);
 
-        return [
+        if ($request->has('rad')) {
+            // Laravel turns an empty value into null. Empty means "Ukjent" here.
+            $value = is_string($request->input('rad')) ? $request->input('rad') : '';
+
+            return view('partials.row-meta', $stats->rowMeta($dimension, $value, $period->from, $period->to) + ['actions' => Dimension::countsActions($dimension)]);
+        }
+
+        $meta = $stats->meta($period->from, $period->to);
+        $key = $dimension === 'meta' && is_string($request->input('nokkel')) ? $request->input('nokkel') : null;
+        $query = self::viewQuery($request);
+
+        return view('dashboard.details', [
             'site' => $site,
             'period' => $period,
             'filters' => $filters,
             'covered' => $stats->covers($period->from),
             'dimension' => $dimension,
-            'rows' => $stats->top($dimension, $period->from, $period->to, 500),
-        ];
+            'metaKey' => $key,
+            'rows' => $key === null ? $stats->top($dimension, $period->from, $period->to, self::LIST_ROWS) : $meta->get($key, collect()),
+            'shared' => $shared,
+            'backUrl' => $dashboard($query),
+            'rowUrl' => fn (string $value) => $dashboard(['filter' => [$dimension => $value] + $filters] + $query),
+            'metaUrl' => $meta->isEmpty() ? null : fn (string $value) => $request->fullUrlWithQuery(['rad' => $value]),
+        ]);
     }
 
     public function kundevink(Request $request, Site $site): View

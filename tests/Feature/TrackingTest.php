@@ -399,4 +399,25 @@ class TrackingTest extends TestCase
         $this->assertDatabaseCount('visits', 1);
         $this->assertSame(1, DB::table('incoming_hits')->whereNotNull('failed_at')->count());
     }
+
+    public function test_a_row_in_a_list_shows_the_meta_of_that_row_only(): void
+    {
+        $user = User::factory()->create(['account_id' => $this->site->account_id])->fresh();
+        $this->hit(['m' => ['type' => 'pris']]);
+        $this->hit(['k' => 'kundevink', 'e' => 'telefon', 'm' => ['placement' => 'footer']]);
+        $this->hit(['k' => 'kundevink', 'e' => 'epost', 'm' => ['placement' => 'header']]);
+        $this->hit(['k' => 'hendelse', 'e' => 'Lastet ned', 'm' => ['placement' => 'aside']]);
+        $this->hit(['k' => 'kundevink', 'e' => 'telefon'], ['REMOTE_ADDR' => '203.0.113.80']);
+        $this->process();
+        $base = "/n/{$this->site->public_id}/detaljer";
+
+        $this->actingAs($user)->get("{$base}/kundevink?rad=telefon")->assertOk()
+            ->assertSeeInOrder(['Bunn', '1', 'Ikke registrert', '1'])->assertDontSee('Topp')->assertDontSee('Sidefelt')->assertDontSee('<html', false);
+        $this->get("{$base}/hendelse?rad=Lastet+ned")->assertSee('Sidefelt')->assertDontSee('Bunn');
+        $this->get("{$base}/side?rad=/priser")->assertSee('Type')->assertSee('Bunn')->assertSee('Topp');
+        $this->get("{$base}/side?rad=/finnes-ikke")->assertOk()->assertSee('Ingen meta');
+        $this->get("{$base}/meta?nokkel=plassering")->assertOk()->assertSee('Sidefelt')->assertDontSee('pris</a>', false);
+        $this->get("{$base}/kundevink")->assertSee("/n/{$this->site->public_id}?filter%5Bkundevink%5D=telefon", false);
+        $this->actingAs(User::factory()->create()->fresh())->get("{$base}/kundevink?rad=telefon")->assertNotFound();
+    }
 }

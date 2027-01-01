@@ -174,8 +174,37 @@ class SiteStats
     /** @return Collection<string, Collection<int, object>> how often each meta value was sent, by key. The automatic keys come first. */
     public function meta(Carbon $from, Carbon $to, string $orderBy = 'visitors'): Collection
     {
-        return $this->top('meta', $from, $to, 500, $orderBy)
-            ->each(fn ($row) => [$row->key, $row->text] = Meta::split($row->value))
+        return self::byKey($this->top('meta', $from, $to, 500, $orderBy));
+    }
+
+    /**
+     * What was sent along with one row in a list, by key: a kind of kundevink, a page, a city and so on.
+     *
+     * @return array{meta: Collection<string, Collection<int, object>>, total: int} the total is for actions only
+     */
+    public function rowMeta(string $dimension, string $value, Carbon $from, Carbon $to): array
+    {
+        $range = [$from->max($this->site->rawSince())->toDateString(), $to->toDateString()];
+        $row = new self($this->site, $dimension === 'meta' ? $this->filters : [...$this->filters, $dimension => $value]);
+        $actions = Dimension::countsActions($dimension);
+
+        $query = $row->metaRows($range, $actions ? $dimension : null);
+        match ($dimension) {
+            'side' => $query->where('e.path', $value),
+            'meta' => $query->whereRaw(...self::metaIs('e', $value)),
+            default => null,
+        };
+
+        return [
+            'meta' => self::byKey($row->summed($query, 'value')->orderByDesc($actions ? 'actions' : 'visitors')->orderByDesc('kundevink')->orderBy('value')->limit(200)->get()),
+            'total' => $actions ? (int) $row->summed($row->raw($range, $dimension))->value('actions') : 0,
+        ];
+    }
+
+    /** @return Collection<string, Collection<int, object>> */
+    private static function byKey(Collection $rows): Collection
+    {
+        return $rows->each(fn ($row) => [$row->key, $row->text] = Meta::split($row->value))
             ->groupBy('key')
             ->sortBy(fn ($rows, $key) => array_search($key, [Meta::BUTTON, Meta::PLACE], true) === false ? 1 : 0);
     }
@@ -250,8 +279,8 @@ class SiteStats
             ->groupBy('e.day', 'e.path');
     }
 
-    /** One row for each key and value, as "plan=Pro". */
-    private function metaRows(array $range): Builder
+    /** One row for each key and value, as "plan=Pro". $actions is "kundevink" or "hendelse" to count only those. */
+    private function metaRows(array $range, ?string $actions = null): Builder
     {
         $value = "concat(m.name, '=', json_unquote(json_extract(e.meta, concat('$.\"', m.name, '\"'))))";
         $query = $this->events($range)
@@ -262,6 +291,7 @@ class SiteStats
             ->groupBy('e.day', DB::raw($value));
 
         return match (true) {
+            $actions !== null => $query->whereRaw(...$this->matching('e', $actions === 'kundevink')),
             isset($this->filters['kundevink']) => $query->whereRaw(...$this->matching('e', true)),
             isset($this->filters['hendelse']) => $query->whereRaw(...$this->matching('e', false)),
             isset($this->filters['meta']) => $query->whereRaw(...$this->matchingMeta('e')),
@@ -295,7 +325,13 @@ class SiteStats
     /** @return array{string, list<string>} */
     private function matchingMeta(string $table): array
     {
-        $pair = Meta::split($this->filters['meta']);
+        return self::metaIs($table, $this->filters['meta']);
+    }
+
+    /** @return array{string, list<string>} */
+    private static function metaIs(string $table, string $value): array
+    {
+        $pair = Meta::split($value);
 
         return $pair
             ? ["ifnull(json_unquote(json_extract({$table}.meta, ?)) = ?, 0)", ['$."'.$pair[0].'"', $pair[1]]]

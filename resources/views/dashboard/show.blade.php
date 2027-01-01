@@ -84,10 +84,10 @@
                 </div>
                 @foreach ($panel as $dimension => $content)
                     <div role="tabpanel" id="rute-{{ $dimension }}" aria-labelledby="fane-{{ $dimension }}" @if (! $loop->first) hidden @endif>
-                        @include('partials.bars', ['dimension' => $dimension, 'rows' => $content['rows']])
-                        @if ($content['more'])<p style="padding: 6px 8px 0"><a href="{{ $detailsUrl($dimension) }}">Vis alle</a></p>@endif
+                        @include('partials.expand', ['url' => $detailsUrl($dimension), 'title' => App\Stats\Dimension::LABELS[$dimension][1], 'more' => $content['more'] || ($meta->isNotEmpty() && $content['rows']->isNotEmpty())])
+                        @include('partials.bars', ['dimension' => $dimension, 'rows' => $content['rows'], 'sum' => App\Stats\Dimension::countsActions($dimension) ? $content['sum'] : null])
                         @if ($dimension === 'kundevink' && $latest)
-                            <p class="small muted" style="padding: 8px 8px 0">Siste: {{ mb_lcfirst(App\Support\Format::action($latest->name)) }} {{ Carbon\Carbon::parse($latest->occurred_at)->timezone($site->timezone)->locale('nb')->isoFormat('dddd D. MMMM [kl.] HH.mm') }} fra {{ $latest->path }}, kom fra {{ $latest->source }}. Vi lagrer ikke hvem det var. @unless ($shared)<a href="{{ route('kundevink.show', [$site, $latest->day, $latest->id]) }}">Se mer</a>@endunless</p>
+                            <p class="small muted" style="padding: 8px 8px 0">Siste: {{ mb_lcfirst(App\Support\Format::action($latest->name)) }} {{ Carbon\Carbon::parse($latest->occurred_at)->timezone($site->timezone)->locale('nb')->isoFormat('D. MMM [kl.] HH.mm') }}. @unless ($shared)<a href="{{ route('kundevink.show', [$site, $latest->day, $latest->id]) }}">Se mer</a>@endunless</p>
                         @endif
                         @if (in_array($dimension, ['by', 'land']) && $content['rows']->contains(fn ($row) => $row->value !== ''))
                             <p class="small muted" style="padding: 8px 8px 0">Omtrentlig sted. Data fra <a href="https://db-ip.com" rel="noopener">DB-IP</a>.</p>
@@ -98,5 +98,12 @@
         @endforeach
     </div>
     @includeWhen($meta->isNotEmpty(), 'partials.meta')
+    <dialog class="modal" id="liste" aria-labelledby="liste-tittel" data-list-dialog>
+        <div class="map-head">
+            <h2 id="liste-tittel" tabindex="-1" autofocus></h2>
+            <form method="dialog" class="end"><button class="btn plain" aria-label="Lukk listen"><x-icon name="close" /></button></form>
+        </div>
+        <div data-body></div>
+    </dialog>
     <p class="small muted">En besøkende telles på nytt hver dag, fordi vi ikke kjenner igjen folk fra dag til dag. Et trykk på telefonnummeret betyr ikke alltid at samtalen ble gjennomført.</p>
 </x-app>

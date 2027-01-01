@@ -69,7 +69,18 @@ Seks kort forklarer tallene over. Hvert kort har faner:
 | [Byer](hjelp:dashbordet/steder-og-enheter) | Byer, Land, Språk |
 | [Enhet](hjelp:dashbordet/steder-og-enheter#enheter) | Enhet, Nettleser, System |
 
-Streken under hver rad viser hvor stor raden er mot den største. Trykk på en rad for å bruke den som filter. **Vis alle** åpner hele lista når den er lengre enn det som får plass.
+Streken under hver rad viser hvor stor raden er mot den største. Trykk på en rad for å bruke den som filter.
+
+### Se hele lista
+
+Hvert kort viser de fem største radene. Trykk på ikonet med to piler øverst til høyre på kortet for å åpne hele lista. Den følger perioden og filtrene du har valgt.
+
+![Hele lista over kundevink i et eget vindu. Én rad er åpnet og viser hvor på siden folk trykket.](bilde:dashbord-hele-lista "Pilen til høyre åpner raden og viser meta for den.")
+
+- **Søk:** Lange lister har et søkefelt øverst.
+- **Sorter:** Trykk på en overskrift. Trykk én gang til for å snu rekkefølgen.
+- **Se meta:** Trykk på pilen til høyre på en rad. Da ser du antall for hver opplysning som fulgte med akkurat den raden, for eksempel hvor mange som trykket i bunnen av siden. Pilene vises når perioden har [meta](hjelp:kundevink/meta). Meta finnes for de siste 90 dagene.
+- **Filtrer:** Trykk på navnet for å se dashbordet bare for den raden.
 
 ## Meta
 
