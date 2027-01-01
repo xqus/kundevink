@@ -7,7 +7,7 @@
     $showPrices = ! in_array(null, $prices, true);
     $agency = $contact ? 'mailto:'.$contact : ($open ? route('register', ['for' => 'byra']) : route('login'));
 @endphp
-<x-base :title="config('app.name').': se hvor mange kunder nettsiden gir deg'" :description="'Nettstatistikk for små bedrifter. '.config('app.name').' teller hvor mange som trykker på telefonnummeret eller e-posten og sender skjema, og forteller det på vanlig norsk hver mandag.'">
+<x-base :canonical="canonical(route('landing'))" :title="config('app.name').': se hvor mange kunder nettsiden gir deg'" :description="'Nettstatistikk for små bedrifter. '.config('app.name').' teller hvor mange som trykker på telefonnummeret eller e-posten og sender skjema, og forteller det på vanlig norsk hver mandag.'">
     <a class="skip" href="#innhold">Hopp til innholdet</a>
     <div class="landing">
         <header class="top">

@@ -4,7 +4,6 @@ summary: Tell trykk på hvilken som helst knapp eller lenke ved å legge til ett
 ---
 Alt som kan trykkes på, kan telles. Du legger til `data-site-event` med navnet du vil se i statistikken. Navnet velger du fritt.
 
-![Innstillinger viser eksempler på hvordan du merker lenker, skjemaer og takkesider.](bilde:innstillinger-tell "De samme eksemplene står under Innstillinger, klare til å kopieres.")
 
 ## Kundevink eller annen hendelse?
 

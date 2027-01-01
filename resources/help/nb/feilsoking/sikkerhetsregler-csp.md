@@ -1,5 +1,6 @@
 ---
 title: Sikkerhetsregler (CSP)
+search: Content Security Policy (CSP) blokkerer sporingskoden
 summary: Bruker nettsiden din Content-Security-Policy, må den tillate kodelinjen og treffene. Slik gjør du det.
 ---
 *Content-Security-Policy*, forkortet CSP, er regler en nettside setter for hva nettleseren får laste og kjøre. Det er et godt sikkerhetstiltak. Det betyr også at ny kode må slippes inn med vilje.

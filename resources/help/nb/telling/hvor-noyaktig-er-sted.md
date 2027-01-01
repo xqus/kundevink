@@ -1,5 +1,6 @@
 ---
 title: Hvor nøyaktig er sted?
+search: Hvor nøyaktig er sted fra IP-adresse?
 summary: By og land slås opp fra IP-adressen. Det treffer godt på land, og ofte dårlig på by.
 ---
 ## Slik finner vi stedet

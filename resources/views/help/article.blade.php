@@ -1,7 +1,20 @@
-@php($section = $sections[$article['section']])
-<x-help :title="$article['title']" :description="$article['summary']" :sections="$sections" :current="$article['section'].'/'.$article['slug']">
+@php
+    $section = $sections[$article['section']];
+    $address = canonical(route('help.article', [$article['section'], $article['slug']]));
+    $data = [
+        ['@type' => 'Article', 'headline' => $article['title'], 'description' => $article['summary'], 'inLanguage' => 'nb', 'mainEntityOfPage' => $address, 'image' => canonical('/bilder/deling.png'),
+            'author' => ['@type' => 'Organization', 'name' => config('app.name'), 'url' => canonical(route('landing'))],
+            'publisher' => ['@type' => 'Organization', 'name' => config('app.name'), 'url' => canonical(route('landing'))]],
+        ['@type' => 'BreadcrumbList', 'itemListElement' => [
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Hjelp', 'item' => canonical(route('help'))],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => $section['title'], 'item' => canonical(route('help.section', $article['section']))],
+            ['@type' => 'ListItem', 'position' => 3, 'name' => $article['title'], 'item' => $address],
+        ]],
+    ];
+@endphp
+<x-help :title="$article['search']" type="article" :data="$data" :description="$article['summary']" :sections="$sections" :current="$article['section'].'/'.$article['slug']">
     <main id="innhold" class="help-article" tabindex="-1">
-        <nav class="help-crumbs" aria-label="Du er her"><a href="{{ route('help') }}">Hjelp</a><span aria-hidden="true">/</span><span>{{ $section['title'] }}</span></nav>
+        <nav class="help-crumbs" aria-label="Du er her"><a href="{{ route('help') }}">Hjelp</a><span aria-hidden="true">/</span><a href="{{ route('help.section', $article['section']) }}">{{ $section['title'] }}</a></nav>
         <h1>{{ $article['title'] }}</h1>
         <p class="help-lead">{{ $article['summary'] }}</p>
         <div class="help-prose">{!! $article['html'] !!}</div>

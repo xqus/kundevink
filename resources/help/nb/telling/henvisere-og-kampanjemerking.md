@@ -1,5 +1,6 @@
 ---
 title: Henvisere og kampanjemerking
+search: Henvisere og UTM-merking: se hvor besøkene kommer fra
 summary: Hvordan et verktøy vet hvor et besøk kom fra, hvorfor så mye havner under Direkte, og hvordan du merker lenkene dine med UTM.
 ---
 ## Henviseren

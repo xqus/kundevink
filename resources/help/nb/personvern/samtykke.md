@@ -1,5 +1,6 @@
 ---
 title: Samtykke
+search: Samtykke til informasjonskapsler: hva er et gyldig samtykke?
 summary: Hva et gyldig samtykke er, hvordan en samtykkeboks bør se ut, og hva vi kan og ikke kan si om %navn%.
 ---
 > **Merk:** Dette er en forklaring, ikke juridisk rådgivning.

@@ -80,10 +80,38 @@ class HelpTest extends TestCase
         $this->assertSame(['u', 't', 's', 'd', 'h', 'x'], array_keys($index[0]));
     }
 
-    public function test_unknown_addresses_are_not_found_and_a_section_opens_its_first_article(): void
+    public function test_unknown_addresses_are_not_found_and_a_section_lists_its_articles(): void
     {
         $this->get('/hjelp/finnes-ikke')->assertNotFound();
         $this->get('/hjelp/kom-i-gang/finnes-ikke')->assertNotFound();
-        $this->get('/hjelp/personvern')->assertRedirect('/hjelp/personvern/hva-vi-leser-og-lagrer');
+        $this->get('/hjelp/personvern')->assertOk()->assertSee('/hjelp/personvern/samtykke')->assertSee('Hva et gyldig samtykke er');
+    }
+
+    public function test_search_engines_get_one_address_per_page_on_the_main_host(): void
+    {
+        config(['app.url' => 'https://eksempel.test']);
+
+        $this->get('/hjelp/personvern/samtykke?kilde=x')
+            ->assertSee('<link rel="canonical" href="https://eksempel.test/hjelp/personvern/samtykke">', false)
+            ->assertSee('<title>Samtykke til informasjonskapsler: hva er et gyldig samtykke? · '.config('app.name').'</title>', false)
+            ->assertSee('{"@context":"https://schema.org","@type":"BreadcrumbList"', false)
+            ->assertSee('property="og:image" content="https://eksempel.test/bilder/deling.png"', false)
+            ->assertDontSee('noindex');
+        $this->assertFileExists(public_path('bilder/deling.png'));
+
+        $this->get('/hjelp')->assertSee('<link rel="canonical" href="https://eksempel.test/hjelp">', false)->assertSee('{"@context":"https://schema.org","@type":"WebSite"', false);
+        $this->get('/')->assertSee('<link rel="canonical" href="https://eksempel.test">', false);
+        $this->get('/hjelp/sok?q=samtykke')->assertSee('noindex')->assertDontSee('rel="canonical"', false);
+    }
+
+    public function test_the_sitemap_lists_every_article_and_section(): void
+    {
+        config(['app.url' => 'https://eksempel.test']);
+
+        $sitemap = $this->get('/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml; charset=utf-8')->assertCookieMissing(config('session.cookie'));
+        $addresses = simplexml_load_string($sitemap->getContent())->url;
+
+        $this->assertCount(2 + count(app(Library::class)->sections()) + count(app(Library::class)->order()) + 1, $addresses);
+        $sitemap->assertSee('<loc>https://eksempel.test/hjelp/telling/roboter</loc>', false)->assertSee('<loc>https://eksempel.test/hjelp/telling</loc>', false)->assertDontSee('/hjelp/sok');
     }
 }

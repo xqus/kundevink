@@ -1,7 +1,12 @@
 {{-- The frame around the help section: search at the top, the sections to the left. --}}
-@props(['title', 'description' => null, 'sections', 'current' => null, 'query' => ''])
-<x-base :title="$title.' · Hjelp · '.config('app.name')" :description="$description">
-    <x-slot:head>@vite(['resources/css/help.css', 'resources/js/help.js'])</x-slot:head>
+@props(['title', 'description' => null, 'sections', 'current' => null, 'query' => '', 'type' => 'website', 'index' => true, 'data' => []])
+<x-base :title="$title.' · '.config('app.name')" :description="$description" :canonical="$index ? canonical(url()->current()) : null" :type="$type" :index="$index">
+    <x-slot:head>
+        @vite(['resources/css/help.css', 'resources/js/help.js'])
+        @foreach ($data as $thing)
+            <script type="application/ld+json">{!! json_encode(['@'.'context' => 'https://schema.org'] + $thing, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
+        @endforeach
+    </x-slot:head>
     <a class="skip" href="#innhold">Hopp til innholdet</a>
     <div class="help">
         <header class="help-top">

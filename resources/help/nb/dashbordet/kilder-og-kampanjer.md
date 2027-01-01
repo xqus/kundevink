@@ -1,5 +1,6 @@
 ---
 title: Henvisere, kanaler og kampanjer
+search: Henvisere, kanaler og kampanjer i dashbordet
 summary: Hvor de besøkende kom fra, sortert i kanaler, og hvordan du ser hvilke kampanjer som ga kundevink.
 ---
 ## Henvisere

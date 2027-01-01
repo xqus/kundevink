@@ -1,5 +1,6 @@
 ---
 title: Rettighetene dine
+search: Rettighetene dine etter GDPR: innsyn, sletting og klage
 summary: Du har rett til å vite hva en virksomhet har om deg, få det rettet og slettet, og til å klage. Slik bruker du rettighetene.
 ---
 > **Merk:** Dette er en forklaring, ikke juridisk rådgivning. Rettighetene følger av GDPR og gjelder i hele EU og EØS.

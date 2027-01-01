@@ -1,5 +1,6 @@
 ---
 title: Besøkende, besøk og sidevisninger
+search: Besøkende, besøk og sidevisninger: hva er forskjellen?
 summary: Tre tall som ofte blandes sammen, og hva forskjellen betyr i praksis.
 ---
 ![Én besøkende har to besøk på samme dag. Det første har tre sidevisninger, det andre har to.](tegning:besok)

@@ -1,5 +1,6 @@
 ---
 title: WordPress, Wix, Squarespace og andre
+search: Sporingskode i WordPress, Wix, Squarespace, Shopify og Webflow
 summary: Hvor du limer inn kodelinjen i de vanligste verktøyene for å lage nettsider.
 ---
 Alle verktøyene har et sted for «egen kode i head». Menyene får nye navn fra tid til annen, så finner du ikke valget der vi sier, søk etter «custom code» eller «header code» i hjelpen til verktøyet.

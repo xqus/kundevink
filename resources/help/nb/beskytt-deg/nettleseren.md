@@ -1,5 +1,6 @@
 ---
 title: Nettleseren
+search: Personvern i nettleseren: innstillinger i Safari, Firefox, Chrome og Edge
 summary: Nettleseren er det viktigste vernet du har. Slik setter du den opp, og dette gjør privat modus egentlig.
 ---
 Menyene i nettlesere endrer seg ofte. Finner du ikke valget der vi sier, søk etter ordet i innstillingene.

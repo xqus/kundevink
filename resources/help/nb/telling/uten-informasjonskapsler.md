@@ -1,5 +1,6 @@
 ---
 title: Telling uten informasjonskapsler
+search: Nettstatistikk uten informasjonskapsler (cookies): slik virker det
 summary: Slik skiller vi besøkende fra hverandre i ett døgn, uten å lagre noe i nettleseren og uten å kunne kjenne dem igjen dagen etter.
 ---
 %navn% setter ingen informasjonskapsler og lagrer ingenting i nettleseren til den som besøker nettsiden din. Likevel kan vi telle besøkende. Slik gjør vi det.

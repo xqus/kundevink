@@ -1,5 +1,6 @@
 ---
 title: Hva vi leser og lagrer
+search: Hva %navn% leser og lagrer om besøkende
 summary: En fullstendig liste over hva kodelinjen sender, hva serveren gjør med det, og hva som aldri blir lagret.
 ---
 Denne siden er skrevet for at du skal kunne kontrollere oss. Alt som står her, kan du se selv i [utviklerverktøyet i nettleseren](hjelp:kom-i-gang/sjekk-at-det-virker#se-selv-hva-som-sendes).

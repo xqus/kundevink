@@ -1,5 +1,6 @@
 ---
 title: Hvorfor tallene er ulike
+search: Hvorfor viser Google Analytics og andre verktøy ulike besøkstall?
 summary: Google Analytics sier 800, vi sier 943, og serveren sier 4 000. Alle kan ha rett. Her er hvorfor.
 ---
 Har du to verktøy på samme nettside, viser de aldri det samme. Det betyr sjelden at noe er galt. De teller ulike ting, på ulike måter.

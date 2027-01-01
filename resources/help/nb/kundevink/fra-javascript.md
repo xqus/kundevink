@@ -1,5 +1,6 @@
 ---
 title: Tell fra JavaScript
+search: Tell hendelser fra JavaScript med siteEvent()
 summary: For bookingløsninger, chatter og annet som ikke er en vanlig lenke eller et vanlig skjema.
 ---
 Noen ting skjer i kode: en bookingløsning bekrefter en time, en chat åpnes, en kalkulator regner ut en pris. Da teller du med `siteEvent()`.

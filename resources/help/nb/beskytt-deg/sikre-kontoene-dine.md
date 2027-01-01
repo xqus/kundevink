@@ -1,5 +1,6 @@
 ---
 title: Sikre kontoene dine
+search: Sikre kontoene dine: passord, passnøkler og totrinnsbekreftelse
 summary: Personvern hjelper lite hvis noen kommer seg inn på kontoene dine. Fire vaner som stopper de fleste angrep.
 ---
 Sporing handler om hva selskaper vet om deg. Sikkerhet handler om at ingen andre skal komme seg inn. De fleste innbrudd i kontoer skjer på to måter: et passord som er brukt flere steder, eller en falsk melding som lurer deg til å gi det fra deg.

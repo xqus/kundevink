@@ -19,6 +19,9 @@ use RuntimeException;
  *   ![Beskrivelse](bilde:dashbord "Tekst")   a screenshot from public/bilder/hjelp
  *   ![Beskrivelse](tegning:besokskode)       a drawing from resources/help/art
  *   > **Merk:** …                            a highlighted note
+ *
+ * Above the text, `title` is the heading and the name in the menu, `summary` is the lead and the
+ * description search engines show, and `search` (optional) is the page title in the words people search for.
  */
 class Library
 {
@@ -140,7 +143,7 @@ class Library
         return mb_strtolower(trim($text));
     }
 
-    /** @return array{title: string, summary: string} */
+    /** @return array{title: string, summary: string, search: string} */
     private function head(string $section, string $article): array
     {
         return $this->read($this->path($section, $article))[0];
@@ -155,19 +158,21 @@ class Library
         return "{$this->root}/{$section}/{$article}.md";
     }
 
-    /** @return array{0: array{title: string, summary: string}, 1: string} */
+    /** @return array{0: array{title: string, summary: string, search: string}, 1: string} */
     private function read(string $path): array
     {
         if (! preg_match('/\A---\n(.*?)\n---\n(.*)\z/s', str_replace("\r\n", "\n", (string) file_get_contents($path)), $parts)) {
             throw new RuntimeException("Mangler tittel og sammendrag øverst i {$path}");
         }
-        $head = ['title' => '', 'summary' => ''];
+        $head = ['title' => '', 'summary' => '', 'search' => ''];
         foreach (explode("\n", $parts[1]) as $line) {
             [$key, $value] = array_map('trim', explode(':', $line, 2) + [1 => '']);
             if (array_key_exists($key, $head)) {
                 $head[$key] = $this->fill($value);
             }
         }
+
+        $head['search'] = $head['search'] ?: $head['title'];
 
         return [$head, $parts[2]];
     }

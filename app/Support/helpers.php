@@ -40,3 +40,11 @@ function view_url(array $changes = []): string
 
     return url()->current().($query ? '?'.http_build_query($query) : '');
 }
+
+if (! function_exists('canonical')) {
+    /** The one address a public page should be found at: always on the host in APP_URL, without a query. */
+    function canonical(string $url): string
+    {
+        return rtrim((string) config('app.url'), '/').rtrim((string) parse_url($url, PHP_URL_PATH), '/');
+    }
+}

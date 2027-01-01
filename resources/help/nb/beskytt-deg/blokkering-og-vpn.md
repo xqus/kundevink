@@ -1,5 +1,6 @@
 ---
 title: Blokkering og VPN
+search: Reklameblokkering og VPN: hva beskytter de egentlig mot?
 summary: Innholdsblokkering stopper sporere før de lastes. En VPN skjuler IP-adressen. De løser to ulike problemer.
 ---
 ## Innholdsblokkering

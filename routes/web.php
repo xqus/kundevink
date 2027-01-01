@@ -22,6 +22,8 @@ Route::withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, Pr
     Route::get('/demo/{page?}', DemoController::class)->where('page', 'takk')->name('demo');
     Route::get('/statistikk/{publicId}', PublicController::class)->middleware('throttle:60,1')->name('public');
 
+    Route::get('/sitemap.xml', [HelpController::class, 'sitemap'])->name('sitemap');
+
     Route::controller(HelpController::class)->prefix('hjelp')->group(function () {
         Route::get('/', 'index')->name('help');
         Route::get('/sok', 'search')->middleware('throttle:60,1')->name('help.search');

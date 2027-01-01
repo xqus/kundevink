@@ -1,5 +1,6 @@
 ---
 title: Hvor dataene ligger
+search: Hvor dataene ligger: lagring i Norge og overføring ut av EØS
 summary: Tallene dine er lagret i Norge, på servere fra et finsk selskap. Her er hva det betyr, og hva du bør spørre alle leverandører om.
 ---
 ## Hvor %navn% lagrer

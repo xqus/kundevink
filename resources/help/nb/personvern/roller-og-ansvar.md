@@ -1,5 +1,6 @@
 ---
 title: Roller og ansvar
+search: Behandlingsansvarlig og databehandler: hvem har ansvaret for nettstatistikken?
 summary: Hvem som er behandlingsansvarlig og hvem som er databehandler når du bruker et statistikkverktøy, og hva en databehandleravtale er.
 ---
 > **Merk:** Dette er en forklaring, ikke juridisk rådgivning.

@@ -37,7 +37,6 @@ const SHOTS = {
     'mandagsmail': ['kari', '/n/{site}/mandagsmail', 'top'],
     'mandagsmail-eposten': ['kari', '/n/{site}/mandagsmail/visning', { cut: 'page', width: 680 }],
     'innstillinger-kode': ['kari', '/n/{site}/innstillinger', 'main > section.card:first-of-type'],
-    'innstillinger-tell': ['kari', '/n/{site}/innstillinger', '#tell .steps'],
     'innstillinger-handlinger': ['kari', '/n/{site}/innstillinger', '#tell table'],
     'innstillinger-del': ['kari', '/n/{site}/innstillinger', '#del'],
     'innstillinger-offentlig': ['kari', '/n/{site}/innstillinger', '#offentlig'],
@@ -48,6 +47,8 @@ const SHOTS = {
     'byra-konto': ['byra', '/konto', 'main'],
     'byra-kunder': ['byra', '/n/{site}/innstillinger', '#del'],
     'demo': [null, '/demo', { cut: 'top', height: 860 }],
+    // What a link to the site shows when it is shared. A PNG, since not every service reads WebP.
+    '../deling': [null, '/hjelp', { cut: 'top', width: 1200, height: 630, png: true, before: (page) => page.addStyleTag({ content: '.help-top kbd, .help-login { visibility: hidden }' }) }],
 };
 
 /**
@@ -113,18 +114,18 @@ async function signIn(browser, who) {
     return { context, page, site };
 }
 
-/** Chrome itself turns the PNG into WebP, so no extra packages are needed. */
-async function toWebp(page, png) {
-    const data = await page.evaluate(async (source) => {
+/** Chrome itself turns the PNG into WebP, so no extra packages are needed. A PNG comes out at half size, one pixel per point. */
+async function convert(page, png, asPng = false) {
+    const data = await page.evaluate(async ([source, asPng]) => {
         const image = new Image();
         image.src = source;
         await image.decode();
         const canvas = document.createElement('canvas');
-        canvas.width = image.naturalWidth;
-        canvas.height = image.naturalHeight;
-        canvas.getContext('2d').drawImage(image, 0, 0);
-        return canvas.toDataURL('image/webp', 0.86);
-    }, 'data:image/png;base64,' + png.toString('base64'));
+        canvas.width = image.naturalWidth / (asPng ? 2 : 1);
+        canvas.height = image.naturalHeight / (asPng ? 2 : 1);
+        canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+        return asPng ? canvas.toDataURL('image/png') : canvas.toDataURL('image/webp', 0.86);
+    }, ['data:image/png;base64,' + png.toString('base64'), asPng]);
     return Buffer.from(data.split(',')[1], 'base64');
 }
 
@@ -155,7 +156,7 @@ try {
             const png = options.cut === 'top' || options.cut === 'page'
                 ? await page.screenshot({ fullPage: options.cut === 'page' })
                 : await page.locator(options.cut).first().screenshot();
-            await writeFile(new URL(`${name}.webp`, OUT), await toWebp(converter, png));
+            await writeFile(new URL(options.png ? `${name}.png` : `${name}.webp`, OUT), await convert(converter, png, options.png));
             console.log(`✓ ${name}`);
         } catch (error) {
             failed++;

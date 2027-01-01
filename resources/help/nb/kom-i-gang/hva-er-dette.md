@@ -1,5 +1,6 @@
 ---
 title: Hva er %navn%?
+search: Hva er %navn%? Nettstatistikk for små bedrifter
 summary: Nettstatistikk for små bedrifter, der henvendelsene står først og besøkstallene kommer etterpå.
 ---
 De fleste statistikkverktøy svarer på hvor mange som var innom nettsiden. %navn% svarer først på noe annet: **hvor mange tok kontakt?**

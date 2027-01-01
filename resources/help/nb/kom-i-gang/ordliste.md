@@ -1,5 +1,6 @@
 ---
 title: Ordliste
+search: Ordliste for nettstatistikk: besøk, økt, henviser, UTM og flere
 summary: Ordene vi bruker i %navn% og i resten av hjelpen, forklart på en linje eller to.
 ---
 ## Ord i %navn%

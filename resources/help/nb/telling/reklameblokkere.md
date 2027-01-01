@@ -1,5 +1,6 @@
 ---
 title: Reklameblokkere og sporingsvern
+search: Reklameblokkere og sporingsvern: hvor mange besøk mister statistikken?
 summary: Noen besøkende blokkerer statistikk. Her er hvor mange det gjelder, hva det gjør med tallene, og hva vi mener om det.
 ---
 ## Hvem som blokkerer

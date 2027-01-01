@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Help\Library;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 /** The help section, open to everyone. It sets no cookies. */
@@ -18,11 +18,12 @@ class HelpController extends Controller
         return view('help.index', ['sections' => $this->library->sections(), 'library' => $this->library]);
     }
 
-    public function section(string $section): RedirectResponse
+    public function section(string $section): View
     {
-        $first = $this->library->sections()[$section]['articles'][0]['slug'] ?? abort(404);
+        $sections = $this->library->sections();
+        abort_unless(isset($sections[$section]), 404);
 
-        return redirect()->route('help.article', [$section, $first]);
+        return view('help.section', ['sections' => $sections, 'slug' => $section, 'section' => $sections[$section]]);
     }
 
     public function article(string $section, string $article): View
@@ -50,5 +51,20 @@ class HelpController extends Controller
     public function searchIndex(): JsonResponse
     {
         return response()->json($this->library->searchIndex())->header('Cache-Control', 'public, max-age=300');
+    }
+
+    /** Every public page worth finding, for search engines. */
+    public function sitemap(): Response
+    {
+        $addresses = [route('landing'), route('help')];
+        foreach ($this->library->sections() as $slug => $section) {
+            $addresses[] = route('help.section', $slug);
+            foreach ($section['articles'] as $article) {
+                $addresses[] = route('help.article', [$slug, $article['slug']]);
+            }
+        }
+        $addresses[] = route('privacy');
+
+        return response()->view('help.sitemap', ['addresses' => array_map(canonical(...), $addresses)])->header('Content-Type', 'application/xml; charset=utf-8');
     }
 }

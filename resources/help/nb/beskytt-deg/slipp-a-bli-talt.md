@@ -1,5 +1,6 @@
 ---
 title: Slipp å bli talt av %navn%
+search: Slipp å bli talt av %navn%
 summary: Du har besøkt en nettside som bruker %navn%. Her er hva som ble registrert, og hvordan du slipper å bli talt.
 ---
 Denne siden er for deg som har besøkt en nettside som bruker %navn%, og lurer på hva det betyr for deg.

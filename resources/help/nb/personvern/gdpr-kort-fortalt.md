@@ -1,5 +1,6 @@
 ---
 title: GDPR kort fortalt
+search: GDPR kort fortalt for deg som har en nettside
 summary: Det viktigste i personvernforordningen for deg som har en nettside, uten juridisk språk.
 ---
 > **Merk:** Dette er en forklaring, ikke juridisk rådgivning. Er du i tvil om hva som gjelder for din virksomhet, spør en jurist eller [Datatilsynet](https://www.datatilsynet.no).

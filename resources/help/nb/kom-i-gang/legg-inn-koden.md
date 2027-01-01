@@ -1,5 +1,6 @@
 ---
 title: Legg inn sporingskoden
+search: Legg inn sporingskoden på nettsiden
 summary: Én linje i toppen av nettsiden er alt som skal til. Slik finner du den, og slik limer du den inn.
 ---
 ## 1. Legg til nettstedet

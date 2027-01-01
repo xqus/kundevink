@@ -1,5 +1,6 @@
 ---
 title: Roboter
+search: Roboter og falsk trafikk i nettstatistikken
 summary: En stor del av trafikken på nettet er maskiner. Slik holder vi dem ute av tallene, og dette slipper likevel gjennom.
 ---
 Søkemotorer, KI-tjenester, prisroboter, overvåkingstjenester og angripere besøker nettsiden din hele døgnet. For en liten nettside kan de være flere enn menneskene.

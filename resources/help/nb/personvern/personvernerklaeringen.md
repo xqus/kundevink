@@ -1,5 +1,6 @@
 ---
 title: Personvernerklæringen
+search: Personvernerklæring for nettsiden: hva den skal si om statistikk
 summary: Hva erklæringen på nettsiden din skal inneholde, og et forslag til avsnittet om statistikk.
 ---
 > **Merk:** Dette er en forklaring og et forslag, ikke juridisk rådgivning. Tilpass teksten til det nettsiden din faktisk gjør.

@@ -1,5 +1,6 @@
 ---
 title: Slik virker nettstatistikk
+search: Slik virker nettstatistikk: hvordan besøk på en nettside telles
 summary: Hva som egentlig skjer når et verktøy «teller besøk», forklart uten faguttrykk.
 ---
 Nesten alle verktøy for nettstatistikk virker på en av to måter. Når du kjenner forskjellen, blir tallene lettere å stole på, og lettere å tvile på når det trengs.

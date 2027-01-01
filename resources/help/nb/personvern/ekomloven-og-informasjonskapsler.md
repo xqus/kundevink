@@ -1,5 +1,6 @@
 ---
 title: Ekomloven og informasjonskapsler
+search: Ekomloven § 3-15 og informasjonskapsler (cookies): hva sier reglene?
 summary: Den norske «cookie-regelen» står i ekomloven § 3-15. Den ble strengere i 2025, og gjelder mer enn informasjonskapsler.
 ---
 > **Merk:** Dette er en forklaring, ikke juridisk rådgivning. Lenkene nederst går til Nkom, Datatilsynet og lovteksten.

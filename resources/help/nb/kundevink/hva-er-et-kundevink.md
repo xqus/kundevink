@@ -1,5 +1,6 @@
 ---
 title: Hva er et kundevink?
+search: Hva er et kundevink? Tell henvendelser fra nettsiden
 summary: Et kundevink er én henvendelse fra nettsiden. Her er hva som teller, hvordan det telles, og hva vi ikke kan vite.
 ---
 Et kundevink er et tegn på at noen ville ha tak i deg: de trykket på telefonnummeret, trykket på e-postadressen, sendte et skjema, eller gjorde noe annet du har bestemt er en henvendelse.

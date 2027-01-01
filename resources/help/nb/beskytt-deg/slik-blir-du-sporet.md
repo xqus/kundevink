@@ -1,5 +1,6 @@
 ---
 title: Slik blir du sporet på nett
+search: Slik blir du sporet på nett: informasjonskapsler, piksler og fingeravtrykk
 summary: Informasjonskapsler, fingeravtrykk, piksler og innlogging: de fire måtene nettsider og annonsenettverk kjenner deg igjen på.
 ---
 Denne delen av hjelpen er skrevet for deg som *besøker* nettsider. Den handler ikke om %navn%, men om hvordan sporing virker, og hva du kan gjøre med det.
