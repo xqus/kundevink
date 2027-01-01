@@ -45,7 +45,7 @@
             <h2>Lov og tvister</h2>
             <p>Avtalen følger norsk rett. Blir vi uenige, prøver vi først å løse det sammen. Går ikke det, avgjøres saken av Hordaland tingrett.</p>
             <h2>Kontakt</h2>
-            <p>{{ $provider['name'] }}, org.nr. {{ $provider['number'] }}, <a href="mailto:{{ $provider['email'] }}">{{ $provider['email'] }}</a></p>
+            <p>{{ $provider['name'] }}, org.nr. {{ $provider['number'] }}, <a href="mailto:{{ config('kundevink.contact_email') }}">{{ config('kundevink.contact_email') }}</a></p>
         </main>
     </div>
 </x-base>

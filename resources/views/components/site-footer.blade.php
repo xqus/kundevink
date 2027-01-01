@@ -2,6 +2,7 @@
 @props(['places' => false])
 @php
     $contact = config('kundevink.contact_email');
+    $provider = config('kundevink.provider');
     $columns = [
         config('app.name') => array_filter([
             'Slik virker det' => route('landing').'#how',
@@ -20,7 +21,6 @@
             'Personvern' => route('privacy'),
             'Vilkår' => config('kundevink.provider.name') ? route('terms') : null,
             'Hva vi leser og lagrer' => route('help.article', ['privacy', 'what-we-collect']),
-            'Kontakt' => $contact ? 'mailto:'.$contact : null,
             'Stedsdata: DB-IP' => $places ? 'https://db-ip.com' : null,
         ]),
     ];
@@ -32,6 +32,8 @@
             <p>Statistikk som viser hva nettsiden gir deg.</p>
             <p>Lagret i Norge, på servere fra et finsk selskap.</p>
             <p class="made"><img src="/icons/flags/no.svg" alt="" width="20" height="15">Laget i Bergen</p>
+            @if ($provider['name'])<p class="company">{{ $provider['name'] }}<br>Org.nr. {{ $provider['number'] }}</p>@endif
+            @if ($contact)<p><a href="mailto:{{ $contact }}">{{ $contact }}</a></p>@endif
         </div>
         @foreach ($columns as $heading => $links)
             <nav aria-label="{{ $heading }}">

@@ -15,6 +15,7 @@ use RuntimeException;
  * In an article:
  *   %navn%                                   the product name
  *   %adresse%                                the host the product runs on
+ *   %kontakt%                                our email address
  *   %dager%                                  days before single visits are deleted
  *   [tekst](help:section/article#del)        a link to another article
  *   ![Beskrivelse](bilde:dashboard "Tekst")  a screenshot from public/images/help
@@ -184,6 +185,7 @@ class Library
         return strtr($text, [
             '%navn%' => config('app.name'),
             '%adresse%' => parse_url((string) config('app.url'), PHP_URL_HOST) ?: 'localhost',
+            '%kontakt%' => (string) config('kundevink.contact_email'),
             '%dager%' => (string) config('kundevink.retention_days'),
         ]);
     }

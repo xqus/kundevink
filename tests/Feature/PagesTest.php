@@ -96,16 +96,20 @@ class PagesTest extends TestCase
 
     public function test_the_terms_are_hidden_until_the_company_is_known(): void
     {
-        config(['kundevink.provider' => ['name' => null, 'number' => null, 'email' => null], 'kundevink.registration' => true]);
+        config(['kundevink.provider' => ['name' => null, 'number' => null], 'kundevink.registration' => true]);
         $this->get('/terms')->assertNotFound();
         $this->get('/sitemap.xml')->assertDontSee('/terms');
         $this->get(route('register'))->assertOk()->assertDontSee('vilkårene');
 
-        config(['kundevink.provider' => ['name' => 'Eksempel AS', 'number' => '999 999 999', 'email' => 'post@eksempel.example']]);
+        config(['kundevink.provider' => ['name' => 'Eksempel AS', 'number' => '999 999 999'], 'kundevink.contact_email' => 'post@eksempel.example']);
         $terms = $this->get('/terms')->assertOk()->assertSee('Eksempel AS')->assertHeaderMissing('X-Robots-Tag');
         $this->assertEmpty($terms->headers->getCookies());
         $this->get('/sitemap.xml')->assertSee('/terms');
         $this->get(route('register'))->assertSee(route('terms'));
+        // One address and one company, everywhere.
+        foreach (['/', '/privacy', '/terms', '/help/privacy/roles'] as $page) {
+            $this->get($page)->assertSee('mailto:post@eksempel.example', false)->assertSee('999 999 999')->assertDontSee('webmaker');
+        }
     }
 
     public function test_login_is_limited_per_email_address(): void

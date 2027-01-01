@@ -16,14 +16,13 @@ return [
     // The site that counts visits to our own public pages. Off outside production, so tests never reach the real numbers.
     'own_site' => env('KUNDEVINK_OWN_SITE', env('APP_ENV') === 'production' ? 'cela7hxpo2cn' : null),
 
-    // Shown as the contact address on the landing page when set.
-    'contact_email' => env('KUNDEVINK_CONTACT_EMAIL'),
+    // Our contact address everywhere: footer, landing page, privacy page, terms and help. Change it only here. Borrowed from Webmaker for now.
+    'contact_email' => env('KUNDEVINK_CONTACT_EMAIL') ?: 'hei@webmaker.no',
 
     // The company customers make the agreement with. The terms are hidden until the name is set.
     'provider' => [
         'name' => 'Webmaker Audun Oddekalv',
         'number' => '931 842 552',
-        'email' => 'hei@webmaker.no',
     ],
 
     // Kroner per month on the landing page. The price section is hidden until all three are decided.

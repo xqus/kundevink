@@ -53,5 +53,5 @@ En leverandør som svarer tydelig på alle sju, er som regel grei å ha med å g
 | Hvor lagres dataene? | I Norge. |
 | Hvem eier serverne? | Et finsk selskap. |
 | Hva lagres, og hvor lenge? | Se [Hva vi leser og lagrer](help:privacy/what-we-collect). |
-| Databehandleravtale? | Ta kontakt. Se [Roller og ansvar](help:privacy/roles#dpa-with-us). |
+| Databehandleravtale? | Skriv til [%kontakt%](mailto:%kontakt%). Se [Roller og ansvar](help:privacy/roles#dpa-with-us). |
 | Når jeg sier opp? | Sletter du nettstedet, slettes alle tallene for godt. |

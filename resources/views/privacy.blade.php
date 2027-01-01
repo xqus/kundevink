@@ -36,6 +36,10 @@
             <p>Vi sender ingenting om de besøkende til Google. Bruken vår av opplysninger fra Googles API-er følger <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">Google API Services User Data Policy</a>, også kravene om begrenset bruk (Limited Use).</p>
             <h2>På våre egne sider</h2>
             <p>Vi bruker {{ config('app.name') }} på våre egne åpne sider også, på samme måte. Når noen logger inn eller oppretter konto, teller vi at det skjedde, men ikke hvem det var. Sidene bak innloggingen teller vi ikke. Innloggingen bruker en informasjonskapsel for å huske at du er logget inn.</p>
+            @if ($email = config('kundevink.contact_email'))
+                <h2>Kontakt</h2>
+                <p>Har du spørsmål om personvern, skriv til @if (config('kundevink.provider.name')){{ config('kundevink.provider.name') }}, org.nr. {{ config('kundevink.provider.number') }}, på @endif <a href="mailto:{{ $email }}">{{ $email }}</a>.</p>
+            @endif
         </main>
     </div>
 </x-base>
