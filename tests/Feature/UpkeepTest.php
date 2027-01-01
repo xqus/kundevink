@@ -24,6 +24,9 @@ class UpkeepTest extends TestCase
         $this->travelTo('2026-06-02 10:00:00');
         $this->artisan('stats:maintain')->assertSuccessful();
         $visit('2026-06-02');
+        foreach (['2026-06-01', '2026-06-02'] as $day) {
+            DB::table('incoming_hits')->insert(['day' => $day, 'payload' => '{}', 'failed_at' => now()]);
+        }
         $this->assertDatabaseCount('visits', 2);
         $this->assertDatabaseCount('daily_salts', 0);
         $this->assertGreaterThan(10, DB::table('information_schema.partitions')->whereRaw('table_schema = database()')->where('table_name', 'visits')->count());
@@ -32,6 +35,7 @@ class UpkeepTest extends TestCase
         $this->travelTo('2026-08-30 10:00:00');
         $this->artisan('stats:maintain')->assertSuccessful();
         $this->assertSame(['2026-06-02'], DB::table('visits')->pluck('day')->all());
+        $this->assertSame(['2026-06-02'], DB::table('incoming_hits')->pluck('day')->all());
         $this->assertDatabaseHas('daily_stats', ['day' => '2026-06-01', 'dimension' => 'alt', 'visits' => 1]);
         // Servers may still call the name from before.
         $this->artisan('kundevink:vedlikehold')->assertSuccessful();

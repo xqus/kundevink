@@ -52,6 +52,8 @@ class Partitions
             }
             DB::table($table)->where('day', '<', $keepFrom)->delete();
         }
+        // Hits that could not be processed never became a visit, but hold the same information.
+        DB::table('incoming_hits')->whereNotNull('failed_at')->where('day', '<', $keepFrom)->delete();
     }
 
     /** @return array<string, string> first day after the partition => name */

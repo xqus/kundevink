@@ -297,10 +297,14 @@ class PagesTest extends TestCase
         $this->get("/sites/{$site->public_id}/settings")->assertSee($site->public_id);
 
         DB::table('daily_stats')->insert(['site_id' => $site->id, 'dimension' => 'alt', 'day' => '2026-11-01']);
+        foreach ([$site->id, $site->id + 1] as $id) {
+            DB::table('incoming_hits')->insert(['day' => '2026-11-01', 'payload' => json_encode(['site_id' => $id])]);
+        }
         $this->delete("/sites/{$site->public_id}/settings", ['confirm' => 'feil'])->assertSessionHasErrors('confirm');
         $this->delete("/sites/{$site->public_id}/settings", ['confirm' => 'eksempel.no'])->assertRedirect('/sites');
         $this->assertModelMissing($site);
         $this->assertDatabaseCount('daily_stats', 0);
+        $this->assertSame([$site->id + 1], DB::table('incoming_hits')->pluck('payload')->map(fn (string $hit) => json_decode($hit, true)['site_id'])->all());
     }
 
     public function test_an_agency_uploads_a_logo(): void

@@ -45,6 +45,8 @@ class Site extends Model
             foreach (['visits', 'events', 'daily_stats'] as $table) {
                 DB::table($table)->where('site_id', $site->id)->delete();
             }
+            // Hits that wait, or that could not be processed.
+            DB::table('incoming_hits')->where('payload->site_id', $site->id)->delete();
         });
     }
 
