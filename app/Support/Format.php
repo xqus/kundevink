@@ -14,6 +14,26 @@ class Format
     /** We see a click on the number or address, not whether anyone called or wrote. */
     private const ACTIONS = ['telefon' => 'Trykket på telefonnummer', 'epost' => 'Trykket på e-post', 'skjema' => 'Sendte skjema'];
 
+    /**
+     * Words for the name of a session. Changing them gives the sessions we already have new names. The lengths have
+     * no common factor, so every pair is used: check that no pair reads badly.
+     */
+    private const SESSION_FIRST = ['Arctic', 'Cosmic', 'Lunar', 'Solar', 'Copper', 'Coral', 'Breezy', 'Northern', 'Electric', 'Golden', 'Frosty', 'Stellar', 'Autumn', 'Neon', 'Polar', 'Crimson', 'Maple', 'Marble', 'Turbo', 'Midnight'];
+
+    private const SESSION_SECOND = ['Otter', 'Lynx', 'Fox', 'Falcon', 'Badger', 'Puffin', 'Finch', 'Moose', 'Ibex', 'Bison', 'Koala', 'Gecko', 'Dolphin', 'Owl', 'Hare', 'Orca', 'Wolf'];
+
+    /**
+     * A name that is easier to remember than a number, such as "Cosmic Otter 12". It is the same in every language,
+     * and made from the number only, so it says nothing about the visitor.
+     */
+    public static function session(int $id): string
+    {
+        $first = self::SESSION_FIRST[$id % count(self::SESSION_FIRST)];
+        $second = self::SESSION_SECOND[$id % count(self::SESSION_SECOND)];
+
+        return "$first $second $id";
+    }
+
     public static function number(int|float $number, int $decimals = 0): string
     {
         return number_format($number, $decimals, ',', "\u{00A0}");

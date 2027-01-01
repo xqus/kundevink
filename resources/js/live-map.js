@@ -71,7 +71,7 @@ export function mountLiveMap(dialog, opener, number) {
             // One session opens at once. Several are shown in the list first.
             const single = place.sessions === 1 && sessions.find((session) => session.key === place.key);
             const node = element(single ? 'a' : 'button', 'spot');
-            const text = `${place.name}, ${single ? `økt ${single.session}` : `${place.sessions} økter`}`;
+            const text = `${place.name}, ${single ? single.title : `${place.sessions} økter`}`;
             if (single) {
                 node.href = single.url;
             } else {
@@ -99,7 +99,7 @@ export function mountLiveMap(dialog, opener, number) {
     }
 
     function link(session) {
-        const node = element('a', '', `Økt ${session.session}`);
+        const node = element('a', '', session.title);
         node.href = session.url;
         return node;
     }

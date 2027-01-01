@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Site;
 use App\Models\User;
+use App\Support\Format;
 use App\Tracking\Geo;
 use App\Tracking\HitProcessor;
 use App\Tracking\Meta;
@@ -211,12 +212,15 @@ class TrackingTest extends TestCase
         $visit = DB::table('visits')->first();
         $event = DB::table('events')->where('is_kundevink', true)->first();
         $page = "/n/{$this->site->public_id}/okter/{$visit->day}/{$visit->id}";
-        $this->actingAs($user)->get($page)->assertOk()
+        $name = Format::session($visit->id);
+        $this->assertSame(['Arctic Otter 340', 'Cosmic Lynx 341'], [Format::session(340), Format::session(341)]);
+        $this->actingAs($user)->get($page)->assertOk()->assertSee($name)
             ->assertSee('Bergen, Norge')->assertSee('Hovedinnhold › Sidefelt')
             ->assertSee(route('kundevink.show', [$this->site, $event->day, $event->id]));
-        $this->get("/n/{$this->site->public_id}/okter")->assertSee($page);
+        $this->get("/n/{$this->site->public_id}/okter")->assertSee($page)->assertSee($name);
+        $this->get("/n/{$this->site->public_id}/kundevink/{$event->day}/{$event->id}")->assertSee($name);
         $this->getJson("/n/{$this->site->public_id}/live/kart")
-            ->assertJson(['places' => [['name' => 'Bergen', 'sessions' => 1]], 'sessions' => [['session' => $visit->id, 'url' => url($page), 'page' => '/priser', 'name' => 'Bergen']]]);
+            ->assertJson(['places' => [['name' => 'Bergen', 'sessions' => 1]], 'sessions' => [['session' => $visit->id, 'title' => $name, 'url' => url($page), 'page' => '/priser', 'name' => 'Bergen']]]);
 
         $other = Site::factory()->create(['account_id' => $this->site->account_id, 'domain' => 'annet.example']);
         $this->get("/n/{$other->public_id}/okter/{$visit->day}/{$visit->id}")->assertNotFound();

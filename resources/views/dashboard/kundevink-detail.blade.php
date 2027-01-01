@@ -17,7 +17,7 @@
             @foreach (App\Tracking\Meta::read($row->meta) as $key => $value)
                 <div><dt>{{ App\Tracking\Meta::label($key) }}</dt><dd>@include('partials.meta-value', ['key' => $key, 'text' => $value])</dd></div>
             @endforeach
-            <div><dt>Økt</dt><dd><a href="{{ route('visits.show', [$site, $row->day, $row->visit_id]) }}">Økt {{ $row->visit_id }}</a></dd></div>
+            <div><dt>Økt</dt><dd><a href="{{ route('visits.show', [$site, $row->day, $row->visit_id]) }}">{{ App\Support\Format::session($row->visit_id) }}</a></dd></div>
             <div><dt>Kom fra</dt><dd>{{ $row->source }} <span class="muted">{{ $row->channel !== $row->source ? $row->channel : '' }}</span></dd></div>
             <div><dt>Enhet</dt><dd>{{ implode(', ', array_filter([$row->device, $row->browser, $row->system])) ?: 'Ukjent' }}</dd></div>
             <div><dt>Omtrentlig sted</dt><dd>{{ $location ?: 'Ukjent' }}</dd></div>

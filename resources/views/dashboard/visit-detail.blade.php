@@ -1,9 +1,9 @@
 @php($location = implode(', ', array_filter([$row->city, $row->country ? App\Support\Format::country($row->country) : ''])))
-<x-app :title="'Økt '.$row->id" :site="$site">
+<x-app :title="App\Support\Format::session($row->id)" :site="$site">
     <div class="head">
         <div>
             <p><a href="{{ route('visits', $site) }}">Alle økter</a></p>
-            <h1>Økt {{ $row->id }}</h1>
+            <h1>{{ App\Support\Format::session($row->id) }}</h1>
         </div>
     </div>
     <div class="columns-2">
@@ -24,5 +24,5 @@
             @include('partials.trail')
         </section>
     </div>
-    <p class="small muted">Nummeret er et løpenummer for besøket. Det sier ikke hvem som var innom, og kan ikke brukes til å kjenne igjen noen senere.@if ($location) Sted fra <a href="https://db-ip.com" rel="noopener">DB-IP</a>.@endif</p>
+    <p class="small muted">Navnet er tilfeldig og sier ikke hvem som var innom. Neste besøk får et nytt.@if ($location) Sted fra <a href="https://db-ip.com" rel="noopener">DB-IP</a>.@endif</p>
 </x-app>

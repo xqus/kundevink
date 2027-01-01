@@ -71,10 +71,10 @@ class DashboardController extends Controller
         ]);
     }
 
-    /** @return array{session: int, url: string} */
+    /** @return array{session: int, title: string, url: string} */
     private static function session(object $row, Site $site): array
     {
-        return ['session' => $row->visit_id, 'url' => route('visits.show', [$site, $row->day, $row->visit_id])];
+        return ['session' => $row->visit_id, 'title' => Format::session($row->visit_id), 'url' => route('visits.show', [$site, $row->day, $row->visit_id])];
     }
 
     /** @return array{key: string, name: string, lat: float|null, lon: float|null} */
