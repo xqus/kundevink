@@ -7,7 +7,8 @@ use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
- * The help section. Each language has a folder in resources/help. Sections and their order
+ * The help section. Addresses are in English in every language, so that /help/privacy/consent can be the
+ * same article in Norwegian and, later, under /en/help/privacy/consent in English. Each language has a folder in resources/help. Sections and their order
  * are in {language}/index.php, and each article is a Markdown file in {language}/{section}/{article}.md.
  * Drawings are shared by all languages.
  *
@@ -15,8 +16,8 @@ use RuntimeException;
  *   %navn%                                   the product name
  *   %adresse%                                the host the product runs on
  *   %dager%                                  days before single visits are deleted
- *   [tekst](hjelp:seksjon/artikkel#del)      a link to another article
- *   ![Beskrivelse](bilde:dashbord "Tekst")   a screenshot from public/bilder/hjelp
+ *   [tekst](help:section/article#del)        a link to another article
+ *   ![Beskrivelse](bilde:dashboard "Tekst")  a screenshot from public/images/help
  *   ![Beskrivelse](tegning:besokskode)       a drawing from resources/help/art
  *   > **Merk:** …                            a highlighted note
  *
@@ -188,7 +189,7 @@ class Library
 
     private function render(string $markdown): string
     {
-        $markdown = preg_replace_callback('/\]\(hjelp:([a-z0-9-]+)\/([a-z0-9-]+)(#[a-z0-9-]+)?\)/', function (array $link): string {
+        $markdown = preg_replace_callback('/\]\(help:([a-z0-9-]+)\/([a-z0-9-]+)(#[a-z0-9-]+)?\)/', function (array $link): string {
             if (! $this->has($link[1], $link[2])) {
                 throw new RuntimeException("Lenke til en hjelpeartikkel som ikke finnes: {$link[1]}/{$link[2]}");
             }
@@ -209,7 +210,7 @@ class Library
 
     private function screenshot(string $name, string $alt, string $caption): string
     {
-        $file = public_path("bilder/hjelp/{$name}.webp");
+        $file = public_path("images/help/{$name}.webp");
         if (! is_file($file)) {
             throw new RuntimeException("Mangler skjermbildet {$name}. Kjør npm run shots.");
         }
@@ -217,7 +218,7 @@ class Library
 
         return sprintf(
             '<figure class="picture"><a href="%1$s"><img src="%1$s" width="%2$d" height="%3$d" loading="lazy" alt="%4$s"></a>%5$s</figure>',
-            "/bilder/hjelp/{$name}.webp?v=".filemtime($file), $width, $height, $alt, $caption === '' ? '' : "<figcaption>{$caption}</figcaption>",
+            "/images/help/{$name}.webp?v=".filemtime($file), $width, $height, $alt, $caption === '' ? '' : "<figcaption>{$caption}</figcaption>",
         );
     }
 

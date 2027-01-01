@@ -8,7 +8,7 @@
     <section class="card">
         @if ($rows->isEmpty())
             <h2>Ingen kundevink i perioden</h2>
-            <p class="muted">Telefonnumre og e-postadresser må være lenker for at trykk skal telles.@if (auth()->user()->manages($site)) Du kan også <a href="{{ route('help.article', ['kundevink', 'merk-egne']) }}">telle andre knapper og lenker</a>.@endif</p>
+            <p class="muted">Telefonnumre og e-postadresser må være lenker for at trykk skal telles.@if (auth()->user()->manages($site)) Du kan også <a href="{{ route('help.article', ['events', 'mark-your-own']) }}">telle andre knapper og lenker</a>.@endif</p>
         @else
             <div class="chips">
                 @foreach ($kinds as $kind)

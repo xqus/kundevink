@@ -16,7 +16,7 @@
         <meta property="og:url" content="{{ $canonical }}">
         <meta property="og:title" content="{{ $title }}">
         @if ($description)<meta property="og:description" content="{{ $description }}">@endif
-        <meta property="og:image" content="{{ canonical('/bilder/deling.png') }}">
+        <meta property="og:image" content="{{ canonical('/images/share.png') }}">
         <meta property="og:image:width" content="1200">
         <meta property="og:image:height" content="630">
         <meta name="twitter:card" content="summary_large_image">
