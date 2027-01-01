@@ -1,4 +1,4 @@
-<x-help :title="($query === '' ? 'Søk' : 'Søk etter «'.$query.'»').' · Hjelp'" :index="false" :sections="$sections" :query="$query" current="sok">
+<x-help :title="($query === '' ? 'Søk' : 'Søk etter «'.$query.'»').' · Hjelp'" :index="false" :sections="$sections" :query="$query" current="search">
     <main id="content" class="help-article" tabindex="-1">
         <nav class="help-crumbs" aria-label="Du er her"><a href="{{ route('help') }}">Hjelp</a><span aria-hidden="true">/</span><span>Søk</span></nav>
         <h1>{{ $query === '' ? 'Søk i hjelpen' : 'Treff på «'.$query.'»' }}</h1>

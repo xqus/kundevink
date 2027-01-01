@@ -55,12 +55,12 @@ class AccountCreationTest extends TestCase
         $migration = require glob(database_path('migrations/*_add_white_label_to_accounts_table.php'))[0];
         $migration->down();
         DB::table('accounts')->insert([
-            ['type' => 'agency', 'name' => 'Nordlys Web', 'reply_to' => 'post@nordlys.example', 'logo_path' => 'logoer/nordlys.png'],
+            ['type' => 'agency', 'name' => 'Nordlys Web', 'reply_to' => 'post@nordlys.example', 'logo_path' => 'logos/nordlys.png'],
             ['type' => 'standalone', 'name' => 'Fjordvik Rør', 'reply_to' => null, 'logo_path' => null],
         ]);
         $migration->up();
 
-        $this->assertDatabaseHas('accounts', ['name' => 'Nordlys Web', 'white_label' => true, 'reply_to' => 'post@nordlys.example', 'logo_path' => 'logoer/nordlys.png']);
+        $this->assertDatabaseHas('accounts', ['name' => 'Nordlys Web', 'white_label' => true, 'reply_to' => 'post@nordlys.example', 'logo_path' => 'logos/nordlys.png']);
         $this->assertDatabaseHas('accounts', ['name' => 'Fjordvik Rør', 'white_label' => false]);
     }
 
@@ -83,7 +83,7 @@ class AccountCreationTest extends TestCase
 
     public function test_anyone_can_register_when_registration_is_open(): void
     {
-        config(['kundevink.registration' => true]);
+        config(['product.registration' => true]);
         $this->get('/register')->assertOk();
 
         $this->post('/register', ['company' => 'Fjordvik Rør', 'name' => 'Kari', 'email' => 'kari@fjordvik.example', 'password' => 'et-langt-passord'])
@@ -95,7 +95,7 @@ class AccountCreationTest extends TestCase
     public function test_only_logins_and_registrations_that_succeed_are_counted_on_our_own_site(): void
     {
         $site = Site::factory()->create(['domain' => 'localhost']);
-        config(['kundevink.own_site' => $site->public_id, 'kundevink.registration' => true]);
+        config(['product.own_site' => $site->public_id, 'product.registration' => true]);
         $user = User::factory()->create(['password' => 'et-langt-passord']);
         $names = fn () => DB::table('incoming_hits')->orderBy('id')->pluck('payload')->map(fn (string $hit) => json_decode($hit, true)['name'])->all();
         $login = fn (array $data) => $this->withHeader('User-Agent', 'Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0')->post('/login', ['email' => $user->email, ...$data]);
@@ -110,7 +110,7 @@ class AccountCreationTest extends TestCase
         $this->assertSame([], $names());
 
         $login(['password' => 'et-langt-passord', 'counted' => 1])->assertRedirect('/sites');
-        $this->assertSame(['Logget inn'], $names());
+        $this->assertSame(['Logged in'], $names());
         $this->assertStringNotContainsString($user->email, DB::table('incoming_hits')->value('payload'));
         $this->get('/sites')->assertDontSee('/k.js');
 
@@ -120,6 +120,6 @@ class AccountCreationTest extends TestCase
 
         auth()->logout();
         $this->post('/register', ['company' => 'Fjordvik Rør', 'name' => 'Kari', 'email' => 'kari@fjordvik.example', 'password' => 'et-langt-passord', 'counted' => 1]);
-        $this->assertSame(['Logget inn', 'Opprettet konto'], $names());
+        $this->assertSame(['Logged in', 'Created account'], $names());
     }
 }

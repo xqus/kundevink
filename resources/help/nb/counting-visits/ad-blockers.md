@@ -13,7 +13,7 @@ Tre ting kan stoppe kodelinjen før den får sendt noe:
 
 Hvor mange det gjelder, varierer mye med hvem som besøker deg. På en nettside for utviklere kan det være en tredel. På en nettside for en lokal håndverker er det langt færre. På mobil er det sjeldnere enn på PC.
 
-## Blir %navn% blokkert? {#are-we-blocked}
+## Blir %name% blokkert? {#are-we-blocked}
 
 Noen ganger. Blokkeringslistene er laget av frivillige, og de er ulike. Noen blokkerer bare tjenester som følger folk fra nettsted til nettsted. Andre blokkerer all statistikk, også den som ikke lagrer noe om den besøkende.
 

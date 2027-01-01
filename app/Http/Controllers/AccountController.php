@@ -35,7 +35,7 @@ class AccountController extends Controller
             $account->reply_to = $data['reply_to'] ?? null;
             if ($request->hasFile('logo')) {
                 $this->deleteLogo($account->logo_path);
-                $account->logo_path = $request->file('logo')->store('logoer', 'public');
+                $account->logo_path = $request->file('logo')->store('logos', 'public');
             }
         }
         $account->save();

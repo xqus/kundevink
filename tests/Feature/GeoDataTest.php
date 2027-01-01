@@ -16,7 +16,7 @@ class GeoDataTest extends TestCase
     {
         parent::setUp();
         $this->file = storage_path('framework/testing/geo/city.mmdb');
-        config(['kundevink.geo_database' => $this->file]);
+        config(['product.geo_database' => $this->file]);
         File::ensureDirectoryExists(dirname($this->file));
         File::put($this->file, 'forrige måned');
     }

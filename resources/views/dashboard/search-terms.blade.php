@@ -6,7 +6,7 @@
         <div class="full-list" data-list data-title="Søkeord på Google">
             <p class="small muted">{{ $period->label() }}.@if ($search['more']) Viser de {{ $search['rows']->count() }} med flest klikk.@endif</p>
             @if ($search['rows']->count() > 10)
-                <div class="field" data-find hidden><label for="finn">Søk i listen</label><input id="finn" type="search" autocomplete="off" spellcheck="false"></div>
+                <div class="field" data-find hidden><label for="find">Søk i listen</label><input id="find" type="search" autocomplete="off" spellcheck="false"></div>
             @endif
             @include('partials.search-terms', ['rowUrl' => fn (string $term) => request()->fullUrlWithQuery(['row' => $term])])
             <p class="empty" role="status" data-none hidden>Ingen treff på søket.</p>

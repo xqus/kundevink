@@ -6,7 +6,7 @@ Noen vil vise tallene sine åpent: en forening, et åpent prosjekt, eller en bed
 
 Den er **av** til du slår den på.
 
-![Delen Offentlig statistikk under Innstillinger, med en avkrysning for å slå på siden og en liste over delene som kan vises.](bilde:settings-public)
+![Delen Offentlig statistikk under Innstillinger, med en avkrysning for å slå på siden og en liste over delene som kan vises.](image:settings-public)
 
 ## Slå den på {#turn-on}
 
@@ -30,7 +30,7 @@ Besøkende er alltid med. Resten velger du:
 - Enhet, nettleser og system
 - Kundevink: antall, type og andelen som ga et vink
 
-![Den offentlige siden, med besøkende, grafen og delene eieren har valgt.](bilde:public-page "Slik ser siden ut for den som åpner den.")
+![Den offentlige siden, med besøkende, grafen og delene eieren har valgt.](image:public-page "Slik ser siden ut for den som åpner den.")
 
 ## Det som aldri vises {#never-shown}
 

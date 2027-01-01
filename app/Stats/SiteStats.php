@@ -15,12 +15,12 @@ use Illuminate\Support\Facades\DB;
  * the raw visits. A visitor is counted once a day, so daily numbers can be added together.
  *
  * Filters need the raw visits, so filtered numbers only reach as far back as those are kept.
- * A filter picks visits. Filters on kundevink, other events and meta also pick which events to
+ * A filter picks visits. Filters on leads, other events and meta also pick which events to
  * count, so that "Sendte skjema" does not count the phone clicks in the same visit.
  */
 class SiteStats
 {
-    private const SUMS = ['visitors', 'visits', 'converted', 'pageviews', 'kundevink', 'seconds', 'actions'];
+    private const SUMS = ['visitors', 'visits', 'converted', 'pageviews', 'leads', 'seconds', 'actions'];
 
     /** @param array<string, string> $filters dimension => value */
     public function __construct(private readonly Site $site, private readonly array $filters = [], private readonly ?Carbon $since = null, private readonly ?Carbon $until = null) {}
@@ -64,12 +64,12 @@ class SiteStats
         $visits = $this->visitRows($range, null, $this->slot('v.hour', 'v.started_at'));
         [$match, $bindings] = $this->matching('e', true);
         $events = $this->events($range)
-            ->selectRaw("{$slot} as value, sum(e.kind = 'pageview') as pageviews, sum({$match}) as kundevink", $bindings)
+            ->selectRaw("{$slot} as value, sum(e.kind = 'pageview') as pageviews, sum({$match}) as leads", $bindings)
             ->groupBy(DB::raw($slot))->get()->keyBy('value');
 
         return $visits->get()->keyBy('value')->union($events)->map(function ($row, $hour) use ($events) {
             $row->pageviews = $events[$hour]->pageviews ?? 0;
-            $row->kundevink = $events[$hour]->kundevink ?? 0;
+            $row->leads = $events[$hour]->leads ?? 0;
 
             return Totals::from($row);
         });
@@ -89,7 +89,7 @@ class SiteStats
         $orderBy ??= Dimension::countsActions($dimension) ? 'actions' : 'visitors';
 
         $rows = $this->summed($this->source($from, $to, $dimension), 'value')
-            ->orderByDesc($orderBy)->orderByDesc('kundevink')->orderBy('value')
+            ->orderByDesc($orderBy)->orderByDesc('leads')->orderBy('value')
             ->having($orderBy, '>', 0)
             ->limit($limit)->get()
             ->each(function ($row) {
@@ -98,7 +98,7 @@ class SiteStats
                 }
             });
 
-        return $dimension === 'by' ? $this->withCountry($rows) : $rows;
+        return $dimension === 'city' ? $this->withCountry($rows) : $rows;
     }
 
     /** Adds the country of each city, for its flag. Where a name exists in several, the one with most visits here. */
@@ -117,14 +117,14 @@ class SiteStats
         return $rows->each(fn ($row) => $row->country = $row->value === '' ? '' : ($countries[$row->value] ?? ''));
     }
 
-    /** @return array<string|int, array<string, int>> what kind of kundevink came each day, or hour of a single day */
-    public function kundevinkKinds(Carbon $from, Carbon $to, bool $byHour = false): array
+    /** @return array<string|int, array<string, int>> what kind of lead came each day, or hour of a single day */
+    public function leadKinds(Carbon $from, Carbon $to, bool $byHour = false): array
     {
         $slot = $this->slot('e.hour', 'e.occurred_at');
         $rows = $byHour
             ? $this->events([$from->toDateString(), $to->toDateString()])->whereRaw(...$this->matching('e', true))
                 ->selectRaw("{$slot} as day, e.name as value, count(*) as actions")->groupBy(DB::raw($slot), 'e.name')->get()
-            : $this->source($from, $to, 'kundevink')->get();
+            : $this->source($from, $to, 'lead')->get();
 
         $result = [];
         foreach ($rows as $row) {
@@ -161,11 +161,11 @@ class SiteStats
         return $this->hits()->where('e.id', '>', $eventId)->limit($limit)->get()->reverse()->values();
     }
 
-    /** @return Collection<int, object> what the sessions right now did last, and every kundevink in them, oldest first */
+    /** @return Collection<int, object> what the sessions right now did last, and every lead in them, oldest first */
     public function recentHits(int $limit = 12): Collection
     {
         return $this->hits()->whereIn('e.visit_id', $this->liveSessions()->pluck('visit_id'))->limit(500)->get()
-            ->unique(fn ($row) => $row->is_kundevink ? 'event '.$row->id : 'session '.$row->visit_id)
+            ->unique(fn ($row) => $row->is_lead ? 'event '.$row->id : 'session '.$row->visit_id)
             ->take($limit)->reverse()->values();
     }
 
@@ -177,7 +177,7 @@ class SiteStats
             ->join('visits as v', fn ($join) => $join->on('v.id', '=', 'e.visit_id')->on('v.day', '=', 'e.day')))
             ->where('e.site_id', $this->site->id)->where('e.day', '>=', $since)->where('v.day', '>=', $since)
             ->orderByDesc('e.id')
-            ->select('e.id', 'e.kind', 'e.name', 'e.is_kundevink', 'e.path', 'e.occurred_at', 'e.visit_id', 'e.day', 'v.browser', 'v.system', 'v.city', 'v.country', 'p.lat', 'p.lon');
+            ->select('e.id', 'e.kind', 'e.name', 'e.is_lead', 'e.path', 'e.occurred_at', 'e.visit_id', 'e.day', 'v.browser', 'v.system', 'v.city', 'v.country', 'p.lat', 'p.lon');
     }
 
     public function lastEventId(): int
@@ -204,8 +204,8 @@ class SiteStats
         return $this->filteredVisits([$from->toDateString(), $to->toDateString()])->select('v.*')->orderByDesc('v.started_at')->orderByDesc('v.id');
     }
 
-    /** Raw kundevink with the visit they belong to, newest first. */
-    public function kundevink(Carbon $from, Carbon $to): Builder
+    /** Raw leads with the visit they belong to, newest first. */
+    public function leads(Carbon $from, Carbon $to): Builder
     {
         return $this->events([$from->toDateString(), $to->toDateString()])->whereRaw(...$this->matching('e', true))
             ->select('e.id', 'e.day', 'e.visit_id', 'e.occurred_at', 'e.name', 'e.path', 'e.meta', 'v.source', 'v.channel', 'v.device', 'v.browser', 'v.system', 'v.city', 'v.country', 'v.entry_path')
@@ -219,7 +219,7 @@ class SiteStats
     }
 
     /**
-     * What was sent along with one row in a list, by key: a kind of kundevink, a page, a city and so on.
+     * What was sent along with one row in a list, by key: a kind of lead, a page, a city and so on.
      *
      * @return Collection<string, Collection<int, object>>
      */
@@ -231,12 +231,12 @@ class SiteStats
 
         $query = $row->metaRows($range, $actions ? $dimension : null);
         match ($dimension) {
-            'side' => $query->where('e.path', $value),
+            'page' => $query->where('e.path', $value),
             'meta' => $query->whereRaw(...self::metaIs('e', $value)),
             default => null,
         };
 
-        return self::byKey($row->summed($query, 'value')->orderByDesc($actions ? 'actions' : 'visitors')->orderByDesc('kundevink')->orderBy('value')->limit(200)->get());
+        return self::byKey($row->summed($query, 'value')->orderByDesc($actions ? 'actions' : 'visitors')->orderByDesc('leads')->orderBy('value')->limit(200)->get());
     }
 
     /** @return Collection<string, int> visitors, or actions, for one row in a list, keyed by date */
@@ -256,8 +256,8 @@ class SiteStats
         $slot = $this->slot('e.hour', 'e.occurred_at');
         $query = $row->events([$from->toDateString(), $to->toDateString()]);
         match ($dimension) {
-            'kundevink', 'hendelse' => $query->whereRaw(...$row->matching('e', $dimension === 'kundevink')),
-            'side' => $query->where(['e.kind' => 'pageview', 'e.path' => $value]),
+            'lead', 'event' => $query->whereRaw(...$row->matching('e', $dimension === 'lead')),
+            'page' => $query->where(['e.kind' => 'pageview', 'e.path' => $value]),
             'meta' => $query->whereRaw(...self::metaIs('e', $value)),
             default => null,
         };
@@ -321,12 +321,12 @@ class SiteStats
         return match (true) {
             $dimension === Dimension::TOTAL => $this->visitRows($range, 'v.day', "''"),
             isset(Dimension::VISIT[$dimension]) => $this->visitRows($range, 'v.day', 'v.'.Dimension::VISIT[$dimension]),
-            $dimension === 'side' => $this->pageRows($range),
+            $dimension === 'page' => $this->pageRows($range),
             $dimension === 'meta' => $this->metaRows($range),
             default => $this->events($range)
-                ->whereRaw(...$this->matching('e', $dimension === 'kundevink'))
+                ->whereRaw(...$this->matching('e', $dimension === 'lead'))
                 ->selectRaw('e.day, e.name as value, count(distinct v.visitor) as visitors, count(distinct v.id) as visits,
-                    0 as converted, 0 as pageviews, 0 as kundevink, 0 as seconds, count(*) as actions')
+                    0 as converted, 0 as pageviews, 0 as leads, 0 as seconds, count(*) as actions')
                 ->groupBy('e.day', 'e.name'),
         };
     }
@@ -340,40 +340,40 @@ class SiteStats
                 count(distinct if(e.kind = 'pageview', v.visitor, null)) as visitors,
                 count(distinct if(e.kind = 'pageview', v.id, null)) as visits,
                 count(distinct if({$match}, v.id, null)) as converted,
-                sum(e.kind = 'pageview') as pageviews, sum({$match}) as kundevink, 0 as seconds, 0 as actions", [...$bindings, ...$bindings])
+                sum(e.kind = 'pageview') as pageviews, sum({$match}) as leads, 0 as seconds, 0 as actions", [...$bindings, ...$bindings])
             ->groupBy('e.day', 'e.path');
     }
 
-    /** One row for each key and value, as "plan=Pro". $actions is "kundevink" or "hendelse" to count only those. */
+    /** One row for each key and value, as "plan=Pro". $actions is "lead" or "event" to count only those. */
     private function metaRows(array $range, ?string $actions = null): Builder
     {
         $value = "concat(m.name, '=', json_unquote(json_extract(e.meta, concat('$.\"', m.name, '\"'))))";
         $query = $this->events($range)
             ->crossJoin(DB::raw("json_table(json_keys(e.meta), '$[*]' columns (name varchar(40) path '$')) as m"))
             ->selectRaw("e.day, {$value} as value, count(distinct v.visitor) as visitors, count(distinct v.id) as visits,
-                count(distinct if(e.is_kundevink, v.id, null)) as converted, sum(e.kind = 'pageview') as pageviews,
-                sum(e.is_kundevink) as kundevink, 0 as seconds, count(*) as actions")
+                count(distinct if(e.is_lead, v.id, null)) as converted, sum(e.kind = 'pageview') as pageviews,
+                sum(e.is_lead) as leads, 0 as seconds, count(*) as actions")
             ->groupBy('e.day', DB::raw($value));
 
         return match (true) {
-            $actions !== null => $query->whereRaw(...$this->matching('e', $actions === 'kundevink')),
-            isset($this->filters['kundevink']) => $query->whereRaw(...$this->matching('e', true)),
-            isset($this->filters['hendelse']) => $query->whereRaw(...$this->matching('e', false)),
+            $actions !== null => $query->whereRaw(...$this->matching('e', $actions === 'lead')),
+            isset($this->filters['lead']) => $query->whereRaw(...$this->matching('e', true)),
+            isset($this->filters['event']) => $query->whereRaw(...$this->matching('e', false)),
             isset($this->filters['meta']) => $query->whereRaw(...$this->matchingMeta('e')),
             default => $query,
         };
     }
 
     /**
-     * The kundevink, or the other events, that the filters ask for.
+     * The leads, or the other events, that the filters ask for.
      *
      * @return array{string, list<string>} SQL and bindings
      */
-    private function matching(string $table, bool $kundevink): array
+    private function matching(string $table, bool $leads): array
     {
-        $sql = "{$table}.kind = 'action' and {$table}.is_kundevink = ".(int) $kundevink;
+        $sql = "{$table}.kind = 'action' and {$table}.is_lead = ".(int) $leads;
         $bindings = [];
-        $name = $this->filters[$kundevink ? 'kundevink' : 'hendelse'] ?? null;
+        $name = $this->filters[$leads ? 'lead' : 'event'] ?? null;
         if ($name !== null) {
             $sql .= " and {$table}.name = ?";
             $bindings[] = $name;
@@ -407,11 +407,11 @@ class SiteStats
     private function visitRows(array $range, ?string $day, string $value): Builder
     {
         $query = $this->filteredVisits($range);
-        $kundevink = 'v.kundevink';
+        $leads = 'v.leads';
         $pageviews = 'v.pageviews';
 
-        if (isset($this->filters['kundevink']) || isset($this->filters['meta']) || $this->since) {
-            $kundevink = 'ifnull(c.total, 0)';
+        if (isset($this->filters['lead']) || isset($this->filters['meta']) || $this->since) {
+            $leads = 'ifnull(c.total, 0)';
             [$match, $bindings] = $this->matching('k', true);
             $counts = DB::table('events as k')->where('k.site_id', $this->site->id)->whereBetween('k.day', $range)
                 ->selectRaw("k.visit_id, k.day, sum({$match}) as total, sum(k.kind = 'pageview') as pageviews", $bindings)
@@ -427,8 +427,8 @@ class SiteStats
 
         return $query
             ->selectRaw(($day ? "{$day} as day, " : '')."{$value} as value, count(distinct v.visitor) as visitors,
-                count(*) as visits, sum({$kundevink} > 0) as converted, sum({$pageviews}) as pageviews,
-                sum({$kundevink}) as kundevink, sum(v.seconds) as seconds, 0 as actions")
+                count(*) as visits, sum({$leads} > 0) as converted, sum({$pageviews}) as pageviews,
+                sum({$leads}) as leads, sum(v.seconds) as seconds, 0 as actions")
             ->groupBy(array_map(DB::raw(...), array_values(array_filter([$day, $value === "''" ? null : $value]))));
     }
 
@@ -462,9 +462,9 @@ class SiteStats
                 $exists->selectRaw('1')->from('events as f')
                     ->whereColumn('f.visit_id', 'v.id')->whereColumn('f.day', 'v.day')->whereBetween('f.day', $range);
                 match ($dimension) {
-                    'side' => $exists->where(['f.kind' => 'pageview', 'f.path' => $value]),
+                    'page' => $exists->where(['f.kind' => 'pageview', 'f.path' => $value]),
                     'meta' => $exists->whereRaw(...$this->matchingMeta('f')),
-                    default => $exists->whereRaw(...$this->matching('f', $dimension === 'kundevink')),
+                    default => $exists->whereRaw(...$this->matching('f', $dimension === 'lead')),
                 };
             });
         }

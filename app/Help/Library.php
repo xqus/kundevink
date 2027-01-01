@@ -13,13 +13,13 @@ use RuntimeException;
  * Drawings are shared by all languages.
  *
  * In an article:
- *   %navn%                                   the product name
- *   %adresse%                                the host the product runs on
- *   %kontakt%                                our email address
- *   %dager%                                  days before single visits are deleted
+ *   %name%                                   the product name
+ *   %host%                                the host the product runs on
+ *   %contact%                                our email address
+ *   %days%                                  days before single visits are deleted
  *   [tekst](help:section/article#del)        a link to another article
- *   ![Beskrivelse](bilde:dashboard "Tekst")  a screenshot from public/images/help
- *   ![Beskrivelse](tegning:besokskode)       a drawing from resources/help/art
+ *   ![Beskrivelse](image:dashboard "Tekst")  a screenshot from public/images/help
+ *   ![Beskrivelse](drawing:visit-code)       a drawing from resources/help/art
  *   > **Merk:** …                            a highlighted note
  *   ## Overskrift {#anchor}                  a heading, with its English address within the page
  *
@@ -68,7 +68,7 @@ class Library
         };
 
         // Each deploy has its own folder, so a new release never reads the old pages.
-        return app()->isProduction() ? Cache::rememberForever('hjelp:'.md5($path.filemtime($path)), $build) : $build();
+        return app()->isProduction() ? Cache::rememberForever('help:'.md5($path.filemtime($path)), $build) : $build();
     }
 
     /** @return list<array{section: string, slug: string, title: string}> Every article in reading order. */
@@ -183,10 +183,10 @@ class Library
     private function fill(string $text): string
     {
         return strtr($text, [
-            '%navn%' => config('app.name'),
-            '%adresse%' => parse_url((string) config('app.url'), PHP_URL_HOST) ?: 'localhost',
-            '%kontakt%' => (string) config('kundevink.contact_email'),
-            '%dager%' => (string) config('kundevink.retention_days'),
+            '%name%' => config('app.name'),
+            '%host%' => parse_url((string) config('app.url'), PHP_URL_HOST) ?: 'localhost',
+            '%contact%' => (string) config('product.contact_email'),
+            '%days%' => (string) config('product.retention_days'),
         ]);
     }
 
@@ -201,7 +201,7 @@ class Library
         }, $this->fill($markdown));
 
         $html = Str::markdown($markdown);
-        $html = preg_replace_callback('/<p><img src="(bilde|tegning):([a-z0-9-]+)" alt="([^"]*)"(?: title="([^"]*)")? \/><\/p>/', fn (array $image): string => $image[1] === 'bilde'
+        $html = preg_replace_callback('/<p><img src="(image|drawing):([a-z0-9-]+)" alt="([^"]*)"(?: title="([^"]*)")? \/><\/p>/', fn (array $image): string => $image[1] === 'image'
             ? $this->screenshot($image[2], $image[3], $image[4] ?? '')
             : $this->drawing($image[2], $image[3], $image[4] ?? ''), $html);
         $html = preg_replace('/<pre><code[^>]*>(.*?)\n?<\/code><\/pre>/s', '<div class="code"><pre tabindex="0">$1</pre><button type="button" class="btn outline" data-copy aria-live="polite">Kopier</button></div>', $html);
@@ -255,7 +255,7 @@ class Library
             $named = preg_match('/^(.*?)\s*\{#([a-z0-9-]+)\}\s*$/s', $heading[2], $parts) === 1;
             $heading[2] = $named ? $parts[1] : $heading[2];
             $text = html_entity_decode(strip_tags($heading[2]), ENT_QUOTES | ENT_HTML5);
-            $id = $base = $named ? $parts[2] : (Str::slug($text, '-', 'nb') ?: 'del');
+            $id = $base = $named ? $parts[2] : (Str::slug($text, '-', 'nb') ?: 'section');
             for ($n = 2; in_array($id, array_column($toc, 'id'), true); $n++) {
                 $id = "{$base}-{$n}";
             }

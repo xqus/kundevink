@@ -12,7 +12,7 @@ Kolleger er med på kontoen. De ser og kan endre alle nettstedene.
 2. Under **Kolleger** skriver du navn og e-post.
 3. Trykk **Inviter kollega**.
 
-![Siden Konto, med bedriftens navn, whitelabel, lista over kolleger og bytte av passord.](bilde:account)
+![Siden Konto, med bedriftens navn, whitelabel, lista over kolleger og bytte av passord.](image:account)
 
 Du fjerner en kollega samme sted, med **Fjern**.
 

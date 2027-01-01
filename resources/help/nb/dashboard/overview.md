@@ -4,7 +4,7 @@ summary: En rundtur fra topp til bunn: nøkkeltall, grafen med kundevink, vinket
 ---
 Dashbordet er bygget for å leses ovenfra og ned. Øverst står det viktigste: hvor mange kundevink nettsiden ga. Lenger ned kommer forklaringene.
 
-![Dashbordet med menyen øverst, seks nøkkeltall, en graf og et vink under grafen.](bilde:dashboard "Alle tall i hjelpen er oppdiktede eksempler.")
+![Dashbordet med menyen øverst, seks nøkkeltall, en graf og et vink under grafen.](image:dashboard "Alle tall i hjelpen er oppdiktede eksempler.")
 
 ## Øverst: nettsted og meny {#site-and-menu}
 
@@ -40,7 +40,7 @@ Tallene er også knapper. Trykk på ett, og grafen under viser det tallet. Hva h
 
 ## Grafen {#chart}
 
-![Grafen med en grønn kurve over besøkende, en grå linje for forrige periode, og gule prikker for hvert kundevink.](bilde:dashboard-chart)
+![Grafen med en grønn kurve over besøkende, en grå linje for forrige periode, og gule prikker for hvert kundevink.](image:dashboard-chart)
 
 Når **Kundevink** er valgt, viser grafen tre ting på én gang:
 
@@ -58,7 +58,7 @@ Under grafen kommer noen ganger et vink, for eksempel at en side har mange besø
 
 ## Tabellene {#tables}
 
-![Seks kort med tabeller: sider, henvisere, kilder, kundevink, byer og enheter. Hver rad har en kolonne for besøkende og en for kundevink.](bilde:dashboard-panels "Hver tabell har faner, og en egen kolonne for kundevink.")
+![Seks kort med tabeller: sider, henvisere, kilder, kundevink, byer og enheter. Hver rad har en kolonne for besøkende og en for kundevink.](image:dashboard-panels "Hver tabell har faner, og en egen kolonne for kundevink.")
 
 Seks kort forklarer tallene over. Hvert kort har faner:
 
@@ -77,7 +77,7 @@ Streken under hver rad viser hvor stor raden er mot den største. Trykk på en r
 
 Hvert kort viser de fem største radene. Trykk på ikonet med to piler øverst til høyre på kortet for å åpne hele lista. Den følger perioden og filtrene du har valgt.
 
-![Hele lista over kundevink i et eget vindu. Én rad er åpnet og viser søyler for hver dag og for hvor på siden folk trykket.](bilde:dashboard-full-list "Pilen til høyre åpner raden.")
+![Hele lista over kundevink i et eget vindu. Én rad er åpnet og viser søyler for hver dag og for hvor på siden folk trykket.](image:dashboard-full-list "Pilen til høyre åpner raden.")
 
 - **Søk:** Lange lister har et søkefelt øverst.
 - **Sorter:** Trykk på en overskrift. Trykk én gang til for å snu rekkefølgen.
@@ -92,10 +92,10 @@ Har du koblet til Google Search Console, viser et eget kort hva folk søkte ette
 
 Nederst kommer ett kort for hver opplysning som følger med treffene, for eksempel hvor på siden folk trykket. Se [Meta](help:events/meta).
 
-![Kort for meta nederst på dashbordet, med verdier og antall.](bilde:dashboard-meta)
+![Kort for meta nederst på dashbordet, med verdier og antall.](image:dashboard-meta)
 
 ## Lyst eller mørkt {#light-or-dark}
 
 Trykk på navnet ditt øverst til høyre for å bytte mellom lyst og mørkt utseende. Valget gjelder bare deg.
 
-![Dashbordet i mørkt utseende.](bilde:dashboard-dark)
+![Dashbordet i mørkt utseende.](image:dashboard-dark)

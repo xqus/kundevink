@@ -4,7 +4,7 @@ summary: En kort e-post mandag morgen om uka som gikk: hvor mange kundevink nett
 ---
 De færreste som driver en bedrift, logger inn i et statistikkverktøy. Derfor kommer det viktigste til deg, i en e-post du leser på et halvt minutt.
 
-![Mandagsmailen: en overskrift med antall kundevink, fordelt på type, hvor de kom fra, hvilke sider som ga kundevink, ukas vink og resten av tallene.](bilde:weekly-report-email "Mandagsmailen, med oppdiktede tall.")
+![Mandagsmailen: en overskrift med antall kundevink, fordelt på type, hvor de kom fra, hvilke sider som ga kundevink, ukas vink og resten av tallene.](image:weekly-report-email "Mandagsmailen, med oppdiktede tall.")
 
 ## Hva som står i den {#what-it-contains}
 
@@ -30,7 +30,7 @@ Under **Mandagsmail** i menyen velger du:
 | Første mandag i måneden | Nettsteder der det kommer få henvendelser. Da blir tallene store nok til å si noe. |
 | Ikke send | Når ingen trenger den. |
 
-![Siden Mandagsmail, med valg for hvor ofte, mottakere, tidligere vink og en forhåndsvisning.](bilde:weekly-report)
+![Siden Mandagsmail, med valg for hvor ofte, mottakere, tidligere vink og en forhåndsvisning.](image:weekly-report)
 
 ## Ukas vink {#weekly-tip}
 
@@ -48,7 +48,7 @@ Siden **Mandagsmail** viser hvordan den siste ser ut. Med **Send en test til meg
 
 ## Hvem står som avsender {#sender}
 
-Den kommer fra %navn%, og svar på den går til oss. Har kontoen tillegget [whitelabel](help:agencies/name-and-logo), kommer den i stedet med kontoens eget navn og logo, og svarene går til svaradressen som er satt under **Konto**.
+Den kommer fra %name%, og svar på den går til oss. Har kontoen tillegget [whitelabel](help:agencies/name-and-logo), kommer den i stedet med kontoens eget navn og logo, og svarene går til svaradressen som er satt under **Konto**.
 
 ## Melde seg av {#unsubscribe}
 

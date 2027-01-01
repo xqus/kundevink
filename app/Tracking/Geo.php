@@ -38,7 +38,7 @@ class Geo
     {
         if (! $this->opened) {
             $this->opened = true;
-            $path = config('kundevink.geo_database');
+            $path = config('product.geo_database');
             $this->reader = is_file($path) ? new Reader($path) : null;
         }
 

@@ -1,6 +1,6 @@
 ---
 title: Hva vi leser og lagrer
-search: Hva %navn% leser og lagrer om besøkende
+search: Hva %name% leser og lagrer om besøkende
 summary: En fullstendig liste over hva kodelinjen sender, hva serveren gjør med det, og hva som aldri blir lagret.
 ---
 Denne siden er skrevet for at du skal kunne kontrollere oss. Alt som står her, kan du se selv i [utviklerverktøyet i nettleseren](help:getting-started/check-it-works#see-what-is-sent).
@@ -31,7 +31,7 @@ Alle forespørsler på nettet har med noen opplysninger, også vår:
 
 ## Det serveren gjør {#what-the-server-does}
 
-![Fire steg: nettsiden din, kodelinjen som sender et treff, serveren som teller og kaster IP-adressen, og dashbordet.](tegning:flyt)
+![Fire steg: nettsiden din, kodelinjen som sender et treff, serveren som teller og kaster IP-adressen, og dashbordet.](drawing:flow)
 
 1. Sjekker at adressen hører til nettstedet. Ellers avvises treffet.
 2. Avviser kjente roboter.
@@ -70,7 +70,7 @@ Vi sender ingenting om de besøkende til Google. Vi lagrer e-postadressen til Go
 
 | Data | Lagres |
 | --- | --- |
-| Enkeltbesøk, hendelser og kundevink | %dager% dager |
+| Enkeltbesøk, hendelser og kundevink | %days% dager |
 | Dagens tilfeldige tall | Til døgnet er over |
 | Summer per dag | Til nettstedet slettes |
 | Søkeord og nøkkelen fra Google | Til Google kobles fra, eller nettstedet slettes |

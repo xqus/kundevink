@@ -4,7 +4,7 @@ summary: Ett besøk per rad, med sidene i den rekkefølgen de ble åpnet.
 ---
 Dashbordet viser summer. **Økter** viser enkeltbesøk: hvor det kom fra, hvilke sider som ble åpnet i hvilken rekkefølge, og om det endte med et kundevink.
 
-![Lista over økter. Hver rad har navn, tidspunkt, sidene som ble åpnet, kilde, enhet og tid.](bilde:sessions)
+![Lista over økter. Hver rad har navn, tidspunkt, sidene som ble åpnet, kilde, enhet og tid.](image:sessions)
 
 ## Hva du kan bruke det til {#what-to-use-it-for}
 
@@ -27,7 +27,7 @@ Et grått ikon betyr at vi ikke vet hvilket land, hvilken nettleser eller hvilke
 
 ## Inne i en økt {#inside-a-session}
 
-![En økt. Til venstre når den begynte, kilde, enhet og sted. Til høyre alt som skjedde, i rekkefølge.](bilde:session)
+![En økt. Til venstre når den begynte, kilde, enhet og sted. Til høyre alt som skjedde, i rekkefølge.](image:session)
 
 Hver økt har sin egen side. Der ser du hele veien gjennom nettstedet, med alle sider, hendelser og kundevink, og klokkeslett. Ved hvert trykk står det hvor på siden det var, for eksempel Sidefelt eller Bunn. Trykk på et kundevink for å se mer om det.
 
@@ -45,7 +45,7 @@ Besøk kan heller ikke følges fra dag til dag. Kommer samme person tilbake i mo
 
 ## Hvor lenge {#how-long}
 
-Enkeltbesøk slettes etter %dager% dager. Summene per dag blir stående.
+Enkeltbesøk slettes etter %days% dager. Summene per dag blir stående.
 
 ## Hvem ser økter {#who-sees-sessions}
 

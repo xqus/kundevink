@@ -4,7 +4,7 @@ summary: Et kart over dem som er inne på nettsiden de siste fem minuttene, med 
 ---
 Øverst i dashbordet står hvor mange som er inne akkurat nå. Tallet er en knapp. Trykk på det, og kartet åpnes.
 
-![Kartet over besøkende akkurat nå, med prikker per by, knapper for utsnitt, og lister over økter og de siste treffene.](bilde:live-map "«Akkurat nå» er de siste fem minuttene.")
+![Kartet over besøkende akkurat nå, med prikker per by, knapper for utsnitt, og lister over økter og de siste treffene.](image:live-map "«Akkurat nå» er de siste fem minuttene.")
 
 ## Hva kartet viser {#what-the-map-shows}
 

@@ -11,7 +11,7 @@ Velg også **tidssone**: byen som er nærmest dem nettstedet er for. Den bestemm
 
 Nederst velger du om du vil ha [mandagsmailen](help:weekly-report/how-it-works) for nettstedet.
 
-![Skjemaet for å legge til et nettsted, med navn, nettadresse, tidssone og valg om mandagsmailen.](bilde:new-site)
+![Skjemaet for å legge til et nettsted, med navn, nettadresse, tidssone og valg om mandagsmailen.](image:new-site)
 
 > **Merk:** Adressen må stemme med der nettsiden faktisk ligger. Treff fra andre adresser blir avvist, slik at ingen andre kan sende tall inn på ditt nettsted.
 
@@ -19,12 +19,12 @@ Nederst velger du om du vil ha [mandagsmailen](help:weekly-report/how-it-works) 
 
 Under **Innstillinger** finner du kodelinjen til nettstedet. Trykk **Kopier**.
 
-![Innstillinger-siden med kortet Sporingskode, som viser kodelinjen og en Kopier-knapp.](bilde:settings-code "Kodelinjen er lik på alle sidene på nettstedet.")
+![Innstillinger-siden med kortet Sporingskode, som viser kodelinjen og en Kopier-knapp.](image:settings-code "Kodelinjen er lik på alle sidene på nettstedet.")
 
 Linjen ser slik ut. `ID` er byttet ut med din egen kode:
 
 ```html
-<script defer src="https://%adresse%/k.js" data-site="ID"></script>
+<script defer src="https://%host%/k.js" data-site="ID"></script>
 ```
 
 ## 3. Lim den inn i toppen av alle sidene {#paste-it}
@@ -48,7 +48,7 @@ Ordet `defer` betyr at koden lastes uten å forsinke resten av siden.
 Krever deler av nettstedet innlogging, bør du ikke telle dem. Legg til `data-pages` med sidene som skal telles, med mellomrom mellom. En stjerne betyr «alt som begynner med».
 
 ```html
-<script defer src="https://%adresse%/k.js" data-site="ID" data-pages="/ /priser /hjelp*"></script>
+<script defer src="https://%host%/k.js" data-site="ID" data-pages="/ /priser /hjelp*"></script>
 ```
 
 Fra de andre sidene sendes ingenting. Mer om dette i [Innlogging og apper](help:troubleshooting/logins-and-apps).

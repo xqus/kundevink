@@ -116,7 +116,7 @@ return [
     |
     */
 
-    'prefix' => env('CACHE_PREFIX', 'kundevink-cache-'),
+    'prefix' => env('CACHE_PREFIX', 'cache-'),
 
     /*
     |--------------------------------------------------------------------------

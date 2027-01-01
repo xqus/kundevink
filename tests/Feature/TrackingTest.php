@@ -51,8 +51,8 @@ class TrackingTest extends TestCase
         $this->process();
 
         $this->assertDatabaseHas('visits', [
-            'site_id' => $this->site->id, 'day' => '2026-11-18', 'hour' => 11, 'entry_path' => '/priser', 'source' => 'Google', 'channel' => 'Søk',
-            'device' => 'Mobil', 'browser' => 'Safari', 'system' => 'iOS', 'language' => 'no', 'pageviews' => 1, 'kundevink' => 0,
+            'site_id' => $this->site->id, 'day' => '2026-11-18', 'hour' => 11, 'entry_path' => '/priser', 'source' => 'Google', 'channel' => 'search',
+            'device' => 'mobile', 'browser' => 'Safari', 'system' => 'iOS', 'language' => 'no', 'pageviews' => 1, 'leads' => 0,
         ]);
         $this->assertDatabaseHas('pages', ['path' => '/priser', 'title' => 'Priser | Eksempel']);
         $this->assertNotNull($this->site->fresh()->first_hit_at);
@@ -74,8 +74,8 @@ class TrackingTest extends TestCase
 
         $this->assertSame(['sidetype' => 'produkt'], Meta::read(DB::table('events')->where('kind', 'pageview')->value('meta')));
         $this->assertEquals([
-            'telefon' => ['plassering' => 'footer nav', 'type-bygg' => 'Bad og kjøkken', 'antall' => '3', 'ny' => 'ja'],
-            'Prisliste' => ['plassering' => 'utenfor'],
+            'phone' => ['placement' => 'footer nav', 'type-bygg' => 'Bad og kjøkken', 'antall' => '3', 'ny' => 'true'],
+            'Prisliste' => ['placement' => 'outside'],
             'Uten' => [],
         ], $this->metaByName());
     }
@@ -107,15 +107,38 @@ class TrackingTest extends TestCase
             $this->process();
             $visit = DB::table('visits')->orderByDesc('id')->first();
             $stored[] = [
-                $visit->source, $visit->seconds, $visit->pageviews, $visit->kundevink,
-                DB::table('events')->where('visit_id', $visit->id)->orderBy('id')->get(['kind', 'name', 'is_kundevink', 'path', 'meta'])->all(),
+                $visit->source, $visit->seconds, $visit->pageviews, $visit->leads,
+                DB::table('events')->where('visit_id', $visit->id)->orderBy('id')->get(['kind', 'name', 'is_lead', 'path', 'meta'])->all(),
             ];
         }
 
         $this->assertEquals($stored[0], $stored[1]);
         $this->assertSame(['Google', 12, 1, 2], array_slice($stored[0], 0, 4));
-        $this->assertSame(['', 'telefon', 'skjema', 'Prisliste'], array_column($stored[0][4], 'name'));
-        $this->assertSame([0, 1, 1, 0], array_column($stored[0][4], 'is_kundevink'));
+        $this->assertSame(['', 'phone', 'form', 'Prisliste'], array_column($stored[0][4], 'name'));
+        $this->assertSame([0, 1, 1, 0], array_column($stored[0][4], 'is_lead'));
+    }
+
+    public function test_a_hit_that_waited_while_names_changed_is_stored_with_the_new_ones(): void
+    {
+        $waiting = ['site_id' => $this->site->id, 'visitor' => md5('a'), 'at' => '2026-11-18 09:59:00', 'day' => '2026-11-18', 'hour' => 10, 'path' => '/', 'title' => '', 'seconds' => 0,
+            'source' => 'Direkte', 'channel' => 'Søk', 'device' => 'Mobil', 'browser' => 'Facebook-appen', 'system' => 'iOS', 'language' => 'no', 'country' => '', 'city' => '', 'utm_source' => '', 'utm_medium' => '', 'utm_campaign' => ''];
+        foreach ([['kind' => 'visning', 'name' => ''], ['kind' => 'kundevink', 'name' => 'telefon', 'meta' => ['plassering' => 'utenfor', 'plan' => 'a=b']]] as $hit) {
+            DB::table('incoming_hits')->insert(['day' => '2026-11-18', 'payload' => json_encode($hit + $waiting)]);
+        }
+        $this->process();
+
+        $this->assertDatabaseHas('visits', ['source' => 'direct', 'channel' => 'search', 'device' => 'mobile', 'browser' => 'Facebook app', 'pageviews' => 1, 'leads' => 1]);
+        $this->assertEquals(['phone' => ['placement' => 'outside', 'plan' => 'a=b']], $this->metaByName());
+    }
+
+    public function test_an_ad_click_is_known_by_the_new_and_the_older_mark(): void
+    {
+        foreach (['ad', 'annonse'] as $i => $mark) {
+            $this->hit(['u' => "https://eksempel-rorlegger.example/?{$mark}=1"], ['REMOTE_ADDR' => "203.0.113.{$i}"]);
+        }
+        $this->process();
+
+        $this->assertSame(2, DB::table('visits')->where('channel', 'ads')->count());
     }
 
     public function test_hits_from_older_code_become_meta(): void
@@ -126,7 +149,7 @@ class TrackingTest extends TestCase
         $this->hit(['k' => 'kundevink', 'e' => 'Feil type', 'p' => ['footer'], 'b' => ['Send']]);
         $this->process();
 
-        $this->assertEquals(['epost' => ['plassering' => 'header'], 'skjema' => ['plassering' => 'utenfor', 'knapp' => 'Send'], 'Feil type' => []], $this->metaByName());
+        $this->assertEquals(['email' => ['placement' => 'header'], 'form' => ['placement' => 'outside', 'button' => 'Send'], 'Feil type' => []], $this->metaByName());
     }
 
     public function test_meta_drops_personal_details_and_what_does_not_fit(): void
@@ -146,7 +169,7 @@ class TrackingTest extends TestCase
         $this->assertSame([], $meta['C']);
     }
 
-    public function test_a_kundevink_shows_its_meta_and_how_many_had_each_value(): void
+    public function test_a_lead_shows_its_meta_and_how_many_had_each_value(): void
     {
         foreach (['Send <b>', 'Få tilbud', 'Send <b>', null] as $i => $button) {
             $server = ['REMOTE_ADDR' => "203.0.113.{$i}"];
@@ -159,9 +182,9 @@ class TrackingTest extends TestCase
         $this->process();
 
         $user = User::factory()->create(['account_id' => $this->site->account_id])->fresh();
-        $event = DB::table('events')->where('name', 'skjema')->first();
+        $event = DB::table('events')->where('name', 'form')->first();
         $base = "/sites/{$this->site->public_id}";
-        $matches = fn ($meta) => $meta->map(fn ($rows) => $rows->pluck('kundevink', 'text')->all())->all() === ['knapp' => ['Send <b>' => 2, 'Få tilbud' => 1]];
+        $matches = fn ($meta) => $meta->map(fn ($rows) => $rows->pluck('leads', 'text')->all())->all() === ['button' => ['Send <b>' => 2, 'Få tilbud' => 1]];
 
         $this->actingAs($user)->get("{$base}/leads/{$event->day}/{$event->id}")->assertOk()
             ->assertViewHas('meta', $matches)->assertSee('«Send <b>»')->assertSee('Ikke registrert');
@@ -192,7 +215,7 @@ class TrackingTest extends TestCase
         $this->process();
         $second = $this->getJson("{$url}?after={$first['cursor']}")->assertJsonCount(1, 'hits')
             ->assertJson(['hits' => [['name' => 'Bergen', 'lat' => 60.4, 'text' => 'Trykket på telefonnummer', 'time' => '11.00']]]);
-        $this->assertStringContainsString('/leads/', $second['hits'][0]['kundevink']);
+        $this->assertStringContainsString('/leads/', $second['hits'][0]['lead']);
         $this->getJson("{$url}?after={$second['cursor']}")->assertJsonCount(0, 'hits')->assertJson(['cursor' => $second['cursor']]);
 
         $this->hit(['u' => 'https://eksempel-rorlegger.example/kontakt']);
@@ -214,13 +237,13 @@ class TrackingTest extends TestCase
         $this->process();
 
         $visit = DB::table('visits')->first();
-        $event = DB::table('events')->where('is_kundevink', true)->first();
+        $event = DB::table('events')->where('is_lead', true)->first();
         $page = "/sites/{$this->site->public_id}/sessions/{$visit->day}/{$visit->id}";
         $name = Format::session($visit->id);
         $this->assertSame(['Arctic Otter 340', 'Cosmic Lynx 341'], [Format::session(340), Format::session(341)]);
         $this->actingAs($user)->get($page)->assertOk()->assertSee($name)
             ->assertSee('Bergen, Norge')->assertSee('Hovedinnhold › Sidefelt')
-            ->assertSee(route('kundevink.show', [$this->site, $event->day, $event->id]));
+            ->assertSee(route('leads.show', [$this->site, $event->day, $event->id]));
         $this->get("/sites/{$this->site->public_id}/sessions")->assertSee($page)->assertSee($name);
         $this->get("/sites/{$this->site->public_id}/leads/{$event->day}/{$event->id}")->assertSee($name);
         $this->getJson("/sites/{$this->site->public_id}/live/map")
@@ -302,7 +325,7 @@ class TrackingTest extends TestCase
 
         $this->assertSame('пример.рф', $this->site->host);
         $this->assertDatabaseHas('visits', ['entry_path' => '/услуги', 'source' => 'bücher.example', 'language' => 'fil']);
-        $this->assertEquals(['शहर' => 'दिल्ली', 'knapp' => '送信する'], json_decode(DB::table('events')->value('meta'), true));
+        $this->assertEquals(['शहर' => 'दिल्ली', 'button' => '送信する'], json_decode(DB::table('events')->value('meta'), true));
     }
 
     public function test_pages_within_half_an_hour_belong_to_one_visit(): void
@@ -328,7 +351,7 @@ class TrackingTest extends TestCase
         $this->process();
 
         $this->assertDatabaseCount('visits', 1);
-        $this->assertDatabaseHas('visits', ['source' => 'Google', 'kundevink' => 1]);
+        $this->assertDatabaseHas('visits', ['source' => 'Google', 'leads' => 1]);
     }
 
     public function test_the_same_action_counts_once_per_visit(): void
@@ -339,17 +362,17 @@ class TrackingTest extends TestCase
         $this->hit(['k' => 'kundevink', 'e' => 'Bestilte befaring']);
         $this->process();
 
-        $this->assertDatabaseHas('visits', ['kundevink' => 2]);
-        $this->assertSame(['telefon', 'Bestilte befaring'], DB::table('events')->where('is_kundevink', true)->orderBy('id')->pluck('name')->all());
+        $this->assertDatabaseHas('visits', ['leads' => 2]);
+        $this->assertSame(['phone', 'Bestilte befaring'], DB::table('events')->where('is_lead', true)->orderBy('id')->pluck('name')->all());
     }
 
-    public function test_other_events_are_not_kundevink(): void
+    public function test_other_events_are_not_leads(): void
     {
         $this->hit(['k' => 'hendelse', 'e' => 'Lastet ned prisliste']);
         $this->process();
 
-        $this->assertDatabaseHas('events', ['name' => 'Lastet ned prisliste', 'is_kundevink' => false]);
-        $this->assertDatabaseHas('visits', ['kundevink' => 0]);
+        $this->assertDatabaseHas('events', ['name' => 'Lastet ned prisliste', 'is_lead' => false]);
+        $this->assertDatabaseHas('visits', ['leads' => 0]);
     }
 
     public function test_time_is_added_to_the_visit(): void
@@ -367,7 +390,7 @@ class TrackingTest extends TestCase
         $this->hit(['u' => 'https://eksempel-rorlegger.example/p%C3%A5melding?utm_source=nyhetsbrev&utm_medium=email&epost=kari@example.com']);
         $this->process();
 
-        $this->assertDatabaseHas('visits', ['entry_path' => '/påmelding', 'utm_source' => 'nyhetsbrev', 'channel' => 'E-post', 'source' => 'nyhetsbrev']);
+        $this->assertDatabaseHas('visits', ['entry_path' => '/påmelding', 'utm_source' => 'nyhetsbrev', 'channel' => 'email', 'source' => 'nyhetsbrev']);
         $this->assertStringNotContainsString('kari@', json_encode(DB::table('visits')->get()));
     }
 

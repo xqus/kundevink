@@ -36,7 +36,7 @@ class UpkeepTest extends TestCase
         $this->artisan('stats:maintain')->assertSuccessful();
         $this->assertSame(['2026-06-02'], DB::table('visits')->pluck('day')->all());
         $this->assertSame(['2026-06-02'], DB::table('incoming_hits')->pluck('day')->all());
-        $this->assertDatabaseHas('daily_stats', ['day' => '2026-06-01', 'dimension' => 'alt', 'visits' => 1]);
+        $this->assertDatabaseHas('daily_stats', ['day' => '2026-06-01', 'dimension' => 'total', 'visits' => 1]);
         // Servers may still call the name from before.
         $this->artisan('kundevink:vedlikehold')->assertSuccessful();
     }

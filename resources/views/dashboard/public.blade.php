@@ -18,11 +18,11 @@
             <section class="card" style="gap: 10px">
                 <div class="tabs" role="tablist" data-panes aria-label="{{ App\Stats\Dimension::LABELS[array_key_first($panel)][1] }}">
                     @foreach ($panel as $dimension => $rows)
-                        <button role="tab" id="fane-{{ $dimension }}" aria-controls="rute-{{ $dimension }}" aria-selected="{{ $loop->first ? 'true' : 'false' }}" tabindex="{{ $loop->first ? 0 : -1 }}">{{ App\Stats\Dimension::LABELS[$dimension][1] }}</button>
+                        <button role="tab" id="tab-{{ $dimension }}" aria-controls="pane-{{ $dimension }}" aria-selected="{{ $loop->first ? 'true' : 'false' }}" tabindex="{{ $loop->first ? 0 : -1 }}">{{ App\Stats\Dimension::LABELS[$dimension][1] }}</button>
                     @endforeach
                 </div>
                 @foreach ($panel as $dimension => $rows)
-                    <div role="tabpanel" id="rute-{{ $dimension }}" aria-labelledby="fane-{{ $dimension }}" @if (! $loop->first) hidden @endif>
+                    <div role="tabpanel" id="pane-{{ $dimension }}" aria-labelledby="tab-{{ $dimension }}" @if (! $loop->first) hidden @endif>
                         @include('partials.bars', ['public' => true])
                     </div>
                 @endforeach

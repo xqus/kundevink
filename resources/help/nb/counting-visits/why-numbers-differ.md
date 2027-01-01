@@ -9,7 +9,7 @@ Har du to verktøy på samme nettside, viser de aldri det samme. Det betyr sjeld
 
 ### Besøkende telles forskjellig {#visitors-counted-differently}
 
-%navn% teller besøkende per dag, fordi vi ikke kjenner igjen noen fra dag til dag. Verktøy med informasjonskapsler kjenner igjen folk i måneder. For en uke eller en måned viser vi derfor **flere** besøkende enn dem. For én enkelt dag skal tallene være like.
+%name% teller besøkende per dag, fordi vi ikke kjenner igjen noen fra dag til dag. Verktøy med informasjonskapsler kjenner igjen folk i måneder. For en uke eller en måned viser vi derfor **flere** besøkende enn dem. For én enkelt dag skal tallene være like.
 
 ### Samtykke {#consent}
 

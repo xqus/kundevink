@@ -37,10 +37,10 @@ class Rollup
 
         foreach (Dimension::all() as $dimension) {
             $rows = DB::query()->fromSub($stats->rollupQuery($dimension, $from, $to), 'r')
-                ->selectRaw('?, ?, r.day, r.value, r.visitors, r.visits, r.converted, r.pageviews, r.kundevink, r.seconds, r.actions', [$site->id, $dimension]);
+                ->selectRaw('?, ?, r.day, r.value, r.visitors, r.visits, r.converted, r.pageviews, r.leads, r.seconds, r.actions', [$site->id, $dimension]);
 
             DB::table('daily_stats')->insertUsing(
-                ['site_id', 'dimension', 'day', 'value', 'visitors', 'visits', 'converted', 'pageviews', 'kundevink', 'seconds', 'actions'],
+                ['site_id', 'dimension', 'day', 'value', 'visitors', 'visits', 'converted', 'pageviews', 'leads', 'seconds', 'actions'],
                 $rows,
             );
         }

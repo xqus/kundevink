@@ -2,7 +2,7 @@
 title: Nøkkeltallene
 summary: Hva Kundevink, Besøkende, Sidevisninger, Besøk, Ga et vink og Tid på siden egentlig måler.
 ---
-![Grafen når nøkkeltallet Besøkende er valgt.](bilde:dashboard-visitors "Trykk på et nøkkeltall for å se det i grafen.")
+![Grafen når nøkkeltallet Besøkende er valgt.](image:dashboard-visitors "Trykk på et nøkkeltall for å se det i grafen.")
 
 ## Kundevink {#leads}
 

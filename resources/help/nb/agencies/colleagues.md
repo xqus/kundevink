@@ -4,7 +4,7 @@ summary: Gi kollegene på byrået egen innlogging, se hva de får tilgang til, o
 ---
 Alle som jobber med kundenes nettsteder, bør ha sin egen innlogging. Ikke del ett passord. Da kan dere fjerne én person uten at resten må bytte.
 
-![Delen Kolleger på siden Konto, med en liste over dem som har tilgang og et skjema for å invitere en ny.](bilde:agency-colleagues "Kolleger, under Konto.")
+![Delen Kolleger på siden Konto, med en liste over dem som har tilgang og et skjema for å invitere en ny.](image:agency-colleagues "Kolleger, under Konto.")
 
 ## Inviter en kollega {#invite-a-colleague}
 

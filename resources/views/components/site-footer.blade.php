@@ -1,13 +1,13 @@
 {{-- The foot of every page with our own name on it. `places` adds the link that DB-IP asks for on pages showing their data. --}}
 @props(['places' => false])
 @php
-    $contact = config('kundevink.contact_email');
-    $provider = config('kundevink.provider');
+    $contact = config('product.contact_email');
+    $provider = config('product.provider');
     $columns = [
         config('app.name') => array_filter([
             'Slik virker det' => route('landing').'#how',
             'For webbyråer' => route('landing').'#agencies',
-            'Pris' => ! in_array(null, config('kundevink.prices'), true) ? route('landing').'#pricing' : null,
+            'Pris' => ! in_array(null, config('product.prices'), true) ? route('landing').'#pricing' : null,
             auth()->check() ? 'Til dashbordet' : 'Logg inn' => auth()->check() ? route('home') : route('login'),
         ]),
         'Hjelp' => [
@@ -19,7 +19,7 @@
         ],
         'Personvern' => array_filter([
             'Personvern' => route('privacy'),
-            'Vilkår' => config('kundevink.provider.name') ? route('terms') : null,
+            'Vilkår' => config('product.provider.name') ? route('terms') : null,
             'Hva vi leser og lagrer' => route('help.article', ['privacy', 'what-we-collect']),
             'Stedsdata: DB-IP' => $places ? 'https://db-ip.com' : null,
         ]),

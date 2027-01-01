@@ -55,7 +55,7 @@ Regelen handler om å *lagre* noe i utstyret eller å få *tilgang* til noe der.
 
 Det europeiske personvernrådet (EDPB) har tolket den tilsvarende EU-regelen vidt i [retningslinjer 2/2023](https://www.edpb.europa.eu/our-work-tools/our-documents/guidelines/guidelines-22023-technical-scope-art-53-eprivacy-directive_en). Hvordan Nkom og Datatilsynet vil se på ulike verktøy uten informasjonskapsler, må hvert verktøy og hver nettside vurderes for.
 
-Hva vi sier om %navn%, står i [Samtykke](help:privacy/consent#our-own-statistics).
+Hva vi sier om %name%, står i [Samtykke](help:privacy/consent#our-own-statistics).
 
 ## Hvem fører tilsyn {#supervision}
 

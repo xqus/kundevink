@@ -102,13 +102,13 @@ class Site extends Model
     /** The first day that still has single visits. */
     public function rawSince(): Carbon
     {
-        return $this->today()->subDays(config('kundevink.retention_days') - 1);
+        return $this->today()->subDays(config('product.retention_days') - 1);
     }
 
     /** The date in the time zone that is furthest behind. Days before this are over for every site. */
     public static function earliestToday(): string
     {
-        return self::query()->distinct()->pluck('timezone')->push(config('kundevink.timezone'))
+        return self::query()->distinct()->pluck('timezone')->push(config('product.timezone'))
             ->map(fn (string $zone) => now($zone)->toDateString())->min();
     }
 

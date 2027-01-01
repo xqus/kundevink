@@ -19,7 +19,7 @@ class MondayReport extends Mailable
     public function envelope(): Envelope
     {
         $account = $this->report->site->account;
-        $contact = config('kundevink.contact_email');
+        $contact = config('product.contact_email');
         $replyTo = match (true) {
             ! $account->hasWhiteLabel() => $contact ? new Address($contact, config('app.name')) : null,
             (bool) $account->reply_to => new Address($account->reply_to, $account->name),

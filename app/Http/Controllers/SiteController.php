@@ -54,9 +54,9 @@ class SiteController extends Controller
         $sort = is_string($request->input('sort')) && isset(self::SORTS[$request->input('sort')]) ? $request->input('sort') : 'leads';
         $rows = match ($sort) {
             'name' => $rows,
-            'change' => $rows->sortBy(fn ($row) => $row->now->kundevink - $row->before->kundevink),
-            'visitors' => $rows->sortByDesc(fn ($row) => [$row->now->visitors, $row->now->kundevink]),
-            default => $rows->sortByDesc(fn ($row) => [$row->now->kundevink, $row->now->visitors]),
+            'change' => $rows->sortBy(fn ($row) => $row->now->leads - $row->before->leads),
+            'visitors' => $rows->sortByDesc(fn ($row) => [$row->now->visitors, $row->now->leads]),
+            default => $rows->sortByDesc(fn ($row) => [$row->now->leads, $row->now->visitors]),
         };
 
         return view('sites.index', [

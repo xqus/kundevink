@@ -6,7 +6,7 @@ namespace App\Tracking;
 class Place
 {
     /** Outside all the parts we know. */
-    private const NONE = 'utenfor';
+    private const NONE = 'outside';
 
     private const LABELS = [
         'header' => 'Topp',

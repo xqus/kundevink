@@ -48,7 +48,7 @@ export function mountChart(card) {
         // Leave room for the dots above the highest days.
         if (showDots) {
             const fits = () => points.every((point, index) => {
-                const stack = Math.min(point.kundevink, MAX_DOTS);
+                const stack = Math.min(point.leads, MAX_DOTS);
                 return HEIGHT * (1 - (values[index].now ?? 0) / max) >= stack * DOT_STEP + (stack ? 4 : 0);
             });
             while (!fits()) max = niceMax(max * 1.01 + 1);
@@ -84,11 +84,11 @@ export function mountChart(card) {
         if (showDots) {
             points.forEach((point, index) => {
                 const top = scale(values[index].now ?? 0);
-                if (point.kundevink > MAX_DOTS) {
-                    plot.append(element('span', 'kdot many', { left: `${x(index)}%`, top: `${top - 18}px` }, point.kundevink));
+                if (point.leads > MAX_DOTS) {
+                    plot.append(element('span', 'kdot many', { left: `${x(index)}%`, top: `${top - 18}px` }, point.leads));
                     return;
                 }
-                for (let dot = 0; dot < point.kundevink; dot++) {
+                for (let dot = 0; dot < point.leads; dot++) {
                     plot.append(element('span', 'kdot', { left: `${x(index)}%`, top: `${top - 14 - dot * DOT_STEP}px` }));
                 }
             });
@@ -103,7 +103,7 @@ export function mountChart(card) {
         active = index;
         plot.querySelectorAll('.cross, .focus, .bubble').forEach((node) => node.remove());
         if (index === null) return;
-        const { label, detail, kundevink, values } = points[index];
+        const { label, detail, leads, values } = points[index];
         const value = values[metric];
         const left = `${x(index)}%`;
 
@@ -118,11 +118,11 @@ export function mountChart(card) {
         };
         bubble.append(element('b', '', {}, label), row(legend.textContent, value.nowText));
         if (compare && value.beforeText !== null) bubble.append(row(compare, value.beforeText));
-        // A public page can leave out kundevink.
-        if (kundevink !== undefined) bubble.append(row('Kundevink', kundevink), element('p', '', {}, detail));
+        // A public page can leave out leads.
+        if (leads !== undefined) bubble.append(row('Kundevink', leads), element('p', '', {}, detail));
         plot.append(bubble);
         if (plot.clientWidth < 520) Object.assign(bubble.style, { left: x(index) < 50 ? 'auto' : '0', right: x(index) < 50 ? '0' : 'auto' });
-        if (announce) announcer.textContent = `${label}: ${legend.textContent} ${value.nowText}.${kundevink === undefined ? '' : ` Kundevink ${kundevink}. ${detail}.`}`;
+        if (announce) announcer.textContent = `${label}: ${legend.textContent} ${value.nowText}.${leads === undefined ? '' : ` Kundevink ${leads}. ${detail}.`}`;
     }
 
     plot.addEventListener('pointermove', (event) => {

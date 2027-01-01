@@ -5,7 +5,7 @@ summary: Et kundevink er én henvendelse fra nettsiden. Her er hva som teller, h
 ---
 Et kundevink er et tegn på at noen ville ha tak i deg: de trykket på telefonnummeret, trykket på e-postadressen, sendte et skjema, eller gjorde noe annet du har bestemt er en henvendelse.
 
-![De fire typene: trykket på telefonnummer, trykket på e-post, sendte skjema, og egne som du merker selv.](tegning:kundevink-typer)
+![De fire typene: trykket på telefonnummer, trykket på e-post, sendte skjema, og egne som du merker selv.](drawing:lead-types)
 
 ## Fire typer {#four-types}
 
@@ -33,7 +33,7 @@ Du bestemmer selv hva som er hva. Se [Velg hva som teller](help:events/choose-wh
 
 Siden **Kundevink** i menyen viser hver enkelt henvendelse, med de nyeste øverst.
 
-![Lista over kundevink med tidspunkt, type, siden det skjedde på, og hvor besøket kom fra.](bilde:leads)
+![Lista over kundevink med tidspunkt, type, siden det skjedde på, og hvor besøket kom fra.](image:leads)
 
 Trykk på en rad for å se [detaljene](help:events/inside-a-lead): besøket som førte fram til kundevinket, og hvor på siden det skjedde.
 

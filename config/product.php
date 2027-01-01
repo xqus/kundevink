@@ -1,5 +1,6 @@
 <?php
 
+// The KUNDEVINK_ names are from before, and work until the server uses the new ones.
 return [
     // For example data, and as a guard when there are no sites. Each site has its own time zone.
     'timezone' => 'Europe/Oslo',
@@ -11,13 +12,13 @@ return [
     'visit_timeout_minutes' => 30,
 
     // Let anyone create an account from the landing page.
-    'registration' => (bool) env('KUNDEVINK_REGISTRATION', false),
+    'registration' => (bool) env('REGISTRATION_OPEN', env('KUNDEVINK_REGISTRATION', false)),
 
     // The site that counts visits to our own public pages. Off outside production, so tests never reach the real numbers.
-    'own_site' => env('KUNDEVINK_OWN_SITE', env('APP_ENV') === 'production' ? 'cela7hxpo2cn' : null),
+    'own_site' => env('OWN_SITE_ID', env('KUNDEVINK_OWN_SITE', env('APP_ENV') === 'production' ? 'cela7hxpo2cn' : null)),
 
     // Our contact address everywhere: footer, landing page, privacy page, terms and help. Change it only here. Borrowed from Webmaker for now.
-    'contact_email' => env('KUNDEVINK_CONTACT_EMAIL') ?: 'hei@webmaker.no',
+    'contact_email' => env('CONTACT_EMAIL') ?: env('KUNDEVINK_CONTACT_EMAIL') ?: 'hei@webmaker.no',
 
     // The company customers make the agreement with. The terms are hidden until the name is set.
     'provider' => [
@@ -32,5 +33,5 @@ return [
     ],
 
     // City database in MaxMind format. Places are left blank when the file is missing.
-    'geo_database' => env('KUNDEVINK_GEO_DATABASE', storage_path('app/geo/city.mmdb')),
+    'geo_database' => env('GEO_DATABASE', env('KUNDEVINK_GEO_DATABASE', storage_path('app/geo/city.mmdb'))),
 ];

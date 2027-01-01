@@ -59,6 +59,6 @@ Oppdateringer tetter hull som angripere bruker. Slå på automatisk oppdatering 
 - Anmeld svindel til politiet.
 - [Nettvett.no](https://nettvett.no) har veiledning for de vanligste tilfellene, og [Slettmeg.no](https://slettmeg.no) hjelper når noe om deg er spredt på nett.
 
-## Kontoen din hos %navn% {#your-account}
+## Kontoen din hos %name% {#your-account}
 
 Passordet må ha minst ti tegn. Velg et du ikke bruker andre steder. Du bytter det under **Konto**. Se [Kontoen din](help:sharing/account).

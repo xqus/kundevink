@@ -11,12 +11,12 @@
             <dl class="facts">
                 <div><dt>Startet</dt><dd>{{ Carbon\Carbon::parse($row->started_at)->timezone($site->timezone)->locale('nb')->isoFormat('dddd D. MMMM YYYY [kl.] HH.mm') }}</dd></div>
                 <div><dt>Første side</dt><dd>{{ $titles[$row->entry_path] }} @if ($titles[$row->entry_path] !== $row->entry_path)<span class="muted">{{ $row->entry_path }}</span>@endif</dd></div>
-                <div><dt>Sidevisninger</dt><dd>{{ tall($row->pageviews) }}</dd></div>
-                <div><dt>Kundevink</dt><dd>{{ tall($row->kundevink) }}</dd></div>
+                <div><dt>Sidevisninger</dt><dd>{{ num($row->pageviews) }}</dd></div>
+                <div><dt>Kundevink</dt><dd>{{ num($row->leads) }}</dd></div>
                 <div><dt>Tid på siden</dt><dd>{{ App\Support\Format::duration($row->seconds) }}</dd></div>
-                <div><dt>Kom fra</dt><dd>{{ $row->source }} <span class="muted">{{ $row->channel !== $row->source ? $row->channel : '' }}</span></dd></div>
-                <div><dt>Enhet</dt><dd><span class="device">{{ $row->device ?: 'Ukjent' }} <x-symbol dimension="nettleser" :value="$row->browser" />{{ $row->browser ?: 'Ukjent nettleser' }} <x-symbol dimension="system" :value="$row->system" />{{ $row->system ?: 'Ukjent system' }}</span></dd></div>
-                <div><dt>Omtrentlig sted</dt><dd><span class="device"><x-symbol dimension="land" :value="$row->country" />{{ $location ?: 'Ukjent' }}</span></dd></div>
+                <div><dt>Kom fra</dt><dd>{{ App\Support\Format::value('referrer', $row->source) }} <span class="muted">{{ $row->channel === $row->source ? '' : App\Support\Format::value('channel', $row->channel) }}</span></dd></div>
+                <div><dt>Enhet</dt><dd><span class="device">{{ App\Support\Format::value('device', $row->device) }} <x-symbol dimension="browser" :value="$row->browser" />{{ $row->browser === '' ? 'Ukjent nettleser' : App\Support\Format::value('browser', $row->browser) }} <x-symbol dimension="system" :value="$row->system" />{{ $row->system ?: 'Ukjent system' }}</span></dd></div>
+                <div><dt>Omtrentlig sted</dt><dd><span class="device"><x-symbol dimension="country" :value="$row->country" />{{ $location ?: 'Ukjent' }}</span></dd></div>
             </dl>
         </section>
         <section class="card">

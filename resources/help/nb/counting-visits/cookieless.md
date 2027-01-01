@@ -3,9 +3,9 @@ title: Telling uten informasjonskapsler
 search: Nettstatistikk uten informasjonskapsler (cookies): slik virker det
 summary: Slik skiller vi besøkende fra hverandre i ett døgn, uten å lagre noe i nettleseren og uten å kunne kjenne dem igjen dagen etter.
 ---
-%navn% setter ingen informasjonskapsler og lagrer ingenting i nettleseren til den som besøker nettsiden din. Likevel kan vi telle besøkende. Slik gjør vi det.
+%name% setter ingen informasjonskapsler og lagrer ingenting i nettleseren til den som besøker nettsiden din. Likevel kan vi telle besøkende. Slik gjør vi det.
 
-![IP-adressen, nettleserens navn og dagens hemmelige tall blandes til en kode. Koden lagres, ingrediensene kastes, og det hemmelige tallet slettes når døgnet er over.](tegning:besokskode)
+![IP-adressen, nettleserens navn og dagens hemmelige tall blandes til en kode. Koden lagres, ingrediensene kastes, og det hemmelige tallet slettes når døgnet er over.](drawing:visit-code)
 
 ## Dagens kode {#daily-code}
 
@@ -39,7 +39,7 @@ Neste dag er det tilfeldige tallet nytt. Samme nettleser får en helt annen kode
 
 ## Hvorfor ingen kan følges fra nettsted til nettsted {#not-across-sites}
 
-Nettstedet er en del av ingrediensene. Samme person på to nettsteder som begge bruker %navn%, får to ulike koder. Vi kan ikke se at det er samme person, og det kan ingen andre heller.
+Nettstedet er en del av ingrediensene. Samme person på to nettsteder som begge bruker %name%, får to ulike koder. Vi kan ikke se at det er samme person, og det kan ingen andre heller.
 
 ## Hva det koster {#the-cost}
 

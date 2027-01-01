@@ -8,10 +8,10 @@ class ActionRule extends Model
 {
     public $timestamps = false;
 
-    protected $fillable = ['site_id', 'name', 'is_kundevink'];
+    protected $fillable = ['site_id', 'name', 'is_lead'];
 
     protected function casts(): array
     {
-        return ['is_kundevink' => 'boolean'];
+        return ['is_lead' => 'boolean'];
     }
 }

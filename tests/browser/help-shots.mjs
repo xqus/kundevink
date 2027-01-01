@@ -12,11 +12,11 @@ import { chromium } from 'playwright-core';
 const PORT = 8391;
 const BASE = process.env.SHOTS_URL || `http://127.0.0.1:${PORT}`;
 const OUT = new URL('../../public/images/help/', import.meta.url);
-const PASSWORD = 'passord-til-test';
+const PASSWORD = 'password-for-testing';
 
 /**
  * name: [who, path, what]
- * who: 'kari' (one site), 'byra' (web agency with white label) or null (not signed in).
+ * who: 'kari' (one site), 'agency' (web agency with white label) or null (not signed in).
  * path: {site} is the first site of the one signed in.
  * what: a selector to cut out, 'top' for what fits in the window, or 'page' for the whole page.
  *       An object can add `before`, which runs on the page first, and `height` for the window.
@@ -27,15 +27,15 @@ const SHOTS = {
     'dashboard-visitors': ['kari', '/sites/{site}', { cut: '[data-chart]', before: (page) => page.getByRole('tab', { name: /Besøkende/ }).first().click() }],
     'dashboard-panels': ['kari', '/sites/{site}', '.panels'],
     'dashboard-meta': ['kari', '/sites/{site}', '.panels.fill'],
-    'dashboard-full-list': ['kari', '/sites/{site}', { cut: '#liste', before: openFullList }],
-    'dashboard-search-terms': ['kari', '/sites/{site}', '#sokeord'],
-    'search-terms-full-list': ['kari', '/sites/{site}', { cut: '#liste', before: openSearchTerms }],
-    'google-choice': ['kari', '/sites/{site}/settings', { cut: '#google-valg', before: openGoogleChoice }],
+    'dashboard-full-list': ['kari', '/sites/{site}', { cut: '#full-list', before: openFullList }],
+    'dashboard-search-terms': ['kari', '/sites/{site}', '#search-terms'],
+    'search-terms-full-list': ['kari', '/sites/{site}', { cut: '#full-list', before: openSearchTerms }],
+    'google-choice': ['kari', '/sites/{site}/settings', { cut: '#google-choice', before: openGoogleChoice }],
     'settings-google': ['kari', '/sites/{site}/settings', '#google'],
-    'live-map': ['kari', '/sites/{site}', { cut: '#kart', before: openLiveMap }],
+    'live-map': ['kari', '/sites/{site}', { cut: '#live-map', before: openLiveMap }],
     'dashboard-period': ['kari', '/sites/{site}', { cut: 'top', height: 860, before: (page) => page.locator('.controls .end summary').first().click() }],
     'dashboard-comparison': ['kari', '/sites/{site}?period=30d', { cut: 'top', height: 620, before: (page) => page.locator('.controls .end summary').last().click() }],
-    'dashboard-filter': ['kari', '/sites/{site}?filter[channel]=Søk', { cut: 'top', height: 620 }],
+    'dashboard-filter': ['kari', '/sites/{site}?filter[channel]=search', { cut: 'top', height: 620 }],
     'dashboard-dark': ['kari', '/sites/{site}', { cut: 'top', before: (page) => page.evaluate(() => (document.documentElement.dataset.theme = 'dark')) }],
     'leads': ['kari', '/sites/{site}/leads', 'top'],
     'lead-details': ['kari', '/sites/{site}/leads', { cut: 'page', before: (page) => Promise.all([page.waitForURL(/leads\/\d/), page.locator('tr.open a').first().click()]) }],
@@ -53,14 +53,14 @@ const SHOTS = {
     'new-site': ['kari', '/sites/new', 'main'],
     'account': ['kari', '/account', 'main'],
     'account-white-label': ['kari', '/account', '#white-label'],
-    'agency-panel': ['byra', '/sites', 'top'],
-    'agency-account': ['byra', '/account', 'main > form.card:first-of-type'],
-    'agency-colleagues': ['byra', '/account', 'main > section.card'],
-    'agency-new-site': ['byra', '/sites/new', 'main'],
-    'agency-site': ['byra', '/sites/{site}/settings', 'form.card[action$="/settings"]'],
-    'agency-recipients': ['byra', '/sites/{site}/weekly-report', 'top'],
-    'agency-email': ['byra', '/sites/{site}/weekly-report/preview', { cut: 'page', width: 680 }],
-    'agency-clients': ['byra', '/sites/{site}/settings', '#share'],
+    'agency-panel': ['agency', '/sites', 'top'],
+    'agency-account': ['agency', '/account', 'main > form.card:first-of-type'],
+    'agency-colleagues': ['agency', '/account', 'main > section.card'],
+    'agency-new-site': ['agency', '/sites/new', 'main'],
+    'agency-site': ['agency', '/sites/{site}/settings', 'form.card[action$="/settings"]'],
+    'agency-recipients': ['agency', '/sites/{site}/weekly-report', 'top'],
+    'agency-email': ['agency', '/sites/{site}/weekly-report/preview', { cut: 'page', width: 680 }],
+    'agency-clients': ['agency', '/sites/{site}/settings', '#share'],
     // What a link to the site shows when it is shared. A PNG, since not every service reads WebP.
     '../share': [null, '/help', { cut: 'top', width: 1200, height: 630, png: true, before: (page) => page.addStyleTag({ content: '.help-top kbd, .help-login { visibility: hidden }' }) }],
 };
@@ -74,7 +74,7 @@ async function openLiveMap(page) {
         $site = App\\Models\\Site::orderBy("id")->first();
         $day = $site->today()->toDateString();
         foreach (["Bergen" => 4, "Askøy" => 2, "Os" => 1, "Oslo" => 2, "Stavanger" => 1, "København" => 1] as $city => $count) {
-            $ids = DB::table("visits")->where(["site_id" => $site->id, "day" => $day, "city" => $city])->orderByDesc("kundevink")->orderByDesc("id")->limit($count)->pluck("id");
+            $ids = DB::table("visits")->where(["site_id" => $site->id, "day" => $day, "city" => $city])->orderByDesc("leads")->orderByDesc("id")->limit($count)->pluck("id");
             DB::table("visits")->where("day", $day)->whereIn("id", $ids)->update(["last_seen_at" => now()]);
             DB::table("events")->where("day", $day)->whereIn("visit_id", $ids)->update(["occurred_at" => now()]);
         }
@@ -87,22 +87,22 @@ async function openLiveMap(page) {
 /** Kari has one site, so two are borrowed from the agency while the picture is taken. */
 async function borrowSites(page, borrow) {
     execFileSync('php', ['artisan', 'tinker', '--execute', `
-        $owner = App\\Models\\User::firstWhere("email", "${borrow ? 'kari' : 'byra'}@example.com")->account_id;
+        $owner = App\\Models\\User::firstWhere("email", "${borrow ? 'kari' : 'agency'}@example.com")->account_id;
         App\\Models\\Site::whereIn("domain", ["fjordvik.example", "lia.example"])->update(["account_id" => $owner]);
     `], { stdio: 'ignore' });
     if (borrow) await page.goto(BASE + '/sites', { waitUntil: 'networkidle' });
 }
 
 async function openFullList(page) {
-    await page.locator('#rute-kundevink [data-full-list]').click();
-    await page.locator('#liste .toggle button').first().click();
-    await page.locator('#liste .row-meta').waitFor();
+    await page.locator('#pane-lead [data-full-list]').click();
+    await page.locator('#full-list .toggle button').first().click();
+    await page.locator('#full-list .row-meta').waitFor();
 }
 
 async function openSearchTerms(page) {
-    await page.locator('#sokeord [data-full-list]').click();
-    await page.locator('#liste .toggle button').nth(1).click();
-    await page.locator('#liste .row-more').waitFor();
+    await page.locator('#search-terms [data-full-list]').click();
+    await page.locator('#full-list .toggle button').nth(1).click();
+    await page.locator('#full-list .row-more').waitFor();
 }
 
 /** The real dialog opens after a visit to Google, which the example data has never made. */
@@ -114,7 +114,7 @@ async function openGoogleChoice(page) {
     `]).toString();
     await page.evaluate((html) => {
         document.querySelector('#google').insertAdjacentHTML('beforeend', html);
-        const dialog = document.querySelector('#google-valg');
+        const dialog = document.querySelector('#google-choice');
         dialog.close();
         dialog.showModal();
     }, html);
@@ -147,7 +147,7 @@ async function startServer() {
         await new Promise((done) => setTimeout(done, 250));
     }
     server.kill();
-    throw new Error('Fikk ikke startet php artisan serve.');
+    throw new Error('Could not start php artisan serve.');
 }
 
 async function signIn(browser, who) {
@@ -156,7 +156,7 @@ async function signIn(browser, who) {
     let site = '';
     if (who) {
         await page.goto(BASE + '/login');
-        await page.fill('input[name=email]', who === 'kari' ? 'kari@example.com' : 'byra@example.com');
+        await page.fill('input[name=email]', who === 'kari' ? 'kari@example.com' : 'agency@example.com');
         await page.fill('input[name=password]', PASSWORD);
         await Promise.all([page.waitForURL((url) => !url.pathname.startsWith('/login')), page.locator('form button.btn').click()]);
         if (!page.url().includes('/sites/')) await page.goto(BASE + (await page.locator('a[href*="/sites/"]:not([href$="/new"])').first().getAttribute('href')).replace(/^https?:\/\/[^/]+/, ''));
@@ -182,7 +182,7 @@ async function convert(page, png, asPng = false) {
 
 const wanted = process.argv.slice(2);
 const unknown = wanted.filter((name) => !SHOTS[name]);
-if (unknown.length) throw new Error(`Ukjent bilde: ${unknown.join(', ')}. Velg blant: ${Object.keys(SHOTS).join(', ')}`);
+if (unknown.length) throw new Error(`Unknown picture: ${unknown.join(', ')}. Choose from: ${Object.keys(SHOTS).join(', ')}`);
 
 await mkdir(OUT, { recursive: true });
 const server = await startServer();

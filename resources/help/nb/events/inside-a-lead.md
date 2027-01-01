@@ -4,7 +4,7 @@ summary: Åpne et kundevink for å se besøket som førte til det, hvor på side
 ---
 Trykk på en rad i lista **Kundevink** for å åpne den.
 
-![Et kundevink av typen Trykket på telefonnummer. Til venstre når, hvor og hvor besøket kom fra. Til høyre fordelingen per plassering på siden.](bilde:lead-details)
+![Et kundevink av typen Trykket på telefonnummer. Til venstre når, hvor og hvor besøket kom fra. Til høyre fordelingen per plassering på siden.](image:lead-details)
 
 ## Til venstre: dette ene kundevinket {#this-lead}
 
@@ -63,4 +63,4 @@ Perioden bytter du nederst til høyre.
 
 ## Hvor lenge {#how-long}
 
-Enkeltkundevink kan åpnes i %dager% dager. Etter det er bare summene igjen.
+Enkeltkundevink kan åpnes i %days% dager. Etter det er bare summene igjen.

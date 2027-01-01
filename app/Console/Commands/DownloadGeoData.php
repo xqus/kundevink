@@ -20,7 +20,7 @@ class DownloadGeoData extends Command
 
     public function handle(): int
     {
-        $target = config('kundevink.geo_database');
+        $target = config('product.geo_database');
         File::ensureDirectoryExists(dirname($target));
         $packed = $target.'.gz';
         $unpacked = $target.'.new';

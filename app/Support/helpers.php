@@ -18,7 +18,7 @@ function readable_host(string $host): string
     return str_contains($host, 'xn--') ? (idn_to_utf8($host, IDNA_DEFAULT, INTL_IDNA_VARIANT_UTS46) ?: $host) : $host;
 }
 
-function tall(int|float $number, int $decimals = 0): string
+function num(int|float $number, int $decimals = 0): string
 {
     return Format::number($number, $decimals);
 }

@@ -35,29 +35,29 @@ class Tip
             return null;
         }
 
-        if ($totals->kundevink === 0) {
-            return $skip === 'stille' ? null : new self('stille', Format::number($totals->visitors).' besøkende var innom, men det kom ingen kundevink. Sjekk at telefonnummeret står øverst på siden, og at det kan trykkes på fra mobil.');
+        if ($totals->leads === 0) {
+            return $skip === 'quiet' ? null : new self('quiet', Format::number($totals->visitors).' besøkende var innom, men det kom ingen kundevink. Sjekk at telefonnummeret står øverst på siden, og at det kan trykkes på fra mobil.');
         }
 
-        $quiet = $stats->top('side', $from, $to, 20)->first(fn ($page) => $page->kundevink === 0
-            && $page->visitors >= self::MIN_VISITORS && $page->value !== '/' && 'side:'.$page->value !== $skip && ! preg_match(self::SKIP, $page->value));
+        $quiet = $stats->top('page', $from, $to, 20)->first(fn ($page) => $page->leads === 0
+            && $page->visitors >= self::MIN_VISITORS && $page->value !== '/' && 'page:'.$page->value !== $skip && ! preg_match(self::SKIP, $page->value));
         if ($quiet) {
             $title = PageTitles::for($site, [$quiet->value])[$quiet->value];
 
-            return new self('side:'.$quiet->value, "Siden «{$title}» hadde ".Format::number($quiet->visitors).' besøkende, men ga ingen kundevink. Prøv å vise telefonnummeret ved siden av overskriften.');
+            return new self('page:'.$quiet->value, "Siden «{$title}» hadde ".Format::number($quiet->visitors).' besøkende, men ga ingen kundevink. Prøv å vise telefonnummeret ved siden av overskriften.');
         }
 
-        $devices = $stats->top('enhet', $from, $to)->keyBy('value');
-        $mobile = $devices['Mobil'] ?? null;
-        $desktop = $devices['PC'] ?? null;
-        if ($skip !== 'mobil' && $mobile && $desktop && $mobile->visits >= 50 && $desktop->visits >= 50 && $desktop->converted >= 3
+        $devices = $stats->top('device', $from, $to)->keyBy('value');
+        $mobile = $devices['mobile'] ?? null;
+        $desktop = $devices['desktop'] ?? null;
+        if ($skip !== 'mobile' && $mobile && $desktop && $mobile->visits >= 50 && $desktop->visits >= 50 && $desktop->converted >= 3
             && $mobile->converted / $mobile->visits < 0.5 * $desktop->converted / $desktop->visits) {
-            return new self('mobil', 'De som bruker mobil tar sjeldnere kontakt enn de som bruker PC. Åpne siden på din egen mobil, og se om det er lett å ringe eller sende skjema.');
+            return new self('mobile', 'De som bruker mobil tar sjeldnere kontakt enn de som bruker PC. Åpne siden på din egen mobil, og se om det er lett å ringe eller sende skjema.');
         }
 
-        $best = $stats->top('henviser', $from, $to, 1, 'kundevink')->first();
-        if ($best && $best->value !== 'Direkte' && 'kilde:'.$best->value !== $skip && $best->kundevink >= 3 && $best->kundevink >= $totals->kundevink / 2) {
-            return new self('kilde:'.$best->value, "{$best->value} ga ".Format::number($best->kundevink).' av '.Format::number($totals->kundevink).' kundevink. Sørg for at det du viser der, er oppdatert og har riktig telefonnummer.');
+        $best = $stats->top('referrer', $from, $to, 1, 'leads')->first();
+        if ($best && $best->value !== 'direct' && 'source:'.$best->value !== $skip && $best->leads >= 3 && $best->leads >= $totals->leads / 2) {
+            return new self('source:'.$best->value, Format::value('referrer', $best->value).' ga '.Format::number($best->leads).' av '.Format::number($totals->leads).' kundevink. Sørg for at det du viser der, er oppdatert og har riktig telefonnummer.');
         }
 
         return null;

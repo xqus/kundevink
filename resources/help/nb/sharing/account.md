@@ -4,7 +4,7 @@ summary: Navn, whitelabel, kolleger, passord og utseende.
 ---
 Trykk på navnet ditt øverst til høyre når du er logget inn, og velg **Konto**.
 
-![Menyen under navnet øverst til høyre, med konto, hjelp, utseende og utlogging.](bilde:user-menu)
+![Menyen under navnet øverst til høyre, med konto, hjelp, utseende og utlogging.](image:user-menu)
 
 ## Bedriftens navn {#name-and-reply-address}
 
@@ -12,7 +12,7 @@ Navnet står i invitasjonene du sender, så den som får dem, ser hvem de kommer
 
 ## Eget navn og logo {#white-label}
 
-Med tillegget whitelabel får mandagsmailen, invitasjonene og dashbordet du deler, deres eget navn og logo i stedet for %navn%. Du kan også sette en svaradresse. Se [Whitelabel](help:agencies/name-and-logo).
+Med tillegget whitelabel får mandagsmailen, invitasjonene og dashbordet du deler, deres eget navn og logo i stedet for %name%. Du kan også sette en svaradresse. Se [Whitelabel](help:agencies/name-and-logo).
 
 ## Kolleger {#colleagues}
 
@@ -34,6 +34,6 @@ I menyen under navnet ditt bytter du mellom lyst og mørkt. Valget gjelder bare 
 
 ## Informasjonskapsler når du er logget inn {#cookies}
 
-Nettsiden din får ingen informasjonskapsler fra oss. Men når *du* logger inn hos %navn%, bruker vi en informasjonskapsel for å huske at du er logget inn. Den er nødvendig for at innloggingen skal virke, og brukes ikke til noe annet.
+Nettsiden din får ingen informasjonskapsler fra oss. Men når *du* logger inn hos %name%, bruker vi en informasjonskapsel for å huske at du er logget inn. Den er nødvendig for at innloggingen skal virke, og brukes ikke til noe annet.
 
 Sidene du kan lese uten å logge inn, som forsiden og denne hjelpen, setter ingen informasjonskapsler.

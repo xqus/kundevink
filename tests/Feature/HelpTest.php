@@ -108,7 +108,7 @@ class HelpTest extends TestCase
 
     public function test_the_sitemap_lists_every_article_and_section(): void
     {
-        config(['app.url' => 'https://eksempel.test', 'kundevink.provider.name' => null]);
+        config(['app.url' => 'https://eksempel.test', 'product.provider.name' => null]);
 
         $sitemap = $this->get('/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml; charset=utf-8')->assertCookieMissing(config('session.cookie'));
         $addresses = simplexml_load_string($sitemap->getContent())->url;

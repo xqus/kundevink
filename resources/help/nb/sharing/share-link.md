@@ -4,7 +4,7 @@ summary: Lag en lenke som viser dashbordet uten innlogging, og slå den av igjen
 ---
 Den raskeste måten å gi noen innsyn på er en lenke. Den som har lenken, ser dashbordet for nettstedet, men kan ikke endre noe.
 
-![Delen Del statistikken under Innstillinger, med valgene lenke og egen innlogging.](bilde:settings-share)
+![Delen Del statistikken under Innstillinger, med valgene lenke og egen innlogging.](image:settings-share)
 
 ## Lag lenken {#create-the-link}
 

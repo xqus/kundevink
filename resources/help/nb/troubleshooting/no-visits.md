@@ -16,7 +16,7 @@ summary: Koden er lagt inn, men tallene står på null. Gå gjennom disse punkte
 Linjen skal se slik ut, med din egen kode:
 
 ```html
-<script defer src="https://%adresse%/k.js" data-site="ID"></script>
+<script defer src="https://%host%/k.js" data-site="ID"></script>
 ```
 
 ## 3. Stemmer adressen? {#address-matches}
@@ -66,4 +66,4 @@ Det er som regel ikke en feil. Se [Hvorfor tallene er ulike](help:counting-visit
 
 Se selv hva nettsiden sender, steg for steg, i [Sjekk at det virker](help:getting-started/check-it-works#see-what-is-sent).
 
-Får du det fortsatt ikke til, skriv til [%kontakt%](mailto:%kontakt%) og fortell hvilken nettside det gjelder.
+Får du det fortsatt ikke til, skriv til [%contact%](mailto:%contact%) og fortell hvilken nettside det gjelder.

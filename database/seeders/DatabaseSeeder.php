@@ -23,13 +23,13 @@ class DatabaseSeeder extends Seeder
         '/om-oss' => ['Om oss | Eksempel Rørlegger', 5, 1],
     ];
 
-    private const SOURCES = [['Google', 'Søk', 58], ['Direkte', 'Direkte', 19], ['Facebook', 'Sosiale medier', 12], ['Gule Sider', 'Kataloger', 7], ['Bing', 'Søk', 3], ['ChatGPT', 'KI-assistenter', 2]];
+    private const SOURCES = [['Google', 'search', 58], ['direct', 'direct', 19], ['Facebook', 'social', 12], ['Gule Sider', 'directory', 7], ['Bing', 'search', 3], ['ChatGPT', 'ai', 2]];
 
-    private const DEVICES = [['Mobil', 'Safari', 'iOS', 36], ['Mobil', 'Chrome', 'Android', 24], ['PC', 'Chrome', 'Windows', 20], ['PC', 'Edge', 'Windows', 10], ['Nettbrett', 'Safari', 'iOS', 6], ['PC', 'Safari', 'macOS', 4]];
+    private const DEVICES = [['mobile', 'Safari', 'iOS', 36], ['mobile', 'Chrome', 'Android', 24], ['desktop', 'Chrome', 'Windows', 20], ['desktop', 'Edge', 'Windows', 10], ['tablet', 'Safari', 'iOS', 6], ['desktop', 'Safari', 'macOS', 4]];
 
     private const CITIES = [['Bergen', 'NO', 62], ['Askøy', 'NO', 12], ['Os', 'NO', 8], ['Oslo', 'NO', 7], ['Stavanger', 'NO', 5], ['', 'NO', 4], ['København', 'DK', 2]];
 
-    private const ACTIONS = [['telefon', 52], ['skjema', 28], ['epost', 14], ['Bestilte befaring', 6]];
+    private const ACTIONS = [['phone', 52], ['form', 28], ['email', 14], ['Bestilte befaring', 6]];
 
     /** Search term => [impressions per day, share that clicks, position]. */
     private const SEARCHES = [
@@ -46,8 +46,8 @@ class DatabaseSeeder extends Seeder
 
         $business = Account::create(['name' => 'Eksempel Rørlegger AS']);
         $agency = Account::create(['name' => 'Nordlys Web (eksempel)', 'white_label' => true, 'reply_to' => 'post@nordlys.example']);
-        User::create(['account_id' => $business->id, 'name' => 'Kari Eksempel', 'email' => 'kari@example.com', 'password' => 'passord-til-test']);
-        User::create(['account_id' => $agency->id, 'name' => 'Ola Eksempel', 'email' => 'byra@example.com', 'password' => 'passord-til-test']);
+        User::create(['account_id' => $business->id, 'name' => 'Kari Eksempel', 'email' => 'kari@example.com', 'password' => 'password-for-testing']);
+        User::create(['account_id' => $agency->id, 'name' => 'Ola Eksempel', 'email' => 'agency@example.com', 'password' => 'password-for-testing']);
 
         DB::table('places')->insertOrIgnore(array_map(fn ($place) => array_combine(['country', 'city', 'lat', 'lon'], $place), [
             ['NO', 'Bergen', 60.4, 5.3], ['NO', 'Askøy', 60.5, 5.1], ['NO', 'Os', 60.2, 5.5], ['NO', 'Oslo', 59.9, 10.8], ['NO', 'Stavanger', 59.0, 5.7], ['DK', 'København', 55.7, 12.6],
@@ -57,9 +57,9 @@ class DatabaseSeeder extends Seeder
             $this->fill($agency->sites()->create(['name' => $name, 'domain' => $domain]), $size, 60);
         }
         $agency->sites()->create(['name' => 'Ny Kunde AS', 'domain' => 'nykunde.example']);
-        User::create(['account_id' => $agency->id, 'name' => 'Ingrid Eksempel', 'email' => 'ingrid@nordlys.example', 'password' => 'passord-til-test']);
+        User::create(['account_id' => $agency->id, 'name' => 'Ingrid Eksempel', 'email' => 'ingrid@nordlys.example', 'password' => 'password-for-testing']);
         $client = $agency->sites()->orderBy('id')->first();
-        $client->clients()->attach(User::create(['name' => 'Jon Fjordvik', 'email' => 'jon@fjordvik.example', 'password' => 'passord-til-test']));
+        $client->clients()->attach(User::create(['name' => 'Jon Fjordvik', 'email' => 'jon@fjordvik.example', 'password' => 'password-for-testing']));
         $client->recipients()->create(['name' => 'Jon Fjordvik', 'email' => 'jon@fjordvik.example']);
         Site::first()->recipients()->create(['name' => 'Kari Eksempel', 'email' => 'kari@example.com']);
         $this->search(Site::first());
@@ -67,7 +67,7 @@ class DatabaseSeeder extends Seeder
 
     private function fill(Site $site, int $size, int $days): void
     {
-        $now = now(config('kundevink.timezone'));
+        $now = now(config('product.timezone'));
         $visits = $events = [];
         $id = (int) DB::table('visits')->max('id');
 
@@ -95,7 +95,7 @@ class DatabaseSeeder extends Seeder
                 foreach ($paths as $i => $path) {
                     $time = $at->copy()->addSeconds($i * 45);
                     $events[] = $this->event($site, $id, $day, $time, 'pageview', '', false, $path);
-                    if (! $contacted && mt_rand(1, 300) <= self::PAGES[$path][2] * ($device === 'PC' ? 2 : 3)) {
+                    if (! $contacted && mt_rand(1, 300) <= self::PAGES[$path][2] * ($device === 'desktop' ? 2 : 3)) {
                         $contacted = true;
                         $events[] = $this->event($site, $id, $day, $time->copy()->addSeconds(30), 'action', $this->pick(self::ACTIONS)[0], true, $path);
                     }
@@ -108,9 +108,9 @@ class DatabaseSeeder extends Seeder
                     // Now and then the same person comes back later in the day.
                     'visitor' => md5($site->id.$day->toDateString().($n % 5 === 4 ? $n - 1 : $n)),
                     'started_at' => $at, 'last_seen_at' => $at->copy()->addSeconds(count($paths) * 45),
-                    'seconds' => count($paths) * mt_rand(20, 75), 'pageviews' => count($paths), 'kundevink' => (int) $contacted,
+                    'seconds' => count($paths) * mt_rand(20, 75), 'pageviews' => count($paths), 'leads' => (int) $contacted,
                     'entry_path' => $paths[0], 'exit_path' => end($paths), 'source' => $source,
-                    'channel' => $utm[0] ? 'Annonser' : $channel, 'utm_source' => $utm[0], 'utm_medium' => $utm[1], 'utm_campaign' => $utm[2],
+                    'channel' => $utm[0] ? 'ads' : $channel, 'utm_source' => $utm[0], 'utm_medium' => $utm[1], 'utm_campaign' => $utm[2],
                     'country' => $country, 'city' => $city, 'language' => mt_rand(1, 12) === 1 ? 'en' : 'no',
                     'device' => $device, 'browser' => $browser, 'system' => $system,
                 ];
@@ -131,7 +131,7 @@ class DatabaseSeeder extends Seeder
     private function search(Site $site): void
     {
         $site->searchConnection()->create([
-            'google_email' => 'kari@example.com', 'refresh_token' => 'oppdiktet', 'property' => 'sc-domain:'.$site->domain,
+            'google_email' => 'kari@example.com', 'refresh_token' => 'invented', 'property' => 'sc-domain:'.$site->domain,
             'oldest_day' => $site->today()->subMonthsNoOverflow(16)->toDateString(), 'fetched_at' => now(),
         ]);
         $rows = [];
@@ -158,20 +158,20 @@ class DatabaseSeeder extends Seeder
         }
     }
 
-    private function event(Site $site, int $visit, Carbon $day, Carbon $at, string $kind, string $name, bool $isKundevink, string $path): array
+    private function event(Site $site, int $visit, Carbon $day, Carbon $at, string $kind, string $name, bool $isLead, string $path): array
     {
         return [
             'site_id' => $site->id, 'visit_id' => $visit, 'day' => $day->toDateString(),
-            'hour' => $at->copy()->timezone(config('kundevink.timezone'))->hour, 'occurred_at' => $at->copy(),
-            'kind' => $kind, 'name' => $name, 'is_kundevink' => $isKundevink, 'path' => $path,
+            'hour' => $at->copy()->timezone(config('product.timezone'))->hour, 'occurred_at' => $at->copy(),
+            'kind' => $kind, 'name' => $name, 'is_lead' => $isLead, 'path' => $path,
             'meta' => json_encode(array_filter([
                 'sidetype' => match ($path) {
                     '/' => 'forside',
                     '/priser', '/kontakt', '/om-oss' => 'informasjon',
                     default => 'tjeneste',
                 },
-                'plassering' => $kind === 'action' ? ['header', 'header nav', 'main', 'main', 'footer'][mt_rand(0, 4)] : null,
-                'knapp' => $name === 'skjema' ? ['Send forespørsel', 'Send forespørsel', 'Få pristilbud'][mt_rand(0, 2)] : null,
+                'placement' => $kind === 'action' ? ['header', 'header nav', 'main', 'main', 'footer'][mt_rand(0, 4)] : null,
+                'button' => $name === 'form' ? ['Send forespørsel', 'Send forespørsel', 'Få pristilbud'][mt_rand(0, 2)] : null,
             ])),
         ];
     }

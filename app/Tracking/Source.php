@@ -7,53 +7,53 @@ class Source
 {
     /** Host pattern => [name, channel]. The first match wins. */
     private const KNOWN = [
-        '/^mail\.google\.|^com\.google\.android\.gm$/' => ['Gmail', 'E-post'],
-        '/(^|\.)outlook\.|^mail\./' => ['E-post', 'E-post'],
-        '/^gemini\.google\./' => ['Gemini', 'KI-assistenter'],
-        '/(^|\.)google\.[a-z.]+$|^com\.google\.android\.googlequicksearchbox$/' => ['Google', 'Søk'],
-        '/(^|\.)copilot\.microsoft\.com$/' => ['Copilot', 'KI-assistenter'],
-        '/(^|\.)(chatgpt|chat\.openai)\.com$/' => ['ChatGPT', 'KI-assistenter'],
-        '/(^|\.)claude\.ai$/' => ['Claude', 'KI-assistenter'],
-        '/(^|\.)perplexity\.ai$/' => ['Perplexity', 'KI-assistenter'],
-        '/(^|\.)bing\.com$/' => ['Bing', 'Søk'],
-        '/(^|\.)duckduckgo\.com$/' => ['DuckDuckGo', 'Søk'],
-        '/(^|\.)ecosia\.org$/' => ['Ecosia', 'Søk'],
-        '/(^|\.)yahoo\.(com|co\.jp)$/' => ['Yahoo', 'Søk'],
-        '/(^|\.)kvasir\.no$/' => ['Kvasir', 'Søk'],
-        '/(^|\.)yandex\.(com|com\.tr|ru|kz|by|uz)$|^ya\.ru$/' => ['Yandex', 'Søk'],
-        '/(^|\.)baidu\.com$/' => ['Baidu', 'Søk'],
-        '/(^|\.)naver\.com$/' => ['Naver', 'Søk'],
-        '/(^|\.)seznam\.cz$/' => ['Seznam', 'Søk'],
-        '/(^|\.)qwant\.com$/' => ['Qwant', 'Søk'],
-        '/(^|\.)startpage\.com$/' => ['Startpage', 'Søk'],
-        '/^search\.brave\.com$/' => ['Brave Search', 'Søk'],
-        '/(^|\.)(facebook\.com|fb\.me|fb\.com)$|^com\.facebook\./' => ['Facebook', 'Sosiale medier'],
-        '/(^|\.)instagram\.com$|^com\.instagram\./' => ['Instagram', 'Sosiale medier'],
-        '/(^|\.)(linkedin\.com|lnkd\.in)$|^com\.linkedin\./' => ['LinkedIn', 'Sosiale medier'],
-        '/(^|\.)(twitter\.com|x\.com)$|^t\.co$/' => ['X', 'Sosiale medier'],
-        '/(^|\.)tiktok\.com$/' => ['TikTok', 'Sosiale medier'],
-        '/(^|\.)snapchat\.com$/' => ['Snapchat', 'Sosiale medier'],
-        '/(^|\.)pinterest\./' => ['Pinterest', 'Sosiale medier'],
-        '/(^|\.)(youtube\.com|youtu\.be)$/' => ['YouTube', 'Sosiale medier'],
-        '/(^|\.)reddit\.com$/' => ['Reddit', 'Sosiale medier'],
-        '/(^|\.)(threads\.net|threads\.com)$/' => ['Threads', 'Sosiale medier'],
-        '/(^|\.)bsky\.app$/' => ['Bluesky', 'Sosiale medier'],
-        '/(^|\.)(whatsapp\.com|wa\.me)$|^com\.whatsapp/' => ['WhatsApp', 'Sosiale medier'],
-        '/^t\.me$|^web\.telegram\.org$|^org\.telegram\./' => ['Telegram', 'Sosiale medier'],
-        '/(^|\.)(vk\.com|vk\.ru)$/' => ['VK', 'Sosiale medier'],
-        '/(^|\.)weibo\.(com|cn)$/' => ['Weibo', 'Sosiale medier'],
-        '/(^|\.)xing\.com$/' => ['XING', 'Sosiale medier'],
-        '/(^|\.)yelp\.[a-z.]+$/' => ['Yelp', 'Kataloger'],
-        '/(^|\.)tripadvisor\.[a-z.]+$/' => ['Tripadvisor', 'Kataloger'],
-        '/(^|\.)trustpilot\.com$/' => ['Trustpilot', 'Kataloger'],
-        '/(^|\.)yell\.com$/' => ['Yell', 'Kataloger'],
-        '/(^|\.)gelbeseiten\.de$/' => ['Gelbe Seiten', 'Kataloger'],
-        '/(^|\.)pagesjaunes\.fr$/' => ['PagesJaunes', 'Kataloger'],
-        '/(^|\.)gulesider\.no$/' => ['Gule Sider', 'Kataloger'],
-        '/(^|\.)1881\.no$/' => ['1881', 'Kataloger'],
-        '/(^|\.)proff\.no$/' => ['Proff', 'Kataloger'],
-        '/(^|\.)mittanbud\.no$/' => ['Mittanbud', 'Kataloger'],
-        '/(^|\.)finn\.no$/' => ['FINN', 'Kataloger'],
+        '/^mail\.google\.|^com\.google\.android\.gm$/' => ['Gmail', 'email'],
+        '/(^|\.)outlook\.|^mail\./' => ['email', 'email'],
+        '/^gemini\.google\./' => ['Gemini', 'ai'],
+        '/(^|\.)google\.[a-z.]+$|^com\.google\.android\.googlequicksearchbox$/' => ['Google', 'search'],
+        '/(^|\.)copilot\.microsoft\.com$/' => ['Copilot', 'ai'],
+        '/(^|\.)(chatgpt|chat\.openai)\.com$/' => ['ChatGPT', 'ai'],
+        '/(^|\.)claude\.ai$/' => ['Claude', 'ai'],
+        '/(^|\.)perplexity\.ai$/' => ['Perplexity', 'ai'],
+        '/(^|\.)bing\.com$/' => ['Bing', 'search'],
+        '/(^|\.)duckduckgo\.com$/' => ['DuckDuckGo', 'search'],
+        '/(^|\.)ecosia\.org$/' => ['Ecosia', 'search'],
+        '/(^|\.)yahoo\.(com|co\.jp)$/' => ['Yahoo', 'search'],
+        '/(^|\.)kvasir\.no$/' => ['Kvasir', 'search'],
+        '/(^|\.)yandex\.(com|com\.tr|ru|kz|by|uz)$|^ya\.ru$/' => ['Yandex', 'search'],
+        '/(^|\.)baidu\.com$/' => ['Baidu', 'search'],
+        '/(^|\.)naver\.com$/' => ['Naver', 'search'],
+        '/(^|\.)seznam\.cz$/' => ['Seznam', 'search'],
+        '/(^|\.)qwant\.com$/' => ['Qwant', 'search'],
+        '/(^|\.)startpage\.com$/' => ['Startpage', 'search'],
+        '/^search\.brave\.com$/' => ['Brave Search', 'search'],
+        '/(^|\.)(facebook\.com|fb\.me|fb\.com)$|^com\.facebook\./' => ['Facebook', 'social'],
+        '/(^|\.)instagram\.com$|^com\.instagram\./' => ['Instagram', 'social'],
+        '/(^|\.)(linkedin\.com|lnkd\.in)$|^com\.linkedin\./' => ['LinkedIn', 'social'],
+        '/(^|\.)(twitter\.com|x\.com)$|^t\.co$/' => ['X', 'social'],
+        '/(^|\.)tiktok\.com$/' => ['TikTok', 'social'],
+        '/(^|\.)snapchat\.com$/' => ['Snapchat', 'social'],
+        '/(^|\.)pinterest\./' => ['Pinterest', 'social'],
+        '/(^|\.)(youtube\.com|youtu\.be)$/' => ['YouTube', 'social'],
+        '/(^|\.)reddit\.com$/' => ['Reddit', 'social'],
+        '/(^|\.)(threads\.net|threads\.com)$/' => ['Threads', 'social'],
+        '/(^|\.)bsky\.app$/' => ['Bluesky', 'social'],
+        '/(^|\.)(whatsapp\.com|wa\.me)$|^com\.whatsapp/' => ['WhatsApp', 'social'],
+        '/^t\.me$|^web\.telegram\.org$|^org\.telegram\./' => ['Telegram', 'social'],
+        '/(^|\.)(vk\.com|vk\.ru)$/' => ['VK', 'social'],
+        '/(^|\.)weibo\.(com|cn)$/' => ['Weibo', 'social'],
+        '/(^|\.)xing\.com$/' => ['XING', 'social'],
+        '/(^|\.)yelp\.[a-z.]+$/' => ['Yelp', 'directory'],
+        '/(^|\.)tripadvisor\.[a-z.]+$/' => ['Tripadvisor', 'directory'],
+        '/(^|\.)trustpilot\.com$/' => ['Trustpilot', 'directory'],
+        '/(^|\.)yell\.com$/' => ['Yell', 'directory'],
+        '/(^|\.)gelbeseiten\.de$/' => ['Gelbe Seiten', 'directory'],
+        '/(^|\.)pagesjaunes\.fr$/' => ['PagesJaunes', 'directory'],
+        '/(^|\.)gulesider\.no$/' => ['Gule Sider', 'directory'],
+        '/(^|\.)1881\.no$/' => ['1881', 'directory'],
+        '/(^|\.)proff\.no$/' => ['Proff', 'directory'],
+        '/(^|\.)mittanbud\.no$/' => ['Mittanbud', 'directory'],
+        '/(^|\.)finn\.no$/' => ['FINN', 'directory'],
     ];
 
     /** @return array{source: string, channel: string} */
@@ -62,14 +62,14 @@ class Source
         [$source, $channel] = self::fromHost(mb_strtolower($referrerHost));
 
         if ($referrerHost === '' && $utmSource !== '') {
-            [$source, $channel] = [$utmSource, 'Andre nettsteder'];
+            [$source, $channel] = [$utmSource, 'website'];
         }
 
         $medium = mb_strtolower($utmMedium);
         $channel = match (true) {
-            $paid, preg_match('/^(cpc|ppc|cpm|paid.*|annonse|display)$/', $medium) === 1 => 'Annonser',
-            preg_match('/^(e-?mail|e-?post|newsletter|nyhetsbrev)$/', $medium) === 1 => 'E-post',
-            preg_match('/^(social|sosiale?.*)$/', $medium) === 1 => 'Sosiale medier',
+            $paid, preg_match('/^(cpc|ppc|cpm|paid.*|annonse|display)$/', $medium) === 1 => 'ads',
+            preg_match('/^(e-?mail|e-?post|newsletter|nyhetsbrev)$/', $medium) === 1 => 'email',
+            preg_match('/^(social|sosiale?.*)$/', $medium) === 1 => 'social',
             default => $channel,
         };
 
@@ -79,7 +79,7 @@ class Source
     private static function fromHost(string $host): array
     {
         if ($host === '') {
-            return ['Direkte', 'Direkte'];
+            return ['direct', 'direct'];
         }
         foreach (self::KNOWN as $pattern => $match) {
             if (preg_match($pattern, $host)) {
@@ -87,6 +87,6 @@ class Source
             }
         }
 
-        return [readable_host(preg_replace('/^www\./', '', $host)), 'Andre nettsteder'];
+        return [readable_host(preg_replace('/^www\./', '', $host)), 'website'];
     }
 }

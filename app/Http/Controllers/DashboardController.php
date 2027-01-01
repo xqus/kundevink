@@ -10,7 +10,6 @@ use App\Stats\Dimension;
 use App\Stats\PageTitles;
 use App\Stats\SiteStats;
 use App\Stats\Tip;
-use App\Support\Address;
 use App\Support\Format;
 use App\Support\Period;
 use App\Support\Symbol;
@@ -37,7 +36,7 @@ class DashboardController extends Controller
     {
         return view('dashboard.show', self::data($request, $site) + [
             'savedViews' => $site->savedViews()->orderBy('name')->get(),
-            'detailsUrl' => fn (string $dimension, ?string $key = null) => route('details', ['site' => $site, 'dimension' => Address::dimension($dimension), 'key' => $key === null ? null : Address::metaKey($key)] + self::viewQuery($request)),
+            'detailsUrl' => fn (string $dimension, ?string $key = null) => route('details', ['site' => $site, 'dimension' => $dimension, 'key' => $key] + self::viewQuery($request)),
             'termsUrl' => route('search-terms', ['site' => $site] + self::viewQuery($request)),
         ]);
     }
@@ -77,7 +76,7 @@ class DashboardController extends Controller
                     'at' => $at->timestamp,
                     'time' => $at->timezone($site->timezone)->format('H.i'),
                     'text' => $row->kind === 'pageview' ? $row->path : Format::action($row->name),
-                    'kundevink' => $row->is_kundevink ? route('kundevink.show', [$site, $row->day, $row->id]) : null,
+                    'lead' => $row->is_lead ? route('leads.show', [$site, $row->day, $row->id]) : null,
                 ];
             }),
             'cursor' => max($cursor, $hits->last()->id ?? 0),
@@ -134,7 +133,7 @@ class DashboardController extends Controller
             'panels' => $panels,
             'meta' => $stats->meta($period->from, $period->to),
             'tip' => $filters || $period->since ? null : Tip::find($site, $stats, $period->from, $period->to)?->text,
-            'latest' => $stats->kundevink($period->from->max($site->rawSince()), $period->to)->first(),
+            'latest' => $stats->leads($period->from->max($site->rawSince()), $period->to)->first(),
             'live' => (new SiteStats($site))->liveVisitors(),
             'search' => (new SearchTerms($site, $period))->overview(self::CARD_ROWS),
         ];
@@ -171,12 +170,12 @@ class DashboardController extends Controller
      */
     public static function list(Request $request, Site $site, string $dimension, callable $dashboard, bool $shared = false): View
     {
-        $dimension = Address::readDimension($dimension) ?? abort(404);
+        $dimension = Dimension::exists($dimension) ? $dimension : abort(404);
         [$period, $filters, $stats] = self::context($request, $site);
 
         if ($request->has('row')) {
             // Laravel turns an empty value into null. Empty means "Ukjent" here.
-            $value = Address::readValue($dimension, is_string($request->input('row')) ? $request->input('row') : '');
+            $value = is_string($request->input('row')) ? $request->input('row') : '';
 
             $raw = $site->rawSince()->toDateString();
 
@@ -191,7 +190,7 @@ class DashboardController extends Controller
         }
 
         $meta = $stats->meta($period->from, $period->to);
-        $key = $dimension === 'meta' && is_string($request->input('key')) ? Address::readMetaKey($request->input('key')) : null;
+        $key = $dimension === 'meta' && is_string($request->input('key')) ? $request->input('key') : null;
         $query = self::viewQuery($request);
 
         return view('dashboard.details', [
@@ -204,47 +203,47 @@ class DashboardController extends Controller
             'rows' => $key === null ? $stats->top($dimension, $period->from, $period->to, self::LIST_ROWS) : $meta->get($key, collect()),
             'shared' => $shared,
             'backUrl' => $dashboard($query),
-            'rowUrl' => fn (string $value) => $dashboard(['filter' => Address::filters([$dimension => $value] + $filters)] + $query),
-            'metaUrl' => fn (string $value) => $request->fullUrlWithQuery(['row' => Address::value($dimension, $value)]),
+            'rowUrl' => fn (string $value) => $dashboard(['filter' => [$dimension => $value] + $filters] + $query),
+            'metaUrl' => fn (string $value) => $request->fullUrlWithQuery(['row' => $value]),
         ]);
     }
 
-    public function kundevink(Request $request, Site $site): View
+    public function leads(Request $request, Site $site): View
     {
         [$period, $filters, $stats] = self::context($request, $site);
-        $rows = $stats->kundevink($period->from, $period->to)->simplePaginate(50)->withQueryString();
+        $rows = $stats->leads($period->from, $period->to)->simplePaginate(50)->withQueryString();
 
-        return view('dashboard.kundevink', [
+        return view('dashboard.leads', [
             'site' => $site,
             'period' => $period,
             'filters' => $filters,
             'covered' => $period->from->gte($site->rawSince()),
             'rows' => $rows,
-            'kinds' => $stats->top('kundevink', $period->from, $period->to, 50),
-            'meta' => isset($filters['kundevink']) ? $stats->meta($period->from, $period->to, 'kundevink') : null,
-            'total' => $stats->totals($period->from, $period->to)->kundevink,
+            'kinds' => $stats->top('lead', $period->from, $period->to, 50),
+            'meta' => isset($filters['lead']) ? $stats->meta($period->from, $period->to, 'leads') : null,
+            'total' => $stats->totals($period->from, $period->to)->leads,
             'periodQuery' => array_filter($request->only(['period', 'from', 'to']), is_string(...)),
             'titles' => PageTitles::for($site, $rows->pluck('path')),
         ]);
     }
 
-    /** One kundevink, with what happened before and after it in the same visit. */
-    public function kundevinkDetail(Request $request, Site $site, string $day, int $event): View
+    /** One lead, with what happened before and after it in the same visit. */
+    public function leadDetail(Request $request, Site $site, string $day, int $event): View
     {
         abort_unless(Carbon::canBeCreatedFromFormat($day, 'Y-m-d'), 404);
         $day = Carbon::parse($day);
         $stats = new SiteStats($site);
         $period = Period::fromRequest($request, $site);
-        $row = $stats->kundevink($day, $day)->where('e.id', $event)->first() ?? abort(404);
-        $same = (new SiteStats($site, ['kundevink' => $row->name]))->within($period);
+        $row = $stats->leads($day, $day)->where('e.id', $event)->first() ?? abort(404);
+        $same = (new SiteStats($site, ['lead' => $row->name]))->within($period);
         $trail = self::trail($site, $row->day, $row->visit_id);
 
-        return view('dashboard.kundevink-detail', [
+        return view('dashboard.lead-detail', [
             'site' => $site,
             'row' => $row,
             'period' => $period,
-            'meta' => $same->meta($period->from, $period->to, 'kundevink'),
-            'total' => $same->totals($period->from, $period->to)->kundevink,
+            'meta' => $same->meta($period->from, $period->to, 'leads'),
+            'total' => $same->totals($period->from, $period->to)->leads,
             'trail' => $trail,
             'titles' => PageTitles::for($site, $trail->pluck('path')->push($row->path)),
         ]);
@@ -315,11 +314,10 @@ class DashboardController extends Controller
     private static function context(Request $request, Site $site): array
     {
         $filters = [];
-        foreach ((array) $request->input('filter', []) as $name => $value) {
-            $dimension = Address::readDimension((string) $name);
+        foreach ((array) $request->input('filter', []) as $dimension => $value) {
             // Laravel turns an empty value into null. Empty means "Ukjent" here.
-            if ($dimension !== null && ($value === null || is_string($value))) {
-                $filters[$dimension] = Address::readValue($dimension, mb_substr((string) $value, 0, 255));
+            if (Dimension::exists((string) $dimension) && ($value === null || is_string($value))) {
+                $filters[$dimension] = mb_substr((string) $value, 0, 255);
             }
         }
 

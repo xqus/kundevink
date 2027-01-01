@@ -2,7 +2,7 @@
 title: Periode og sammenligning
 summary: Velg tidsrommet du vil se, bla bakover, og mål det mot forrige periode eller samme tid i fjor.
 ---
-![Menyen for periode er åpen, med ferdige valg og felt for egne datoer.](bilde:dashboard-period)
+![Menyen for periode er åpen, med ferdige valg og felt for egne datoer.](image:dashboard-period)
 
 ## Velg periode {#choose-period}
 
@@ -57,7 +57,7 @@ Nederst i menyen, og over grafen, står datoene det måles mot. Hele tiden har i
 
 ## Samme ukedager {#same-weekdays}
 
-![Menyen for sammenligning er åpen, med bryteren Samme ukedager slått på.](bilde:dashboard-comparison)
+![Menyen for sammenligning er åpen, med bryteren Samme ukedager slått på.](image:dashboard-comparison)
 
 De fleste nettsider har faste mønstre gjennom uka. Måler du 30 dager mot de 30 dagene rett før, havner en mandag mot en lørdag, og grafen blir vanskelig å lese.
 
@@ -69,7 +69,7 @@ Bryteren er på fra start, og vi husker valget ditt på alle nettstedene. Er per
 
 Summer per dag beholder vi, så nøkkeltall og tabeller kan du se for hele tiden nettstedet har vært koblet til.
 
-Enkeltbesøk slettes etter %dager% dager. Derfor viser **Økter** og lista over enkeltkundevink bare de siste %dager% dagene.
+Enkeltbesøk slettes etter %days% dager. Derfor viser **Økter** og lista over enkeltkundevink bare de siste %days% dagene.
 
 ## Tidssone {#time-zone}
 

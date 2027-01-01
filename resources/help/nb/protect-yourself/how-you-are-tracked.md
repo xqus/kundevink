@@ -3,7 +3,7 @@ title: Slik blir du sporet på nett
 search: Slik blir du sporet på nett: informasjonskapsler, piksler og fingeravtrykk
 summary: Informasjonskapsler, fingeravtrykk, piksler og innlogging: de fire måtene nettsider og annonsenettverk kjenner deg igjen på.
 ---
-Denne delen av hjelpen er skrevet for deg som *besøker* nettsider. Den handler ikke om %navn%, men om hvordan sporing virker, og hva du kan gjøre med det.
+Denne delen av hjelpen er skrevet for deg som *besøker* nettsider. Den handler ikke om %name%, men om hvordan sporing virker, og hva du kan gjøre med det.
 
 ## Forskjellen på å telle og å følge {#counting-vs-following}
 
@@ -14,7 +14,7 @@ Det er stor forskjell på disse to:
 
 Det første er statistikk. Det andre er sporing, og det er det som brukes til å bygge profiler og selge reklame.
 
-![Et annonsenettverk har kode på tre ulike nettsteder, og kjenner igjen samme nettleser på alle tre.](tegning:tredjepart)
+![Et annonsenettverk har kode på tre ulike nettsteder, og kjenner igjen samme nettleser på alle tre.](drawing:third-party)
 
 ## 1. Informasjonskapsler {#cookies}
 

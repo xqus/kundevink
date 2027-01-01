@@ -25,8 +25,8 @@
                     <div class="field"><label for="filter-d">Vis bare besøk der</label>
                         <select id="filter-d" name="d">
                             @foreach (App\Stats\Dimension::LABELS as $key => $labels)
-                                @continue(in_array($key, ['land', 'sprak', 'kundevink', 'hendelse', 'meta']))
-                                <option value="{{ App\Support\Address::dimension($key) }}">{{ App\Stats\Dimension::label($key) }}</option>
+                                @continue(in_array($key, ['country', 'language', 'lead', 'event', 'meta']))
+                                <option value="{{ $key }}">{{ App\Stats\Dimension::label($key) }}</option>
                             @endforeach
                         </select></div>
                     <div class="field"><label for="filter-v">er nøyaktig</label><input id="filter-v" name="v" required placeholder="/priser"></div>
@@ -79,15 +79,15 @@
             <section class="card" style="gap: 10px">
                 <div class="tabs" role="tablist" data-panes aria-label="{{ App\Stats\Dimension::LABELS[array_key_first($panel)][1] }}">
                     @foreach ($panel as $dimension => $content)
-                        <button role="tab" id="fane-{{ $dimension }}" aria-controls="rute-{{ $dimension }}" aria-selected="{{ $loop->first ? 'true' : 'false' }}" tabindex="{{ $loop->first ? 0 : -1 }}">{{ App\Stats\Dimension::LABELS[$dimension][1] }}</button>
+                        <button role="tab" id="tab-{{ $dimension }}" aria-controls="pane-{{ $dimension }}" aria-selected="{{ $loop->first ? 'true' : 'false' }}" tabindex="{{ $loop->first ? 0 : -1 }}">{{ App\Stats\Dimension::LABELS[$dimension][1] }}</button>
                     @endforeach
                 </div>
                 @foreach ($panel as $dimension => $content)
-                    <div role="tabpanel" id="rute-{{ $dimension }}" aria-labelledby="fane-{{ $dimension }}" @if (! $loop->first) hidden @endif>
+                    <div role="tabpanel" id="pane-{{ $dimension }}" aria-labelledby="tab-{{ $dimension }}" @if (! $loop->first) hidden @endif>
                         @include('partials.expand', ['url' => $detailsUrl($dimension), 'title' => App\Stats\Dimension::LABELS[$dimension][1], 'more' => $content['rows']->isNotEmpty()])
                         @include('partials.bars', ['dimension' => $dimension, 'rows' => $content['rows'], 'sum' => App\Stats\Dimension::countsActions($dimension) ? $content['sum'] : null])
-                        @if ($dimension === 'kundevink' && $latest)
-                            <p class="small muted" style="padding: 8px 8px 0">Siste: {{ mb_lcfirst(App\Support\Format::action($latest->name)) }} {{ Carbon\Carbon::parse($latest->occurred_at)->timezone($site->timezone)->locale('nb')->isoFormat('D. MMM [kl.] HH.mm') }}. @unless ($shared)<a href="{{ route('kundevink.show', [$site, $latest->day, $latest->id]) }}">Se mer</a>@endunless</p>
+                        @if ($dimension === 'lead' && $latest)
+                            <p class="small muted" style="padding: 8px 8px 0">Siste: {{ mb_lcfirst(App\Support\Format::action($latest->name)) }} {{ Carbon\Carbon::parse($latest->occurred_at)->timezone($site->timezone)->locale('nb')->isoFormat('D. MMM [kl.] HH.mm') }}. @unless ($shared)<a href="{{ route('leads.show', [$site, $latest->day, $latest->id]) }}">Se mer</a>@endunless</p>
                         @endif
                     </div>
                 @endforeach
@@ -95,7 +95,7 @@
         @endforeach
     </div>
     @if ($search)
-        <section class="card" id="sokeord" style="position: relative">
+        <section class="card" id="search-terms" style="position: relative">
             <h2>Søkeord på Google</h2>
             @include('partials.expand', ['url' => $termsUrl, 'title' => 'Søkeord på Google', 'more' => $search['rows']->isNotEmpty()])
             @if ($search['lost'] && ! $shared && auth()->user()->manages($site))
@@ -105,9 +105,9 @@
         </section>
     @endif
     @includeWhen($meta->isNotEmpty(), 'partials.meta')
-    <dialog class="modal" id="liste" aria-labelledby="liste-tittel" data-list-dialog>
+    <dialog class="modal" id="full-list" aria-labelledby="full-list-title" data-list-dialog>
         <div class="map-head">
-            <h2 id="liste-tittel" tabindex="-1" autofocus></h2>
+            <h2 id="full-list-title" tabindex="-1" autofocus></h2>
             <form method="dialog" class="end"><button class="btn plain" aria-label="Lukk listen"><x-icon name="close" /></button></form>
         </div>
         <div data-body></div>

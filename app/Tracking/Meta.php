@@ -2,37 +2,33 @@
 
 namespace App\Tracking;
 
+use App\Support\OlderNames;
+
 /**
  * Small named values that can go with any hit, such as plan=Pro. The script fills in where
  * on the page something happened and the text on a submit button. Owners add their own.
  */
 class Meta
 {
-    public const PLACE = 'plassering';
+    public const PLACE = 'placement';
 
-    public const BUTTON = 'knapp';
+    public const BUTTON = 'button';
 
     private const LABELS = [self::PLACE => 'Hvor på siden', self::BUTTON => 'Tekst på knappen'];
-
-    /** What the script calls the automatic ones => the key we store. */
-    private const SENT_AS = ['placement' => self::PLACE, 'button' => self::BUTTON];
 
     private const MAX_KEYS = 10;
 
     private const MAX_LENGTH = 100;
 
     /**
-     * Keeps short, plain values. Older code sends the two automatic ones as "p" and "b".
+     * Keeps short, plain values.
      *
      * @return array<string, string>
      */
-    public static function clean(array $hit): array
+    public static function clean(mixed $sent): array
     {
-        $sent = is_array($hit['m'] ?? null) ? $hit['m'] : [];
-        $sent += array_filter([self::PLACE => $hit['p'] ?? null, self::BUTTON => $hit['b'] ?? null], is_string(...));
-
         $meta = [];
-        foreach (array_slice($sent, 0, 50, true) as $key => $value) {
+        foreach (array_slice(is_array($sent) ? $sent : [], 0, 50, true) as $key => $value) {
             $key = self::key((string) $key);
             $value = $key === self::PLACE ? Place::clean($value) : self::value($value);
             if ($key !== null && $value !== null && count($meta) < self::MAX_KEYS) {
@@ -48,7 +44,7 @@ class Meta
     {
         $key = preg_replace('/[\s_-]+/u', '-', mb_strtolower(trim(mb_scrub($key))));
 
-        return self::isKey($key) ? self::SENT_AS[$key] ?? $key : null;
+        return self::isKey($key) ? OlderNames::META[$key] ?? $key : null;
     }
 
     private static function isKey(string $key): bool
@@ -60,7 +56,7 @@ class Meta
     private static function value(mixed $value): ?string
     {
         if (is_bool($value)) {
-            return $value ? 'ja' : 'nei';
+            return $value ? 'true' : 'false';
         }
         if (! is_string($value) && ! is_int($value) && ! is_float($value)) {
             return null;
@@ -94,7 +90,7 @@ class Meta
         return match ($key) {
             self::PLACE => Place::label($value),
             self::BUTTON => "«{$value}»",
-            default => $value,
+            default => ['true' => 'ja', 'false' => 'nei'][$value] ?? $value,
         };
     }
 

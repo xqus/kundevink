@@ -2,7 +2,7 @@
 <section class="card" data-chart data-metric="{{ $metric }}" aria-label="Nøkkeltall">
     <div class="figures" role="tablist" aria-label="Velg nøkkeltall">
         @foreach ($chart['metrics'] as $item)
-            <button class="figure" role="tab" data-metric="{{ $item['id'] }}" data-label="{{ $item['label'] }}" aria-controls="graf" @isset(App\Stats\Chart::HINTS[$item['id']]) title="{{ App\Stats\Chart::HINTS[$item['id']] }}" @endisset
+            <button class="figure" role="tab" data-metric="{{ $item['id'] }}" data-label="{{ $item['label'] }}" aria-controls="chart" @isset(App\Stats\Chart::HINTS[$item['id']]) title="{{ App\Stats\Chart::HINTS[$item['id']] }}" @endisset
                 aria-selected="{{ $item['id'] === $metric ? 'true' : 'false' }}" tabindex="{{ $item['id'] === $metric ? 0 : -1 }}">
                 <span class="name">{{ $item['label'] }}</span>
                 <span class="numbers">
@@ -26,7 +26,7 @@
             <button class="btn plain" data-style="line" aria-pressed="true" aria-label="Vis som linje"><x-icon name="line" /></button>
         </div>
     </div>
-    <div class="chart" id="graf" role="tabpanel" tabindex="0" aria-label="Graf for {{ mb_strtolower($period->label()) }}. Bruk piltastene for å lese tallene."><div class="plot"></div></div>
+    <div class="chart" id="chart" role="tabpanel" tabindex="0" aria-label="Graf for {{ mb_strtolower($period->label()) }}. Bruk piltastene for å lese tallene."><div class="plot"></div></div>
     <span class="sr-only" aria-live="polite" data-announce></span>
     <script type="application/json" data-points>@json(['points' => $chart['points'], 'compare' => $chart['compare']])</script>
 </section>

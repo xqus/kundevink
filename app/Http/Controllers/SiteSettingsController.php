@@ -40,10 +40,10 @@ class SiteSettingsController extends Controller
 
     public function action(Request $request, Site $site, ActionRules $rules): RedirectResponse
     {
-        $data = $request->validate(['name' => 'required|string|max:100', 'is_kundevink' => 'required|boolean']);
-        $rules->set($site, $data['name'], (bool) $data['is_kundevink']);
+        $data = $request->validate(['name' => 'required|string|max:100', 'is_lead' => 'required|boolean']);
+        $rules->set($site, $data['name'], (bool) $data['is_lead']);
 
-        return back()->with('status', 'Lagret. Tallene for de siste '.config('kundevink.retention_days').' dagene er regnet på nytt.');
+        return back()->with('status', 'Lagret. Tallene for de siste '.config('product.retention_days').' dagene er regnet på nytt.');
     }
 
     public function inviteClient(Request $request, Site $site): RedirectResponse

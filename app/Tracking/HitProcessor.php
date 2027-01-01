@@ -3,6 +3,7 @@
 namespace App\Tracking;
 
 use App\Models\ActionRule;
+use App\Support\OlderNames;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -26,7 +27,7 @@ class HitProcessor
     /** Processes everything that waits. One run at a time keeps visits consistent. */
     public function drain(): int
     {
-        $lock = Cache::lock('treff-behandling', 300);
+        $lock = Cache::lock('hits-processing', 300);
         if (! $lock->get()) {
             return 0;
         }
@@ -71,7 +72,7 @@ class HitProcessor
     private function store(array $rows): void
     {
         foreach ($rows as $row) {
-            $this->process(json_decode($row->payload, true, flags: JSON_THROW_ON_ERROR));
+            $this->process(OlderNames::hit(json_decode($row->payload, true, flags: JSON_THROW_ON_ERROR)));
         }
         DB::table('incoming_hits')->whereIn('id', array_column($rows, 'id'))->delete();
     }
@@ -89,7 +90,7 @@ class HitProcessor
             $this->update($visit->id, $hit, ['country' => $hit['country'], 'city' => $hit['city']]);
         }
 
-        if ($hit['kind'] === 'tid') {
+        if ($hit['kind'] === 'time') {
             if ($visit) {
                 $this->update($visit->id, $hit, ['seconds' => DB::raw('seconds + '.(int) $hit['seconds'])]);
             }
@@ -99,11 +100,11 @@ class HitProcessor
 
         // A tab can lie open for an hour before the phone number is clicked. Only a new
         // page starts a new visit, so the click keeps the source it came from.
-        $timeout = config('kundevink.visit_timeout_minutes');
+        $timeout = config('product.visit_timeout_minutes');
         $expired = $visit && Carbon::parse($visit->last_seen_at)->addMinutes($timeout)->lt($hit['at']);
-        $visitId = $visit && ! ($expired && $hit['kind'] === 'visning') ? $visit->id : $this->start($hit);
+        $visitId = $visit && ! ($expired && $hit['kind'] === 'view') ? $visit->id : $this->start($hit);
 
-        if ($hit['kind'] === 'visning') {
+        if ($hit['kind'] === 'view') {
             $this->event($visitId, $hit, 'pageview', '', false);
             $this->update($visitId, $hit, ['pageviews' => DB::raw('pageviews + 1'), 'exit_path' => $hit['path']]);
             $this->rememberTitle($hit);
@@ -111,17 +112,17 @@ class HitProcessor
             return;
         }
 
-        $name = $hit['name'] !== '' ? $hit['name'] : 'Annet';
-        $counts = $this->rules($hit['site_id'])[$name] ?? $hit['kind'] === 'kundevink';
+        $name = $hit['name'] !== '' ? $hit['name'] : 'other';
+        $counts = $this->rules($hit['site_id'])[$name] ?? $hit['kind'] === 'lead';
 
         // Trying the same number twice is still one enquiry.
         $repeated = $counts && DB::table('events')
-            ->where(['visit_id' => $visitId, 'day' => $hit['day'], 'name' => $name, 'is_kundevink' => true])
+            ->where(['visit_id' => $visitId, 'day' => $hit['day'], 'name' => $name, 'is_lead' => true])
             ->exists();
         if (! $repeated) {
             $this->event($visitId, $hit, 'action', $name, $counts);
         }
-        $this->update($visitId, $hit, $counts && ! $repeated ? ['kundevink' => DB::raw('kundevink + 1')] : []);
+        $this->update($visitId, $hit, $counts && ! $repeated ? ['leads' => DB::raw('leads + 1')] : []);
     }
 
     private function start(array $hit): int
@@ -145,7 +146,7 @@ class HitProcessor
         DB::table('visits')->where(['id' => $visitId, 'day' => $hit['day']])->update(['last_seen_at' => $hit['at']] + $values);
     }
 
-    private function event(int $visitId, array $hit, string $kind, string $name, bool $isKundevink): void
+    private function event(int $visitId, array $hit, string $kind, string $name, bool $isLead): void
     {
         DB::table('events')->insert([
             'site_id' => $hit['site_id'],
@@ -155,7 +156,7 @@ class HitProcessor
             'occurred_at' => $hit['at'],
             'kind' => $kind,
             'name' => $name,
-            'is_kundevink' => $isKundevink,
+            'is_lead' => $isLead,
             'path' => $hit['path'],
             'meta' => empty($hit['meta']) ? null : json_encode($hit['meta'], JSON_THROW_ON_ERROR),
         ]);
@@ -188,6 +189,6 @@ class HitProcessor
 
     private function rules(int $siteId): array
     {
-        return $this->rules[$siteId] ??= ActionRule::where('site_id', $siteId)->pluck('is_kundevink', 'name')->all();
+        return $this->rules[$siteId] ??= ActionRule::where('site_id', $siteId)->pluck('is_lead', 'name')->all();
     }
 }

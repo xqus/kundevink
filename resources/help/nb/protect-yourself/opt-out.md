@@ -1,9 +1,9 @@
 ---
-title: Slipp å bli talt av %navn%
-search: Slipp å bli talt av %navn%
-summary: Du har besøkt en nettside som bruker %navn%. Her er hva som ble registrert, og hvordan du slipper å bli talt.
+title: Slipp å bli talt av %name%
+search: Slipp å bli talt av %name%
+summary: Du har besøkt en nettside som bruker %name%. Her er hva som ble registrert, og hvordan du slipper å bli talt.
 ---
-Denne siden er for deg som har besøkt en nettside som bruker %navn%, og lurer på hva det betyr for deg.
+Denne siden er for deg som har besøkt en nettside som bruker %name%, og lurer på hva det betyr for deg.
 
 ## Hva som ble registrert {#what-was-recorded}
 
@@ -22,7 +22,7 @@ Hele lista står i [Hva vi leser og lagrer](help:privacy/what-we-collect).
 
 Nei. Vi har ingenting som sier hvem du er, og ingenting å slå opp på.
 
-Vi kan heller ikke kjenne deg igjen i morgen, eller se at du har vært på to ulike nettsteder som bruker %navn%. Hvorfor står i [Telling uten informasjonskapsler](help:counting-visits/cookieless).
+Vi kan heller ikke kjenne deg igjen i morgen, eller se at du har vært på to ulike nettsteder som bruker %name%. Hvorfor står i [Telling uten informasjonskapsler](help:counting-visits/cookieless).
 
 ## Slik slipper du å bli talt {#how-to-opt-out}
 
@@ -31,7 +31,7 @@ Vi kan heller ikke kjenne deg igjen i morgen, eller se at du har vært på to ul
 Har du uBlock Origin eller en lignende blokkering, kan du legge til en regel som stopper koden vår på alle nettsteder:
 
 ```text
-||%adresse%^$third-party
+||%host%^$third-party
 ```
 
 Noen blokkeringslister stopper oss allerede.
@@ -46,10 +46,10 @@ Koden vår leser i dag ikke signalene «Do Not Track» og «Global Privacy Contr
 
 ## Kan jeg få slettet det dere har om meg? {#deletion}
 
-Vi har ikke noe som kan knyttes til deg, så det finnes ikke noe vi kan finne fram og slette for akkurat deg. Enkeltbesøk slettes uansett etter %dager% dager.
+Vi har ikke noe som kan knyttes til deg, så det finnes ikke noe vi kan finne fram og slette for akkurat deg. Enkeltbesøk slettes uansett etter %days% dager.
 
 ## Hvem har ansvaret? {#who-is-responsible}
 
-Nettsiden du besøkte, har valgt å bruke %navn%, og er ansvarlig for statistikken sin. Har du spørsmål om hvorfor de teller besøk, er det dem du skal spørre. Personvernerklæringen deres skal fortelle om det.
+Nettsiden du besøkte, har valgt å bruke %name%, og er ansvarlig for statistikken sin. Har du spørsmål om hvorfor de teller besøk, er det dem du skal spørre. Personvernerklæringen deres skal fortelle om det.
 
 Har du spørsmål om hvordan verktøyet virker, finner du det i denne hjelpen.

@@ -1,8 +1,8 @@
 {{-- Opens by itself after the owner has been to Google, or wants to pick another property. --}}
 @php($account = $google->google_email ?: 'Google-kontoen')
-<dialog class="modal" id="google-valg" aria-labelledby="google-valg-tittel" data-modal open>
+<dialog class="modal" id="google-choice" aria-labelledby="google-choice-title" data-modal open>
     <div class="map-head">
-        <h2 id="google-valg-tittel" tabindex="-1" autofocus>{{ $choice['connected'] ? 'Google er koblet til' : 'Velg nettsted' }}</h2>
+        <h2 id="google-choice-title" tabindex="-1" autofocus>{{ $choice['connected'] ? 'Google er koblet til' : 'Velg nettsted' }}</h2>
         <form method="dialog" class="end"><button class="btn plain" aria-label="Lukk"><x-icon name="close" /></button></form>
     </div>
     @if ($choice['properties'] === [])

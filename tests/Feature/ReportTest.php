@@ -27,11 +27,11 @@ class ReportTest extends TestCase
     {
         for ($i = 0; $i < $count; $i++) {
             $id = DB::table('visits')->insertGetId(['site_id' => $site->id, 'day' => $day, 'hour' => 9, 'visitor' => "$day-$i", 'started_at' => $day, 'last_seen_at' => $day,
-                'pageviews' => 1, 'kundevink' => (int) ($i < $phoned), 'source' => 'Google', 'entry_path' => '/']);
+                'pageviews' => 1, 'leads' => (int) ($i < $phoned), 'source' => 'Google', 'entry_path' => '/']);
             $event = ['site_id' => $site->id, 'visit_id' => $id, 'day' => $day, 'hour' => 9, 'occurred_at' => $day, 'path' => '/'];
-            DB::table('events')->insert(['kind' => 'pageview', 'name' => '', 'is_kundevink' => false] + $event);
+            DB::table('events')->insert(['kind' => 'pageview', 'name' => '', 'is_lead' => false] + $event);
             if ($i < $phoned) {
-                DB::table('events')->insert(['kind' => 'action', 'name' => 'telefon', 'is_kundevink' => true] + $event);
+                DB::table('events')->insert(['kind' => 'action', 'name' => 'phone', 'is_lead' => true] + $event);
             }
         }
     }
@@ -99,9 +99,9 @@ class ReportTest extends TestCase
 
     public function test_without_white_label_the_report_comes_from_us_whatever_is_stored_on_the_account(): void
     {
-        config(['kundevink.contact_email' => 'post@eksempel.example']);
+        config(['product.contact_email' => 'post@eksempel.example']);
         $site = $this->site();
-        $site->account->update(['name' => 'Fjordvik Rør', 'reply_to' => 'post@fjordvik.example', 'logo_path' => 'logoer/gammel.png']);
+        $site->account->update(['name' => 'Fjordvik Rør', 'reply_to' => 'post@fjordvik.example', 'logo_path' => 'logos/gammel.png']);
 
         $mail = new MondayReport(Report::latest($site->fresh()));
         $mail->assertFrom(config('mail.from.address'), config('app.name'));

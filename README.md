@@ -4,7 +4,7 @@ Nettstatistikk for små bedrifter, med henvendelsene først. Et *kundevink* er e
 
 Laravel (PHP 8.3+), MySQL 8, Blade og litt vanlig JavaScript.
 
-Produktet heter Tvinkle inntil videre. Navnet står bare i `config/app.php`. «Kundevink» er ordet for én henvendelse, og derfor heter sporingskoden, kommandoene og innstillingene fortsatt det.
+Produktet heter Tvinkle inntil videre. Navnet står bare i `config/app.php`. «Kundevink» er ordet for én henvendelse i grensesnittet. I koden heter den `lead`.
 
 ## Kom i gang lokalt
 
@@ -19,7 +19,7 @@ php artisan serve
 php artisan schedule:work     # i et eget vindu, behandler treffene
 ```
 
-Logg inn med `kari@example.com` (ett nettsted) eller `byra@example.com` (webbyrå med whitelabel). Passordet er `passord-til-test`.
+Logg inn med `kari@example.com` (ett nettsted) eller `agency@example.com` (webbyrå med whitelabel). Passordet er `password-for-testing`.
 
 ## Slik henger det sammen
 
@@ -32,7 +32,7 @@ Logg inn med `kari@example.com` (ett nettsted) eller `byra@example.com` (webbyr�
 
 Hvert nettsted har sin egen tidssone (`sites.timezone`). Dager, timer, grafer og mandagsmailen følger den, så bruk `$site->today()` og ikke serverens klokke. Saltet for en dag slettes når dagen er over for alle nettstedene. Landet i tidssonen styrer også hvilket utsnitt kartet starter med.
 
-Trykk på «besøkende akkurat nå» åpner et kart (`resources/js/live-map.js`). Det spør etter nye treff hvert femte sekund. `places` husker hvor hver by ligger, avrundet til én desimal, fra det første treffet derfra. Hver økt har en egen side på `/okter/{dag}/{nummer}`, og kartet lenker dit. Landene i `resources/js/map.json` er fra Natural Earth (fritt tilgjengelig), gjort om til én tegning i Mercator-projeksjon. Ingenting hentes fra en karttjeneste.
+Trykk på «besøkende akkurat nå» åpner et kart (`resources/js/live-map.js`). Det spør etter nye treff hvert femte sekund. `places` husker hvor hver by ligger, avrundet til én desimal, fra det første treffet derfra. Hver økt har en egen side på `/sites/{id}/sessions/{dag}/{nummer}`, og kartet lenker dit. Landene i `resources/js/map.json` er fra Natural Earth (fritt tilgjengelig), gjort om til én tegning i Mercator-projeksjon. Ingenting hentes fra en karttjeneste.
 
 `search:fetch` henter søkeord fra Google Search Console for nettstedene som er koblet til (`app/Search`). De ligger i `search_terms`, én rad per søkeord og dag, og raden med tomt søkeord er summen for dagen. Tallene er Googles og blandes aldri med våre egne: ingen filtre, ikke på den offentlige siden. Google skjuler sjeldne søk, så søkeordene summerer til mindre enn dagen.
 
@@ -67,13 +67,13 @@ Bruker nettstedet Content-Security-Policy, må `connect-src` tillate `https://tv
 { "site": "ID", "type": "event", "url": "https://…", "name": "Booket time", "lead": true, "meta": { "avdeling": "Bergen" } }
 ```
 
-`type` er `view` (med `title` og `referrer`), `event` eller `time` (med `seconds`). `phone`, `email` og `form` er navnene på det som telles av seg selv. `TrackController` oversetter til navnene vi lagrer.
+`type` er `view` (med `title` og `referrer`), `event` eller `time` (med `seconds`). `phone`, `email` og `form` er navnene på det som telles av seg selv. De lagres med de samme navnene.
 
 Eldre kode virker fortsatt: `data-nettsted`, `data-bare`, `data-kundevink*`, `data-hendelse`, `kundevink()` og treff med korte feltnavn (`n`, `k`, `u` og så videre). terminapp.no sender slike treff.
 
 ### Meta
 
-Alle treff kan ha med korte, navngitte verdier. Koden fyller selv inn `plassering` (delen av siden, som `footer nav`) og `knapp` (teksten på knappen som sendte skjemaet, aldri det som er skrevet i feltene). Eieren kan legge til egne:
+Alle treff kan ha med korte, navngitte verdier. Koden fyller selv inn `placement` (delen av siden, som `footer nav`) og `button` (teksten på knappen som sendte skjemaet, aldri det som er skrevet i feltene). Eieren kan legge til egne:
 
 ```html
 <a href="tel:22334455" data-site-meta-avdeling="Bergen">   <!-- på elementet eller noe rundt det -->
@@ -84,7 +84,7 @@ Alle treff kan ha med korte, navngitte verdier. Koden fyller selv inn `plasserin
 window.siteEvent && siteEvent('Booket time', { lead: true, meta: { avdeling: 'Bergen' } });
 ```
 
-I treffet heter de automatiske `placement` og `button`. `App\Tracking\Meta` rydder i navn og verdier og kaster det som ligner e-postadresser og telefonnumre. Verdiene lagres i `events.meta` og summeres i `daily_stats` som `navn=verdi`.
+`App\Tracking\Meta` rydder i navn og verdier og kaster det som ligner e-postadresser og telefonnumre. Verdiene lagres i `events.meta` og summeres i `daily_stats` som `navn=verdi`.
 
 Et filter på kundevink, hendelse eller meta velger både besøkene og hvilke kundevink som telles.
 
@@ -105,11 +105,17 @@ Kolonnen `accounts.type` er fra da det fantes to typer, og leses ikke lenger.
 
 Under Innstillinger kan eieren også lage en lenke som viser dashbordet uten innlogging, og slå den av igjen. Den offentlige siden er noe annet: den er av til eieren slår den på, og viser bare delene eieren har krysset av (`App\Stats\PublicParts`).
 
-Lag den første kontoen med `php artisan account:create`. Åpen registrering er av til `KUNDEVINK_REGISTRATION=true`.
+Lag den første kontoen med `php artisan account:create`. Åpen registrering er av til `REGISTRATION_OPEN=true`.
 
 ## Adresser
 
-Alle adresser er på engelsk, også navnene etter spørsmålstegnet (`?period=4w&filter[page]=/priser`). De første dagene var de norske, og slike lenker ligger i e-poster, delte lenker og lagrede visninger. `App\Support\Address` oversetter dem. `MovedController` sender gamle stier videre, og `EnglishAddresses` gjør det samme med gamle ord i spørringen. Fjern aldri noe derfra. Inne i koden og databasen heter dimensjonene fortsatt `side`, `by` og så videre, så bruk `Address::filters()` og `Address::dimension()` når du lager en lenke.
+Alle adresser er på engelsk, også navnene etter spørsmålstegnet (`?period=4w&filter[page]=/priser`). De første dagene var de norske, og slike lenker ligger i e-poster, delte lenker og lagrede visninger. `App\Support\Address` oversetter dem. `MovedController` sender gamle stier videre, og `EnglishAddresses` gjør det samme med gamle ord i spørringen. Fjern aldri noe derfra. Dimensjonene heter det samme i adresser, kode og database.
+
+## Engelske navn i koden
+
+Alt som ikke er tekst brukeren leser, heter noe på engelsk: kolonner, lagrede verdier, hendelser vi lager selv, adresser, miljøvariabler, filer og ID-er på sidene. Kanal, enhet og handling lagres som `search`, `mobile` og `phone`, og `Format::value()` gir det norske ordet når de vises.
+
+De eldre navnene står samlet i `App\Support\OlderNames`, og brukes bare til å forstå treff fra eldre sporingskode og gamle lenker. Miljøvariablene som begynner på `KUNDEVINK_`, virker til serveren bruker de nye.
 
 ## Flagg og ikoner
 
@@ -117,7 +123,7 @@ Flagg og logoer ligger i `public/icons`, med lisensene i `LICENSES.txt`. `App\Su
 
 ## Sporing på våre egne sider
 
-`<x-own-tracking />` legger sporingskoden på en åpen side. ID-en står i `config('kundevink.own_site')` og er bare satt i produksjon, så lokale kjøringer, tester og skjermbilder sender ingenting. Bruk den aldri på sider bak innloggingen, delte lenker, kundenes offentlige statistikk eller adresser med en hemmelig kode.
+`<x-own-tracking />` legger sporingskoden på en åpen side. ID-en står i `config('product.own_site')` og er bare satt i produksjon, så lokale kjøringer, tester og skjermbilder sender ingenting. Bruk den aldri på sider bak innloggingen, delte lenker, kundenes offentlige statistikk eller adresser med en hemmelig kode.
 
 Innlogging og registrering telles av serveren når de lykkes (`App\Tracking\OwnSite`), og bare når sporingskoden fikk kjøre i nettleseren.
 
@@ -174,9 +180,9 @@ Innlogging og registrering telles av serveren når de lykkes (`App\Tracking\OwnS
 
   ```nginx
   # i http-blokken
-  map $request_uri $kundevink_logg { default 1; ~^/(h|k\.js)(\?|$) 0; }
+  map $request_uri $log_request { default 1; ~^/(h|k\.js)(\?|$) 0; }
   # i server-blokken
-  access_log /var/log/nginx/kundevink.log combined if=$kundevink_logg;
+  access_log /var/log/nginx/access.log combined if=$log_request;
   ```
 
   Kontroller loggen etter oppsett.
@@ -187,7 +193,7 @@ Innlogging og registrering telles av serveren når de lykkes (`App\Tracking\OwnS
 `/help` er åpen for alle og setter ingen informasjonskapsler. Teksten er norsk, men adressene er engelske: `/help/{emne}/{artikkel}`, og mappene og filene heter det samme som i adressen. En engelsk utgave kan senere ligge under `/en/help/` med de samme navnene. De gamle adressene under `/hjelp` sendes videre fra `resources/help/redirects.php`. Bytter en artikkel adresse, får den en linje der. Den skal alltid stemme med produktet: en endring i det brukeren ser eller gjør, oppdaterer artiklene og skjermbildene i samme commit.
 
 - **Artiklene** er Markdown i `resources/help/nb/{emne}/{artikkel}.md`, med `title` og `summary` øverst. Emnene og rekkefølgen står i `resources/help/nb/index.php`. En ny artikkel må føres opp der.
-- **I en artikkel:** `%navn%` er produktnavnet, `%adresse%` er adressen produktet kjører på, `%kontakt%` er e-postadressen vår (`contact_email` i `config/kundevink.php`), og `%dager%` er antall dager enkeltbesøk lagres. `[tekst](help:emne/artikkel#del)` lenker til en annen artikkel, `![Beskrivelse](bilde:navn "Bildetekst")` viser et skjermbilde, `![Beskrivelse](tegning:navn)` viser en tegning, og `> **Merk:** …` blir en framhevet merknad. Hver overskrift slutter med et engelsk merke, `## Slå den av {#turn-off}`, som blir adressen til den delen av siden.
+- **I en artikkel:** `%name%` er produktnavnet, `%host%` er adressen produktet kjører på, `%contact%` er e-postadressen vår (`contact_email` i `config/product.php`), og `%days%` er antall dager enkeltbesøk lagres. `[tekst](help:emne/artikkel#del)` lenker til en annen artikkel, `![Beskrivelse](image:navn "Bildetekst")` viser et skjermbilde, `![Beskrivelse](drawing:navn)` viser en tegning, og `> **Merk:** …` blir en framhevet merknad. Hver overskrift slutter med et engelsk merke, `## Slå den av {#turn-off}`, som blir adressen til den delen av siden.
 - **Skjermbildene** ligger i `public/images/help` og tas fra eksempeldataene:
 
   ```sh
@@ -212,7 +218,7 @@ Prosjektet bruker [Laravel Boost](https://laravel.com/docs/boost). Retningslinje
 ## Tester
 
 ```sh
-php artisan test     # trenger databasen kundevink_test
+php artisan test     # trenger databasen analytics_test
 npm test             # sporingskoden i Chrome. Sett CHROME_PATH hvis Chrome ligger et uvanlig sted
 vendor/bin/pint --test
 ```

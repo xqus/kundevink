@@ -37,7 +37,7 @@ class Partitions
     /** Deletes raw visits older than the retention limit. */
     public function prune(): void
     {
-        $keepFrom = Carbon::parse(Site::earliestToday())->subDays(config('kundevink.retention_days') - 1)->toDateString();
+        $keepFrom = Carbon::parse(Site::earliestToday())->subDays(config('product.retention_days') - 1)->toDateString();
         // Never delete a day that some site has not saved totals for.
         $unsaved = DB::table('sites')->whereNotNull('first_hit_at')->selectRaw('min(coalesce(rolled_through, date_sub(date(first_hit_at), interval 1 day))) as day')->value('day');
         if ($unsaved !== null) {
