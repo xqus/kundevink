@@ -17,6 +17,7 @@ summary: Ordene vi bruker i %navn% og i resten av hjelpen, forklart på en linje
 | **Henviser** | Nettstedet den besøkende kom fra, for eksempel Google eller Facebook. |
 | **Kanal** | Henviserne sortert i grupper: Søk, Sosiale medier, Annonser, E-post, Kataloger, KI-assistenter, Andre nettsteder og Direkte. |
 | **Direkte** | Besøk der vi ikke vet hvor de kom fra. Adressen ble skrevet inn, åpnet fra et bokmerke, eller henviseren ble skjult. |
+| **Søkeord** | Det folk skrev på Google før de fant nettsiden din. Hentes fra [Google Search Console](hjelp:dashbordet/sokeord) når du har koblet det til. |
 | **Meta** | Korte, navngitte opplysninger som følger med et treff, for eksempel `avdeling = Bergen`. |
 | **Mandagsmailen** | Den ukentlige e-posten med tallene fra uka som gikk. |
 | **Et vink** | Et forslag til noe du kan gjøre, som vi bare viser når tallene gir grunn til det. Har ikke noe med tallet **Ga et vink** å gjøre. |

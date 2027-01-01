@@ -25,7 +25,7 @@ class PagesTest extends TestCase
         $site = Site::first();
         $base = '/n/'.$site->public_id;
 
-        foreach (['', '/live', '/kundevink', '/okter', '/mandagsmail', '/mandagsmail/visning', '/innstillinger', '/detaljer/land', '/detaljer/sprak', '/detaljer/meta'] as $page) {
+        foreach (['', '/live', '/kundevink', '/okter', '/mandagsmail', '/mandagsmail/visning', '/innstillinger', '/detaljer/land', '/detaljer/sprak', '/detaljer/meta', '/sokeord', '/sokeord?rad=akutt+r%C3%B8rlegger'] as $page) {
             $this->get($base.$page)->assertOk();
         }
         foreach (['periode=idag', 'periode=igar', 'periode=12m&mot=ifjor', 'fra=2026-06-01&til=2026-06-01', 'filter[henviser]=Google&filter[kilde]=', 'filter[side]=/priser&periode=12m', 'filter[kundevink]=skjema&periode=idag', 'filter[meta]=sidetype%3Dtjeneste', 'filter[meta]=', 'filter=tull&periode[]=x&fra[]=1', 'mot=ingen'] as $query) {

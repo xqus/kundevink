@@ -16,7 +16,7 @@ Menyen under har fem sider:
 - **Kundevink** er lista over hver enkelt henvendelse.
 - **[Økter](hjelp:dashbordet/okter)** viser ett besøk per rad.
 - **[Mandagsmail](hjelp:mandagsmailen/slik-virker-den)** er rapporten og hvem som får den.
-- **Innstillinger** har kodelinjen, deling og hva som teller som kundevink.
+- **Innstillinger** har kodelinjen, deling, søkeord fra Google og hva som teller som kundevink.
 
 ## Verktøylinja
 
@@ -81,6 +81,10 @@ Hvert kort viser de fem største radene. Trykk på ikonet med to piler øverst t
 - **Sorter:** Trykk på en overskrift. Trykk én gang til for å snu rekkefølgen.
 - **Åpne en rad:** Trykk på pilen til høyre. Øverst ser du søyler for hver time, dag eller uke, ut fra hvor lang perioden er. Hold pekeren over en søyle for å se tallet. Under står antall og andel for hver [metaopplysning](hjelp:kundevink/meta) som fulgte med akkurat den raden, for eksempel hvor mange som trykket i bunnen av siden. Meta finnes for de siste 90 dagene.
 - **Filtrer:** Trykk på navnet for å se dashbordet bare for den raden.
+
+## Søkeord på Google
+
+Har du koblet til Google Search Console, viser et eget kort hva folk søkte etter da de fant deg. Se [Søkeord fra Google](hjelp:dashbordet/sokeord).
 
 ## Meta
 

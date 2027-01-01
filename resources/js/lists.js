@@ -16,9 +16,9 @@ export function mountList(list) {
         button.append(...heading.childNodes);
         heading.append(button);
         button.addEventListener('click', () => {
-            // Names start at A, numbers with the largest.
-            const first = column === 0 ? 'ascending' : 'descending';
-            const order = heading.getAttribute('aria-sort') === first ? (column === 0 ? 'descending' : 'ascending') : first;
+            // Names start at A, numbers with the largest, unless the smallest is the best.
+            const first = column === 0 || 'lowFirst' in heading.dataset ? 'ascending' : 'descending';
+            const order = heading.getAttribute('aria-sort') !== first ? first : first === 'ascending' ? 'descending' : 'ascending';
             columns.forEach((other) => other.removeAttribute('aria-sort'));
             heading.setAttribute('aria-sort', order);
             const sign = order === 'ascending' ? 1 : -1;
@@ -83,7 +83,8 @@ export function mountList(list) {
             const extra = document.createElement('tr');
             extra.className = 'extra';
             const content = extra.insertCell();
-            content.colSpan = row.cells.length;
+            // A phone leaves out some columns. Counting them would squeeze the others.
+            content.colSpan = [...row.cells].filter((cell) => cell.getClientRects().length).length;
             content.innerHTML = '<p class="muted" role="status">Henter …</p>';
             row.after(extra);
             extras.set(row, extra);

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Site;
 use App\Models\User;
+use App\Search\SearchConsole;
 use App\Stats\ActionRules;
 use App\Stats\PublicParts;
 use App\Support\Invitations;
@@ -23,6 +24,8 @@ class SiteSettingsController extends Controller
             'site' => $site,
             'actions' => $rules->known($site),
             'publicParts' => PublicParts::chosen($site),
+            'google' => $site->searchConnection,
+            'canConnectGoogle' => SearchConsole::isConfigured(),
             'clients' => $site->clients()->orderBy('name')->get(),
         ]);
     }

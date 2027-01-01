@@ -10,6 +10,9 @@ Schedule::command('geo:download')->monthlyOn(3, '04:20')->runInBackground();
 Schedule::command('geo:download')->everyFiveMinutes()->when(fn (): bool => ! is_file(config('kundevink.geo_database')))
     ->withoutOverlapping(30)->runInBackground();
 
+// Each site is refreshed every six hours. In between the command picks up new connections and older days.
+Schedule::command('search:fetch')->everyFifteenMinutes()->withoutOverlapping(60)->runInBackground();
+
 // The command picks the sites where it is Monday morning. Repeated in case the server was down. Nobody gets it twice.
 Schedule::command('reports:send')
     ->everyFifteenMinutes()

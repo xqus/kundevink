@@ -28,6 +28,9 @@ const SHOTS = {
     'dashbord-paneler': ['kari', '/n/{site}', '.panels'],
     'dashbord-meta': ['kari', '/n/{site}', '.panels.fill'],
     'dashbord-hele-lista': ['kari', '/n/{site}', { cut: '#liste', before: openFullList }],
+    'dashbord-sokeord': ['kari', '/n/{site}', '#sokeord'],
+    'sokeord-hele-lista': ['kari', '/n/{site}', { cut: '#liste', before: openSearchTerms }],
+    'innstillinger-google': ['kari', '/n/{site}/innstillinger', '#google'],
     'akkurat-na': ['kari', '/n/{site}', { cut: '#kart', before: openLiveMap }],
     'dashbord-periode': ['kari', '/n/{site}', { cut: 'top', height: 620, before: (page) => page.locator('details.menu', { hasText: /dager|måned|I dag/ }).last().locator('summary').click() }],
     'dashbord-filter': ['kari', '/n/{site}?filter[kanal]=Søk', { cut: 'top', height: 620 }],
@@ -75,6 +78,12 @@ async function openFullList(page) {
     await page.locator('#rute-kundevink [data-full-list]').click();
     await page.locator('#liste .toggle button').first().click();
     await page.locator('#liste .row-meta').waitFor();
+}
+
+async function openSearchTerms(page) {
+    await page.locator('#sokeord [data-full-list]').click();
+    await page.locator('#liste .toggle button').nth(1).click();
+    await page.locator('#liste .row-more').waitFor();
 }
 
 /** Turns the public page on when it is off, then opens it. */

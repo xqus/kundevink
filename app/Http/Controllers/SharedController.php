@@ -19,7 +19,13 @@ class SharedController extends Controller
             'shared' => true,
             'savedViews' => collect(),
             'detailsUrl' => fn (string $dimension, ?string $key = null) => route('shared.details', ['token' => $token, 'dimension' => $dimension, 'nokkel' => $key] + DashboardController::viewQuery($request)),
+            'termsUrl' => route('shared.search-terms', ['token' => $token] + DashboardController::viewQuery($request)),
         ]);
+    }
+
+    public function searchTerms(Request $request, string $token): View
+    {
+        return DashboardController::termList($request, $this->site($token), fn (array $query) => route('shared', ['token' => $token] + $query), shared: true);
     }
 
     public function details(Request $request, string $token, string $dimension): View

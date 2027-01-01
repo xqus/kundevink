@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -39,6 +40,7 @@ class Site extends Model
 
         // These tables are partitioned, so MySQL cannot cascade to them.
         static::deleting(function (Site $site) {
+            $site->searchConnection?->delete(); // Also gives the key back to Google.
             foreach (['visits', 'events', 'daily_stats'] as $table) {
                 DB::table($table)->where('site_id', $site->id)->delete();
             }
@@ -73,6 +75,11 @@ class Site extends Model
     public function actionRules(): HasMany
     {
         return $this->hasMany(ActionRule::class);
+    }
+
+    public function searchConnection(): HasOne
+    {
+        return $this->hasOne(SearchConnection::class);
     }
 
     public function today(): Carbon

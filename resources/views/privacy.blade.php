@@ -25,6 +25,15 @@
             <p>For å skille besøkende fra hverandre lager vi en kode av IP-adressen, nettleseren og et tilfeldig tall. Tallet byttes hver natt, og det gamle slettes. Derfor kan ikke en besøkende følges fra dag til dag eller fra ett nettsted til et annet.</p>
             <h2>Hvor lenge</h2>
             <p>Enkeltbesøk slettes etter {{ config('kundevink.retention_days') }} dager. Etter det er bare summer per dag igjen.</p>
+            <h2 id="google">Søkeord fra Google Search Console</h2>
+            <p>Eieren av et nettsted kan koble til Google Search Console. Det er frivillig, og gjelder bare eierens egen Google-konto, ikke de besøkende.</p>
+            <ul>
+                <li><strong>Dette henter vi:</strong> listen over nettsteder kontoen har i Search Console, og søkeord, klikk, visninger og plassering per dag for nettstedet som velges. Vi har bare lov til å lese.</li>
+                <li><strong>Dette lagrer vi:</strong> søkeordene med tallene, e-postadressen til Google-kontoen og en kryptert nøkkel til tilgangen.</li>
+                <li><strong>Dette bruker vi det til:</strong> å vise søkeordene på dashbordet til nettstedet, for eieren og dem eieren deler dashbordet med. Vi bruker det ikke til noe annet, og selger eller gir det ikke videre.</li>
+                <li><strong>Sletting:</strong> når eieren kobler fra Google eller sletter nettstedet, slettes både søkeordene og nøkkelen.</li>
+            </ul>
+            <p>Vi sender ingenting om de besøkende til Google. Bruken vår av opplysninger fra Googles API-er følger <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">Google API Services User Data Policy</a>, også kravene om begrenset bruk (Limited Use).</p>
             <h2>På våre egne sider</h2>
             <p>Vi bruker {{ config('app.name') }} på våre egne åpne sider også, på samme måte. Når noen logger inn eller oppretter konto, teller vi at det skjedde, men ikke hvem det var. Sidene bak innloggingen teller vi ikke. Innloggingen bruker en informasjonskapsel for å huske at du er logget inn.</p>
         </main>

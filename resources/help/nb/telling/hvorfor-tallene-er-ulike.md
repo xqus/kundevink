@@ -40,7 +40,7 @@ Ligger den ene koden i toppen av siden og den andre i bunnen, rekker ikke den i 
 | Verktøy | Typisk forskjell | Hvorfor |
 | --- | --- | --- |
 | Google Analytics | Viser ofte færre besøk enn oss. | Krever samtykke, og blokkeres av mange. |
-| Google Search Console | Viser «klikk», som ikke er det samme som besøk. | Teller klikk i søkeresultatet, også dem som aldri rakk å laste siden. |
+| Google Search Console | Viser «klikk», som ikke er det samme som besøk. | Teller klikk i søkeresultatet, også dem som aldri rakk å laste siden. Gjelder også [søkeordene på dashbordet](hjelp:dashbordet/sokeord). |
 | Facebook og andre annonseverktøy | Viser ofte flere klikk enn vi ser besøk. | Teller klikk på annonsen. Mange lukker siden før den er lastet. |
 | Serverlogger og statistikken til webhotellet | Viser mye høyere tall. | Teller roboter, og ofte hver fil som et treff. |
 | Andre verktøy uten informasjonskapsler | Skal ligge nær oss. | Små forskjeller i robotfilter og blokkering. |

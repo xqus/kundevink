@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\SavedView;
 use App\Models\Site;
+use App\Search\SearchTerms;
 use App\Stats\Chart;
 use App\Stats\Dimension;
 use App\Stats\PageTitles;
@@ -36,7 +37,13 @@ class DashboardController extends Controller
         return view('dashboard.show', self::data($request, $site) + [
             'savedViews' => $site->savedViews()->orderBy('name')->get(),
             'detailsUrl' => fn (string $dimension, ?string $key = null) => route('details', ['site' => $site, 'dimension' => $dimension, 'nokkel' => $key] + self::viewQuery($request)),
+            'termsUrl' => route('search-terms', ['site' => $site] + self::viewQuery($request)),
         ]);
+    }
+
+    public function searchTerms(Request $request, Site $site): View
+    {
+        return self::termList($request, $site, fn (array $query) => route('dashboard', ['site' => $site] + $query));
     }
 
     public function details(Request $request, Site $site, string $dimension): View
@@ -128,7 +135,32 @@ class DashboardController extends Controller
             'tip' => $filters ? null : Tip::find($site, $stats, $period->from, $period->to)?->text,
             'latest' => $stats->kundevink($period->from->max($site->rawSince()), $period->to)->first(),
             'live' => (new SiteStats($site))->liveVisitors(),
+            'search' => (new SearchTerms($site, $period))->overview(self::CARD_ROWS),
         ];
+    }
+
+    /**
+     * Every search term from Google in the period, or one of them over time.
+     *
+     * @param  callable(array<string, mixed>): string  $dashboard  address of the dashboard with a query
+     */
+    public static function termList(Request $request, Site $site, callable $dashboard, bool $shared = false): View
+    {
+        $period = Period::fromRequest($request, $site);
+        $terms = new SearchTerms($site, $period);
+        $search = $terms->overview(self::LIST_ROWS) ?? abort(404);
+
+        if (is_string($request->input('rad'))) {
+            return view('partials.search-term-row', ['bucket' => $period->bucket(), 'points' => $terms->points($request->input('rad'))]);
+        }
+
+        return view('dashboard.search-terms', [
+            'site' => $site,
+            'period' => $period,
+            'search' => $search,
+            'shared' => $shared,
+            'backUrl' => $dashboard(self::viewQuery($request)),
+        ]);
     }
 
     /**
