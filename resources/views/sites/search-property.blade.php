@@ -11,8 +11,9 @@
                 @csrf @method('put')
                 <div class="field"><label for="property">Nettsted</label>
                     <select id="property" name="property" required>
+                        @if ($selected === null)<option value="">Velg et nettsted</option>@endif
                         @foreach ($properties as $property)
-                            <option value="{{ $property }}" @selected($property === $connection->property)>{{ App\Models\SearchConnection::propertyName($property) }}</option>
+                            <option value="{{ $property }}" @selected($property === $selected)>{{ App\Models\SearchConnection::propertyName($property) }}</option>
                         @endforeach
                     </select></div>
                 @if ($connection->property)<p class="muted small">Velger du et annet enn før, hentes alle søkeordene på nytt.</p>@endif
