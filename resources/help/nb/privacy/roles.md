@@ -51,7 +51,7 @@ Datatilsynet har en mal og en veiledning på [datatilsynet.no](https://www.datat
 
 ### Databehandleravtale med oss {#dpa-with-us}
 
-Trenger du en databehandleravtale med oss, ta kontakt, så ordner vi det. Resten av det vi avtaler med deg, står i [vilkårene](https://%adresse%/terms).
+Trenger du en databehandleravtale med oss, skriv til [%kontakt%](mailto:%kontakt%), så ordner vi det. Resten av det vi avtaler med deg, står i [vilkårene](https://%adresse%/terms).
 
 ## For webbyråer {#agencies}
 

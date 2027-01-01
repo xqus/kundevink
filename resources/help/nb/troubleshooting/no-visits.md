@@ -65,3 +65,5 @@ Det er som regel ikke en feil. Se [Hvorfor tallene er ulike](help:counting-visit
 ## Fortsatt ingenting? {#still-nothing}
 
 Se selv hva nettsiden sender, steg for steg, i [Sjekk at det virker](help:getting-started/check-it-works#see-what-is-sent).
+
+Får du det fortsatt ikke til, skriv til [%kontakt%](mailto:%kontakt%) og fortell hvilken nettside det gjelder.
