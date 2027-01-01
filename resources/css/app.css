@@ -234,6 +234,7 @@ tr.open th a::after { content: ''; position: absolute; inset: 0; }
 .facts dd { margin: 0; overflow-wrap: anywhere; }
 .facts code { background: var(--ground); padding: 2px 6px; border-radius: 6px; font-size: 13px; white-space: nowrap; }
 .steps-taken { display: flex; flex-direction: column; gap: 10px; }
+.steps-taken .where { color: var(--muted); font-size: 14px; margin-left: 4px; }
 .steps-taken li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px; }
 
 /* Code to copy */
@@ -334,8 +335,9 @@ tr.open th a::after { content: ''; position: absolute; inset: 0; }
 .tables > div { flex: 1 1 380px; min-width: min(100%, 260px); display: flex; flex-direction: column; gap: 14px; }
 
 /* One kundevink: the facts and the visit to the left, the counts to the right. */
-.detail { display: flex; flex-direction: column; gap: 14px; }
+.detail, .columns-2 { display: flex; flex-direction: column; gap: 14px; }
 @media (min-width: 900px) {
+    .columns-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
     .detail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr; align-items: start; }
     .detail > #meta { grid-column: 2; grid-row: 1 / span 2; }
     .detail > :last-child { grid-column: 1; grid-row: 2; }
@@ -357,18 +359,24 @@ dialog.map > * + * { margin-top: 14px; }
 .map-views { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 6px; }
 .map-views .btn[aria-pressed='true'] { background: var(--text); color: var(--card); }
 .spot, .ping { position: absolute; width: 0; height: 0; }
+.spot { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: none; cursor: pointer; }
+.spot::after { content: ''; position: absolute; width: max(32px, var(--size)); height: max(32px, var(--size)); translate: -50% -50%; border-radius: 50%; }
+.spot:hover span { text-decoration: underline; }
+.spot:focus-visible { outline: 0; }
+.spot:focus-visible::after { outline: 3px solid var(--action); }
 .spot::before { content: ''; position: absolute; width: var(--size); height: var(--size); translate: -50% -50%; border-radius: 50%; background: var(--chart); box-shadow: 0 0 0 2px var(--card); }
 .spot span { position: absolute; z-index: 1; left: calc(var(--size) / 2 + 6px); translate: 0 -50%; font-size: 13px; font-weight: 600; white-space: nowrap; text-shadow: 0 0 3px var(--card), 0 0 3px var(--card), 0 0 6px var(--card); }
 .spot.left span { left: auto; right: calc(var(--size) / 2 + 6px); }
-.ping { z-index: 1; }
+.ping { z-index: 1; pointer-events: none; }
 .ping::before, .ping::after { content: ''; position: absolute; width: 110px; height: 110px; translate: -50% -50%; border-radius: 50%; border: 3px solid var(--chart); opacity: 0; }
 .ping.warm::before, .ping.warm::after { border-color: var(--dot); background: color-mix(in srgb, var(--dot) 30%, transparent); }
 .map-foot { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 14px 40px; }
 .map-foot ul { list-style: none; padding: 0; margin-top: 6px; max-height: 168px; overflow-y: auto; }
 .map-foot li { display: flex; gap: 12px; padding: 4px 8px; border-radius: 6px; }
-.map-foot [data-places] li { justify-content: space-between; }
-.map-foot [data-log] li > :last-child:not(:first-child) { margin-left: auto; text-align: right; }
-.map-foot [data-log] li > :nth-child(2) { overflow-wrap: anywhere; }
+.map-foot li > :nth-child(2) { overflow-wrap: anywhere; }
+.map-foot li > :nth-child(3) { margin-left: auto; text-align: right; }
+.map-foot li a { white-space: nowrap; }
+.link { padding: 0; border: 0; background: none; color: var(--action); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }
 @media (prefers-reduced-motion: no-preference) {
     .ping::before, .ping::after { animation: ping 1.6s ease-out; }
     .ping::after { animation-delay: 0.35s; }

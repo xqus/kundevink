@@ -15,17 +15,18 @@ Trykk på en rad i lista **Kundevink** for å åpne den.
 | **Hvor på siden** | Delen av siden, for eksempel Bunn eller Topp › Meny. |
 | **Knapp** | Teksten på knappen, når det var et skjema. |
 | Egne opplysninger | Det du har lagt ved som [meta](hjelp:kundevink/meta). |
+| **Økt** | Lenke til [økten](hjelp:dashbordet/okter#inne-i-en-okt) det skjedde i. |
 | **Kom fra** | Henviser og kanal. |
 | **Enhet** | Type enhet, nettleser og system. |
 | **Omtrentlig sted** | By og land. |
 
 ### Besøket
 
-Under står hele besøket, steg for steg: hvilke sider som ble åpnet, og når kundevinket kom. Slik ser du hva de leste før de tok kontakt.
+Under står hele besøket, steg for steg: hvilke sider som ble åpnet, og når kundevinket kom. Slik ser du hva de leste før de tok kontakt. Ved hvert trykk står det hvor på siden det var, og du kan åpne de andre kundevinkene i samme besøk.
 
 ## Til høyre: alle av samme type
 
-Høyre side teller opp alle kundevink av samme type i perioden, fordelt på hver opplysning.
+Høyre side teller opp alle kundevink av samme type i perioden, fordelt på hver opplysning. Andre typer fra samme besøk er ikke med her.
 
 ### Hvor på siden
 

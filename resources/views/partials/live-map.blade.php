@@ -18,14 +18,17 @@
     </div>
     <div class="map-foot">
         <section>
-            <h3>Hvor de er</h3>
-            <ul data-places></ul>
+            <h3><span data-heading>Økter akkurat nå</span> <button type="button" class="link" data-all hidden>Vis alle</button></h3>
+            <ul data-sessions></ul>
         </section>
         <section>
             <h3>Dette skjer nå</h3>
             <ul data-log><li class="muted" data-empty>Vi venter på neste treff.</li></ul>
         </section>
     </div>
+    @unless (is_file(config('kundevink.geo_database')))
+        <p class="notice warn">Stedsdata er ikke lastet ned på serveren ennå, så alle står med ukjent sted. Det hentes av seg selv i løpet av noen minutter.</p>
+    @endunless
     <p class="small muted">«Akkurat nå» er de siste fem minuttene. Treff kommer hit etter noen sekunder. Stedet er omtrentlig, og lagres aldri mer nøyaktig enn by. Data fra <a href="https://db-ip.com" rel="noopener">DB-IP</a>.</p>
     <p class="notice warn" data-problem hidden>Får ikke hentet nye tall akkurat nå. Vi prøver igjen.</p>
 </dialog>

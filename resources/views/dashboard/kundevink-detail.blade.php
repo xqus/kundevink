@@ -17,6 +17,7 @@
             @foreach (App\Tracking\Meta::read($row->meta) as $key => $value)
                 <div><dt>{{ App\Tracking\Meta::label($key) }}</dt><dd>@include('partials.meta-value', ['key' => $key, 'text' => $value])</dd></div>
             @endforeach
+            <div><dt>Økt</dt><dd><a href="{{ route('visits.show', [$site, $row->day, $row->visit_id]) }}">Økt {{ $row->visit_id }}</a></dd></div>
             <div><dt>Kom fra</dt><dd>{{ $row->source }} <span class="muted">{{ $row->channel !== $row->source ? $row->channel : '' }}</span></dd></div>
             <div><dt>Enhet</dt><dd>{{ implode(', ', array_filter([$row->device, $row->browser, $row->system])) ?: 'Ukjent' }}</dd></div>
             <div><dt>Omtrentlig sted</dt><dd>{{ $location ?: 'Ukjent' }}</dd></div>
@@ -28,14 +29,7 @@
     </section>
     <section class="card">
         <h2>Besøket</h2>
-        <ol class="steps-taken">
-            @foreach ($trail as $event)
-                <li @if ($event->id === $row->id) aria-current="true" @endif>
-                    <span class="muted">{{ $when($event->occurred_at, 'HH.mm') }}</span>
-                    <span>@if ($event->kind === 'pageview')Åpnet {{ $titles[$event->path] }}@elseif ($event->is_kundevink)<span class="tag">{{ App\Support\Format::action($event->name) }}</span>@else{{ App\Support\Format::action($event->name) }}@endif</span>
-                </li>
-            @endforeach
-        </ol>
+        @include('partials.trail', ['current' => $row->id])
     </section>
     </div>
     <p class="small muted">Vi lagrer ikke hvem som tok kontakt.@if (in_array($row->name, ['telefon', 'epost'], true)) Vi ser at noen trykket, men ikke om de ringte eller sendte noe.@endif @if ($location)Sted fra <a href="https://db-ip.com" rel="noopener">DB-IP</a>.@endif</p>

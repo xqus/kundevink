@@ -82,7 +82,12 @@ class HitProcessor
         $visit = DB::table('visits')
             ->where(['site_id' => $hit['site_id'], 'day' => $hit['day'], 'visitor' => $hit['visitor']])
             ->orderByDesc('id')
-            ->first(['id', 'last_seen_at']);
+            ->first(['id', 'last_seen_at', 'country']);
+
+        // The place can be missing from the first hits, such as when the location data was not downloaded yet.
+        if ($visit && $visit->country === '' && ($hit['country'] ?? '') !== '') {
+            $this->update($visit->id, $hit, ['country' => $hit['country'], 'city' => $hit['city']]);
+        }
 
         if ($hit['kind'] === 'tid') {
             if ($visit) {

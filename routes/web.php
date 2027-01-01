@@ -83,6 +83,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/kundevink', 'kundevink')->name('kundevink');
             Route::get('/kundevink/{day}/{event}', 'kundevinkDetail')->where('day', '\d{4}-\d{2}-\d{2}')->whereNumber('event')->name('kundevink.show');
             Route::get('/okter', 'visits')->name('visits');
+            Route::get('/okter/{day}/{visit}', 'visitDetail')->where('day', '\d{4}-\d{2}-\d{2}')->whereNumber('visit')->name('visits.show');
         });
         Route::get('/mandagsmail', [ReportController::class, 'show'])->name('reports');
         Route::get('/mandagsmail/visning', [ReportController::class, 'preview'])->name('reports.preview');

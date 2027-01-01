@@ -18,11 +18,14 @@ const inside = ([west, south, east, north], place) => place.lon >= west && place
 
 export function mountLiveMap(dialog, opener, number) {
     const find = (name) => dialog.querySelector(`[data-${name}]`);
-    const [area, land, markers, places, log, count, problem, sound] = ['area', 'land', 'markers', 'places', 'log', 'count', 'problem', 'sound'].map(find);
+    const [area, land, markers, list, heading, all, log, count, problem, sound] = ['area', 'land', 'markers', 'sessions', 'heading', 'all', 'log', 'count', 'problem', 'sound'].map(find);
     // From the closest view to the whole world. Each is west, south, east, north.
     const views = [...dialog.querySelectorAll('[data-view]')];
     const bounds = (button) => button.dataset.view.split(',').map(Number);
     let shown = [];
+    let sessions = [];
+    let only = null; // The place whose sessions are listed, when one is chosen on the map.
+    let drawn = '';
     let cursor = null;
     let chosen = null;
     let box = null;
@@ -62,30 +65,81 @@ export function mountLiveMap(dialog, opener, number) {
 
     function drawMarkers() {
         markers.querySelectorAll('.spot').forEach((node) => node.remove());
-        const edge = area.getBoundingClientRect().right;
+        const { left, right } = area.getBoundingClientRect();
         const taken = [];
         shown.filter((place) => place.lat !== null).forEach((place) => {
-            const node = element('div', 'spot');
+            // One session opens at once. Several are shown in the list first.
+            const single = place.sessions === 1 && sessions.find((session) => session.key === place.key);
+            const node = element(single ? 'a' : 'button', 'spot');
+            const text = `${place.name}, ${single ? `økt ${single.session}` : `${place.sessions} økter`}`;
+            if (single) {
+                node.href = single.url;
+            } else {
+                node.type = 'button';
+                node.addEventListener('click', () => choose(place));
+            }
+            node.dataset.focus = `spot ${place.key}`;
+            node.title = text;
+            node.setAttribute('aria-label', text);
             node.style.setProperty('--size', `${Math.min(34, 12 + 4 * Math.sqrt(place.visitors - 1))}px`);
-            const label = element('span', '', place.visitors > 1 ? `${place.name} ${place.visitors}` : place.name);
+            const label = element('span', '', text);
             node.append(label);
             if (!put(node, place)) return;
-            if (label.getBoundingClientRect().right > edge) node.classList.add('left');
-            // The busiest places come first. A name that would cover another is only in the list.
-            const mine = label.getBoundingClientRect();
-            if (taken.some((other) => mine.left < other.right && mine.right > other.left && mine.top < other.bottom && mine.bottom > other.top)) label.remove();
-            else taken.push(mine);
+            // The busiest places come first. A name goes to the left when there is no room to the right,
+            // and is only in the list when neither side is free.
+            const fits = () => {
+                const mine = label.getBoundingClientRect();
+                return mine.right <= right && mine.left >= left
+                    && !taken.some((other) => mine.left < other.right && mine.right > other.left && mine.top < other.bottom && mine.bottom > other.top);
+            };
+            const free = fits() || (node.classList.add('left'), fits());
+            if (free) taken.push(label.getBoundingClientRect());
+            else label.remove();
         });
     }
 
-    function drawPlaces() {
-        places.replaceChildren(...shown.map((place) => {
+    function link(session) {
+        const node = element('a', '', `Økt ${session.session}`);
+        node.href = session.url;
+        return node;
+    }
+
+    function choose(place) {
+        only = place?.key ?? null;
+        drawSessions();
+        (place ? list.querySelector('a') : count)?.focus();
+    }
+
+    function drawSessions() {
+        const rows = only === null ? sessions : sessions.filter((session) => session.key === only);
+        // Everyone at the chosen place has left.
+        if (only !== null && !rows.length) {
+            only = null;
+            drawSessions();
+            return;
+        }
+        heading.textContent = only === null ? 'Økter akkurat nå' : `Økter fra ${rows[0].name}`;
+        all.hidden = only === null;
+        list.replaceChildren(...rows.map((session) => {
             const row = element('li');
-            row.dataset.key = place.key;
-            row.append(element('span', place.lat === null ? 'muted' : '', place.name), element('strong', '', place.visitors));
+            row.dataset.session = session.session;
+            const open = link(session);
+            open.dataset.focus = `session ${session.session}`;
+            row.append(open, element('span', '', session.page), element('span', 'muted', session.name));
             return row;
         }));
-        if (!shown.length) places.append(element('li', 'muted', 'Ingen er innom akkurat nå. Kartet oppdaterer seg selv.'));
+        if (!rows.length) list.append(element('li', 'muted', 'Ingen er innom akkurat nå. Kartet oppdaterer seg selv.'));
+    }
+
+    /* Draws only what has changed, and keeps the keyboard where it was. */
+    function draw() {
+        const now = JSON.stringify([shown, sessions]);
+        if (now === drawn) return;
+        drawn = now;
+        const focused = document.activeElement?.dataset.focus;
+        drawSessions();
+        fit();
+        if (focused) dialog.querySelector(`[data-focus="${CSS.escape(focused)}"]`)?.focus();
     }
 
     /* One hit: a ring on the map, or only in the list when the place is unknown */
@@ -94,7 +148,7 @@ export function mountLiveMap(dialog, opener, number) {
             const ring = element('div', `ping${hit.kundevink ? ' warm' : ''}`);
             if (put(ring, hit)) setTimeout(() => ring.remove(), still.matches ? 1500 : 2400);
         }
-        const row = places.querySelector(`[data-key="${CSS.escape(hit.key)}"]`);
+        const row = list.querySelector(`[data-session="${hit.session}"]`);
         if (row) {
             row.classList.remove('hit');
             void row.offsetWidth; // Start the highlight again when hits come close together.
@@ -102,7 +156,7 @@ export function mountLiveMap(dialog, opener, number) {
         }
         log.querySelector('[data-empty]')?.remove();
         const line = element('li');
-        line.append(element('span', 'muted', hit.time), element('span', hit.kundevink ? 'tag' : '', hit.text), element('span', 'muted', hit.name));
+        line.append(element('span', 'muted', hit.time), element('span', hit.kundevink ? 'tag' : '', hit.text), element('span', 'muted', hit.name), link(hit));
         log.prepend(line);
         while (log.children.length > 6) log.lastChild.remove();
         if (audio) play(hit.kundevink);
@@ -135,8 +189,8 @@ export function mountLiveMap(dialog, opener, number) {
                 shown = data.places;
                 count.textContent = `${data.visitors} besøkende akkurat nå`;
                 number.textContent = count.textContent;
-                drawPlaces();
-                fit();
+                sessions = data.sessions;
+                draw();
                 // Hits are processed in groups. Play them with the pauses they really had.
                 const first = data.hits[0]?.at;
                 data.hits.forEach((hit, i) => waiting.push(setTimeout(() => ping(hit), Math.min(9000, (hit.at - first) * 1000 + i * 150))));
@@ -164,6 +218,8 @@ export function mountLiveMap(dialog, opener, number) {
         dialog.showModal();
         round++;
         cursor = null;
+        only = null;
+        drawn = '';
         fit();
         loadLand();
         update();
@@ -185,6 +241,7 @@ export function mountLiveMap(dialog, opener, number) {
         markers.replaceChildren(); // Rings belong to the old view.
         fit();
     }));
+    all.addEventListener('click', () => choose(null));
     sound.addEventListener('click', () => {
         const on = !audio;
         if (on) {

@@ -199,6 +199,30 @@ class TrackingTest extends TestCase
         $this->actingAs(User::factory()->create()->fresh())->getJson($url)->assertNotFound();
     }
 
+    public function test_a_session_has_its_own_page_with_where_each_click_was(): void
+    {
+        $nowhere = ['country' => '', 'city' => '', 'spot' => null];
+        $this->mock(Geo::class)->shouldReceive('lookup')->andReturn($nowhere, ['country' => 'NO', 'city' => 'Bergen', 'spot' => [60.4, 5.3]]);
+        $user = User::factory()->create(['account_id' => $this->site->account_id])->fresh();
+        $this->hit();
+        $this->hit(['k' => 'kundevink', 'e' => 'Så på tilbudet', 'm' => ['placement' => 'main aside']]);
+        $this->process();
+
+        $visit = DB::table('visits')->first();
+        $event = DB::table('events')->where('is_kundevink', true)->first();
+        $page = "/n/{$this->site->public_id}/okter/{$visit->day}/{$visit->id}";
+        $this->actingAs($user)->get($page)->assertOk()
+            ->assertSee('Bergen, Norge')->assertSee('Hovedinnhold › Sidefelt')
+            ->assertSee(route('kundevink.show', [$this->site, $event->day, $event->id]));
+        $this->get("/n/{$this->site->public_id}/okter")->assertSee($page);
+        $this->getJson("/n/{$this->site->public_id}/live/kart")
+            ->assertJson(['places' => [['name' => 'Bergen', 'sessions' => 1]], 'sessions' => [['session' => $visit->id, 'url' => url($page), 'page' => '/priser', 'name' => 'Bergen']]]);
+
+        $other = Site::factory()->create(['account_id' => $this->site->account_id, 'domain' => 'annet.example']);
+        $this->get("/n/{$other->public_id}/okter/{$visit->day}/{$visit->id}")->assertNotFound();
+        $this->actingAs(User::factory()->create()->fresh())->get($page)->assertNotFound();
+    }
+
     public function test_the_ip_address_is_never_stored(): void
     {
         $this->hit();

@@ -1,0 +1,28 @@
+@php($location = implode(', ', array_filter([$row->city, $row->country ? App\Support\Format::country($row->country) : ''])))
+<x-app :title="'Økt '.$row->id" :site="$site">
+    <div class="head">
+        <div>
+            <p><a href="{{ route('visits', $site) }}">Alle økter</a></p>
+            <h1>Økt {{ $row->id }}</h1>
+        </div>
+    </div>
+    <div class="columns-2">
+        <section class="card">
+            <dl class="facts">
+                <div><dt>Startet</dt><dd>{{ Carbon\Carbon::parse($row->started_at)->timezone($site->timezone)->locale('nb')->isoFormat('dddd D. MMMM YYYY [kl.] HH.mm') }}</dd></div>
+                <div><dt>Første side</dt><dd>{{ $titles[$row->entry_path] }} @if ($titles[$row->entry_path] !== $row->entry_path)<span class="muted">{{ $row->entry_path }}</span>@endif</dd></div>
+                <div><dt>Sidevisninger</dt><dd>{{ tall($row->pageviews) }}</dd></div>
+                <div><dt>Kundevink</dt><dd>{{ tall($row->kundevink) }}</dd></div>
+                <div><dt>Tid på siden</dt><dd>{{ App\Support\Format::duration($row->seconds) }}</dd></div>
+                <div><dt>Kom fra</dt><dd>{{ $row->source }} <span class="muted">{{ $row->channel !== $row->source ? $row->channel : '' }}</span></dd></div>
+                <div><dt>Enhet</dt><dd>{{ implode(', ', array_filter([$row->device, $row->browser, $row->system])) ?: 'Ukjent' }}</dd></div>
+                <div><dt>Omtrentlig sted</dt><dd>{{ $location ?: 'Ukjent' }}</dd></div>
+            </dl>
+        </section>
+        <section class="card">
+            <h2>Hva skjedde</h2>
+            @include('partials.trail')
+        </section>
+    </div>
+    <p class="small muted">Nummeret er et løpenummer for besøket. Det sier ikke hvem som var innom, og kan ikke brukes til å kjenne igjen noen senere.@if ($location) Sted fra <a href="https://db-ip.com" rel="noopener">DB-IP</a>.@endif</p>
+</x-app>

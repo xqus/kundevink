@@ -10,7 +10,7 @@ Stedet er **omtrentlig**. Det viser ofte hvor nettleverandøren har utstyret sit
 
 Bruk derfor byene til å se hovedtrekk, som at de fleste er fra distriktet ditt, og ikke til å telle kunder per bydel. Mer i [Hvor nøyaktig er sted?](hjelp:telling/hvor-noyaktig-er-sted)
 
-Står det **Ukjent**, fant vi ikke noe sted for adressen.
+Står det **Ukjent**, fant vi ikke noe sted for adressen. Noen ganger kjenner vi bare landet. Da står landet uten by.
 
 ## Språk
 

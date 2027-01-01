@@ -32,7 +32,7 @@ Logg inn med `kari@example.com` (frittstående bedrift) eller `byra@example.com`
 
 Hvert nettsted har sin egen tidssone (`sites.timezone`). Dager, timer, grafer og mandagsmailen følger den, så bruk `$site->today()` og ikke serverens klokke. Saltet for en dag slettes når dagen er over for alle nettstedene. Landet i tidssonen styrer også hvilket utsnitt kartet starter med.
 
-Trykk på «besøkende akkurat nå» åpner et kart (`resources/js/live-map.js`). Det spør etter nye treff hvert femte sekund. `places` husker hvor hver by ligger, avrundet til én desimal, fra det første treffet derfra. Landene i `resources/js/map.json` er fra Natural Earth (fritt tilgjengelig), gjort om til én tegning i Mercator-projeksjon. Ingenting hentes fra en karttjeneste.
+Trykk på «besøkende akkurat nå» åpner et kart (`resources/js/live-map.js`). Det spør etter nye treff hvert femte sekund. `places` husker hvor hver by ligger, avrundet til én desimal, fra det første treffet derfra. Hver økt har en egen side på `/okter/{dag}/{nummer}`, og kartet lenker dit. Landene i `resources/js/map.json` er fra Natural Earth (fritt tilgjengelig), gjort om til én tegning i Mercator-projeksjon. Ingenting hentes fra en karttjeneste.
 
 En besøkende telles én gang per dag. Koden som skiller besøkende fra hverandre, byttes hver natt, så tall for flere dager er summen av dagene.
 
@@ -129,7 +129,7 @@ Lag den første kontoen med `php artisan account:create`. Åpen registrering er 
 - La `www.tvinkle.com`, `tvinkle.no` og `www.tvinkle.no` videresende til `https://tvinkle.com` med 301. Sertifikatet må dekke alle adressene som videresender fra serveren.
 - Sett `APP_ENV=production`, `APP_DEBUG=false` og `APP_URL=https://tvinkle.com`. `APP_URL` havner i sporingskoden kundene limer inn, så den bør være riktig før det første nettstedet legges til.
 - Sett opp e-post med `MAIL_FROM_ADDRESS=rapport@tvinkle.com` og en europeisk e-postleverandør. Legg inn SPF, DKIM og DMARC for `tvinkle.com`, ellers kan mandagsmailen havne i søppelpost.
-- Hent stedsdata med `php artisan geo:download`. Senere oppdateres de automatisk hver måned. Uten filen vises sted som «Ukjent».
+- Hent stedsdata med `php artisan geo:download`. Mangler filen, henter serveren den selv innen fem minutter. Senere oppdateres de automatisk hver måned. Uten filen vises sted som «Ukjent».
 - Nginx logger IP-adresser som standard. Slå det av for sporingen:
 
   ```nginx

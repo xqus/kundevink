@@ -9,11 +9,12 @@
             <p class="empty">Ingen besøk i perioden.</p>
         @else
             <table class="list cards-on-phone">
-                <thead><tr><th scope="col">Når</th><th scope="col">Hva skjedde</th><th scope="col">Kom fra</th><th scope="col">Enhet</th><th scope="col" class="num">Tid</th></tr></thead>
+                <thead><tr><th scope="col">Økt</th><th scope="col">Når</th><th scope="col">Hva skjedde</th><th scope="col">Kom fra</th><th scope="col">Enhet</th><th scope="col" class="num">Tid</th></tr></thead>
                 <tbody>
                     @foreach ($visits as $visit)
                         <tr>
-                            <th scope="row" style="white-space: nowrap">{{ Carbon\Carbon::parse($visit->started_at)->timezone($site->timezone)->locale('nb')->isoFormat('ddd D. MMM HH.mm') }}</th>
+                            <th scope="row"><a href="{{ route('visits.show', [$site, $visit->day, $visit->id]) }}">{{ $visit->id }}</a></th>
+                            <td data-label="Når" style="white-space: nowrap">{{ Carbon\Carbon::parse($visit->started_at)->timezone($site->timezone)->locale('nb')->isoFormat('ddd D. MMM HH.mm') }}</td>
                             <td><ol class="trail">
                                 @foreach (($events[$visit->id] ?? collect())->take(20) as $event)
                                     <li>@if ($event->is_kundevink)<a href="{{ route('kundevink.show', [$site, $event->day, $event->id]) }}"><span class="tag">{{ App\Support\Format::action($event->name) }}</span></a>@else{{ $event->kind === 'pageview' ? $event->path : App\Support\Format::action($event->name) }}@endif</li>

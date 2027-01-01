@@ -16,6 +16,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -54,11 +55,12 @@ class DashboardController extends Controller
 
         return response()->json([
             'visitors' => $stats->liveVisitors(),
-            'places' => $stats->livePlaces()->map(fn ($row) => self::spot($row, $home) + ['visitors' => (int) $row->visitors]),
+            'places' => $stats->livePlaces()->map(fn ($row) => self::spot($row, $home) + ['visitors' => (int) $row->visitors, 'sessions' => (int) $row->sessions]),
+            'sessions' => $stats->liveSessions()->map(fn ($row) => self::spot($row, $home) + self::session($row, $site) + ['page' => $row->exit_path]),
             'hits' => $hits->map(function ($row) use ($site, $home) {
                 $at = Carbon::parse($row->occurred_at);
 
-                return self::spot($row, $home) + [
+                return self::spot($row, $home) + self::session($row, $site) + [
                     'at' => $at->timestamp,
                     'time' => $at->timezone($site->timezone)->format('H.i'),
                     'text' => $row->kind === 'pageview' ? $row->path : Format::action($row->name),
@@ -67,6 +69,12 @@ class DashboardController extends Controller
             }),
             'cursor' => $hits->last()->id ?? $after ?? $stats->lastEventId(),
         ]);
+    }
+
+    /** @return array{session: int, url: string} */
+    private static function session(object $row, Site $site): array
+    {
+        return ['session' => $row->visit_id, 'url' => route('visits.show', [$site, $row->day, $row->visit_id])];
     }
 
     /** @return array{key: string, name: string, lat: float|null, lon: float|null} */
@@ -160,8 +168,7 @@ class DashboardController extends Controller
         $period = Period::fromRequest($request, $site);
         $row = $stats->kundevink($day, $day)->where('e.id', $event)->first() ?? abort(404);
         $same = new SiteStats($site, ['kundevink' => $row->name]);
-        $trail = DB::table('events')->where(['site_id' => $site->id, 'visit_id' => $row->visit_id, 'day' => $row->day])
-            ->orderBy('occurred_at')->orderBy('id')->limit(100)->get();
+        $trail = self::trail($site, $row->day, $row->visit_id);
 
         return view('dashboard.kundevink-detail', [
             'site' => $site,
@@ -190,6 +197,29 @@ class DashboardController extends Controller
             'visits' => $visits,
             'events' => $events,
         ]);
+    }
+
+    /** One session, with everything that happened in it. */
+    public function visitDetail(Site $site, string $day, int $visit): View
+    {
+        abort_unless(Carbon::canBeCreatedFromFormat($day, 'Y-m-d'), 404);
+        $day = Carbon::parse($day);
+        $row = (new SiteStats($site))->visits($day, $day)->where('v.id', $visit)->first() ?? abort(404);
+        $trail = self::trail($site, $row->day, $row->id);
+
+        return view('dashboard.visit-detail', [
+            'site' => $site,
+            'row' => $row,
+            'trail' => $trail,
+            'titles' => PageTitles::for($site, $trail->pluck('path')->push($row->entry_path)),
+        ]);
+    }
+
+    /** @return Collection<int, object> what happened in one session, in order */
+    private static function trail(Site $site, string $day, int $visit): Collection
+    {
+        return DB::table('events')->where(['site_id' => $site->id, 'visit_id' => $visit, 'day' => $day])
+            ->orderBy('occurred_at')->orderBy('id')->limit(200)->get();
     }
 
     public function saveView(Request $request, Site $site): RedirectResponse
