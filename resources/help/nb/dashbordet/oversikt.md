@@ -2,7 +2,7 @@
 title: Slik leser du dashbordet
 summary: En rundtur fra topp til bunn: nøkkeltall, grafen med kundevink, vinket og tabellene under.
 ---
-Dashbordet er bygget for å leses ovenfra og ned. Øverst står det viktigste: hvor mange som tok kontakt. Lenger ned kommer forklaringene.
+Dashbordet er bygget for å leses ovenfra og ned. Øverst står det viktigste: hvor mange kundevink nettsiden ga. Lenger ned kommer forklaringene.
 
 ![Dashbordet med menyen øverst, seks nøkkeltall, en graf og et vink under grafen.](bilde:dashbord "Alle tall i hjelpen er oppdiktede eksempler.")
 

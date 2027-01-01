@@ -49,7 +49,7 @@ class ReportTest extends TestCase
 
         Mail::assertSentCount(1);
         Mail::assertSent(MondayReport::class, function (MondayReport $mail) use ($site) {
-            $mail->assertHasSubject('Uka di på nett: 3 kunder tok kontakt');
+            $mail->assertHasSubject('Uka di på nett: 3 kundevink');
             $mail->assertFrom(config('mail.from.address'), config('app.name'));
             $mail->assertSeeInHtml('Det er to flere enn uka før. Alle kom fra Google.');
             $mail->assertSeeInHtml('10 besøk fra 10 besøkende');
@@ -86,7 +86,7 @@ class ReportTest extends TestCase
         $this->artisan('reports:send');
 
         Mail::assertSent(MondayReport::class, function (MondayReport $mail) {
-            $mail->assertHasSubject('Uka di på nett: 1 kunde tok kontakt');
+            $mail->assertHasSubject('Uka di på nett: 1 kundevink');
             $mail->assertFrom(config('mail.from.address'), 'Nordlys Web');
             $mail->assertHasReplyTo('post@nordlys.example');
             $mail->assertSeeInHtml('Hilsen Nordlys Web');
@@ -106,8 +106,8 @@ class ReportTest extends TestCase
         $this->artisan('reports:send');
 
         Mail::assertSent(MondayReport::class, function (MondayReport $mail) {
-            $mail->assertHasSubject('Ingen tok kontakt via nettsiden forrige uke');
-            $mail->assertSeeInHtml('De siste fire ukene har 2 kunder tatt kontakt.');
+            $mail->assertHasSubject('Ingen kundevink forrige uke');
+            $mail->assertSeeInHtml('De siste fire ukene kom det 2 kundevink.');
 
             return true;
         });
@@ -126,7 +126,7 @@ class ReportTest extends TestCase
 
         $this->travelTo('2026-11-02 06:05:00');
         $this->artisan('reports:send');
-        Mail::assertSent(MondayReport::class, fn (MondayReport $mail) => $mail->hasSubject('Måneden di på nett: 1 kunde tok kontakt'));
+        Mail::assertSent(MondayReport::class, fn (MondayReport $mail) => $mail->hasSubject('Måneden di på nett: 1 kundevink'));
         Mail::assertSentCount(1);
     }
 

@@ -75,14 +75,9 @@ class Report
 
         return match (true) {
             $this->totals->visits === 0 => 'Vi har ikke registrert besøk på nettsiden',
-            $count === 0 => 'Ingen tok kontakt via nettsiden '.$this->lastPeriod(),
-            default => ($this->monthly ? 'Måneden' : 'Uka').' di på nett: '.$this->customers($count).' tok kontakt',
+            $count === 0 => 'Ingen kundevink '.$this->lastPeriod(),
+            default => ($this->monthly ? 'Måneden' : 'Uka').' di på nett: '.Format::number($count).' kundevink',
         };
-    }
-
-    public function customers(int $count): string
-    {
-        return $count === 1 ? '1 kunde' : Format::number($count).' kunder';
     }
 
     public function lastPeriod(): string

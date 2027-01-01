@@ -33,9 +33,9 @@
                 </div>
                 <div class="card sample">
                     <span class="small muted">Mandagsmailen, med oppdiktede tall</span>
-                    <p class="display">God mandag! <span class="marker">7 kunder</span> tok kontakt forrige uke.</p>
+                    <p class="display">God mandag! Nettsiden ga <span class="marker">7 kundevink</span> forrige uke.</p>
                     <div class="thirds"><div><b>4</b>trykket på telefonnummer</div><div><b>2</b>sendte skjema</div><div><b>1</b>trykket på e-post</div></div>
-                    <div class="tip" style="padding: 14px 16px; border-radius: 10px"><p style="font-size: 14px"><strong>Ukas vink:</strong> Siden «Bytte varmtvannsbereder» får besøk, men ingen tar kontakt derfra. Prøv å vise telefonnummeret ved siden av overskriften.</p></div>
+                    <div class="tip" style="padding: 14px 16px; border-radius: 10px"><p style="font-size: 14px"><strong>Ukas vink:</strong> Siden «Bytte varmtvannsbereder» får besøk, men gir ingen kundevink. Prøv å vise telefonnummeret ved siden av overskriften.</p></div>
                 </div>
             </section>
 
@@ -47,11 +47,11 @@
             </section>
 
             <section id="slik">
-                <h2>Besøkstall sier hvor mange som var innom. Kundevink sier hvor mange som tok kontakt.</h2>
+                <h2>Besøkstall sier hvor mange som var innom. Kundevink sier hva det ga deg.</h2>
                 <div class="columns">
                     <div class="card"><h3>1. Legg inn én linje</h3><p class="muted">Lim inn en kodelinje på nettsiden, eller la byrået ditt gjøre det.</p></div>
                     <div class="card"><h3>2. Vi teller henvendelsene</h3><p class="muted">Trykk på telefonnummer og e-post og sendte skjemaer telles automatisk. Du kan merke hvilken som helst knapp eller lenke selv.</p></div>
-                    <div class="card"><h3>3. Les mandagsmailen</h3><p class="muted">Én kort e-post i uka: hvor mange som tok kontakt, hvor de kom fra, og ett vink om hva du kan gjøre bedre.</p></div>
+                    <div class="card"><h3>3. Les mandagsmailen</h3><p class="muted">Én kort e-post i uka: hvor mange kundevink du fikk, hvor de kom fra, og ett vink om hva du kan gjøre bedre.</p></div>
                 </div>
             </section>
 

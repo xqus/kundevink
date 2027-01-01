@@ -27,16 +27,16 @@
         @if ($report->totals->visits === 0)
             Vi har ikke registrert besøk på nettsiden {{ $report->lastPeriod() }}.
         @elseif ($count === 0)
-            Ingen tok kontakt via nettsiden {{ $report->lastPeriod() }}.
+            Nettsiden ga ingen kundevink {{ $report->lastPeriod() }}.
         @else
-            God mandag! <span style="background:#FFD2B5;border-radius:6px;padding:0 5px">{{ $report->customers($count) }}</span> tok kontakt via nettsiden {{ $report->lastPeriod() }}.
+            God mandag! Nettsiden ga <span style="background:#FFD2B5;border-radius:6px;padding:0 5px;white-space:nowrap">{{ tall($count) }} kundevink</span> {{ $report->lastPeriod() }}.
         @endif
     </h1>
 
     @if ($report->totals->visits === 0)
         <p style="{{ $text }}">Hvis nettsiden er endret i det siste, kan sporingskoden ha falt ut. Da må den legges inn på nytt.</p>
     @elseif ($count === 0)
-        <p style="{{ $text }}">{{ tall($report->totals->visitors) }} besøkende var innom.@if ($report->recent) De siste fire ukene har {{ $report->customers($report->recent) }} tatt kontakt.@endif</p>
+        <p style="{{ $text }}">{{ tall($report->totals->visitors) }} besøkende var innom.@if ($report->recent) De siste fire ukene kom det {{ tall($report->recent) }} kundevink.@endif</p>
     @else
         @if ($summary = $report->summary())<p style="{{ $text }}">{{ $summary }}</p>@endif
 

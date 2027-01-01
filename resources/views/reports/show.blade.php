@@ -1,6 +1,6 @@
 @php($manages = auth()->user()->manages($site))
 <x-app title="Mandagsmail" :site="$site">
-    <div class="head"><div><h1>Mandagsmail</h1><p>En kort e-post mandag morgen: hvor mange som tok kontakt, hvor de kom fra, og høyst ett vink.</p></div></div>
+    <div class="head"><div><h1>Mandagsmail</h1><p>En kort e-post mandag morgen: hvor mange kundevink nettsiden ga, hvor de kom fra, og høyst ett vink.</p></div></div>
     <div class="pair">
         <div>
             @if ($manages)

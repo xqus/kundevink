@@ -36,7 +36,7 @@ class Tip
         }
 
         if ($totals->kundevink === 0) {
-            return $skip === 'stille' ? null : new self('stille', Format::number($totals->visitors).' besøkende var innom, men ingen tok kontakt. Sjekk at telefonnummeret står øverst på siden, og at det kan trykkes på fra mobil.');
+            return $skip === 'stille' ? null : new self('stille', Format::number($totals->visitors).' besøkende var innom, men det kom ingen kundevink. Sjekk at telefonnummeret står øverst på siden, og at det kan trykkes på fra mobil.');
         }
 
         $quiet = $stats->top('side', $from, $to, 20)->first(fn ($page) => $page->kundevink === 0

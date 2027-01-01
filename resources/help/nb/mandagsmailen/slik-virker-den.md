@@ -1,14 +1,14 @@
 ---
 title: Slik virker mandagsmailen
-summary: En kort e-post mandag morgen om uka som gikk: hvor mange som tok kontakt, hvor de kom fra, og høyst ett vink.
+summary: En kort e-post mandag morgen om uka som gikk: hvor mange kundevink nettsiden ga, hvor de kom fra, og høyst ett vink.
 ---
 De færreste som driver en bedrift, logger inn i et statistikkverktøy. Derfor kommer det viktigste til deg, i en e-post du leser på et halvt minutt.
 
-![Mandagsmailen: en overskrift med antall kunder som tok kontakt, fordelt på type, hvor de kom fra, hvilke sider som ga kundevink, ukas vink og resten av tallene.](bilde:mandagsmail-eposten "Mandagsmailen, med oppdiktede tall.")
+![Mandagsmailen: en overskrift med antall kundevink, fordelt på type, hvor de kom fra, hvilke sider som ga kundevink, ukas vink og resten av tallene.](bilde:mandagsmail-eposten "Mandagsmailen, med oppdiktede tall.")
 
 ## Hva som står i den
 
-1. **Overskriften** sier hvor mange som tok kontakt forrige uke, og om det er flere eller færre enn uka før.
+1. **Overskriften** sier hvor mange kundevink nettsiden ga forrige uke, og om det er flere eller færre enn uka før.
 2. **Typene**: hvor mange som trykket på telefonnummeret, trykket på e-posten, sendte skjema, og egne kundevink.
 3. **Hvor kom de fra?** Kildene som ga kundevink.
 4. **Hvilke sider ga kundevink?**
