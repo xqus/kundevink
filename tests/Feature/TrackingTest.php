@@ -82,6 +82,31 @@ class TrackingTest extends TestCase
         $this->get("/n/{$other->public_id}/kundevink/2026-11-18/{$events['telefon']}")->assertNotFound();
     }
 
+    public function test_a_kundevink_shows_how_many_came_from_each_part_of_the_page(): void
+    {
+        foreach (['footer', 'footer', 'header nav', null] as $i => $place) {
+            $server = ['REMOTE_ADDR' => "203.0.113.{$i}"];
+            $this->hit(server: $server);
+            $this->hit(['k' => 'kundevink', 'e' => 'telefon'] + ($place === null ? [] : ['p' => $place]), $server);
+            // The same action again counts once, where it happened first.
+            $this->hit(['k' => 'kundevink', 'e' => 'telefon', 'p' => 'aside'], $server);
+            $this->hit(['k' => 'kundevink', 'e' => 'epost', 'p' => 'main'], $server);
+        }
+        $this->process();
+
+        $expected = ['footer' => 2, '' => 1, 'header nav' => 1];
+        $matches = fn ($places) => $places->pluck('actions', 'place')->map(fn ($count) => (int) $count)->all() == $expected;
+        $user = User::factory()->create(['account_id' => $this->site->account_id])->fresh();
+        $event = DB::table('events')->where('name', 'telefon')->first();
+        $url = "/n/{$this->site->public_id}/kundevink";
+
+        $this->actingAs($user)->get("{$url}/{$event->day}/{$event->id}")->assertOk()->assertViewHas('places', $matches)->assertSee('Ikke registrert');
+        $this->get("{$url}/{$event->day}/{$event->id}?periode=igar")->assertOk()->assertSee('Ingen slike kundevink i perioden');
+        $this->get("{$url}?filter[kundevink]=telefon&periode=7d")->assertOk()->assertViewHas('places', $matches)
+            ->assertSee("{$event->day}/{$event->id}?periode=7d");
+        $this->get($url)->assertOk()->assertViewHas('places', null);
+    }
+
     public function test_the_ip_address_is_never_stored(): void
     {
         $this->hit();

@@ -4,6 +4,7 @@
         <div class="controls">@include('partials.period')</div>
     </div>
     @include('partials.filters')
+    @if ($places?->isNotEmpty())<section class="card">@include('partials.places', ['name' => $filters['kundevink']])</section>@endif
     <section class="card">
         @if ($rows->isEmpty())
             <h2>Ingen kundevink i perioden</h2>
@@ -19,7 +20,7 @@
                 <tbody>
                     @foreach ($rows as $row)
                         <tr class="open">
-                            <th scope="row"><a href="{{ route('kundevink.show', [$site, $row->day, $row->id]) }}"><span class="tag">{{ App\Support\Format::action($row->name) }}</span></a></th>
+                            <th scope="row"><a href="{{ route('kundevink.show', [$site, $row->day, $row->id] + $periodQuery) }}"><span class="tag">{{ App\Support\Format::action($row->name) }}</span></a></th>
                             <td data-label="Når">{{ Carbon\Carbon::parse($row->occurred_at)->timezone(config('kundevink.timezone'))->locale('nb')->isoFormat('ddd D. MMM [kl.] HH.mm') }}</td>
                             <td data-label="På siden">{{ $titles[$row->path] }}</td>
                             <td data-label="Kom fra">{{ $row->source }}</td>

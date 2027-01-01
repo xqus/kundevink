@@ -5,7 +5,7 @@
 <x-app :title="App\Support\Format::action($row->name)" :site="$site">
     <div class="head">
         <div>
-            <p><a href="{{ route('kundevink', $site) }}">Alle kundevink</a></p>
+            <p><a href="{{ route('kundevink', ['site' => $site] + array_filter(request()->only(['periode', 'fra', 'til']), is_string(...))) }}">Alle kundevink</a></p>
             <h1>{{ App\Support\Format::action($row->name) }}</h1>
         </div>
     </div>
@@ -22,6 +22,10 @@
             <div><dt>Enhet</dt><dd>{{ implode(', ', array_filter([$row->device, $row->browser, $row->system])) ?: 'Ukjent' }}</dd></div>
             <div><dt>Omtrentlig sted</dt><dd>{{ $location ?: 'Ukjent' }}</dd></div>
         </dl>
+    </section>
+    <section class="card" id="plassering">
+        @include('partials.places', ['name' => $row->name])
+        <div class="controls">@include('partials.period')</div>
     </section>
     <section class="card">
         <h2>Besøket</h2>

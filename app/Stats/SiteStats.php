@@ -116,6 +116,15 @@ class SiteStats
             ->orderByDesc('e.occurred_at')->orderByDesc('e.id');
     }
 
+    /** How many of one kind of kundevink came from each part of the page. Only single visits know this, so older days are left out. */
+    public function places(string $name, Carbon $from, Carbon $to): Collection
+    {
+        return $this->events([max($from->toDateString(), self::rawSince()->toDateString()), $to->toDateString()])
+            ->where('e.is_kundevink', true)->where('e.name', $name)
+            ->selectRaw('e.place, count(*) as actions')->groupBy('e.place')
+            ->orderByDesc('actions')->orderBy('e.place')->get();
+    }
+
     /** Finished days of one dimension, ready to be saved in daily_stats. */
     public function rollupQuery(string $dimension, string $from, string $to): Builder
     {
