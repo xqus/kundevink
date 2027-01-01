@@ -7,6 +7,7 @@ use App\Http\Controllers\DemoController;
 use App\Http\Controllers\HelpController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SearchConsoleController;
 use App\Http\Controllers\SharedController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\SiteSettingsController;
@@ -48,12 +49,15 @@ Route::middleware('guest')->controller(AuthController::class)->group(function ()
 Route::controller(SharedController::class)->middleware('throttle:120,1')->group(function () {
     Route::get('/delt/{token}', 'dashboard')->name('shared');
     Route::get('/delt/{token}/detaljer/{dimension}', 'details')->name('shared.details');
+    Route::get('/delt/{token}/sokeord', 'searchTerms')->name('shared.search-terms');
     Route::get('/avmeld/{token}', 'confirmUnsubscribe')->name('reports.unsubscribe');
     Route::post('/avmeld/{token}', 'unsubscribe');
 });
 
 Route::middleware('auth')->group(function () {
     Route::post('/logg-ut', [AuthController::class, 'logout'])->name('logout');
+
+    Route::get('/google/tilbake', [SearchConsoleController::class, 'callback'])->name('search.callback');
 
     Route::get('/oversikt', [SiteController::class, 'index'])->name('home');
 
@@ -80,6 +84,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/live', 'live')->name('live');
             Route::get('/live/kart', 'liveMap')->name('live.map');
             Route::get('/detaljer/{dimension}', 'details')->name('details');
+            Route::get('/sokeord', 'searchTerms')->name('search-terms');
             Route::get('/kundevink', 'kundevink')->name('kundevink');
             Route::get('/kundevink/{day}/{event}', 'kundevinkDetail')->where('day', '\d{4}-\d{2}-\d{2}')->whereNumber('event')->name('kundevink.show');
             Route::get('/okter', 'visits')->name('visits');
@@ -98,6 +103,12 @@ Route::middleware('auth')->group(function () {
                 Route::post('/test', 'test')->middleware('throttle:5,1')->name('reports.test');
                 Route::post('/mottakere', 'addRecipient')->name('reports.recipients.store');
                 Route::delete('/mottakere/{recipient}', 'removeRecipient')->name('reports.recipients.destroy');
+            });
+            Route::controller(SearchConsoleController::class)->prefix('innstillinger/google')->group(function () {
+                Route::post('/', 'connect')->middleware('throttle:20,1')->name('search.connect');
+                Route::get('/', 'choose')->name('search.choose');
+                Route::put('/', 'update')->name('search.update');
+                Route::delete('/', 'disconnect')->name('search.disconnect');
             });
             Route::controller(SiteSettingsController::class)->prefix('innstillinger')->group(function () {
                 Route::get('/', 'edit')->name('settings');

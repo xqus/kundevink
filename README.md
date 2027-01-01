@@ -34,6 +34,8 @@ Hvert nettsted har sin egen tidssone (`sites.timezone`). Dager, timer, grafer og
 
 Trykk på «besøkende akkurat nå» åpner et kart (`resources/js/live-map.js`). Det spør etter nye treff hvert femte sekund. `places` husker hvor hver by ligger, avrundet til én desimal, fra det første treffet derfra. Hver økt har en egen side på `/okter/{dag}/{nummer}`, og kartet lenker dit. Landene i `resources/js/map.json` er fra Natural Earth (fritt tilgjengelig), gjort om til én tegning i Mercator-projeksjon. Ingenting hentes fra en karttjeneste.
 
+`search:fetch` henter søkeord fra Google Search Console for nettstedene som er koblet til (`app/Search`). De ligger i `search_terms`, én rad per søkeord og dag, og raden med tomt søkeord er summen for dagen. Tallene er Googles og blandes aldri med våre egne: ingen filtre, ikke på den offentlige siden. Google skjuler sjeldne søk, så søkeordene summerer til mindre enn dagen.
+
 En besøkende telles én gang per dag. Koden som skiller besøkende fra hverandre, byttes hver natt, så tall for flere dager er summen av dagene.
 
 ## Telle hva som helst
@@ -140,6 +142,13 @@ Innlogging og registrering telles av serveren når de lykkes (`App\Tracking\OwnS
 - Sett `APP_ENV=production`, `APP_DEBUG=false` og `APP_URL=https://tvinkle.com`. `APP_URL` havner i sporingskoden kundene limer inn, så den bør være riktig før det første nettstedet legges til.
 - Sett opp e-post med `MAIL_FROM_ADDRESS=rapport@tvinkle.com` og en europeisk e-postleverandør. Legg inn SPF, DKIM og DMARC for `tvinkle.com`, ellers kan mandagsmailen havne i søppelpost.
 - Hent stedsdata med `php artisan geo:download`. Mangler filen, henter serveren den selv innen fem minutter. Senere oppdateres de automatisk hver måned. Uten filen vises sted som «Ukjent».
+- Søkeord fra Google er skjult til `GOOGLE_CLIENT_ID` og `GOOGLE_CLIENT_SECRET` er satt. Lag dem i Google Cloud:
+  1. Lag et prosjekt, og slå på «Google Search Console API».
+  2. Sett opp «Google Auth Platform» med målgruppen «External». Hjemmeside: `https://tvinkle.com`. Personvern: `https://tvinkle.com/personvern`.
+  3. Legg til tilgangen `https://www.googleapis.com/auth/webmasters.readonly` under «Data Access».
+  4. Lag en OAuth-klient av typen «Web application» med videresending til `https://tvinkle.com/google/tilbake`.
+  5. Publiser appen («In production»). Så lenge den står i «Testing», slutter tilkoblingene å virke etter sju dager.
+  6. Før Google har godkjent appen, får brukerne en advarsel, og høyst 100 kan koble til.
 - Nginx logger IP-adresser som standard. Slå det av for sporingen:
 
   ```nginx

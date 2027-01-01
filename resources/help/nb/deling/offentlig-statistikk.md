@@ -35,6 +35,7 @@ Besøkende er alltid med. Resten velger du:
 ## Det som aldri vises
 
 - **Enkeltbesøk.** Økter og enkeltkundevink er ikke et valg.
+- **Søkeord fra Google.**
 - **Små tall.** Rader med færre enn fem besøkende blir ikke med, så ingen skiller seg ut på en side alle kan åpne.
 - **Innstillinger**, mottakere og alt annet som hører til kontoen.
 

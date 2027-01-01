@@ -16,7 +16,7 @@ return [
         'title' => 'Dashbordet',
         'summary' => 'Hva tallene betyr, og hvordan du graver i dem.',
         'art' => 'emne-dashbord',
-        'articles' => ['oversikt', 'nokkeltall', 'periode-og-sammenligning', 'filtre-og-visninger', 'sider', 'kilder-og-kampanjer', 'steder-og-enheter', 'akkurat-na', 'okter'],
+        'articles' => ['oversikt', 'nokkeltall', 'periode-og-sammenligning', 'filtre-og-visninger', 'sider', 'kilder-og-kampanjer', 'sokeord', 'steder-og-enheter', 'akkurat-na', 'okter'],
     ],
     'kundevink' => [
         'title' => 'Kundevink og hendelser',

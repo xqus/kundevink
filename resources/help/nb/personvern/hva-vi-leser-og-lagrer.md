@@ -60,6 +60,12 @@ Alle forespørsler på nettet har med noen opplysninger, også vår:
 - **Selve klikk-koden fra annonser**, som `gclid`. Vi merker bare at besøket kom fra en annonse.
 - **Meta-verdier som ligner e-postadresser eller telefonnumre.** De blir kastet.
 
+## Søkeord fra Google
+
+Dette gjelder bare når eieren av nettsiden har koblet til [Google Search Console](hjelp:dashbordet/sokeord). Da henter vi ferdige summer fra Google: søkeord, klikk, visninger og plassering per dag. De sier ikke hvem som søkte, og knyttes aldri til et besøk.
+
+Vi sender ingenting om de besøkende til Google. Vi lagrer e-postadressen til Google-kontoen som er koblet til, og en kryptert nøkkel som bare gir lov til å lese.
+
 ## Hvor lenge
 
 | Data | Lagres |
@@ -67,6 +73,7 @@ Alle forespørsler på nettet har med noen opplysninger, også vår:
 | Enkeltbesøk, hendelser og kundevink | %dager% dager |
 | Dagens tilfeldige tall | Til døgnet er over |
 | Summer per dag | Til nettstedet slettes |
+| Søkeord og nøkkelen fra Google | Til Google kobles fra, eller nettstedet slettes |
 
 Summene per dag er rene tall, som «42 besøkende fra Google denne dagen». De inneholder ingen enkeltbesøk.
 

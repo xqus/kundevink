@@ -31,6 +31,14 @@ class DatabaseSeeder extends Seeder
 
     private const ACTIONS = [['telefon', 52], ['skjema', 28], ['epost', 14], ['Bestilte befaring', 6]];
 
+    /** Search term => [impressions per day, share that clicks, position]. */
+    private const SEARCHES = [
+        'eksempel rørlegger' => [14, 0.46, 1.2], 'rørlegger askøy' => [22, 0.15, 3.1], 'rørlegger bergen' => [95, 0.018, 9.4],
+        'bytte varmtvannsbereder pris' => [48, 0.05, 5.2], 'akutt rørlegger' => [30, 0.05, 6.8], 'pris nytt bad' => [41, 0.02, 11.3],
+        'varmtvannsbereder lekker' => [26, 0.05, 6.1], 'rørlegger os' => [9, 0.13, 3.9], 'totalrenovere bad' => [33, 0.014, 13.7],
+        'rørlegger timepris' => [38, 0.016, 10.2], 'tett avløp kjøkken' => [18, 0.02, 12.5], 'eksempel rørlegger telefon' => [3, 0.5, 1.0],
+    ];
+
     public function run(): void
     {
         abort_if(app()->isProduction(), 1, 'Eksempeldata skal ikke inn i produksjon.');
@@ -50,6 +58,7 @@ class DatabaseSeeder extends Seeder
         }
         $agency->sites()->create(['name' => 'Ny Kunde AS', 'domain' => 'nykunde.example']);
         Site::first()->recipients()->create(['name' => 'Kari Eksempel', 'email' => 'kari@example.com']);
+        $this->search(Site::first());
     }
 
     private function fill(Site $site, int $size, int $days): void
@@ -112,6 +121,37 @@ class DatabaseSeeder extends Seeder
         DB::table('pages')->insert(array_map(fn ($path, $page) => ['site_id' => $site->id, 'path' => $path, 'title' => $page[0]], array_keys(self::PAGES), self::PAGES));
         $site->update(['first_hit_at' => $now->copy()->subDays($days)->utc()]);
         app(Rollup::class)->catchUp($site->fresh());
+    }
+
+    /** As if the site was connected to Google Search Console, which is two days behind. */
+    private function search(Site $site): void
+    {
+        $site->searchConnection()->create([
+            'google_email' => 'kari@example.com', 'refresh_token' => 'oppdiktet', 'property' => 'sc-domain:'.$site->domain,
+            'oldest_day' => $site->today()->subMonthsNoOverflow(16)->toDateString(), 'fetched_at' => now(),
+        ]);
+        $rows = [];
+        for ($back = 180; $back >= 2; $back--) {
+            $day = $site->today()->subDays($back);
+            $total = ['clicks' => 0, 'impressions' => 0, 'position' => 0];
+            $add = function (string $term, int $clicks, int $impressions, float $position) use (&$rows, &$total, $site, $day) {
+                if ($term !== '') {
+                    $rows[] = ['site_id' => $site->id, 'day' => $day->toDateString(), 'term' => $term, 'clicks' => $clicks, 'impressions' => $impressions, 'position' => $position];
+                }
+                $total = ['clicks' => $total['clicks'] + $clicks, 'impressions' => $total['impressions'] + $impressions, 'position' => $total['position'] + $position * $impressions];
+            };
+            foreach (self::SEARCHES as $term => [$perDay, $share, $position]) {
+                $impressions = max(1, (int) round($perDay * (1.2 - 0.4 * $back / 180) * ($day->isWeekend() ? 0.6 : 1) * mt_rand(75, 125) / 100));
+                $clicks = count(array_filter(range(1, $impressions), fn () => mt_rand(1, 1000) <= $share * 1000));
+                $add($term, $clicks, $impressions, max(1, $position + mt_rand(-8, 8) / 10));
+            }
+            // Searches so rare that Google only counts them in the total.
+            $add('', mt_rand(1, 5), mt_rand(40, 70), 14);
+            $rows[] = ['site_id' => $site->id, 'day' => $day->toDateString(), 'term' => '', 'position' => $total['position'] / $total['impressions']] + $total;
+        }
+        foreach (array_chunk($rows, 500) as $chunk) {
+            DB::table('search_terms')->insert(array_map(fn (array $row) => array_merge(array_fill_keys(['site_id', 'day', 'term', 'clicks', 'impressions', 'position'], null), $row), $chunk));
+        }
     }
 
     private function event(Site $site, int $visit, Carbon $day, Carbon $at, string $kind, string $name, bool $isKundevink, string $path): array

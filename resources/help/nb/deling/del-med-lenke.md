@@ -14,7 +14,7 @@ Den raskeste måten å gi noen innsyn på er en lenke. Den som har lenken, ser d
 
 ## Hva mottakeren ser
 
-Dashbordet, med periode, sammenligning og filtre. De ser ikke Innstillinger, og kan ikke endre noe.
+Dashbordet, med periode, sammenligning og filtre. Har du koblet til [søkeord fra Google](hjelp:dashbordet/sokeord), er de også med. De ser ikke Innstillinger, og kan ikke endre noe.
 
 [Kartet over besøkende akkurat nå](hjelp:dashbordet/akkurat-na) er ikke med på delte lenker.
 

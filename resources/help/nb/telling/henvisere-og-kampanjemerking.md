@@ -7,7 +7,7 @@ summary: Hvordan et verktøy vet hvor et besøk kom fra, hvorfor så mye havner 
 
 Når du trykker på en lenke, forteller nettleseren den nye siden hvor du kom fra. Det kalles henviseren (*referrer*).
 
-I dag sender nettlesere vanligvis bare domenet, som `https://www.google.com`, og ikke hele adressen. Derfor vet ingen statistikkverktøy hva som ble søkt etter.
+I dag sender nettlesere vanligvis bare domenet, som `https://www.google.com`, og ikke hele adressen. Derfor ser ingen statistikkverktøy på besøket hva som ble søkt etter. Google viser søkeordene samlet til eieren av nettsiden, og [dem kan du hente inn](hjelp:dashbordet/sokeord).
 
 Vi beholder bare domenet, og viser det som et navn. Kommer besøket fra en annen side på ditt eget nettsted, regnes det ikke som en henviser.
 

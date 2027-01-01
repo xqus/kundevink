@@ -7,7 +7,7 @@ summary: Hvor de besøkende kom fra, sortert i kanaler, og hvordan du ser hvilke
 
 En henviser er nettstedet besøket kom fra. Vi viser navnet, som «Google» eller «Facebook», ikke hele adressen.
 
-Vi får aldri vite hva noen søkte etter. Søkemotorene sender ikke det videre.
+Hva noen søkte etter, følger ikke med besøket. Søkeordene kan du hente fra Google i stedet. Se [Søkeord fra Google](hjelp:dashbordet/sokeord).
 
 ## Kanal
 

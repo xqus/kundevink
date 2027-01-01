@@ -97,6 +97,16 @@
             </section>
         @endforeach
     </div>
+    @if ($search)
+        <section class="card" id="sokeord" style="position: relative">
+            <h2>Søkeord på Google</h2>
+            @include('partials.expand', ['url' => $termsUrl, 'title' => 'Søkeord på Google', 'more' => $search['rows']->isNotEmpty()])
+            @if ($search['lost'] && ! $shared && auth()->user()->manages($site))
+                <p><span class="status silent">Google slipper oss ikke inn lenger, så det kommer ingen nye tall.</span> <a href="{{ route('settings', $site) }}#google">Koble til på nytt</a></p>
+            @endif
+            @include('partials.search-terms')
+        </section>
+    @endif
     @includeWhen($meta->isNotEmpty(), 'partials.meta')
     <dialog class="modal" id="liste" aria-labelledby="liste-tittel" data-list-dialog>
         <div class="map-head">
