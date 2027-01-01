@@ -195,7 +195,7 @@ export function mountLiveMap(dialog, opener, number) {
             audio = null;
         }
         sound.setAttribute('aria-pressed', on);
-        sound.textContent = on ? 'Lyd på' : 'Lyd av';
+        sound.title = on ? 'Slå av lyden' : 'Slå på lyden';
     });
     new ResizeObserver(() => dialog.open && fit()).observe(area);
 }

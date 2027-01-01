@@ -3,7 +3,7 @@
     <div class="map-head">
         <h2 id="kart-tittel" data-count tabindex="-1" autofocus>{{ tall($live) }} besøkende akkurat nå</h2>
         <div class="end">
-            <button type="button" class="btn plain" data-sound aria-pressed="false">Lyd av</button>
+            <button type="button" class="btn plain sound" data-sound aria-pressed="false" aria-label="Lyd" title="Slå på lyden"><x-icon name="muted" /><x-icon name="sound" /></button>
             <form method="dialog"><button class="btn plain" aria-label="Lukk kartet"><x-icon name="close" /></button></form>
         </div>
     </div>

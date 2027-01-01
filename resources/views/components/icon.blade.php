@@ -8,6 +8,8 @@
     'calendar' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     'bars' => '<path d="M6 20V10M12 20V4M18 20v-7"/>',
     'line' => '<path d="M3 17l6-6 4 4 8-8"/>',
+    'sound' => '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>',
+    'muted' => '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/>',
     'close' => '<path d="M6 6l12 12M18 6L6 18"/>',
 ])
 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">{!! $paths[$name] !!}</svg>
