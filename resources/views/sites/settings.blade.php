@@ -10,7 +10,6 @@
         @endif
         <p>Lim inn linjen i &lt;head&gt; på alle sidene.</p>
         <x-code :code="$site->snippet()" />
-        @if ($site->ownsHost(request()->getHost()))<p><a href="{{ route('demo', ['nettsted' => $site->public_id]) }}">Prøv koden på demosiden</a></p>@endif
         <ul class="links">
             <li><a href="{{ route('help.article', ['kom-i-gang', 'nettsidebyggere']) }}">Slik gjør du det i WordPress, Wix, Squarespace og andre</a></li>
             @unless ($site->first_hit_at)<li><a href="{{ route('help.article', ['feilsoking', 'ingen-besok']) }}">Kommer det ingen besøk?</a></li>@endunless

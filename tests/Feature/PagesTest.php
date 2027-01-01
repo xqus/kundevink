@@ -73,6 +73,8 @@ class PagesTest extends TestCase
             ->assertSee('Fant ingen ID')->assertDontSee('alert(1)', false);
         $this->get('/demo/takk?nettsted=abc123def456')->assertOk()->assertSee('data-site-event-view', false);
         $this->assertEmpty($this->get('/demo')->headers->getCookies());
+        $this->get('/demo')->assertHeader('X-Robots-Tag', 'noindex');
+        $this->get('/hjelp/kundevink/meta')->assertHeaderMissing('X-Robots-Tag');
     }
 
     public function test_open_pages_set_no_cookies(): void

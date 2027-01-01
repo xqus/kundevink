@@ -17,7 +17,8 @@ class SecurityHeaders
             // Shared pages have a secret in the address, so never pass it on.
             'Referrer-Policy' => 'same-origin',
         ]);
-        if (! $request->routeIs('landing')) {
+        // The same pages as in the sitemap.
+        if (! $request->routeIs('landing', 'privacy', 'help', 'help.section', 'help.article')) {
             $response->headers->set('X-Robots-Tag', 'noindex');
         }
 

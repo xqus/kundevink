@@ -47,7 +47,6 @@ const SHOTS = {
     'byra-kontrollpanel': ['byra', '/oversikt', 'top'],
     'byra-konto': ['byra', '/konto', 'main'],
     'byra-kunder': ['byra', '/n/{site}/innstillinger', '#del'],
-    'demo': [null, '/demo', { cut: 'top', height: 860 }],
     // What a link to the site shows when it is shared. A PNG, since not every service reads WebP.
     '../deling': [null, '/hjelp', { cut: 'top', width: 1200, height: 630, png: true, before: (page) => page.addStyleTag({ content: '.help-top kbd, .help-login { visibility: hidden }' }) }],
 };

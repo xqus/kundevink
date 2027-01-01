@@ -57,7 +57,7 @@ Når deler av nettstedet krever innlogging, legg `data-pages="/ /priser /hjelp*"
 
 Bruker nettstedet Content-Security-Policy, må `connect-src` tillate `https://tvinkle.com`, og script-linjen må ha nettstedets nonce eller `script-src` tillate samme adresse.
 
-`/demo` er en oppdiktet nettside som kjører `k.js` med en valgfri ID og viser hva som sendes. Nettstedet må være lagt til med samme adresse som Tvinkle selv kjører på.
+`/demo` er vårt eget testverktøy. Ikke lenk til den fra produktet eller hjelpen. Det er en oppdiktet nettside som kjører `k.js` med en valgfri ID og viser hva som sendes. Nettstedet må være lagt til med samme adresse som Tvinkle selv kjører på.
 
 ### Det som sendes
 

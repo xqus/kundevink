@@ -1,6 +1,6 @@
 ---
 title: Sjekk at det virker
-summary: Tre måter å se at koden er på plass og at kundevink blir talt.
+summary: Slik ser du at koden er på plass og at kundevink blir talt.
 ---
 ## Se etter det første besøket
 
@@ -13,16 +13,6 @@ Før det første besøket har kommet, viser dashbordet kodelinjen og teksten «V
 Trykk på telefonnummeret eller e-postadressen på nettsiden din. Åpne så **Kundevink** i menyen. Trykket skal stå øverst i lista.
 
 > **Merk:** Telefonnummeret må være en lenke for at trykket skal telles. Står nummeret bare som tekst, skjer det ingenting når noen trykker på det, og da er det heller ingenting å telle. Se [Kundevink mangler](hjelp:feilsoking/kundevink-mangler).
-
-## Prøv på demosiden
-
-Demosiden er en oppdiktet nettside som kjører den samme koden, og som viser hva som blir sendt mens du trykker. Den har telefonnummer, e-post, skjema, merkede knapper og en takkeside, plassert i topp, meny, hovedinnhold og bunn.
-
-![Demosiden: en oppdiktet nettside med lenker og knapper som kan prøves.](bilde:demo "Demosiden viser hvert treff idet det sendes.")
-
-[Åpne demosiden](/demo)
-
-Vil du se treffene i ditt eget dashbord, må nettstedet være lagt til med samme adresse som demosiden ligger på. For de fleste er demosiden derfor et sted å se *hva* som sendes, ikke et sted å teste sitt eget nettsted.
 
 ## Se selv hva som sendes
 

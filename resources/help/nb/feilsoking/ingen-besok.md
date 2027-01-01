@@ -64,4 +64,4 @@ Det er som regel ikke en feil. Se [Hvorfor tallene er ulike](hjelp:telling/hvorf
 
 ## Fortsatt ingenting?
 
-Prøv kodelinjen din på [demosiden](/demo). Der ser du hva som sendes, steg for steg.
+Se selv hva nettsiden sender, steg for steg, i [Sjekk at det virker](hjelp:kom-i-gang/sjekk-at-det-virker#se-selv-hva-som-sendes).

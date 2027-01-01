@@ -43,4 +43,4 @@ Trykk på byen deres under **Byer** for å se bare besøk derfra. Mange besøk f
 
 ## Trykk du gjør når du tester
 
-Kundevink du lager mens du tester, blir stående. Det finnes ingen måte å slette enkeltkundevink på. Test helst på [demosiden](/demo), eller vær klar over hvilke som er dine.
+Kundevink du lager mens du tester, blir stående. Det finnes ingen måte å slette enkeltkundevink på. Noter gjerne når du testet, så vet du hvilke som er dine.

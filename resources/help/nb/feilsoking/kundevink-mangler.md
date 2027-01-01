@@ -63,6 +63,6 @@ Plasseringen leses fra hvordan nettsiden er bygget. Mangler elementene `<header>
 - **E-postlenken brukes mest av selgere.** Gjør den til en annen hendelse under Innstillinger.
 - **En takkeside som kan nås direkte.** Pass på at den bare vises etter at handlingen er gjort.
 
-## Prøv på demosiden
+## Se hva som sendes
 
-[Demosiden](/demo) har alle typene, og viser hva som sendes når du trykker.
+Nettleseren kan vise deg hvert trykk idet det sendes. Se [Sjekk at det virker](hjelp:kom-i-gang/sjekk-at-det-virker#se-selv-hva-som-sendes).
