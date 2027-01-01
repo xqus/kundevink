@@ -63,10 +63,10 @@ class AccountCreationTest extends TestCase
         $names = fn () => DB::table('incoming_hits')->orderBy('id')->pluck('payload')->map(fn (string $hit) => json_decode($hit, true)['name'])->all();
         $login = fn (array $data) => $this->withHeader('User-Agent', 'Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0')->post('/logg-inn', ['email' => $user->email, ...$data]);
 
-        foreach (['/', '/personvern', '/hjelp', '/registrer'] as $page) {
+        foreach (['/', '/personvern', '/help', '/registrer'] as $page) {
             $this->get($page)->assertSee('/k.js');
         }
-        $this->get('/hjelp/sok?q=noe')->assertDontSee('/k.js');
+        $this->get('/help/search?q=noe')->assertDontSee('/k.js');
         $this->get('/glemt-passord')->assertDontSee('/k.js');
         $this->get('/logg-inn')->assertSee('data-site="'.$site->public_id.'"', false);
         $login(['password' => 'feil-passord', 'counted' => 1]);

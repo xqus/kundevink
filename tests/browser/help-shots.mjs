@@ -2,16 +2,16 @@
 //
 //   php artisan migrate:fresh --seed     (once, for fresh example data)
 //   npm run shots                        (all pictures)
-//   npm run shots -- dashbord okter      (only these)
+//   npm run shots -- dashboard sessions      (only these)
 //
-// Pictures land in public/bilder/hjelp as WebP. Add a picture by adding a line to SHOTS.
+// Pictures land in public/images/help as WebP. Add a picture by adding a line to SHOTS.
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 
 const PORT = 8391;
 const BASE = process.env.SHOTS_URL || `http://127.0.0.1:${PORT}`;
-const OUT = new URL('../../public/bilder/hjelp/', import.meta.url);
+const OUT = new URL('../../public/images/help/', import.meta.url);
 const PASSWORD = 'passord-til-test';
 
 /**
@@ -22,44 +22,44 @@ const PASSWORD = 'passord-til-test';
  *       An object can add `before`, which runs on the page first, and `height` for the window.
  */
 const SHOTS = {
-    'dashbord': ['kari', '/n/{site}', 'top'],
-    'dashbord-graf': ['kari', '/n/{site}', '[data-chart]'],
-    'dashbord-besokende': ['kari', '/n/{site}', { cut: '[data-chart]', before: (page) => page.getByRole('tab', { name: /Besøkende/ }).first().click() }],
-    'dashbord-paneler': ['kari', '/n/{site}', '.panels'],
-    'dashbord-meta': ['kari', '/n/{site}', '.panels.fill'],
-    'dashbord-hele-lista': ['kari', '/n/{site}', { cut: '#liste', before: openFullList }],
-    'dashbord-sokeord': ['kari', '/n/{site}', '#sokeord'],
-    'sokeord-hele-lista': ['kari', '/n/{site}', { cut: '#liste', before: openSearchTerms }],
-    'innstillinger-google': ['kari', '/n/{site}/innstillinger', '#google'],
-    'akkurat-na': ['kari', '/n/{site}', { cut: '#kart', before: openLiveMap }],
-    'dashbord-periode': ['kari', '/n/{site}', { cut: 'top', height: 620, before: (page) => page.locator('details.menu', { hasText: /dager|måned|I dag/ }).last().locator('summary').click() }],
-    'dashbord-filter': ['kari', '/n/{site}?filter[kanal]=Søk', { cut: 'top', height: 620 }],
-    'dashbord-morkt': ['kari', '/n/{site}', { cut: 'top', before: (page) => page.evaluate(() => (document.documentElement.dataset.theme = 'dark')) }],
-    'kundevink': ['kari', '/n/{site}/kundevink', 'top'],
-    'kundevink-detaljer': ['kari', '/n/{site}/kundevink', { cut: 'page', before: (page) => Promise.all([page.waitForURL(/kundevink\/\d/), page.locator('tr.open a').first().click()]) }],
-    'okter': ['kari', '/n/{site}/okter', 'top'],
-    'okt': ['kari', '/n/{site}/okter', { cut: 'page', before: (page) => Promise.all([page.waitForURL(/okter\/\d/), page.locator('tr', { has: page.locator('.tag') }).first().locator('th a').click()]) }],
-    'mandagsmail': ['kari', '/n/{site}/mandagsmail', 'top'],
-    'mandagsmail-eposten': ['kari', '/n/{site}/mandagsmail/visning', { cut: 'page', width: 680 }],
-    'innstillinger-kode': ['kari', '/n/{site}/innstillinger', 'main > section.card:first-of-type'],
-    'innstillinger-handlinger': ['kari', '/n/{site}/innstillinger', '#tell table'],
-    'innstillinger-del': ['kari', '/n/{site}/innstillinger', '#del'],
-    'innstillinger-offentlig': ['kari', '/n/{site}/innstillinger', '#offentlig'],
-    'offentlig-side': ['kari', '/n/{site}/innstillinger', { cut: 'top', before: openPublicPage }],
-    'brukermeny': ['kari', '/n/{site}', { cut: '.user-menu .drop', before: (page) => page.locator('.user-menu summary').click() }],
-    'alle-nettsteder': ['kari', '/n/{site}', { cut: '.sites', before: (page) => borrowSites(page, true), after: (page) => borrowSites(page, false) }],
-    'nytt-nettsted': ['kari', '/nettsteder/nytt', 'main'],
-    'konto': ['kari', '/konto', 'main'],
-    'byra-kontrollpanel': ['byra', '/oversikt', 'top'],
-    'byra-konto': ['byra', '/konto', 'main > form.card:first-of-type'],
-    'byra-kolleger': ['byra', '/konto', 'main > section.card'],
-    'byra-nytt-nettsted': ['byra', '/nettsteder/nytt', 'main'],
-    'byra-nettstedet': ['byra', '/n/{site}/innstillinger', 'form.card[action$="/innstillinger"]'],
-    'byra-mottakere': ['byra', '/n/{site}/mandagsmail', 'top'],
-    'byra-eposten': ['byra', '/n/{site}/mandagsmail/visning', { cut: 'page', width: 680 }],
-    'byra-kunder': ['byra', '/n/{site}/innstillinger', '#del'],
+    'dashboard': ['kari', '/n/{site}', 'top'],
+    'dashboard-chart': ['kari', '/n/{site}', '[data-chart]'],
+    'dashboard-visitors': ['kari', '/n/{site}', { cut: '[data-chart]', before: (page) => page.getByRole('tab', { name: /Besøkende/ }).first().click() }],
+    'dashboard-panels': ['kari', '/n/{site}', '.panels'],
+    'dashboard-meta': ['kari', '/n/{site}', '.panels.fill'],
+    'dashboard-full-list': ['kari', '/n/{site}', { cut: '#liste', before: openFullList }],
+    'dashboard-search-terms': ['kari', '/n/{site}', '#sokeord'],
+    'search-terms-full-list': ['kari', '/n/{site}', { cut: '#liste', before: openSearchTerms }],
+    'settings-google': ['kari', '/n/{site}/innstillinger', '#google'],
+    'live-map': ['kari', '/n/{site}', { cut: '#kart', before: openLiveMap }],
+    'dashboard-period': ['kari', '/n/{site}', { cut: 'top', height: 620, before: (page) => page.locator('details.menu', { hasText: /dager|måned|I dag/ }).last().locator('summary').click() }],
+    'dashboard-filter': ['kari', '/n/{site}?filter[kanal]=Søk', { cut: 'top', height: 620 }],
+    'dashboard-dark': ['kari', '/n/{site}', { cut: 'top', before: (page) => page.evaluate(() => (document.documentElement.dataset.theme = 'dark')) }],
+    'leads': ['kari', '/n/{site}/kundevink', 'top'],
+    'lead-details': ['kari', '/n/{site}/kundevink', { cut: 'page', before: (page) => Promise.all([page.waitForURL(/kundevink\/\d/), page.locator('tr.open a').first().click()]) }],
+    'sessions': ['kari', '/n/{site}/okter', 'top'],
+    'session': ['kari', '/n/{site}/okter', { cut: 'page', before: (page) => Promise.all([page.waitForURL(/okter\/\d/), page.locator('tr', { has: page.locator('.tag') }).first().locator('th a').click()]) }],
+    'weekly-report': ['kari', '/n/{site}/mandagsmail', 'top'],
+    'weekly-report-email': ['kari', '/n/{site}/mandagsmail/visning', { cut: 'page', width: 680 }],
+    'settings-code': ['kari', '/n/{site}/innstillinger', 'main > section.card:first-of-type'],
+    'settings-actions': ['kari', '/n/{site}/innstillinger', '#tell table'],
+    'settings-share': ['kari', '/n/{site}/innstillinger', '#del'],
+    'settings-public': ['kari', '/n/{site}/innstillinger', '#offentlig'],
+    'public-page': ['kari', '/n/{site}/innstillinger', { cut: 'top', before: openPublicPage }],
+    'user-menu': ['kari', '/n/{site}', { cut: '.user-menu .drop', before: (page) => page.locator('.user-menu summary').click() }],
+    'all-sites': ['kari', '/n/{site}', { cut: '.sites', before: (page) => borrowSites(page, true), after: (page) => borrowSites(page, false) }],
+    'new-site': ['kari', '/nettsteder/nytt', 'main'],
+    'account': ['kari', '/konto', 'main'],
+    'agency-panel': ['byra', '/oversikt', 'top'],
+    'agency-account': ['byra', '/konto', 'main > form.card:first-of-type'],
+    'agency-colleagues': ['byra', '/konto', 'main > section.card'],
+    'agency-new-site': ['byra', '/nettsteder/nytt', 'main'],
+    'agency-site': ['byra', '/n/{site}/innstillinger', 'form.card[action$="/innstillinger"]'],
+    'agency-recipients': ['byra', '/n/{site}/mandagsmail', 'top'],
+    'agency-email': ['byra', '/n/{site}/mandagsmail/visning', { cut: 'page', width: 680 }],
+    'agency-clients': ['byra', '/n/{site}/innstillinger', '#del'],
     // What a link to the site shows when it is shared. A PNG, since not every service reads WebP.
-    '../deling': [null, '/hjelp', { cut: 'top', width: 1200, height: 630, png: true, before: (page) => page.addStyleTag({ content: '.help-top kbd, .help-login { visibility: hidden }' }) }],
+    '../share': [null, '/help', { cut: 'top', width: 1200, height: 630, png: true, before: (page) => page.addStyleTag({ content: '.help-top kbd, .help-login { visibility: hidden }' }) }],
 };
 
 /**

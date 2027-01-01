@@ -1,0 +1,70 @@
+---
+title: Roller og ansvar
+search: Behandlingsansvarlig og databehandler: hvem har ansvaret for nettstatistikken?
+summary: Hvem som er behandlingsansvarlig og hvem som er databehandler når du bruker et statistikkverktøy, og hva en databehandleravtale er.
+---
+> **Merk:** Dette er en forklaring, ikke juridisk rådgivning.
+
+![Tre roller: den besøkende, eieren av nettsiden som behandlingsansvarlig, og leverandøren som databehandler. Et byrå kan stå mellom.](tegning:roller)
+
+## To roller
+
+GDPR skiller mellom to roller:
+
+- **Behandlingsansvarlig** er den som bestemmer *hvorfor* og *hvordan* personopplysninger skal behandles.
+- **Databehandler** er den som behandler opplysningene *på vegne av* den behandlingsansvarlige, etter instruks.
+
+## Hvem er hva på en nettside
+
+| Hvem | Rolle | Hvorfor |
+| --- | --- | --- |
+| **Du som eier nettsiden** | Behandlingsansvarlig | Du har bestemt at besøkene skal telles, og med hvilket verktøy. |
+| **Leverandøren av statistikken** | Databehandler | Behandler treffene for deg, for å vise deg tallene. |
+| **Webbyrået**, hvis det setter opp og følger med | Vanligvis databehandler, eller underleverandør | Handler på dine vegne. |
+| **Leverandørens leverandører**, som driftsselskapet | Underdatabehandler | Behandler for databehandleren. |
+
+Rollen følger av hva man faktisk gjør, ikke av hva som står i avtalen. Bruker en leverandør opplysningene til egne formål, for eksempel til reklame, er leverandøren selv behandlingsansvarlig for det.
+
+## Hva ansvaret betyr for deg
+
+Som behandlingsansvarlig er det du som må:
+
+- ha et rettslig grunnlag, og be om samtykke der det trengs
+- fortelle de besøkende hva som skjer, i [personvernerklæringen](help:privacy/privacy-policy)
+- velge leverandører som behandler opplysningene forsvarlig
+- svare når noen ber om innsyn eller sletting
+
+Du kan ikke overlate ansvaret til leverandøren. Du kan derimot velge en leverandør som gjør det lett å ta det.
+
+## Databehandleravtale
+
+Når en leverandør behandler personopplysninger for deg, skal dere ha en skriftlig avtale. Den skal blant annet si:
+
+- hva som behandles, og hvorfor
+- at leverandøren bare handler etter dine instrukser
+- hvilke sikkerhetstiltak som gjelder
+- hvilke underleverandører som brukes
+- hva som skjer med opplysningene når avtalen slutter
+- at leverandøren hjelper deg når noen bruker rettighetene sine
+
+Datatilsynet har en mal og en veiledning på [datatilsynet.no](https://www.datatilsynet.no).
+
+### Databehandleravtale med oss
+
+Trenger du en databehandleravtale med oss, ta kontakt, så ordner vi det.
+
+## For webbyråer
+
+Setter byrået opp statistikk for kundene sine, er kunden fortsatt behandlingsansvarlig for sin egen nettside. Byrået handler på kundens vegne.
+
+I praksis betyr det:
+
+- Ha en databehandleravtale med kunden, som dekker statistikken.
+- Fortell kunden at statistikken må nevnes i personvernerklæringen. Vi har [et forslag til tekst](help:privacy/privacy-policy#forslag-til-avsnittet-om-statistikk).
+- Avtal hva som skjer med tallene når kundeforholdet tar slutt.
+
+## Når noen ber om innsyn eller sletting
+
+Det vi lagrer om et besøk, kan ikke knyttes til en person. Vi har ikke IP-adressen, ikke navnet og ikke noe annet å slå opp på. Ber en besøkende om innsyn i «sine» besøk, finnes det derfor ikke noe å finne fram, verken for deg eller oss.
+
+Enkeltbesøk slettes uansett etter %dager% dager.
