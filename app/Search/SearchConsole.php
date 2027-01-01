@@ -84,7 +84,7 @@ class SearchConsole
     }
 
     /**
-     * The property that is certainly this site, or null when the owner has to choose.
+     * The property that is certainly this site, to suggest first in the list.
      *
      * @param  list<string>  $properties
      */

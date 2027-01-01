@@ -12,7 +12,7 @@ Når noen kommer fra Google, forteller ikke nettleseren hva de søkte etter. Goo
 1. Åpne **Innstillinger**, og gå til **Søkeord fra Google**.
 2. Trykk **Koble til Google**, og logg inn med Google-kontoen som har tilgang til nettstedet i Search Console.
 3. Sett krysset for Search Console når Google spør hva vi skal få lov til. Uten det får vi ingen søkeord.
-4. Kjenner vi igjen nettstedet, er du ferdig. Ellers velger du det fra en liste.
+4. Velg hvilket nettsted i Search Console tallene skal hentes fra, og trykk **Hent søkeordene**. Kjenner vi igjen nettstedet, er det valgt på forhånd.
 
 Søkeordene for de siste fire ukene kommer med en gang. Resten, inntil 16 måneder tilbake, hentes i løpet av noen timer. Etterpå kommer nye tall av seg selv flere ganger om dagen.
 
