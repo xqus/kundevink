@@ -35,7 +35,7 @@ class SearchTermsTest extends TestCase
         $this->google(['sc-domain:eksempel-rorlegger.example', 'https://noe-annet.example/']);
         $state = $this->startConnecting();
 
-        $this->get('/google/tilbake?code=kode&state='.$state)->assertRedirect(route('settings', $this->site).'#google');
+        $this->get('/google/callback?code=kode&state='.$state)->assertRedirect(route('settings', $this->site).'#google');
 
         $connection = $this->site->searchConnection()->first();
         $this->assertSame('sc-domain:eksempel-rorlegger.example', $connection->property);
@@ -59,25 +59,25 @@ class SearchTermsTest extends TestCase
 
     public function test_a_callback_nobody_started_is_refused(): void
     {
-        $this->actingAs($this->owner)->get('/google/tilbake?code=kode&state=gjettet')->assertForbidden();
+        $this->actingAs($this->owner)->get('/google/callback?code=kode&state=gjettet')->assertForbidden();
         $this->startConnecting();
-        $this->get('/google/tilbake?code=kode&state=gjettet')->assertForbidden();
+        $this->get('/google/callback?code=kode&state=gjettet')->assertForbidden();
         $this->assertDatabaseCount('search_connections', 0);
     }
 
     public function test_nothing_is_stored_without_permission_to_read_search_console(): void
     {
-        $this->get('/google/tilbake?error=access_denied&state='.$this->startConnecting())->assertSessionHas('status', 'Google ble ikke koblet til.');
+        $this->get('/google/callback?error=access_denied&state='.$this->startConnecting())->assertSessionHas('status', 'Google ble ikke koblet til.');
 
         $this->google([], 'openid email');
-        $this->get('/google/tilbake?code=kode&state='.$this->startConnecting())->assertRedirect();
+        $this->get('/google/callback?code=kode&state='.$this->startConnecting())->assertRedirect();
         $this->assertDatabaseCount('search_connections', 0);
     }
 
     public function test_the_owner_chooses_when_no_property_is_certainly_the_site(): void
     {
         $this->google(['https://eksempel-rorlegger.example/', 'https://www.eksempel-rorlegger.example/']);
-        $this->get('/google/tilbake?code=kode&state='.$this->startConnecting())->assertRedirect(route('search.choose', $this->site));
+        $this->get('/google/callback?code=kode&state='.$this->startConnecting())->assertRedirect(route('search.choose', $this->site));
         $this->get(route('dashboard', $this->site))->assertOk()->assertViewHas('search', null);
         $this->get(route('search.choose', $this->site))->assertOk()->assertSee('https://www.eksempel-rorlegger.example/');
 
@@ -160,7 +160,8 @@ class SearchTermsTest extends TestCase
 
         $this->get('/statistikk/'.$this->site->public_id)->assertOk()->assertDontSee('hemmelig søk');
         $this->get('/delt/delt')->assertOk()->assertSee('hemmelig søk')->assertDontSee('/innstillinger');
-        $this->get('/delt/delt/sokeord')->assertOk()->assertSee('hemmelig søk');
+        $this->get('/delt/delt/sokeord')->assertRedirect('/delt/delt/search-terms');
+        $this->get('/delt/delt/search-terms')->assertOk()->assertSee('hemmelig søk');
 
         $client = User::factory()->create(['account_id' => null])->fresh();
         $client->invitedSites()->attach($this->site);

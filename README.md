@@ -146,7 +146,7 @@ Innlogging og registrering telles av serveren når de lykkes (`App\Tracking\OwnS
   1. Lag et prosjekt, og slå på «Google Search Console API».
   2. Sett opp «Google Auth Platform» med målgruppen «External». Hjemmeside: `https://tvinkle.com`. Personvern: `https://tvinkle.com/personvern`.
   3. Legg til tilgangen `https://www.googleapis.com/auth/webmasters.readonly` under «Data Access».
-  4. Lag en OAuth-klient av typen «Web application» med videresending til `https://tvinkle.com/google/tilbake`.
+  4. Lag en OAuth-klient av typen «Web application» med videresending til `https://tvinkle.com/google/callback`.
   5. Publiser appen («In production»). Så lenge den står i «Testing», slutter tilkoblingene å virke etter sju dager.
   6. Før Google har godkjent appen, får brukerne en advarsel, og høyst 100 kan koble til.
 - Nginx logger IP-adresser som standard. Slå det av for sporingen:

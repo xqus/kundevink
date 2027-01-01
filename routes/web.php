@@ -49,15 +49,19 @@ Route::middleware('guest')->controller(AuthController::class)->group(function ()
 Route::controller(SharedController::class)->middleware('throttle:120,1')->group(function () {
     Route::get('/delt/{token}', 'dashboard')->name('shared');
     Route::get('/delt/{token}/detaljer/{dimension}', 'details')->name('shared.details');
-    Route::get('/delt/{token}/sokeord', 'searchTerms')->name('shared.search-terms');
+    Route::get('/delt/{token}/search-terms', 'searchTerms')->name('shared.search-terms');
     Route::get('/avmeld/{token}', 'confirmUnsubscribe')->name('reports.unsubscribe');
     Route::post('/avmeld/{token}', 'unsubscribe');
 });
 
+// The address from before.
+Route::permanentRedirect('/n/{site}/sokeord', '/n/{site}/search-terms');
+Route::permanentRedirect('/delt/{token}/sokeord', '/delt/{token}/search-terms');
+
 Route::middleware('auth')->group(function () {
     Route::post('/logg-ut', [AuthController::class, 'logout'])->name('logout');
 
-    Route::get('/google/tilbake', [SearchConsoleController::class, 'callback'])->name('search.callback');
+    Route::get('/google/callback', [SearchConsoleController::class, 'callback'])->name('search.callback');
 
     Route::get('/oversikt', [SiteController::class, 'index'])->name('home');
 
@@ -84,7 +88,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/live', 'live')->name('live');
             Route::get('/live/kart', 'liveMap')->name('live.map');
             Route::get('/detaljer/{dimension}', 'details')->name('details');
-            Route::get('/sokeord', 'searchTerms')->name('search-terms');
+            Route::get('/search-terms', 'searchTerms')->name('search-terms');
             Route::get('/kundevink', 'kundevink')->name('kundevink');
             Route::get('/kundevink/{day}/{event}', 'kundevinkDetail')->where('day', '\d{4}-\d{2}-\d{2}')->whereNumber('event')->name('kundevink.show');
             Route::get('/okter', 'visits')->name('visits');
