@@ -16,7 +16,7 @@ const PASSWORD = 'passord-til-test';
 
 /**
  * name: [who, path, what]
- * who: 'kari' (standalone business), 'byra' (web agency) or null (not signed in).
+ * who: 'kari' (one site), 'byra' (web agency with white label) or null (not signed in).
  * path: {site} is the first site of the one signed in.
  * what: a selector to cut out, 'top' for what fits in the window, or 'page' for the whole page.
  *       An object can add `before`, which runs on the page first, and `height` for the window.
@@ -52,6 +52,7 @@ const SHOTS = {
     'all-sites': ['kari', '/sites/{site}', { cut: '.sites', before: (page) => borrowSites(page, true), after: (page) => borrowSites(page, false) }],
     'new-site': ['kari', '/sites/new', 'main'],
     'account': ['kari', '/account', 'main'],
+    'account-white-label': ['kari', '/account', '#white-label'],
     'agency-panel': ['byra', '/sites', 'top'],
     'agency-account': ['byra', '/account', 'main > form.card:first-of-type'],
     'agency-colleagues': ['byra', '/account', 'main > section.card'],
@@ -150,7 +151,7 @@ async function startServer() {
 }
 
 async function signIn(browser, who) {
-    const context = await browser.newContext({ viewport: { width: 1280, height: 860 }, deviceScaleFactor: 2, locale: 'nb-NO', reducedMotion: 'reduce' });
+    const context = await browser.newContext({ viewport: { width: 1280, height: 860 }, deviceScaleFactor: 2, locale: 'nb-NO', timezoneId: 'Europe/Oslo', reducedMotion: 'reduce' });
     const page = await context.newPage();
     let site = '';
     if (who) {

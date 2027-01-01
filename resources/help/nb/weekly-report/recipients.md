@@ -2,6 +2,8 @@
 title: Mottakere
 summary: Legg til og fjern dem som skal få mandagsmailen, og se hva lenken i e-posten gir tilgang til.
 ---
+Når du legger til et nettsted, velger du om du vil ha mandagsmailen selv. Her legger du til flere, eller deg selv hvis du ombestemmer deg.
+
 ## Legg til en mottaker {#add-a-recipient}
 
 1. Åpne **Mandagsmail** i menyen.

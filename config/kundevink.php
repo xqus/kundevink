@@ -25,11 +25,10 @@ return [
         'number' => '931 842 552',
     ],
 
-    // Kroner per month on the landing page. The price section is hidden until all three are decided.
+    // Kroner per month on the landing page. The price section is hidden until both are decided.
     'prices' => [
-        'business' => null,
-        'agency' => null,
-        'agency_sites' => null,
+        'site' => null,
+        'white_label' => null,
     ],
 
     // City database in MaxMind format. Places are left blank when the file is missing.

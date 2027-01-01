@@ -15,11 +15,11 @@ Du kan bruke flere samtidig. Uansett måte ser kunden bare sitt eget nettsted og
 
 ## Mandagsmailen {#weekly-report}
 
-Det enkleste, og for de fleste kunder nok. Kunden får rapporten hver mandag med byråets navn og logo øverst, og kan åpne dashbordet fra e-posten uten å logge inn.
+Det enkleste, og for de fleste kunder nok. Kunden får rapporten hver mandag og kan åpne dashbordet fra e-posten uten å logge inn.
 
 ![Siden Mandagsmail for en kunde, med mottakere og forhåndsvisning.](bilde:agency-recipients)
 
-1. Åpne kundens dashbord, og gå til **Mandagsmail**. Fra kontrollpanelet kommer du rett dit med **Legg til mottaker**.
+1. Åpne kundens dashbord, og gå til **Mandagsmail**. Fra siden **Nettstedene dine** kommer du rett dit med **Legg til mottaker**.
 2. Skriv e-postadressen under **Mottakere**. Navn er valgfritt.
 3. Trykk **Legg til mottaker**.
 
@@ -27,9 +27,11 @@ Legg gjerne til flere hos kunden, for eksempel daglig leder og den som svarer p�
 
 ### Slik ser kunden den {#how-the-client-sees-it}
 
-![Mandagsmailen slik en kunde av byrået får den, med byråets navn øverst og som avsender.](bilde:agency-email "Med logo lastet opp står logoen her i stedet for navnet.")
+Uten [whitelabel](help:agencies/name-and-logo) kommer den fra %navn%. Med whitelabel kommer den fra dere:
 
-Svarer kunden på e-posten, går svaret til byråets svaradresse. Se [Byråets navn og logo](help:agencies/name-and-logo).
+![Mandagsmailen slik en kunde av et byrå med whitelabel får den, med byråets navn øverst og som avsender.](bilde:agency-email "Med logo lastet opp står logoen her i stedet for navnet.")
+
+Svarer kunden på e-posten, går svaret til svaradressen deres når dere har whitelabel, og ellers til oss.
 
 ## Egen innlogging {#own-login}
 
@@ -37,12 +39,12 @@ For kunder som vil følge med selv.
 
 ![Delen for å invitere en kunde med egen innlogging, under Innstillinger for nettstedet.](bilde:agency-clients)
 
-1. Åpne **Innstillinger** for kundens nettsted, eller trykk **Inviter kunde** i kontrollpanelet.
-2. Under **Kunder med egen innlogging** skriver du navn og e-post.
-3. La krysset for mandagsmailen stå, hvis kunden skal ha den også.
-4. Trykk **Inviter kunden**.
+1. Åpne **Innstillinger** for kundens nettsted, eller trykk **Inviter noen** på kortet til kunden.
+2. Under **Med egen innlogging** skriver du navn og e-post.
+3. Kryss av for mandagsmailen hvis kunden skal ha den også.
+4. Trykk **Inviter**.
 
-Kunden får en e-post fra byrået med knappen **Velg passord**. Lenken virker i sju dager og kan brukes én gang. Siden viser også lenken etterpå, så du kan sende den selv hvis e-posten ikke kommer fram.
+Kunden får en e-post med knappen **Velg passord**. Lenken virker i sju dager og kan brukes én gang. Siden viser også lenken etterpå, så du kan sende den selv hvis e-posten ikke kommer fram.
 
 Har samme person flere nettsteder hos dere, inviterer du samme adresse på hvert av dem. Da får kunden én innlogging med alle sine nettsteder.
 
@@ -51,7 +53,7 @@ Har samme person flere nettsteder hos dere, inviterer du samme adresse på hvert
 ### Hva kunden ser {#what-the-client-sees}
 
 - Dashbordet, kundevink og økter for sitt eget nettsted.
-- Byråets logo øverst.
+- Logoen deres øverst hvis dere har whitelabel, ellers %navn%.
 - Ikke de andre kundene deres.
 - Ikke Innstillinger. Kunden kan ikke endre noe.
 

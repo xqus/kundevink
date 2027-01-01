@@ -24,7 +24,7 @@ Alle kolleger har de samme rettighetene. En kollega kan:
 - se alle kundenes nettsteder
 - legge til, endre og slette nettsteder
 - endre mottakere og gi kunder tilgang
-- endre byråets navn, logo og svaradresse
+- endre navnet på kontoen, og logo og svaradresse hvis dere har [whitelabel](help:agencies/name-and-logo)
 - invitere og fjerne andre kolleger
 
 Det finnes ikke egne roller, for eksempel en som bare kan se. Inviter derfor bare dem som skal ha full tilgang.
@@ -52,7 +52,7 @@ Du kan ikke fjerne deg selv. Be en kollega gjøre det.
 
 - Fjern kollegaen samme dag.
 - Har dere delt lenker til dashbord som personen kjenner, kan dere slå dem av og lage nye. Se [Del med en lenke](help:sharing/share-link).
-- Sjekk at svaradressen under **Konto** ikke går til den som sluttet.
+- Har dere whitelabel, sjekk at svaradressen under **Konto** ikke går til den som sluttet.
 
 ## Bytt eget passord {#change-your-password}
 

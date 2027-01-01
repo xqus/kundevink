@@ -17,7 +17,7 @@
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
         <td style="{{ $heading }}font-size:24px">
             @if ($logo)<img src="{{ $message->embed($logo) }}" alt="{{ $account->name }}" style="display:block;max-height:44px;max-width:200px">
-            @elseif ($account->isAgency()){{ $account->name }}
+            @elseif ($account->hasWhiteLabel()){{ $account->name }}
             @else{{ $wordmark[0] }}@isset($wordmark[1])<span style="background:#FFE45E;border-radius:4px;padding:0 3px">vink</span>{{ $wordmark[1] }}@endisset @endif
         </td>
         <td align="right" style="font-size:13px;color:#52635D">{{ $report->periodName() }} · {{ $site->name }}</td>

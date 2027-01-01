@@ -5,7 +5,6 @@
     $startText = $open ? 'Kom i gang' : ($contact ? 'Ta kontakt' : 'Logg inn');
     $prices = config('kundevink.prices');
     $showPrices = ! in_array(null, $prices, true);
-    $agency = $contact ? 'mailto:'.$contact : ($open ? route('register', ['for' => 'byra']) : route('login'));
 @endphp
 <x-base :canonical="canonical(route('landing'))" :title="config('app.name').': se hvor mange kunder nettsiden gir deg'" :description="'Nettstatistikk for små bedrifter. '.config('app.name').' teller hvor mange som trykker på telefonnummeret eller e-posten og sender skjema, og forteller det på vanlig norsk hver mandag.'">
     <x-slot:head><x-own-tracking /></x-slot:head>
@@ -61,8 +60,8 @@
                     <p>Vi lagrer ikke hvem de besøkende er, bare hva som skjedde. Alt ligger i Norge, på servere fra et finsk selskap. <a href="{{ route('privacy') }}" style="color: inherit">Les hvordan det virker</a></p>
                 </div>
                 <div class="card" id="agencies">
-                    <h2>For webbyråer: rapporten går ut i deres navn.</h2>
-                    <p class="muted">Kundene ser logoen deres hver mandag, og hvor mange henvendelser nettsiden dere laget gir. Dere får alle kundene i ett kontrollpanel. Vi tar ikke kontakt med kundene deres for å selge direkte.</p>
+                    <h2>For webbyråer: la rapporten gå ut i deres navn.</h2>
+                    <p class="muted">Samle kundenes nettsteder på én konto, og vis hver kunde hvor mange henvendelser nettsiden dere laget gir. Med tillegget whitelabel ser kundene navnet og logoen deres i stedet for vår. Vi tar ikke kontakt med kundene deres for å selge direkte.</p>
                 </div>
             </section>
 
@@ -70,8 +69,8 @@
             <section id="pricing">
                 <h2>Pris</h2>
                 <div class="columns" style="max-width: 760px">
-                    <div class="card"><h3>For bedriften</h3><p class="price">{{ tall($prices['business']) }} kr <small>per måned</small></p><p class="muted">Ett nettsted, full statistikk og mandagsmail.</p><a class="btn" href="{{ $start }}">{{ $startText }}</a></div>
-                    <div class="card"><h3>For byrået</h3><p class="price">{{ tall($prices['agency']) }} kr <small>per måned</small></p><p class="muted">Opptil {{ $prices['agency_sites'] }} nettsteder, og rapporter med byråets navn og logo.</p><a class="btn outline" href="{{ $agency }}">{{ $contact ? 'Ta kontakt' : $startText }}</a></div>
+                    <div class="card"><h3>Per nettsted</h3><p class="price">{{ tall($prices['site']) }} kr <small>per måned</small></p><p class="muted">Full statistikk, mandagsmail og så mange kolleger du vil.</p><a class="btn" href="{{ $start }}">{{ $startText }}</a></div>
+                    <div class="card"><h3>Whitelabel</h3><p class="price">{{ tall($prices['white_label']) }} kr <small>per måned</small></p><p class="muted">Et tillegg for hele kontoen: deres eget navn, logo og svaradresse.</p><a class="btn outline" href="{{ $contact ? 'mailto:'.$contact : $start }}">{{ $contact ? 'Ta kontakt' : $startText }}</a></div>
                 </div>
             </section>
             @endif

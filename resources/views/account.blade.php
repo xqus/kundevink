@@ -3,24 +3,36 @@
     @if ($account)
         <form class="card" method="post" action="{{ route('account.update') }}" enctype="multipart/form-data">
             @csrf @method('patch')
-            <h2>{{ $account->isAgency() ? 'Byrået' : 'Bedriften' }}</h2>
-            @if ($account->isAgency())<p>Kundene ser navnet og logoen i mandagsmailen og øverst i dashbordet.</p>@endif
+            <h2>Bedriften</h2>
+            @if ($account->hasWhiteLabel())<p>De dere deler tallene med, ser navnet og logoen i mandagsmailen, i invitasjoner og øverst i dashbordet.</p>@endif
             <div class="stack narrow">
                 <x-field name="name" label="Navn" :value="$account->name" required />
-                <x-field name="reply_to" type="email" label="Svaradresse" :value="$account->reply_to" hint="Hit går svarene når noen svarer på mandagsmailen." />
-                @if ($account->isAgency())
+                @if ($account->hasWhiteLabel())
+                    <x-field name="reply_to" type="email" label="Svaradresse" :value="$account->reply_to" hint="Hit går svarene når noen svarer på mandagsmailen." />
                     @if ($account->logo_path)<div><img src="{{ Storage::disk('public')->url($account->logo_path) }}" alt="Logoen til {{ $account->name }}" style="max-height: 56px; max-width: 220px"></div>@endif
                     <x-field name="logo" type="file" :label="$account->logo_path ? 'Bytt logo' : 'Logo'" accept="image/png,image/jpeg" hint="PNG eller JPG, høyst 1 MB. Den vises på hvit og lys grå bakgrunn." />
                 @endif
             </div>
             <div class="controls"><button class="btn">Lagre endringer</button>
-                @if ($account->logo_path)<button class="btn plain" form="fjern-logo">Fjern logoen</button>@endif</div>
+                @if ($account->hasWhiteLabel() && $account->logo_path)<button class="btn plain" form="fjern-logo">Fjern logoen</button>@endif</div>
         </form>
-        @if ($account->logo_path)<form id="fjern-logo" method="post" action="{{ route('account.logo.remove') }}">@csrf @method('delete')</form>@endif
+        @if ($account->hasWhiteLabel() && $account->logo_path)<form id="fjern-logo" method="post" action="{{ route('account.logo.remove') }}">@csrf @method('delete')</form>@endif
+
+        @unless ($account->hasWhiteLabel())
+            <section class="card" id="white-label">
+                <h2>Whitelabel: eget navn og logo</h2>
+                <p>Viser du tallene til egne kunder? Med whitelabel får mandagsmailen, invitasjonene og dashbordet du deler, navnet og logoen deres i stedet for {{ config('app.name') }}. Svar på mandagsmailen går til dere.</p>
+                <p class="muted">Whitelabel er et tillegg som koster ekstra. Ta kontakt, så avtaler vi prisen og slår det på.</p>
+                <div class="controls">
+                    @if ($contact = config('kundevink.contact_email'))<a class="btn outline" href="mailto:{{ $contact }}?subject={{ rawurlencode('Whitelabel for '.$account->name) }}">Spør om whitelabel</a>@endif
+                    <a class="btn plain" href="{{ route('help.article', ['agencies', 'name-and-logo']) }}">Slik virker det</a>
+                </div>
+            </section>
+        @endunless
 
         <section class="card">
             <h2>Kolleger</h2>
-            <p class="muted">Alle her ser og kan endre alle nettstedene. @if ($account->isAgency())<a href="{{ route('help.article', ['agencies', 'colleagues']) }}">Slik legger du til en kollega</a>@endif</p>
+            <p class="muted">Alle her ser og kan endre alle nettstedene. <a href="{{ route('help.article', ['sharing', 'invite']) }}#colleague">Slik legger du til en kollega</a></p>
             <table class="list"><tbody>
                 @foreach ($users as $user)
                     <tr><th scope="row">{{ $user->name }}<br><span class="small muted">{{ $user->email }}</span></th>

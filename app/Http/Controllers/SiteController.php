@@ -16,14 +16,14 @@ class SiteController extends Controller
 {
     private const SORTS = ['leads' => 'Flest kundevink', 'visitors' => 'Flest besøkende', 'change' => 'Størst nedgang først', 'name' => 'Navn'];
 
-    /** The control panel for an agency, and the same cards for everyone else with several sites. */
+    /** One card for each site, for everyone with several of them. */
     public function index(Request $request): View|RedirectResponse
     {
         $user = $request->user();
         $sites = $user->visibleSites()->with('account')->withCount(['clients', 'recipients' => fn ($query) => $query->whereNull('unsubscribed_at')])->get();
 
         // With a single site there is nothing to choose between.
-        if (! $user->account?->isAgency() && $sites->count() === 1) {
+        if ($sites->count() === 1) {
             return redirect()->route('dashboard', $sites->first());
         }
 
@@ -69,7 +69,13 @@ class SiteController extends Controller
 
     public function create(Request $request): View
     {
-        return view('sites.create', ['account' => $request->user()->account]);
+        $user = $request->user();
+        $latest = $user->account->sites()->latest('id')->first();
+
+        return view('sites.create', [
+            // The first site is usually their own. After that, the choice made for the last one is the best guess.
+            'wantsReport' => ! $latest || $latest->recipients()->where('email', $user->email)->whereNull('unsubscribed_at')->exists(),
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -77,11 +83,11 @@ class SiteController extends Controller
         $request->merge(['domain' => Site::normaliseDomain($request->string('domain')->toString())]);
         $data = $request->validate(self::rules());
         $user = $request->user();
+        $report = $request->boolean('report');
 
-        $site = DB::transaction(function () use ($user, $data) {
+        $site = DB::transaction(function () use ($user, $data, $report) {
             $site = $user->account->sites()->create($data);
-            // A business gets its own report. An agency chooses who gets the client's.
-            if (! $user->account->isAgency()) {
+            if ($report) {
                 $site->recipients()->create(['name' => $user->name, 'email' => $user->email]);
             }
 

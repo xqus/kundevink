@@ -4,7 +4,7 @@ Read README.md first for how tracking, daily totals and reports fit together.
 
 - The interface and all user-facing text are in Norwegian (bokmål). Code, names and comments are in English.
 - The product is called Tvinkle for now. The name is set once, in `config/app.php`: always read `config('app.name')`, never write it in code or views.
-- "Kundevink" is the interface word for one enquiry. Environment variables keep that name. Artisan commands, with their options and output, are in English: `hits:process`, `stats:maintain`, `reports:send`, `geo:download`, `account:create`. Everything site owners write or send is in English: `data-site-event`, `data-site-lead`, `siteEvent()`. The older names, such as `data-kundevink`, must keep working.
+- "Kundevink" is the interface word for one enquiry. Environment variables keep that name. Artisan commands, with their options and output, are in English: `hits:process`, `stats:maintain`, `reports:send`, `geo:download`, `account:create`, `account:white-label`. Everything site owners write or send is in English: `data-site-event`, `data-site-lead`, `siteEvent()`. The older names, such as `data-kundevink`, must keep working.
 - Never store an IP address or a full user agent, set cookies on a customer's site, or read or write browser storage from `public/k.js`.
 - Never write that no consent is needed. The legal basis has not been reviewed by a lawyer.
 - `visits` and `events` are partitioned by day: always filter on `day`, and remember that they have no foreign keys.

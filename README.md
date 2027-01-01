@@ -19,7 +19,7 @@ php artisan serve
 php artisan schedule:work     # i et eget vindu, behandler treffene
 ```
 
-Logg inn med `kari@example.com` (frittstående bedrift) eller `byra@example.com` (webbyrå). Passordet er `passord-til-test`.
+Logg inn med `kari@example.com` (ett nettsted) eller `byra@example.com` (webbyrå med whitelabel). Passordet er `passord-til-test`.
 
 ## Slik henger det sammen
 
@@ -92,10 +92,16 @@ Under Innstillinger kan eieren velge hvilke handlinger som skal telle som kundev
 
 ## Kontoer
 
-| Type | Hvem står på rapporten | Hvem ser hva |
-| --- | --- | --- |
-| Frittstående | Tvinkle | Brukerne på kontoen. Inviterte ser bare nettstedet de er invitert til, uten å kunne endre noe |
-| Webbyrå | Byråets navn og logo | Byrået ser alle nettstedene. Inviterte kunder ser bare sine egne, uten å kunne endre noe |
+Det finnes én type konto, med så mange nettsteder og kolleger man vil. Brukerne på kontoen ser og endrer alle nettstedene. Inviterte ser bare nettstedene de er invitert til, uten å kunne endre noe. Den som legger til et nettsted, velger selv om mandagsmailen skal komme til egen adresse.
+
+Whitelabel er et tillegg (`accounts.white_label`, `Account::hasWhiteLabel()`). Med det får mandagsmailen, invitasjonene og dashbordet som deles, kontoens eget navn, logo og svaradresse. Uten står det Tvinkle, og svar på mandagsmailen går til `contact_email`. Det finnes ingen betaling i systemet: kunden spør fra siden Konto, og vi fakturerer og slår det på. Oppgi e-postadressen til en som har innlogging på kontoen:
+
+```sh
+php artisan account:white-label kunde@example.com
+php artisan account:white-label kunde@example.com --off   # logoen og svaradressen blir liggende
+```
+
+Kolonnen `accounts.type` er fra da det fantes to typer, og leses ikke lenger.
 
 Under Innstillinger kan eieren også lage en lenke som viser dashbordet uten innlogging, og slå den av igjen. Den offentlige siden er noe annet: den er av til eieren slår den på, og viser bare delene eieren har krysset av (`App\Stats\PublicParts`).
 
@@ -117,7 +123,7 @@ Innlogging og registrering telles av serveren når de lykkes (`App\Tracking\OwnS
 
 ## Produksjon (UpCloud og Forge)
 
-- Legg til `storage` under «Shared paths» før første deploy. Ellers forsvinner byråenes logoer og stedsdataene ved hver deploy.
+- Legg til `storage` under «Shared paths» før første deploy. Ellers forsvinner logoene til kontoene og stedsdataene ved hver deploy.
 - Deploy-skript med «Zero-downtime deployments»:
 
   ```sh
@@ -134,10 +140,10 @@ Innlogging og registrering telles av serveren når de lykkes (`App\Tracking\OwnS
   ```
 
 - Slå på Laravel Scheduler. Det trengs ingen køarbeider.
-- Lag den første kontoen med linjen under, i kommandofeltet i Forge eller over SSH. Den skriver ut en lenke der du velger passord. Bruk `--type=agency` for et webbyrå.
+- Lag den første kontoen med linjen under, i kommandofeltet i Forge eller over SSH. Den skriver ut en lenke der du velger passord. Legg til `--white-label` hvis kontoen skal ha det. `--type=agency` virker fortsatt og betyr det samme.
 
   ```sh
-  php artisan account:create --type=standalone --company="Bedriften" --name="Navnet ditt" --email=deg@example.com
+  php artisan account:create --company="Bedriften" --name="Navnet ditt" --email=deg@example.com
   ```
 
 - Endringer i miljøfilen virker først etter en ny deploy, eller etter `php artisan optimize`.

@@ -10,7 +10,7 @@ class SiteFactory extends Factory
     public function definition(): array
     {
         return [
-            'account_id' => fn () => Account::create(['type' => 'standalone', 'name' => 'Eksempel Rørlegger AS'])->id,
+            'account_id' => fn () => Account::create(['name' => 'Eksempel Rørlegger AS'])->id,
             'name' => 'Eksempel Rørlegger AS',
             'domain' => 'eksempel-rorlegger.example',
         ];

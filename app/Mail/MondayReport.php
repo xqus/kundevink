@@ -19,10 +19,16 @@ class MondayReport extends Mailable
     public function envelope(): Envelope
     {
         $account = $this->report->site->account;
+        $contact = config('kundevink.contact_email');
+        $replyTo = match (true) {
+            ! $account->hasWhiteLabel() => $contact ? new Address($contact, config('app.name')) : null,
+            (bool) $account->reply_to => new Address($account->reply_to, $account->name),
+            default => null,
+        };
 
         return new Envelope(
             from: new Address(config('mail.from.address'), $account->senderName()),
-            replyTo: $account->reply_to ? [new Address($account->reply_to, $account->name)] : [],
+            replyTo: array_filter([$replyTo]),
             subject: ($this->recipient ? '' : 'Test: ').$this->report->subject(),
         );
     }
@@ -39,7 +45,7 @@ class MondayReport extends Mailable
     {
         $site = $this->report->site;
         $range = ['from' => $this->report->from->toDateString(), 'to' => $this->report->to->toDateString()];
-        $logo = $site->account->isAgency() ? $site->account->logo_path : null;
+        $logo = $site->account->hasWhiteLabel() ? $site->account->logo_path : null;
 
         return new Content(
             view: 'mail.report',

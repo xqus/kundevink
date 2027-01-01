@@ -68,7 +68,7 @@ class SiteSettingsController extends Controller
         $response = back()->with('status', $email.' har fått tilgang til '.$site->name.'.');
 
         return $user->wasRecentlyCreated || Invitations::isPending($user)
-            ? $response->with('invitation_link', Invitations::send($user, $site->account->name, $site))
+            ? $response->with('invitation_link', Invitations::send($user, $site->account, $site))
             : $response;
     }
 

@@ -10,16 +10,16 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'account_id' => fn () => Account::create(['type' => 'standalone', 'name' => 'Eksempel Rørlegger AS'])->id,
+            'account_id' => fn () => Account::create(['name' => 'Eksempel Rørlegger AS'])->id,
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'password' => 'passord-til-test',
         ];
     }
 
-    public function agency(string $name = 'Eksempel Webbyrå'): static
+    public function whiteLabel(string $name = 'Eksempel Webbyrå'): static
     {
-        return $this->state(fn () => ['account_id' => Account::create(['type' => 'agency', 'name' => $name])->id]);
+        return $this->state(fn () => ['account_id' => Account::create(['name' => $name, 'white_label' => true])->id]);
     }
 
     public function client(): static

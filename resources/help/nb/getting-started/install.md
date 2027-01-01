@@ -9,7 +9,9 @@ Logg inn og velg **Legg til nettsted**. Skriv et navn og nettadressen, for eksem
 
 Velg også **tidssone**: byen som er nærmest dem nettstedet er for. Den bestemmer når en dag begynner, og når mandagsmailen kommer.
 
-![Skjemaet for å legge til et nettsted, med navn, nettadresse og tidssone.](bilde:new-site)
+Nederst velger du om du vil ha [mandagsmailen](help:weekly-report/how-it-works) for nettstedet.
+
+![Skjemaet for å legge til et nettsted, med navn, nettadresse, tidssone og valg om mandagsmailen.](bilde:new-site)
 
 > **Merk:** Adressen må stemme med der nettsiden faktisk ligger. Treff fra andre adresser blir avvist, slik at ingen andre kan sende tall inn på ditt nettsted.
 

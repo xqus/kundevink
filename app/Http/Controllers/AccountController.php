@@ -30,10 +30,13 @@ class AccountController extends Controller
             'logo' => 'nullable|image|mimes:png,jpg,jpeg|max:1024|dimensions:max_width=3000,max_height=3000',
         ]);
 
-        $account->fill(['name' => $data['name'], 'reply_to' => $data['reply_to'] ?? null]);
-        if ($request->hasFile('logo') && $account->isAgency()) {
-            $this->deleteLogo($account->logo_path);
-            $account->logo_path = $request->file('logo')->store('logoer', 'public');
+        $account->name = $data['name'];
+        if ($account->hasWhiteLabel()) {
+            $account->reply_to = $data['reply_to'] ?? null;
+            if ($request->hasFile('logo')) {
+                $this->deleteLogo($account->logo_path);
+                $account->logo_path = $request->file('logo')->store('logoer', 'public');
+            }
         }
         $account->save();
 
@@ -55,7 +58,7 @@ class AccountController extends Controller
         $account = $request->user()->account;
         $user = Invitations::create($data['invite_name'], $data['email'], $account->id);
 
-        return back()->with('status', $user->email.' er invitert.')->with('invitation_link', Invitations::send($user, $account->name));
+        return back()->with('status', $user->email.' er invitert.')->with('invitation_link', Invitations::send($user, $account));
     }
 
     public function removeUser(Request $request, User $user): RedirectResponse

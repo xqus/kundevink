@@ -33,7 +33,7 @@ class User extends Authenticatable
         return $this->belongsTo(Account::class);
     }
 
-    /** Sites an agency's client has been invited to. */
+    /** Sites someone without an account of their own has been invited to. */
     public function invitedSites(): BelongsToMany
     {
         return $this->belongsToMany(Site::class);

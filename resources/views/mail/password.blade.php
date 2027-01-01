@@ -1,4 +1,4 @@
-{{-- Laravel's own layout always shows the product name. An agency's client should only see the agency. --}}
+{{-- Laravel's own layout always shows the product name. With white label, people should only see the name of the account. --}}
 <x-mail::layout :title="$sender">
 <x-slot:header>
 <x-mail::header :url="config('app.url')">

@@ -31,7 +31,7 @@ Koden setter ingen informasjonskapsler og lagrer ingenting i nettleseren til den
 
 %navn% er laget for bedrifter som lever av at folk tar kontakt: håndverkere, klinikker, frisører, regnskapsførere, utleiere og andre som har en nettside for å få telefoner, e-poster og bestillinger.
 
-Det er også laget for [webbyråer](help:agencies/control-panel) som vil vise kundene sine hva nettsiden faktisk gir, med byråets eget navn på rapporten.
+Det er også laget for [webbyråer](help:agencies/control-panel) som vil vise kundene sine hva nettsiden faktisk gir, også med [byråets eget navn på rapporten](help:agencies/name-and-logo).
 
 ## Hva det ikke er {#what-it-is-not}
 

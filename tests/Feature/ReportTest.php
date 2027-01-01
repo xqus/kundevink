@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Mail\MondayReport;
 use App\Models\Site;
 use App\Models\User;
+use App\Reports\Report;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -80,7 +81,7 @@ class ReportTest extends TestCase
     {
         Mail::fake();
         $this->travelTo('2026-11-16 06:05:00');
-        $agency = User::factory()->agency('Nordlys Web')->create();
+        $agency = User::factory()->whiteLabel('Nordlys Web')->create();
         $agency->account->update(['reply_to' => 'post@nordlys.example']);
         $this->visits($this->site($agency), '2026-11-11', 4, 1);
         $this->artisan('reports:send');
@@ -94,6 +95,18 @@ class ReportTest extends TestCase
 
             return true;
         });
+    }
+
+    public function test_without_white_label_the_report_comes_from_us_whatever_is_stored_on_the_account(): void
+    {
+        config(['kundevink.contact_email' => 'post@eksempel.example']);
+        $site = $this->site();
+        $site->account->update(['name' => 'Fjordvik Rør', 'reply_to' => 'post@fjordvik.example', 'logo_path' => 'logoer/gammel.png']);
+
+        $mail = new MondayReport(Report::latest($site->fresh()));
+        $mail->assertFrom(config('mail.from.address'), config('app.name'));
+        $mail->assertHasReplyTo('post@eksempel.example');
+        $mail->assertSeeInHtml('Hilsen '.config('app.name'));
     }
 
     public function test_a_quiet_week_is_told_as_it_is(): void

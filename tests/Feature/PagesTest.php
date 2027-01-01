@@ -87,11 +87,11 @@ class PagesTest extends TestCase
 
     public function test_prices_are_hidden_until_all_are_decided(): void
     {
-        config(['kundevink.prices' => ['business' => 100, 'agency' => null, 'agency_sites' => 5]]);
+        config(['kundevink.prices' => ['site' => 100, 'white_label' => null]]);
         $this->get('/')->assertOk()->assertDontSee('id="pricing"', false)->assertDontSee('#pricing');
 
-        config(['kundevink.prices' => ['business' => 100, 'agency' => 300, 'agency_sites' => 5]]);
-        $this->get('/')->assertSee('id="pricing"', false)->assertSee('300 kr')->assertSee('Opptil 5 nettsteder');
+        config(['kundevink.prices' => ['site' => 100, 'white_label' => 300]]);
+        $this->get('/')->assertSee('id="pricing"', false)->assertSee('100 kr')->assertSee('300 kr');
     }
 
     public function test_the_terms_are_hidden_until_the_company_is_known(): void
@@ -124,7 +124,7 @@ class PagesTest extends TestCase
 
     public function test_the_site_menu_lists_only_sites_the_user_may_see(): void
     {
-        $user = User::factory()->agency()->create()->fresh();
+        $user = User::factory()->whiteLabel()->create()->fresh();
         [$site, $other] = Site::factory()->count(2)->create(['account_id' => $user->account_id]);
         $hidden = Site::factory()->create();
 
@@ -161,7 +161,7 @@ class PagesTest extends TestCase
     public function test_nobody_reaches_another_accounts_site(): void
     {
         $site = Site::factory()->create();
-        $this->actingAs(User::factory()->agency()->create());
+        $this->actingAs(User::factory()->whiteLabel()->create());
 
         foreach (['', '/leads', '/sessions', '/weekly-report', '/settings'] as $page) {
             $this->get('/sites/'.$site->public_id.$page)->assertNotFound();
@@ -173,7 +173,7 @@ class PagesTest extends TestCase
     public function test_an_agency_invites_a_client_who_can_look_but_not_change(): void
     {
         Notification::fake();
-        $agency = User::factory()->agency('Nordlys Web')->create()->fresh();
+        $agency = User::factory()->whiteLabel('Nordlys Web')->create()->fresh();
         $site = Site::factory()->create(['account_id' => $agency->account_id]);
         $hidden = Site::factory()->create(['account_id' => $agency->account_id, 'domain' => 'annen.example']);
 
@@ -281,7 +281,7 @@ class PagesTest extends TestCase
 
     public function test_an_agency_cannot_take_over_someone_elses_user(): void
     {
-        $agency = User::factory()->agency()->create();
+        $agency = User::factory()->whiteLabel()->create();
         $site = Site::factory()->create(['account_id' => $agency->account_id]);
         $stranger = User::factory()->create();
 
@@ -295,7 +295,7 @@ class PagesTest extends TestCase
     {
         $user = User::factory()->create();
         $this->actingAs($user)->post('/sites', ['name' => 'Eksempel', 'domain' => 'ikke en adresse'])->assertSessionHasErrors('domain');
-        $this->post('/sites', ['name' => 'Eksempel', 'domain' => 'https://www.Eksempel.no/om'])->assertSessionHasNoErrors();
+        $this->post('/sites', ['name' => 'Eksempel', 'domain' => 'https://www.Eksempel.no/om', 'report' => 1])->assertSessionHasNoErrors();
         $site = Site::firstWhere('domain', 'eksempel.no');
         $this->assertSame([$user->email], $site->recipients()->pluck('email')->all());
         $this->get("/sites/{$site->public_id}/settings")->assertSee($site->public_id);
@@ -311,10 +311,54 @@ class PagesTest extends TestCase
         $this->assertSame([$site->id + 1], DB::table('incoming_hits')->pluck('payload')->map(fn (string $hit) => json_decode($hit, true)['site_id'])->all());
     }
 
-    public function test_an_agency_uploads_a_logo(): void
+    public function test_whoever_adds_a_site_chooses_whether_to_get_the_monday_email(): void
+    {
+        $user = User::factory()->create()->fresh();
+        $ticked = fn () => (bool) preg_match('/name="report"[^>]*checked/', $this->get('/sites/new')->assertOk()->assertSee($user->email)->getContent());
+        $this->actingAs($user);
+        $this->assertTrue($ticked());
+
+        $this->post('/sites', ['name' => 'Fjordvik Rør', 'domain' => 'fjordvik.example'])->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('report_recipients', 0);
+        // The form remembers the last choice.
+        $this->assertFalse($ticked());
+
+        $this->post('/sites', ['name' => 'Lia', 'domain' => 'lia.example', 'report' => 1])->assertSessionHasNoErrors();
+        $this->assertSame([$user->email], Site::firstWhere('domain', 'lia.example')->recipients()->pluck('email')->all());
+        $this->assertTrue($ticked());
+    }
+
+    public function test_an_account_without_white_label_can_ask_for_it_but_not_set_a_logo(): void
     {
         Storage::fake('public');
-        $agency = User::factory()->agency()->create();
+        $user = User::factory()->create()->fresh();
+
+        $this->actingAs($user)->get('/account')->assertSee('Spør om whitelabel')->assertDontSee('name="logo"', false)->assertDontSee('name="reply_to"', false);
+        $this->patch('/account', ['name' => 'Nytt navn', 'reply_to' => 'post@fjordvik.example', 'logo' => UploadedFile::fake()->image('logo.png', 300, 80)])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('accounts', ['id' => $user->account_id, 'name' => 'Nytt navn', 'reply_to' => null, 'logo_path' => null]);
+
+        $this->actingAs(User::factory()->whiteLabel()->create()->fresh())->get('/account')->assertDontSee('Spør om whitelabel')->assertSee('name="logo"', false)->assertSee('name="reply_to"', false);
+    }
+
+    public function test_a_colleague_is_invited_in_our_name_unless_the_account_has_white_label(): void
+    {
+        Notification::fake();
+        $owners = [config('app.name') => User::factory()->create()->fresh(), 'Nordlys Web' => User::factory()->whiteLabel('Nordlys Web')->create()->fresh()];
+        foreach (array_keys($owners) as $i => $sender) {
+            $this->actingAs($owners[$sender])->post('/account/users', ['invite_name' => 'Per', 'email' => "per{$i}@example.com"])->assertSessionHasNoErrors();
+            $colleague = User::firstWhere('email', "per{$i}@example.com");
+            Notification::assertSentTo($colleague, SetPassword::class, function ($notification) use ($colleague, $sender, $owners) {
+                $mail = $notification->toMail($colleague);
+
+                return $mail->from[1] === $sender && str_starts_with($mail->introLines[0], $owners[$sender]->account->name.' har gitt deg tilgang');
+            });
+        }
+    }
+
+    public function test_an_account_with_white_label_uploads_a_logo(): void
+    {
+        Storage::fake('public');
+        $agency = User::factory()->whiteLabel()->create();
 
         $this->actingAs($agency)->patch('/account', ['name' => 'Nytt navn', 'logo' => UploadedFile::fake()->createWithContent('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>')])->assertSessionHasErrors('logo');
         $this->patch('/account', ['name' => 'Nytt navn', 'reply_to' => 'post@nordlys.example', 'logo' => UploadedFile::fake()->image('logo.png', 300, 80)])->assertSessionHasNoErrors();
