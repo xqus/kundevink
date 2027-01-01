@@ -152,7 +152,7 @@ Innlogging og registrering telles av serveren når de lykkes (`App\Tracking\OwnS
   3. Legg til tilgangen `https://www.googleapis.com/auth/webmasters.readonly` under «Data Access».
   4. Lag en OAuth-klient av typen «Web application» med videresending til `https://tvinkle.com/google/callback`.
   5. Publiser appen («In production»). Så lenge den står i «Testing», slutter tilkoblingene å virke etter sju dager.
-  6. Før Google har godkjent appen, får brukerne en advarsel, og høyst 100 kan koble til.
+  6. Se «Verification centre». Merkevaren må være godkjent. Lesetilgangen til Search Console regnes ikke som sensitiv (sjekket 1. januar 2027), så den trenger ingen egen godkjenning.
 - Nginx logger IP-adresser som standard. Slå det av for sporingen:
 
   ```nginx

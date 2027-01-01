@@ -10,7 +10,6 @@ use App\Search\SearchConsole;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
-use Illuminate\View\View;
 use Throwable;
 
 /** Connects a site to Google Search Console, read only. */
@@ -57,28 +56,26 @@ class SearchConsoleController extends Controller
             $this->google->release($oldEmail, $oldToken);
         }
 
-        // Connecting again keeps the choice from before. Otherwise the owner always chooses.
-        try {
-            $keep = $connection->property !== null && in_array($connection->property, $this->google->properties($connection), true);
-        } catch (Throwable $e) {
-            return $this->failed($site, $connection, $e);
-        }
-
-        return $keep ? $this->start($site, $connection, $connection->property) : redirect()->route('search.choose', $site);
+        return $this->ask($site, $connection, true);
     }
 
-    public function choose(Site $site): View|RedirectResponse
+    /** To pick another property than the one in use. */
+    public function choose(Site $site): RedirectResponse
     {
-        $connection = $site->searchConnection ?? abort(404);
+        return $this->ask($site, $site->searchConnection ?? abort(404), false);
+    }
+
+    /** Opens a dialog on the settings page, where the owner confirms which property to use. */
+    private function ask(Site $site, SearchConnection $connection, bool $connected): RedirectResponse
+    {
         try {
             $properties = $this->google->properties($connection);
         } catch (Throwable $e) {
             return $this->failed($site, $connection, $e);
         }
 
-        return view('sites.search-property', [
-            'site' => $site,
-            'connection' => $connection,
+        return redirect()->to(route('settings', $site).'#google')->with('google_choice', [
+            'connected' => $connected,
             'properties' => $properties,
             'selected' => in_array($connection->property, $properties, true) ? $connection->property : SearchConsole::match($site, $properties),
         ]);

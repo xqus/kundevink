@@ -84,6 +84,7 @@
                 </div>
             @endif
             <ul class="links"><li><a href="{{ route('help.article', ['dashboard', 'search-terms']) }}">Slik virker søkeordene, og slik legger du nettstedet til hos Google</a></li></ul>
+            @includeWhen($google && session('google_choice'), 'partials.google-choice', ['choice' => session('google_choice')])
         </section>
     @endif
 
