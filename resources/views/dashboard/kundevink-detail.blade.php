@@ -9,6 +9,7 @@
             <h1>{{ App\Support\Format::action($row->name) }}</h1>
         </div>
     </div>
+    <div class="detail">
     <section class="card">
         <dl class="facts">
             <div><dt>Når</dt><dd>{{ $when($row->occurred_at, 'dddd D. MMMM YYYY [kl.] HH.mm') }}</dd></div>
@@ -39,5 +40,6 @@
             @endforeach
         </ol>
     </section>
+    </div>
     <p class="small muted">Vi lagrer ikke hvem som tok kontakt.@if (in_array($row->name, ['telefon', 'epost'], true)) Vi ser at noen trykket, men ikke om de ringte eller sendte noe.@endif @if ($location)Sted fra <a href="https://db-ip.com" rel="noopener">DB-IP</a>.@endif</p>
 </x-app>
