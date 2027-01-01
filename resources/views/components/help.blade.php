@@ -42,10 +42,6 @@
 
             {{ $slot }}
         </div>
-
-        <footer class="foot help-foot">
-            <span>{{ config('app.name') }} er laget i Bergen. Hjelpen er skrevet for å være til nytte også for dem som ikke bruker {{ config('app.name') }}.</span>
-            <span><a href="{{ route('landing') }}">Om {{ config('app.name') }}</a> · <a href="{{ route('privacy') }}">Personvern</a>@if (config('kundevink.contact_email')) · <a href="mailto:{{ config('kundevink.contact_email') }}">Kontakt</a>@endif</span>
-        </footer>
     </div>
+    <x-site-footer />
 </x-base>

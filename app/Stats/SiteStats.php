@@ -3,6 +3,7 @@
 namespace App\Stats;
 
 use App\Models\Site;
+use App\Support\Period;
 use App\Tracking\Meta;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
@@ -22,11 +23,23 @@ class SiteStats
     private const SUMS = ['visitors', 'visits', 'converted', 'pageviews', 'kundevink', 'seconds', 'actions'];
 
     /** @param array<string, string> $filters dimension => value */
-    public function __construct(private readonly Site $site, private readonly array $filters = []) {}
+    public function __construct(private readonly Site $site, private readonly array $filters = [], private readonly ?Carbon $since = null, private readonly ?Carbon $until = null) {}
+
+    /** The same numbers for the hour a period covers. Whole days need no limit here. */
+    public function within(Period $period): self
+    {
+        return new self($this->site, $this->filters, $period->since, $period->until());
+    }
+
+    /** @param array<string, string> $filters */
+    private function filtered(array $filters): self
+    {
+        return new self($this->site, $filters, $this->since, $this->until);
+    }
 
     public function covers(Carbon $from): bool
     {
-        return $this->filters === [] || $from->toDateString() >= $this->site->rawSince()->toDateString();
+        return ($this->filters === [] && ! $this->since) || $from->toDateString() >= $this->site->rawSince()->toDateString();
     }
 
     public function totals(Carbon $from, Carbon $to): Totals
@@ -43,15 +56,16 @@ class SiteStats
             ->get()->mapWithKeys(fn ($row) => [$row->day => Totals::from($row)]);
     }
 
-    /** @return Collection<int, Totals> keyed by hour, for one day */
-    public function byHour(Carbon $day): Collection
+    /** @return Collection<int, Totals> keyed by hour for one day, or by part of the hour */
+    public function byHour(Carbon $from, Carbon $to): Collection
     {
-        $range = [$day->toDateString(), $day->toDateString()];
-        $visits = $this->visitRows($range, null, 'v.hour');
+        $range = [$from->toDateString(), $to->toDateString()];
+        $slot = $this->slot('e.hour', 'e.occurred_at');
+        $visits = $this->visitRows($range, null, $this->slot('v.hour', 'v.started_at'));
         [$match, $bindings] = $this->matching('e', true);
         $events = $this->events($range)
-            ->selectRaw("e.hour as value, sum(e.kind = 'pageview') as pageviews, sum({$match}) as kundevink", $bindings)
-            ->groupBy('e.hour')->get()->keyBy('value');
+            ->selectRaw("{$slot} as value, sum(e.kind = 'pageview') as pageviews, sum({$match}) as kundevink", $bindings)
+            ->groupBy(DB::raw($slot))->get()->keyBy('value');
 
         return $visits->get()->keyBy('value')->union($events)->map(function ($row, $hour) use ($events) {
             $row->pageviews = $events[$hour]->pageviews ?? 0;
@@ -59,6 +73,14 @@ class SiteStats
 
             return Totals::from($row);
         });
+    }
+
+    /** SQL for the hour, or for which part of the hour. What began before the hour counts in its first part. */
+    private function slot(string $hour, string $time): string
+    {
+        return $this->since
+            ? "greatest(0, floor(timestampdiff(second, '{$this->since->copy()->utc()->toDateTimeString()}', {$time}) / ".(60 * Period::MINUTES).'))'
+            : $hour;
     }
 
     /** @return Collection<int, object> rows with value and the sums, largest first */
@@ -98,9 +120,10 @@ class SiteStats
     /** @return array<string|int, array<string, int>> what kind of kundevink came each day, or hour of a single day */
     public function kundevinkKinds(Carbon $from, Carbon $to, bool $byHour = false): array
     {
+        $slot = $this->slot('e.hour', 'e.occurred_at');
         $rows = $byHour
             ? $this->events([$from->toDateString(), $to->toDateString()])->whereRaw(...$this->matching('e', true))
-                ->selectRaw('e.hour as day, e.name as value, count(*) as actions')->groupBy('e.hour', 'e.name')->get()
+                ->selectRaw("{$slot} as day, e.name as value, count(*) as actions")->groupBy(DB::raw($slot), 'e.name')->get()
             : $this->source($from, $to, 'kundevink')->get();
 
         $result = [];
@@ -203,7 +226,7 @@ class SiteStats
     public function rowMeta(string $dimension, string $value, Carbon $from, Carbon $to): Collection
     {
         $range = [$from->max($this->site->rawSince())->toDateString(), $to->toDateString()];
-        $row = new self($this->site, $dimension === 'meta' ? $this->filters : [...$this->filters, $dimension => $value]);
+        $row = $this->filtered($dimension === 'meta' ? $this->filters : [...$this->filters, $dimension => $value]);
         $actions = Dimension::countsActions($dimension);
 
         $query = $row->metaRows($range, $actions ? $dimension : null);
@@ -226,11 +249,12 @@ class SiteStats
             ->pluck('total', 'day')->map(fn ($total) => (int) $total);
     }
 
-    /** @return Collection<int, int> the same for one day, keyed by hour. A visitor counts in every hour with a hit. */
-    public function rowByHour(string $dimension, string $value, Carbon $day): Collection
+    /** @return Collection<int, int> the same for one day, keyed by hour, or by part of the hour. A visitor counts in every hour with a hit. */
+    public function rowByHour(string $dimension, string $value, Carbon $from, Carbon $to): Collection
     {
-        $row = $dimension === 'meta' ? $this : new self($this->site, [...$this->filters, $dimension => $value]);
-        $query = $row->events([$day->toDateString(), $day->toDateString()]);
+        $row = $dimension === 'meta' ? $this : $this->filtered([...$this->filters, $dimension => $value]);
+        $slot = $this->slot('e.hour', 'e.occurred_at');
+        $query = $row->events([$from->toDateString(), $to->toDateString()]);
         match ($dimension) {
             'kundevink', 'hendelse' => $query->whereRaw(...$row->matching('e', $dimension === 'kundevink')),
             'side' => $query->where(['e.kind' => 'pageview', 'e.path' => $value]),
@@ -238,8 +262,8 @@ class SiteStats
             default => null,
         };
 
-        return $query->selectRaw('e.hour, '.(Dimension::countsActions($dimension) ? 'count(*)' : 'count(distinct v.visitor)').' as total')
-            ->groupBy('e.hour')->pluck('total', 'hour')->map(fn ($total) => (int) $total);
+        return $query->selectRaw($slot.' as slot, '.(Dimension::countsActions($dimension) ? 'count(*)' : 'count(distinct v.visitor)').' as total')
+            ->groupBy('slot')->pluck('total', 'slot')->map(fn ($total) => (int) $total);
     }
 
     /** @return Collection<string, Collection<int, object>> */
@@ -263,7 +287,7 @@ class SiteStats
         $to = $to->toDateString();
         $rawFrom = max($from, $this->site->rawSince()->toDateString());
 
-        if ($this->filters !== []) {
+        if ($this->filters !== [] || $this->since) {
             return $this->raw([$rawFrom, $to], $dimension);
         }
 
@@ -384,31 +408,49 @@ class SiteStats
     {
         $query = $this->filteredVisits($range);
         $kundevink = 'v.kundevink';
+        $pageviews = 'v.pageviews';
 
-        if (isset($this->filters['kundevink']) || isset($this->filters['meta'])) {
+        if (isset($this->filters['kundevink']) || isset($this->filters['meta']) || $this->since) {
             $kundevink = 'ifnull(c.total, 0)';
+            [$match, $bindings] = $this->matching('k', true);
             $counts = DB::table('events as k')->where('k.site_id', $this->site->id)->whereBetween('k.day', $range)
-                ->whereRaw(...$this->matching('k', true))
-                ->selectRaw('k.visit_id, k.day, count(*) as total')->groupBy('k.visit_id', 'k.day');
+                ->selectRaw("k.visit_id, k.day, sum({$match}) as total, sum(k.kind = 'pageview') as pageviews", $bindings)
+                ->groupBy('k.visit_id', 'k.day');
+            if ($this->since) {
+                $pageviews = 'ifnull(c.pageviews, 0)';
+                $this->inHour($counts, 'k.occurred_at');
+            } else {
+                $counts->whereRaw($match, $bindings);
+            }
             $query->leftJoinSub($counts, 'c', fn ($join) => $join->on('c.visit_id', '=', 'v.id')->on('c.day', '=', 'v.day'));
         }
 
         return $query
             ->selectRaw(($day ? "{$day} as day, " : '')."{$value} as value, count(distinct v.visitor) as visitors,
-                count(*) as visits, sum({$kundevink} > 0) as converted, sum(v.pageviews) as pageviews,
+                count(*) as visits, sum({$kundevink} > 0) as converted, sum({$pageviews}) as pageviews,
                 sum({$kundevink}) as kundevink, sum(v.seconds) as seconds, 0 as actions")
-            ->groupBy(...array_filter([$day, $value === "''" ? null : $value]));
+            ->groupBy(array_map(DB::raw(...), array_values(array_filter([$day, $value === "''" ? null : $value]))));
     }
 
     private function events(array $range): Builder
     {
-        return $this->filteredVisits($range)
+        $query = $this->filteredVisits($range)
             ->join('events as e', fn ($join) => $join->on('e.visit_id', '=', 'v.id')->on('e.day', '=', 'v.day'));
+
+        return $this->since ? $this->inHour($query, 'e.occurred_at') : $query;
+    }
+
+    private function inHour(Builder $query, string $column): Builder
+    {
+        return $query->where($column, '>=', $this->since->copy()->utc())->where($column, '<', $this->until->copy()->utc());
     }
 
     private function filteredVisits(array $range): Builder
     {
         $query = DB::table('visits as v')->where('v.site_id', $this->site->id)->whereBetween('v.day', $range);
+        if ($this->since) {
+            $query->where('v.last_seen_at', '>=', $this->since->copy()->utc())->where('v.started_at', '<', $this->until->copy()->utc());
+        }
 
         foreach ($this->filters as $dimension => $value) {
             if (isset(Dimension::VISIT[$dimension])) {

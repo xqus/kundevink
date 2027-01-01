@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\Site;
+use App\Models\User;
 use App\Stats\ActionRules;
+use App\Stats\Chart;
 use App\Stats\Dimension;
 use App\Stats\Rollup;
 use App\Stats\SiteStats;
@@ -130,7 +132,7 @@ class StatsTest extends TestCase
         $this->assertSame(['knapp=Om skjema' => 1, 'plan=Pro' => 1], $values($form, 'meta', 'kundevink'));
         $stats = new SiteStats($this->site, ['kundevink' => 'skjema']);
         $day = Carbon::parse('2026-11-14', 'Europe/Oslo');
-        $this->assertSame(1, $stats->byHour($day)->sum('kundevink'));
+        $this->assertSame(1, $stats->byHour($day, $day)->sum('kundevink'));
         $this->assertSame(1, $stats->kundevink($day, $day)->count());
 
         $plan = $this->snapshot(['meta' => 'plan=Pro']);
@@ -167,5 +169,84 @@ class StatsTest extends TestCase
         $this->assertNull($period(['mot' => 'ingen'])->previous());
         // Across the change from summer time.
         $this->assertSame(7, $period(['fra' => '2026-10-20', 'til' => '2026-10-26'])->days());
+    }
+
+    public function test_the_previous_period_can_match_weekdays(): void
+    {
+        $previous = function (array $query) {
+            $period = Period::fromRequest(Request::create('/', 'GET', $query), new Site)->previous();
+
+            return [$period->from->toDateString(), $period->to->toDateString()];
+        };
+        $own = ['fra' => '2026-11-10', 'til' => '2026-11-18'];
+
+        // Nine days are compared with nine days two weeks earlier, or with the nine days before.
+        $this->assertSame(['2026-10-27', '2026-11-04'], $previous($own));
+        $this->assertSame(['2026-11-01', '2026-11-09'], $previous($own + ['ukedager' => '0']));
+        $this->assertSame(['2026-11-05', '2026-11-11'], $previous(['periode' => '7d']));
+        $this->assertSame($previous(['periode' => '4u']), $previous(['periode' => '4u', 'ukedager' => '0']));
+        $this->assertSame(['2025-11-11', '2025-11-19'], $previous($own + ['mot' => 'ifjor']));
+        $this->assertSame(['2025-11-10', '2025-11-18'], $previous($own + ['mot' => 'ifjor', 'ukedager' => '0']));
+        // A month is compared with the month before, and never with itself.
+        $this->assertSame(['2026-10-01', '2026-10-18'], $previous(['periode' => 'maned', 'ukedager' => '0']));
+        $this->assertSame(['2026-08-31', '2026-09-30'], $previous(['periode' => 'forrige-maned', 'ukedager' => '0']));
+    }
+
+    public function test_the_steps_in_the_chart_follow_the_period(): void
+    {
+        $period = fn (array $query) => Period::fromRequest(Request::create('/', 'GET', $query), new Site);
+        $year = ['fra' => '2025-11-19', 'til' => '2026-11-18'];
+
+        $this->assertSame('week', $period($year)->bucket());
+        $months = $period($year + ['steg' => 'maned'])->points();
+        $this->assertSame([13, 12, 31, 'november 2025'], [count($months), $months[0]['length'], $months[1]['length'], $months[0]['label']]);
+        $this->assertSame([43, 322], array_column($period($year + ['steg' => 'ar'])->points(), 'length'));
+        // A step that does not suit the period is ignored.
+        $this->assertSame('day', $period(['periode' => '7d', 'steg' => 'ar'])->bucket());
+        $this->assertSame('hour', $period(['periode' => 'idag', 'steg' => 'uke'])->bucket());
+        $this->assertSame(['fra' => '2026-09-01', 'til' => '2026-09-30'], $period(['periode' => 'forrige-maned'])->step(-1));
+    }
+
+    public function test_the_last_hour_counts_only_what_happened_in_it(): void
+    {
+        // Started before the hour, and went on into it.
+        $long = $this->visit('2026-11-18', ['started_at' => '2026-11-18 08:50:00', 'last_seen_at' => '2026-11-18 09:30:00'], ['/', '/priser'], ['telefon' => true]);
+        DB::table('events')->where('visit_id', $long)->where('path', '/')->where('kind', 'pageview')->update(['occurred_at' => '2026-11-18 08:50:00']);
+        DB::table('events')->where('visit_id', $long)->where('path', '/priser')->update(['occurred_at' => '2026-11-18 09:30:00']);
+        DB::table('events')->where('visit_id', $long)->where('kind', 'action')->update(['occurred_at' => '2026-11-18 09:31:00']);
+        $this->visit('2026-11-18', ['started_at' => '2026-11-18 08:10:00', 'last_seen_at' => '2026-11-18 08:12:00']);
+
+        $this->travelTo('2026-11-18 10:02:00');
+        $period = Period::fromRequest(Request::create('/', 'GET', ['periode' => 'time']), $this->site);
+        $stats = (new SiteStats($this->site))->within($period);
+        $total = $stats->totals($period->from, $period->to);
+        $this->assertSame([1, 1, 1, 1], [$total->visitors, $total->visits, $total->pageviews, $total->kundevink]);
+        $this->assertSame(['/priser'], $stats->top('side', $period->from, $period->to)->where('pageviews', '>', 0)->pluck('value')->all());
+
+        $chart = (new Chart($this->site, $stats, $period))->data();
+        $this->assertCount(12, $chart['points']);
+        $this->assertSame('Kl. 10.05–10.10', $chart['points'][0]['label']);
+        $this->assertSame([5 => 1], array_filter(array_column($chart['points'], 'kundevink')));
+        $this->assertSame('1', $chart['metrics'][0]['total']);
+    }
+
+    public function test_all_time_starts_with_the_first_numbers(): void
+    {
+        $this->someVisits();
+        app(Rollup::class)->catchUp($this->site);
+        $period = Period::fromRequest(Request::create('/', 'GET', ['periode' => 'alt']), $this->site->fresh());
+
+        $this->assertSame('2026-11-12', $period->from->toDateString());
+        $this->assertNull($period->previous());
+    }
+
+    public function test_the_choice_of_weekdays_is_remembered(): void
+    {
+        $user = User::factory()->create(['account_id' => $this->site->account_id])->fresh();
+        $this->actingAs($user)->patch(route('account.weekdays'), ['match_weekdays' => '0'])->assertRedirect();
+
+        $this->assertFalse($user->fresh()->match_weekdays);
+        $this->get(route('dashboard', $this->site).'?periode=time')->assertOk();
+        $this->get(route('dashboard', $this->site).'?periode=alt&steg=uke')->assertOk();
     }
 }

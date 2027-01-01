@@ -89,9 +89,6 @@
                         @if ($dimension === 'kundevink' && $latest)
                             <p class="small muted" style="padding: 8px 8px 0">Siste: {{ mb_lcfirst(App\Support\Format::action($latest->name)) }} {{ Carbon\Carbon::parse($latest->occurred_at)->timezone($site->timezone)->locale('nb')->isoFormat('D. MMM [kl.] HH.mm') }}. @unless ($shared)<a href="{{ route('kundevink.show', [$site, $latest->day, $latest->id]) }}">Se mer</a>@endunless</p>
                         @endif
-                        @if (in_array($dimension, ['by', 'land']) && $content['rows']->contains(fn ($row) => $row->value !== ''))
-                            <p class="small muted" style="padding: 8px 8px 0">Omtrentlig sted. Data fra <a href="https://db-ip.com" rel="noopener">DB-IP</a>.</p>
-                        @endif
                     </div>
                 @endforeach
             </section>
@@ -115,5 +112,4 @@
         </div>
         <div data-body></div>
     </dialog>
-    <p class="small muted">En besøkende telles på nytt hver dag, fordi vi ikke kjenner igjen folk fra dag til dag. Et trykk på telefonnummeret betyr ikke alltid at samtalen ble gjennomført.</p>
 </x-app>

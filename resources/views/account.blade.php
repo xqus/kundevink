@@ -20,7 +20,7 @@
 
         <section class="card">
             <h2>Kolleger</h2>
-            <p class="muted">Alle her ser og kan endre alle nettstedene. @if ($account->isAgency())<a href="{{ route('help.article', ['agencies', 'colleagues']) }}">Slik legger du til en kollega</a>@endif</p>
+            <p class="muted">Alle her ser og kan endre alle nettstedene. @if ($account->isAgency())<a href="{{ route('help.article', ['byra', 'kolleger']) }}">Slik legger du til en kollega</a>@endif</p>
             <table class="list"><tbody>
                 @foreach ($users as $user)
                     <tr><th scope="row">{{ $user->name }}<br><span class="small muted">{{ $user->email }}</span></th>

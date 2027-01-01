@@ -80,9 +80,13 @@
         </main>
 
         @if ($site && $live !== null && ! $shared)@include('partials.live-map')@endif
-        <footer class="foot">
-            <span>Lagret i Norge, på servere fra et finsk selskap. Ingen informasjonskapsler på nettsiden din.</span>
-            <span><a href="{{ route('help') }}">Hjelp</a> · <a href="{{ route('privacy') }}">Personvern</a></span>
-        </footer>
+        {{-- A client sees the agency here too. --}}
+        @if ($asClient && $brand->isAgency())
+            <footer class="foot">
+                <span>Lagret i Norge, på servere fra et finsk selskap. Ingen informasjonskapsler på nettsiden din.</span>
+                <span><a href="{{ route('help') }}">Hjelp</a> · <a href="{{ route('privacy') }}">Personvern</a> · <a href="https://db-ip.com">Stedsdata: DB-IP</a></span>
+            </footer>
+        @endif
     </div>
+    @unless ($asClient && $brand->isAgency())<x-site-footer :places="$site !== null" />@endunless
 </x-base>

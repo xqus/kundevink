@@ -19,7 +19,7 @@
     </div>
     <div class="legend">
         <span><i></i><span data-legend-now></span></span>
-        @if ($chart['compare'])<span><i class="before"></i>{{ $chart['compare'] }}</span>@endif
+        @if ($chart['compare'])<span><i class="before"></i>{{ $chart['compare'] }}, {{ $chart['compareRange'] }}</span>@endif
         <span data-legend-dots hidden><i class="dot"></i>Hver prikk er ett kundevink</span>
         <div class="end">
             <button class="btn plain" data-style="bars" aria-pressed="false" aria-label="Vis som søyler"><x-icon name="bars" /></button>

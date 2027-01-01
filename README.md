@@ -163,23 +163,23 @@ Innlogging og registrering telles av serveren når de lykkes (`App\Tracking\OwnS
 
 ## Hjelpen
 
-`/help` er åpen for alle og setter ingen informasjonskapsler. Teksten er norsk, men adressene er engelske: `/help/{emne}/{artikkel}`, og mappene og filene heter det samme som i adressen. En engelsk utgave kan senere ligge under `/en/help/` med de samme navnene. De gamle adressene under `/hjelp` sendes videre fra `resources/help/redirects.php`. Bytter en artikkel adresse, får den en linje der. Den skal alltid stemme med produktet: en endring i det brukeren ser eller gjør, oppdaterer artiklene og skjermbildene i samme commit.
+`/hjelp` er åpen for alle og setter ingen informasjonskapsler. Den skal alltid stemme med produktet: en endring i det brukeren ser eller gjør, oppdaterer artiklene og skjermbildene i samme commit.
 
 - **Artiklene** er Markdown i `resources/help/nb/{emne}/{artikkel}.md`, med `title` og `summary` øverst. Emnene og rekkefølgen står i `resources/help/nb/index.php`. En ny artikkel må føres opp der.
-- **I en artikkel:** `%navn%` er produktnavnet, `%adresse%` er adressen produktet kjører på, og `%dager%` er antall dager enkeltbesøk lagres. `[tekst](help:emne/artikkel#del)` lenker til en annen artikkel, `![Beskrivelse](bilde:navn "Bildetekst")` viser et skjermbilde, `![Beskrivelse](tegning:navn)` viser en tegning, og `> **Merk:** …` blir en framhevet merknad.
-- **Skjermbildene** ligger i `public/images/help` og tas fra eksempeldataene:
+- **I en artikkel:** `%navn%` er produktnavnet, `%adresse%` er adressen produktet kjører på, og `%dager%` er antall dager enkeltbesøk lagres. `[tekst](hjelp:emne/artikkel#del)` lenker til en annen artikkel, `![Beskrivelse](bilde:navn "Bildetekst")` viser et skjermbilde, `![Beskrivelse](tegning:navn)` viser en tegning, og `> **Merk:** …` blir en framhevet merknad.
+- **Skjermbildene** ligger i `public/bilder/hjelp` og tas fra eksempeldataene:
 
   ```sh
   php artisan migrate:fresh --seed   # ferske eksempeldata
   npm run build
   npm run shots                      # alle bildene
-  npm run shots -- dashboard sessions    # bare disse
+  npm run shots -- dashbord okter    # bare disse
   ```
 
   Lista over bilder står øverst i `tests/browser/help-shots.mjs`. Et nytt bilde er én ny linje der. Sett `CHROME_PATH` hvis Chrome ligger et uvanlig sted.
 - **Tegningene** er SVG i `resources/help/art`. De settes rett inn i siden og bruker klassene nederst i `resources/css/help.css`, så de følger fargene.
-- **Søket** leser `/help/search.json` i nettleseren (`resources/js/help.js`). Uten JavaScript svarer `/help/search`.
-- **Søkemotorer:** `search` øverst i en artikkel er sidetittelen, skrevet i ordene folk søker med. Uten den brukes `title`. `summary` blir beskrivelsen i søketreffet. Hver side peker på én adresse under `APP_URL` (`canonical()`), så samme side på et annet domene ikke teller som en kopi. `/sitemap.xml` lages av emnelista, og `public/robots.txt` peker dit. Bildet som vises når en lenke deles, er `public/images/share.png`, og tas av `npm run shots -- ../share`. Ikke endre adressen til en artikkel uten å sende den gamle videre.
+- **Søket** leser `/hjelp/sok.json` i nettleseren (`resources/js/help.js`). Uten JavaScript svarer `/hjelp/sok`.
+- **Søkemotorer:** `search` øverst i en artikkel er sidetittelen, skrevet i ordene folk søker med. Uten den brukes `title`. `summary` blir beskrivelsen i søketreffet. Hver side peker på én adresse under `APP_URL` (`canonical()`), så samme side på et annet domene ikke teller som en kopi. `/sitemap.xml` lages av emnelista, og `public/robots.txt` peker dit. Bildet som vises når en lenke deles, er `public/bilder/deling.png`, og tas av `npm run shots -- ../deling`. Ikke endre adressen til en artikkel uten å sende den gamle videre.
 - **Et nytt språk** er en ny mappe ved siden av `nb`, og et eget `App\Help\Library` med den mappen som rot.
 - `HelpTest` åpner hver artikkel og feiler når en lenke, et anker, et skjermbilde eller en tegning mangler, og når en artikkel viser eldre navn i koden.
 - Ikke skriv at samtykke ikke trengs. Det som står om regler, skal ha lenke til Nkom, Datatilsynet eller Lovdata.

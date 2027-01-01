@@ -76,10 +76,6 @@
             </section>
             @endif
         </main>
-
-        <footer class="foot" style="border-top: 1px solid var(--selected-line); padding-top: 24px">
-            <span>{{ config('app.name') }} er laget i Bergen.</span>
-            <span><a href="{{ route('help') }}">Hjelp</a> · <a href="{{ route('privacy') }}">Personvern</a>@if ($contact) · <a href="mailto:{{ $contact }}">Kontakt</a>@endif</span>
-        </footer>
     </div>
+    <x-site-footer />
 </x-base>

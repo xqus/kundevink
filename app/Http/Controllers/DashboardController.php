@@ -30,7 +30,7 @@ class DashboardController extends Controller
     public const LIST_ROWS = 500;
 
     /** Query keys that make up a view, for saved views and links. */
-    private const VIEW_KEYS = ['periode', 'fra', 'til', 'mot', 'filter', 'tall'];
+    private const VIEW_KEYS = ['periode', 'fra', 'til', 'mot', 'steg', 'ukedager', 'filter', 'tall'];
 
     public function show(Request $request, Site $site): View
     {
@@ -132,7 +132,7 @@ class DashboardController extends Controller
             'metric' => array_key_exists(is_string($request->input('tall')) ? $request->input('tall') : '', Chart::METRICS) ? $request->input('tall') : 'kundevink',
             'panels' => $panels,
             'meta' => $stats->meta($period->from, $period->to),
-            'tip' => $filters ? null : Tip::find($site, $stats, $period->from, $period->to)?->text,
+            'tip' => $filters || $period->since ? null : Tip::find($site, $stats, $period->from, $period->to)?->text,
             'latest' => $stats->kundevink($period->from->max($site->rawSince()), $period->to)->first(),
             'live' => (new SiteStats($site))->liveVisitors(),
             'search' => (new SearchTerms($site, $period))->overview(self::CARD_ROWS),
@@ -235,7 +235,7 @@ class DashboardController extends Controller
         $stats = new SiteStats($site);
         $period = Period::fromRequest($request, $site);
         $row = $stats->kundevink($day, $day)->where('e.id', $event)->first() ?? abort(404);
-        $same = new SiteStats($site, ['kundevink' => $row->name]);
+        $same = (new SiteStats($site, ['kundevink' => $row->name]))->within($period);
         $trail = self::trail($site, $row->day, $row->visit_id);
 
         return view('dashboard.kundevink-detail', [
@@ -321,7 +321,9 @@ class DashboardController extends Controller
             }
         }
 
-        return [Period::fromRequest($request, $site), $filters, new SiteStats($site, $filters)];
+        $period = Period::fromRequest($request, $site);
+
+        return [$period, $filters, (new SiteStats($site, $filters))->within($period)];
     }
 
     public static function viewQuery(Request $request): array

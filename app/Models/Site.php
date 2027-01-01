@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Stats\Dimension;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -85,6 +86,15 @@ class Site extends Model
     public function today(): Carbon
     {
         return now($this->timezone)->startOfDay();
+    }
+
+    /** The first day with numbers, or today for a site without any yet. */
+    public function firstDay(): Carbon
+    {
+        $day = DB::table('daily_stats')->where(['site_id' => $this->id, 'dimension' => Dimension::TOTAL])->min('day')
+            ?? $this->first_hit_at?->copy()->timezone($this->timezone)->toDateString();
+
+        return $day ? Carbon::parse($day, $this->timezone)->startOfDay() : $this->today();
     }
 
     /** The first day that still has single visits. */

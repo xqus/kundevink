@@ -74,6 +74,13 @@ class AccountController extends Controller
         return back();
     }
 
+    public function weekdays(Request $request): RedirectResponse
+    {
+        $request->user()->update($request->validate(['match_weekdays' => 'required|boolean']));
+
+        return back();
+    }
+
     public function password(Request $request): RedirectResponse
     {
         $data = $request->validate([

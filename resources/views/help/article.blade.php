@@ -2,7 +2,7 @@
     $section = $sections[$article['section']];
     $address = canonical(route('help.article', [$article['section'], $article['slug']]));
     $data = [
-        ['@type' => 'Article', 'headline' => $article['title'], 'description' => $article['summary'], 'inLanguage' => 'nb', 'mainEntityOfPage' => $address, 'image' => canonical('/images/share.png'),
+        ['@type' => 'Article', 'headline' => $article['title'], 'description' => $article['summary'], 'inLanguage' => 'nb', 'mainEntityOfPage' => $address, 'image' => canonical('/bilder/deling.png'),
             'author' => ['@type' => 'Organization', 'name' => config('app.name'), 'url' => canonical(route('landing'))],
             'publisher' => ['@type' => 'Organization', 'name' => config('app.name'), 'url' => canonical(route('landing'))]],
         ['@type' => 'BreadcrumbList', 'itemListElement' => [

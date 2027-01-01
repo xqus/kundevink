@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Help\Library;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
@@ -52,18 +51,6 @@ class HelpController extends Controller
     public function searchIndex(): JsonResponse
     {
         return response()->json($this->library->searchIndex())->header('Cache-Control', 'public, max-age=300');
-    }
-
-    /** Sends an address from before the help section got English addresses on to the new one, for good. */
-    public function moved(Request $request, string $path = ''): RedirectResponse
-    {
-        $path = trim($path, '/');
-        $moved = require resource_path('help/redirects.php');
-        abort_unless($path === '' || isset($moved[$path]), 404);
-
-        $query = $path === 'sok' && is_string($request->query('q')) ? '?'.http_build_query(['q' => $request->query('q')]) : '';
-
-        return redirect(rtrim('/help/'.($moved[$path] ?? ''), '/').$query, 301);
     }
 
     /** Every public page worth finding, for search engines. */
