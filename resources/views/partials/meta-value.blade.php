@@ -1,0 +1,1 @@
+{{ App\Tracking\Meta::text($key, $text) }}@if ($key === App\Tracking\Meta::PLACE && App\Tracking\Place::tags($text) !== '') <code class="small muted">{{ App\Tracking\Place::tags($text) }}</code>@endif

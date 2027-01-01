@@ -66,6 +66,7 @@ class DashboardController extends Controller
             'chart' => (new Chart($stats, $period))->data(),
             'metric' => array_key_exists(is_string($request->input('tall')) ? $request->input('tall') : '', Chart::METRICS) ? $request->input('tall') : 'kundevink',
             'panels' => $panels,
+            'meta' => $stats->meta($period->from, $period->to),
             'tip' => $filters ? null : Tip::find($site, $stats, $period->from, $period->to)?->text,
             'latest' => $stats->kundevink($period->from->max(SiteStats::rawSince()), $period->to)->first(),
             'live' => (new SiteStats($site))->liveVisitors(),
@@ -99,8 +100,8 @@ class DashboardController extends Controller
             'covered' => $period->from->gte(SiteStats::rawSince()),
             'rows' => $rows,
             'kinds' => $stats->top('kundevink', $period->from, $period->to, 50),
-            'places' => isset($filters['kundevink']) ? $stats->places($filters['kundevink'], $period->from, $period->to) : null,
-            'buttons' => isset($filters['kundevink']) ? $stats->buttons($filters['kundevink'], $period->from, $period->to) : null,
+            'meta' => isset($filters['kundevink']) ? $stats->meta($period->from, $period->to, 'kundevink') : null,
+            'total' => $stats->totals($period->from, $period->to)->kundevink,
             'periodQuery' => array_filter($request->only(['periode', 'fra', 'til']), is_string(...)),
             'titles' => PageTitles::for($site, $rows->pluck('path')),
         ]);
@@ -114,6 +115,7 @@ class DashboardController extends Controller
         $stats = new SiteStats($site);
         $period = Period::fromRequest($request);
         $row = $stats->kundevink($day, $day)->where('e.id', $event)->first() ?? abort(404);
+        $same = new SiteStats($site, ['kundevink' => $row->name]);
         $trail = DB::table('events')->where(['site_id' => $site->id, 'visit_id' => $row->visit_id, 'day' => $row->day])
             ->orderBy('occurred_at')->orderBy('id')->limit(100)->get();
 
@@ -121,8 +123,8 @@ class DashboardController extends Controller
             'site' => $site,
             'row' => $row,
             'period' => $period,
-            'places' => $stats->places($row->name, $period->from, $period->to),
-            'buttons' => $stats->buttons($row->name, $period->from, $period->to),
+            'meta' => $same->meta($period->from, $period->to, 'kundevink'),
+            'total' => $same->totals($period->from, $period->to)->kundevink,
             'trail' => $trail,
             'titles' => PageTitles::for($site, $trail->pluck('path')->push($row->path)),
         ]);

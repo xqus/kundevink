@@ -37,7 +37,7 @@ class StatsTest extends TestCase
             DB::table('events')->insert(['kind' => 'pageview', 'path' => $path] + $base);
         }
         foreach ($actions as $name => $counts) {
-            DB::table('events')->insert(['kind' => 'action', 'name' => $name, 'is_kundevink' => $counts] + $base);
+            DB::table('events')->insert(['kind' => 'action', 'name' => $name, 'is_kundevink' => $counts, 'meta' => json_encode(['knapp' => "Om {$name}", 'plan' => 'Pro'])] + $base);
         }
 
         return $id;
@@ -114,6 +114,31 @@ class StatsTest extends TestCase
         $this->assertSame(1, $this->snapshot(['kundevink' => 'telefon'])['total']->visits);
         $this->assertSame(0, $this->snapshot(['kundevink' => 'telefon', 'enhet' => 'PC'])['total']->visits);
         $this->assertSame(1, $this->snapshot(['hendelse' => 'Lastet ned'])['total']->visits);
+    }
+
+    public function test_a_filter_on_an_action_counts_only_that_action(): void
+    {
+        $this->someVisits();
+        app(Rollup::class)->catchUp($this->site);
+        $values = fn (array $result, string $dimension, string $sum) => array_column($result[$dimension], $sum, 'value');
+
+        // The same visit has a form, an email click and a download.
+        $form = $this->snapshot(['kundevink' => 'skjema']);
+        $this->assertSame([1, 1, 1], [$form['total']->visits, $form['total']->converted, $form['total']->kundevink]);
+        $this->assertSame(['skjema' => 1], $values($form, 'kundevink', 'actions'));
+        $this->assertSame(['/kontakt' => 1], $values($form, 'side', 'kundevink'));
+        $this->assertSame(['knapp=Om skjema' => 1, 'plan=Pro' => 1], $values($form, 'meta', 'kundevink'));
+        $stats = new SiteStats($this->site, ['kundevink' => 'skjema']);
+        $day = Carbon::parse('2026-11-14', 'Europe/Oslo');
+        $this->assertSame(1, $stats->byHour($day)->sum('kundevink'));
+        $this->assertSame(1, $stats->kundevink($day, $day)->count());
+
+        $plan = $this->snapshot(['meta' => 'plan=Pro']);
+        $this->assertSame([2, 3], [$plan['total']->visits, $plan['total']->kundevink]);
+        $this->assertSame(['Lastet ned' => 1], $values($plan, 'hendelse', 'actions'));
+        $this->assertSame(1, $this->snapshot(['meta' => 'knapp=Om epost'])['total']->kundevink);
+        $this->assertSame(0, $this->snapshot(['meta' => 'knapp=Om epost', 'kundevink' => 'skjema'])['total']->visits);
+        $this->assertSame(0, $this->snapshot(['meta' => 'a"b=1'])['total']->visits);
     }
 
     public function test_an_event_can_be_turned_into_a_kundevink_and_back(): void

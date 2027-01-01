@@ -25,7 +25,7 @@
                     <div class="field"><label for="filter-d">Vis bare besøk der</label>
                         <select id="filter-d" name="d">
                             @foreach (App\Stats\Dimension::LABELS as $key => $labels)
-                                @continue(in_array($key, ['land', 'sprak', 'kundevink', 'hendelse']))
+                                @continue(in_array($key, ['land', 'sprak', 'kundevink', 'hendelse', 'meta']))
                                 <option value="{{ $key }}">{{ App\Stats\Dimension::label($key) }}</option>
                             @endforeach
                         </select></div>
@@ -97,5 +97,6 @@
             </section>
         @endforeach
     </div>
+    @includeWhen($meta->isNotEmpty(), 'partials.meta')
     <p class="small muted">En besøkende telles på nytt hver dag, fordi vi ikke kjenner igjen folk fra dag til dag. Et trykk på telefonnummeret betyr ikke alltid at samtalen ble gjennomført.</p>
 </x-app>

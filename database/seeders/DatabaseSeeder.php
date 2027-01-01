@@ -117,8 +117,15 @@ class DatabaseSeeder extends Seeder
             'site_id' => $site->id, 'visit_id' => $visit, 'day' => $day->toDateString(),
             'hour' => $at->copy()->timezone(config('kundevink.timezone'))->hour, 'occurred_at' => $at->copy(),
             'kind' => $kind, 'name' => $name, 'is_kundevink' => $isKundevink, 'path' => $path,
-            'place' => $kind === 'action' ? ['header', 'header nav', 'main', 'main', 'footer'][mt_rand(0, 4)] : null,
-            'button' => $name === 'skjema' ? ['Send forespørsel', 'Send forespørsel', 'Få pristilbud'][mt_rand(0, 2)] : null,
+            'meta' => json_encode(array_filter([
+                'sidetype' => match ($path) {
+                    '/' => 'forside',
+                    '/priser', '/kontakt', '/om-oss' => 'informasjon',
+                    default => 'tjeneste',
+                },
+                'plassering' => $kind === 'action' ? ['header', 'header nav', 'main', 'main', 'footer'][mt_rand(0, 4)] : null,
+                'knapp' => $name === 'skjema' ? ['Send forespørsel', 'Send forespørsel', 'Få pristilbud'][mt_rand(0, 2)] : null,
+            ])),
         ];
     }
 

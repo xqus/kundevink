@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Site;
 use App\Models\User;
 use App\Tracking\HitProcessor;
+use App\Tracking\Meta;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
@@ -56,98 +57,79 @@ class TrackingTest extends TestCase
         $this->assertDatabaseCount('incoming_hits', 0);
     }
 
-    public function test_a_kundevink_remembers_which_part_of_the_page_was_used(): void
+    private function metaByName(): array
+    {
+        return DB::table('events')->where('kind', 'action')->pluck('meta', 'name')->map(fn ($json) => Meta::read($json))->all();
+    }
+
+    public function test_any_hit_can_carry_meta(): void
+    {
+        $this->hit(['m' => ['sidetype' => 'produkt']]);
+        $this->hit(['k' => 'kundevink', 'e' => 'telefon', 'm' => ['plassering' => 'footer nav', 'Type bygg' => ' Bad  og kjøkken ', 'antall' => 3, 'ny' => true]]);
+        $this->hit(['k' => 'hendelse', 'e' => 'Prisliste', 'm' => ['plassering' => '']]);
+        $this->hit(['k' => 'kundevink', 'e' => 'Uten']);
+        $this->process();
+
+        $this->assertSame(['sidetype' => 'produkt'], Meta::read(DB::table('events')->where('kind', 'pageview')->value('meta')));
+        $this->assertEquals([
+            'telefon' => ['plassering' => 'footer nav', 'type-bygg' => 'Bad og kjøkken', 'antall' => '3', 'ny' => 'ja'],
+            'Prisliste' => ['plassering' => 'utenfor'],
+            'Uten' => [],
+        ], $this->metaByName());
+    }
+
+    public function test_hits_from_older_code_become_meta(): void
     {
         $this->hit();
-        $this->hit(['k' => 'kundevink', 'e' => 'telefon', 'p' => 'footer nav']);
         $this->hit(['k' => 'kundevink', 'e' => 'epost', 'p' => 'header <script> navn@example.com']);
-        $this->hit(['k' => 'kundevink', 'e' => 'Utenfor', 'p' => '']);
-        $this->hit(['k' => 'kundevink', 'e' => 'Uten felt']);
-        $this->hit(['k' => 'kundevink', 'e' => 'Feil type', 'p' => ['footer']]);
+        $this->hit(['k' => 'kundevink', 'e' => 'skjema', 'p' => '', 'b' => 'Send']);
+        $this->hit(['k' => 'kundevink', 'e' => 'Feil type', 'p' => ['footer'], 'b' => ['Send']]);
         $this->process();
 
-        $places = DB::table('events')->where('is_kundevink', true)->pluck('place', 'name')->all();
-        $this->assertSame(['telefon' => 'footer nav', 'epost' => 'header', 'Utenfor' => '', 'Uten felt' => null, 'Feil type' => null], $places);
-
-        $user = User::factory()->create(['account_id' => $this->site->account_id])->fresh();
-        $events = DB::table('events')->where('is_kundevink', true)->pluck('id', 'name');
-        $url = "/n/{$this->site->public_id}/kundevink";
-        $this->actingAs($user)->get($url)->assertOk()->assertSee("{$url}/2026-11-18/{$events['telefon']}");
-        $this->get("{$url}/2026-11-18/{$events['telefon']}")->assertOk()->assertSee('Trykket på telefonnummer')->assertSee('Bunn › Meny')->assertSee('<footer> <nav>');
-        $this->get("{$url}/2026-11-18/{$events['Uten felt']}")->assertOk()->assertSee('Ikke registrert');
-        $this->get("{$url}/2026-11-17/{$events['telefon']}")->assertNotFound();
-        $this->get("{$url}/2026-99-99/{$events['telefon']}")->assertNotFound();
-
-        $other = Site::factory()->create(['account_id' => $this->site->account_id]);
-        $this->get("/n/{$other->public_id}/kundevink/2026-11-18/{$events['telefon']}")->assertNotFound();
+        $this->assertEquals(['epost' => ['plassering' => 'header'], 'skjema' => ['plassering' => 'utenfor', 'knapp' => 'Send'], 'Feil type' => []], $this->metaByName());
     }
 
-    public function test_the_text_on_the_submit_button_is_shown_without_personal_details(): void
+    public function test_meta_drops_personal_details_and_what_does_not_fit(): void
     {
         $this->hit();
-        $this->hit(['k' => 'kundevink', 'e' => 'skjema', 'b' => ' Send <b>forespørsel ']);
-        $this->hit(['k' => 'kundevink', 'e' => 'Med adresse', 'b' => 'Fortsett som kari@example.com']);
-        $this->hit(['k' => 'kundevink', 'e' => 'Med nummer', 'b' => 'Ring meg på 55 00 00 00']);
-        $this->hit(['k' => 'kundevink', 'e' => 'Feil type', 'b' => ['Send']]);
-        $this->hit(['k' => 'kundevink', 'e' => 'Uten felt']);
+        $this->hit(['k' => 'kundevink', 'e' => 'A', 'm' => [
+            'adresse' => 'Fortsett som kari@example.com', 'nummer' => 'Ring 55 00 00 00', 'tall' => 4755000000, 'liste' => ['x'], 'tom' => ' ',
+            'a"b' => 'x', '1' => 'x', str_repeat('a', 41) => 'x', 'pris' => '12 500 kr', 'lang' => str_repeat('å', 200),
+        ]]);
+        $this->hit(['k' => 'kundevink', 'e' => 'B', 'm' => array_fill_keys(array_map(fn ($letter) => "n-{$letter}", range('a', 'z')), 'x')]);
+        $this->hit(['k' => 'kundevink', 'e' => 'C', 'm' => 'tekst']);
         $this->process();
 
-        $buttons = DB::table('events')->where('is_kundevink', true)->pluck('button', 'name')->all();
-        $this->assertSame(['skjema' => 'Send <b>forespørsel', 'Med adresse' => null, 'Med nummer' => null, 'Feil type' => null, 'Uten felt' => null], $buttons);
-
-        $user = User::factory()->create(['account_id' => $this->site->account_id])->fresh();
-        $events = DB::table('events')->where('is_kundevink', true)->get()->keyBy('name');
-        $url = "/n/{$this->site->public_id}/kundevink";
-        $this->actingAs($user)->get($url)->assertOk()->assertSee('«Send <b>forespørsel»');
-        $this->get("{$url}/{$events['skjema']->day}/{$events['skjema']->id}")->assertOk()->assertSee('«Send <b>forespørsel»');
-        $this->get("{$url}/{$events['Uten felt']->day}/{$events['Uten felt']->id}")->assertOk()->assertDontSee('Tekst på knappen');
+        $meta = $this->metaByName();
+        $this->assertEquals(['pris' => '12 500 kr', 'lang' => str_repeat('å', 100)], $meta['A']);
+        $this->assertCount(10, $meta['B']);
+        $this->assertSame([], $meta['C']);
     }
 
-    public function test_a_form_shows_how_many_were_sent_with_each_button_text(): void
+    public function test_a_kundevink_shows_its_meta_and_how_many_had_each_value(): void
     {
-        foreach (['Send', 'Få tilbud', 'Send', null] as $i => $button) {
+        foreach (['Send <b>', 'Få tilbud', 'Send <b>', null] as $i => $button) {
             $server = ['REMOTE_ADDR' => "203.0.113.{$i}"];
             $this->hit(server: $server);
-            $this->hit(['k' => 'kundevink', 'e' => 'skjema', 'b' => $button], $server);
+            $this->hit(['k' => 'kundevink', 'e' => 'skjema', 'm' => ['knapp' => $button]], $server);
             // Steps of one form can have different buttons, so a visit still counts once.
-            $this->hit(['k' => 'kundevink', 'e' => 'skjema', 'b' => 'Neste'], $server);
-        }
-        $this->hit(['k' => 'kundevink', 'e' => 'telefon']);
-        $this->process();
-
-        $user = User::factory()->create(['account_id' => $this->site->account_id])->fresh();
-        $events = DB::table('events')->where('is_kundevink', true)->get()->keyBy('name');
-        $url = "/n/{$this->site->public_id}/kundevink";
-        $matches = fn ($buttons) => $buttons->map(fn ($row) => [$row->button, (int) $row->actions])->all() === [['Send', 2], [null, 1], ['Få tilbud', 1]];
-
-        $this->actingAs($user)->get("{$url}/{$events['skjema']->day}/{$events['skjema']->id}")->assertOk()->assertViewHas('buttons', $matches)->assertSee('Tekst på knappen');
-        $this->get("{$url}?filter[kundevink]=skjema")->assertOk()->assertViewHas('buttons', $matches);
-        $this->get("{$url}/{$events['telefon']->day}/{$events['telefon']->id}")->assertOk()->assertDontSee('Tekst på knappen');
-    }
-
-    public function test_a_kundevink_shows_how_many_came_from_each_part_of_the_page(): void
-    {
-        foreach (['footer', 'footer', 'header nav', null] as $i => $place) {
-            $server = ['REMOTE_ADDR' => "203.0.113.{$i}"];
-            $this->hit(server: $server);
-            $this->hit(['k' => 'kundevink', 'e' => 'telefon'] + ($place === null ? [] : ['p' => $place]), $server);
-            // The same action again counts once, where it happened first.
-            $this->hit(['k' => 'kundevink', 'e' => 'telefon', 'p' => 'aside'], $server);
-            $this->hit(['k' => 'kundevink', 'e' => 'epost', 'p' => 'main'], $server);
+            $this->hit(['k' => 'kundevink', 'e' => 'skjema', 'm' => ['knapp' => 'Neste']], $server);
+            $this->hit(['k' => 'kundevink', 'e' => 'telefon', 'm' => ['plassering' => 'footer']], $server);
         }
         $this->process();
 
-        $expected = ['footer' => 2, '' => 1, 'header nav' => 1];
-        $matches = fn ($places) => $places->pluck('actions', 'place')->map(fn ($count) => (int) $count)->all() == $expected;
         $user = User::factory()->create(['account_id' => $this->site->account_id])->fresh();
-        $event = DB::table('events')->where('name', 'telefon')->first();
-        $url = "/n/{$this->site->public_id}/kundevink";
+        $event = DB::table('events')->where('name', 'skjema')->first();
+        $base = "/n/{$this->site->public_id}";
+        $matches = fn ($meta) => $meta->map(fn ($rows) => $rows->pluck('kundevink', 'text')->all())->all() === ['knapp' => ['Send <b>' => 2, 'Få tilbud' => 1]];
 
-        $this->actingAs($user)->get("{$url}/{$event->day}/{$event->id}")->assertOk()->assertViewHas('places', $matches)->assertSee('Ikke registrert');
-        $this->get("{$url}/{$event->day}/{$event->id}?periode=igar")->assertOk()->assertSee('Ingen slike kundevink i perioden');
-        $this->get("{$url}?filter[kundevink]=telefon&periode=7d")->assertOk()->assertViewHas('places', $matches)
+        $this->actingAs($user)->get("{$base}/kundevink/{$event->day}/{$event->id}")->assertOk()
+            ->assertViewHas('meta', $matches)->assertSee('«Send <b>»')->assertSee('Ikke registrert');
+        $this->get("{$base}/kundevink/{$event->day}/{$event->id}?periode=igar")->assertOk()->assertSee('Ingen slike kundevink i perioden');
+        $this->get("{$base}/kundevink?filter[kundevink]=skjema&periode=7d")->assertOk()->assertViewHas('meta', $matches)
             ->assertSee("{$event->day}/{$event->id}?periode=7d");
-        $this->get($url)->assertOk()->assertViewHas('places', null);
+        $this->get("{$base}?filter[kundevink]=skjema")->assertOk()->assertViewHas('meta', $matches)->assertSee('Tekst på knappen');
+        $this->get("{$base}?filter[meta]=plassering%3Dfooter")->assertOk()->assertSee('<strong>Bunn</strong>', false);
     }
 
     public function test_the_ip_address_is_never_stored(): void

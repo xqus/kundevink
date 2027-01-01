@@ -43,6 +43,7 @@
                     <a class="btn outline" href="mailto:post@eksempel.example">E-postadresse</a>
                     <a class="btn outline" href="#befaring" data-kundevink="Bestilte befaring">Merket lenke</a>
                     <button class="btn outline" type="button" data-kundevink="Åpnet chat">Merket knapp</button>
+                    <button class="btn outline" type="button" data-kundevink="Valgte abonnement" data-kundevink-meta-abonnement="Stor">Knapp med meta</button>
                     <button class="btn outline" type="button" id="fra-js">Fra JavaScript</button>
                 </div>
                 <form class="row narrow" id="kontakt">
@@ -94,13 +95,12 @@
                 if (log && String(address).endsWith('/h')) {
                     const hit = JSON.parse(options.body);
                     const what = { visning: 'Sidevisning', tid: `Tid på siden: ${hit.s} s`, kundevink: 'Kundevink: ', hendelse: 'Annen hendelse: ' }[hit.k] + (hit.e ? actions[hit.e] ?? hit.e : '');
-                    const where = hit.p === undefined ? '' : hit.p ? ` · i <${hit.p.replaceAll(' ', '> <')}>` : ' · utenfor alle delene';
+                    const meta = Object.entries(hit.m ?? {}).map(([key, value]) => ` · ${key}: ${value || 'utenfor'}`).join('');
                     const line = document.createElement('li');
                     const status = document.createElement('span');
                     status.className = 'muted';
                     status.textContent = ' · sendes';
-                    const button = hit.b ? ` · knappen «${hit.b}»` : '';
-                    line.append(what + button + where, status);
+                    line.append(what + meta, status);
                     log.querySelector('[data-empty]')?.remove();
                     log.prepend(line);
                     answer.then(({ status: code }) => (status.textContent = ` · ${answers[code] ?? 'feil ' + code}`), () => (status.textContent = ' · kom ikke fram'));
@@ -110,8 +110,8 @@
             // Nothing here should call, write or leave the page.
             document.addEventListener('click', (event) => event.target.closest?.('a[href^="tel:"], a[href^="mailto:"], .part a[href^="#"]') && event.preventDefault());
             document.addEventListener('submit', (event) => event.target.closest('.part') && event.preventDefault());
-            document.getElementById('fra-js')?.addEventListener('click', () => window.kundevink?.('Booket time'));
+            document.getElementById('fra-js')?.addEventListener('click', () => window.kundevink?.('Booket time', { avdeling: 'Bergen' }));
         })();
     </script>
-    @if ($id)<script defer src="{{ url('/k.js') }}" data-nettsted="{{ $id }}"></script>@endif
+    @if ($id)<script defer src="{{ url('/k.js') }}" data-nettsted="{{ $id }}" data-kundevink-meta-sidetype="demo"></script>@endif
 </x-base>

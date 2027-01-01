@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Site;
 use App\Tracking\Geo;
-use App\Tracking\Place;
+use App\Tracking\Meta;
 use App\Tracking\Source;
 use App\Tracking\UserAgent;
 use App\Tracking\VisitorHash;
@@ -67,8 +67,7 @@ class TrackController extends Controller
                 'path' => self::path($url['path'] ?? '/'),
                 'title' => self::text($data, 't', 255),
                 'name' => self::text($data, 'e', 100),
-                'place' => Place::clean($data['p'] ?? null),
-                'button' => self::button($data),
+                'meta' => Meta::clean($data),
                 'seconds' => max(0, min(1800, (int) (is_numeric($data['s'] ?? null) ? $data['s'] : 0))),
                 ...$this->origin($data, $url, $site),
                 ...UserAgent::parse($agent),
@@ -94,14 +93,6 @@ class TrackController extends Controller
         }
 
         return $utm + Source::classify(mb_substr($referrer, 0, 200), $utm['utm_source'], $utm['utm_medium'], isset($query['annonse']));
-    }
-
-    /** Some sites write the customer's own address or number on a button. Those texts are not stored. */
-    private static function button(array $data): ?string
-    {
-        $text = self::text($data, 'b', 60);
-
-        return $text === '' || preg_match('/@|\d(?:[\s.-]?\d){4}/u', $text) === 1 ? null : $text;
     }
 
     /** Readable path without a trailing slash, so "/om" and "/om/" are one page. */

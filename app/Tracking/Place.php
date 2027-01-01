@@ -5,7 +5,10 @@ namespace App\Tracking;
 /** The parts of a page a link or button sits in, outermost first, such as "footer nav". */
 class Place
 {
-    public const LABELS = [
+    /** Outside all the parts we know. */
+    private const NONE = 'utenfor';
+
+    private const LABELS = [
         'header' => 'Topp',
         'nav' => 'Meny',
         'main' => 'Hovedinnhold',
@@ -14,7 +17,7 @@ class Place
         'dialog' => 'Dialogboks',
     ];
 
-    /** Keeps only names we know. Null means that the hit did not say, and "" that it was outside all of them. */
+    /** Keeps only names we know. Null means that the hit did not say. */
     public static function clean(mixed $value): ?string
     {
         if (! is_string($value)) {
@@ -22,12 +25,12 @@ class Place
         }
         $known = array_intersect(explode(' ', substr($value, 0, 200)), array_keys(self::LABELS));
 
-        return implode(' ', array_slice(array_values(array_unique($known)), 0, 6));
+        return implode(' ', array_unique($known)) ?: self::NONE;
     }
 
     public static function label(string $place): string
     {
-        return $place === ''
+        return $place === self::NONE
             ? 'Utenfor topp, meny, hovedinnhold og bunn'
             : implode(' › ', array_map(fn (string $part) => self::LABELS[$part] ?? $part, explode(' ', $place)));
     }
@@ -35,6 +38,6 @@ class Place
     /** "<footer> <nav>", for people who know the code of the page. */
     public static function tags(string $place): string
     {
-        return $place === '' ? '' : '<'.str_replace(' ', '> <', $place).'>';
+        return $place === self::NONE ? '' : '<'.str_replace(' ', '> <', $place).'>';
     }
 }

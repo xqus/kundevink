@@ -27,6 +27,16 @@
             <div><h3>Noe som ikke skal telles</h3><x-code code='<a href="tel:22334455" data-kundevink-ignorer>Vakttelefon for ansatte</a>' /></div>
             <div><h3>Bare noen av sidene, når resten krever innlogging</h3><p>Legg til dette i kodelinjen. En stjerne betyr «alt som begynner med». Ingenting sendes fra de andre sidene.</p><x-code code='data-bare="/ /priser /hjelp*"' /></div>
         </div>
+        <h3 id="meta">Meta: send med egne opplysninger</h3>
+        <p>Legg til korte opplysninger på alt som telles, for eksempel hvilken tjeneste eller avdeling det gjelder. Dashbordet viser antall for hver verdi. Hvor på siden det skjedde og teksten på skjemaknappen kommer med av seg selv.</p>
+        <div class="steps">
+            <div><h3>På en lenke, en knapp eller et skjema</h3><x-code code='<a href="tel:22334455" data-kundevink-meta-avdeling="Bergen">' /></div>
+            <div><h3>På en del av siden. Gjelder alt inni</h3><x-code code='<section data-kundevink-meta-tjeneste="Bad">' /></div>
+            <div><h3>På hele siden, også sidevisningen</h3><x-code code='<body data-kundevink-meta-sidetype="produkt">' /></div>
+            <div><h3>Fra JavaScript</h3><x-code code="window.kundevink && kundevink('Booket time', { avdeling: 'Bergen' });" /></div>
+        </div>
+        <p class="muted small">Opptil ti opplysninger om gangen, med navn på høyst 40 tegn og verdier på høyst 100. Ikke send navn eller annet som peker på en person. Verdier med e-postadresse eller åtte sifre eller flere på rad blir ikke lagret.</p>
+
         <p class="muted small">Skjemaer i en ramme fra et annet nettsted, som HubSpot eller Google Forms, kan vi ikke se. Bruk en takkeside til dem.</p>
 
         <h3>Registrert så langt</h3>

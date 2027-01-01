@@ -36,6 +36,7 @@ class Dimension
         'kampanje' => ['Kampanje', 'Kampanjer'],
         'kundevink' => ['Type', 'Kundevink'],
         'hendelse' => ['Hendelse', 'Andre hendelser'],
+        'meta' => ['Meta', 'Meta'],
         'by' => ['By', 'Byer'],
         'land' => ['Land', 'Land'],
         'sprak' => ['Språk', 'Språk'],

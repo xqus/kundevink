@@ -25,10 +25,10 @@ class PagesTest extends TestCase
         $site = Site::first();
         $base = '/n/'.$site->public_id;
 
-        foreach (['', '/live', '/kundevink', '/okter', '/mandagsmail', '/mandagsmail/visning', '/innstillinger', '/detaljer/land', '/detaljer/sprak'] as $page) {
+        foreach (['', '/live', '/kundevink', '/okter', '/mandagsmail', '/mandagsmail/visning', '/innstillinger', '/detaljer/land', '/detaljer/sprak', '/detaljer/meta'] as $page) {
             $this->get($base.$page)->assertOk();
         }
-        foreach (['periode=idag', 'periode=igar', 'periode=12m&mot=ifjor', 'fra=2026-06-01&til=2026-06-01', 'filter[henviser]=Google&filter[kilde]=', 'filter[side]=/priser&periode=12m', 'filter=tull&periode[]=x&fra[]=1', 'mot=ingen'] as $query) {
+        foreach (['periode=idag', 'periode=igar', 'periode=12m&mot=ifjor', 'fra=2026-06-01&til=2026-06-01', 'filter[henviser]=Google&filter[kilde]=', 'filter[side]=/priser&periode=12m', 'filter[kundevink]=skjema&periode=idag', 'filter[meta]=sidetype%3Dtjeneste', 'filter[meta]=', 'filter=tull&periode[]=x&fra[]=1', 'mot=ingen'] as $query) {
             $this->get("$base?$query")->assertOk();
         }
         $this->get('/konto')->assertOk();

@@ -92,7 +92,7 @@ test('a click tells which part of the page it was in', async () => {
     for (const id of ['#a', '#b', '#c i', '#f button', '#d', '#e']) await page.click(id);
     await page.evaluate(() => window.kundevink('Fra kode'));
     await page.waitForTimeout(80);
-    const places = hits.filter((hit) => hit.e).map((hit) => hit.p);
+    const places = hits.filter((hit) => hit.e).map((hit) => hit.m?.plassering);
     assert.deepEqual(places, ['header', 'header nav', 'main', 'main', 'footer nav', '', undefined]);
 });
 
@@ -138,8 +138,28 @@ test('a form tells the text on the button that sent it, and nothing from the fie
     for (const id of ['#a button', '#a2', '#b input', '#c button']) await page.click(id);
     await page.evaluate(() => ['d', 'e'].forEach((id) => document.getElementById(id).requestSubmit()));
     await page.waitForTimeout(80);
-    assert.deepEqual(hits.filter((hit) => hit.e).map((hit) => hit.b), ['Send forespørsel', 'Ring meg', 'Få tilbud', 'Send inn', 'Bestill', undefined]);
+    assert.deepEqual(hits.filter((hit) => hit.e).map((hit) => hit.m.knapp), ['Send forespørsel', 'Ring meg', 'Få tilbud', 'Send inn', 'Bestill', undefined]);
     assert.ok(!JSON.stringify(hits).includes('Hemmelig'));
+});
+
+test('meta comes from the closest element, the page, the script line and code', async () => {
+    attributes = ' data-kundevink-meta-kilde="script" data-kundevink-meta-side="script"';
+    const { page } = await open(`<body data-kundevink-meta-side="produkt">
+        <section data-kundevink-meta-avdeling="Bergen"><a id="a" href="#" data-kundevink="A" data-kundevink-meta-avdeling="Oslo">A</a><a id="b" href="#" data-hendelse="B">B</a></section>
+        <div data-kundevink-visning="Takk" data-kundevink-meta-ordre="stor"></div></body>`);
+    attributes = '';
+    await page.click('#a');
+    await page.click('#b');
+    await page.evaluate(() => window.kundevink('C', { side: 'kode', antall: 2, objekt: {}, tom: null }));
+    await page.waitForTimeout(80);
+    const common = { side: 'produkt', kilde: 'script' };
+    assert.deepEqual(hits.map((hit) => [hit.e, hit.m]), [
+        [undefined, common],
+        ['Takk', { ...common, ordre: 'stor' }],
+        ['A', { ...common, avdeling: 'Oslo', plassering: '' }],
+        ['B', { ...common, avdeling: 'Bergen', plassering: '' }],
+        ['C', { side: 'kode', kilde: 'script', antall: '2' }],
+    ]);
 });
 
 test('Contact Form 7 counts when the message was sent', async () => {
@@ -173,14 +193,14 @@ test('only the chosen pages are counted, and nothing is sent about the others', 
     await page.evaluate(() => ['click', 'submit'].forEach((type) => addEventListener(type, (event) => event.target.closest('a, form') && (type === 'submit' || event.target.closest('a')) && event.preventDefault())));
     await page.click('#e');
     await page.waitForTimeout(1000);
-    await page.evaluate(() => { history.pushState({}, '', '/faktura/1042'); document.title = 'Faktura til Kari'; });
+    await page.evaluate(() => { history.pushState({}, '', '/faktura/1042'); document.title = 'Faktura til Kari'; document.body.setAttribute('data-kundevink-meta-kunde', 'Kari'); });
     await page.waitForTimeout(120);
     await page.click('#e');
     await page.click('form button');
     // Code the owner has written still counts, tied to the last open page.
     await page.evaluate(() => window.kundevink('Opprettet konto'));
     assert.deepEqual(await actions(), ['kundevink:epost', 'kundevink:Opprettet konto']);
-    await page.evaluate(() => history.replaceState({}, '', '/'));
+    await page.evaluate(() => { document.body.removeAttribute('data-kundevink-meta-kunde'); history.replaceState({}, '', '/'); });
     await page.waitForTimeout(120);
     attributes = '';
     assert.deepEqual(hits.filter((hit) => hit.k === 'visning').map((hit) => hit.u), [`${address(site)}/hjelp/priser`, `${address(site)}/`]);

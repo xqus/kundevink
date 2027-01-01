@@ -55,6 +55,7 @@
     function send(type, extra) {
         var data = { n: site, k: type, u: current };
         for (var key in extra) data[key] = extra[key];
+        if (data.m && !Object.keys(data.m).length) delete data.m;
         var body = JSON.stringify(data);
         if (w.fetch && 'keepalive' in Request.prototype) {
             fetch(endpoint, { method: 'POST', body: body, keepalive: true, mode: 'no-cors', credentials: 'omit' }).catch(function () {});
@@ -77,18 +78,47 @@
         if (!counting) return;
         current = page();
         visibleSince = d.visibilityState === 'visible' ? Date.now() : null;
-        send('visning', { r: referrer(from), t: d.title === hiddenTitle ? '' : d.title });
+        send('visning', { r: referrer(from), t: d.title === hiddenTitle ? '' : d.title, m: metaFor(d.body) });
         var marked = d.querySelectorAll('[data-kundevink-visning]');
-        for (var i = 0; i < marked.length; i++) action('kundevink', marked[i].getAttribute('data-kundevink-visning'));
+        for (var i = 0; i < marked.length; i++) {
+            action('kundevink', marked[i].getAttribute('data-kundevink-visning'), null, null, metaFor(marked[i]));
+        }
     }
 
     // The element, when there is one, tells which part of the page was used. The button is the one that sent a form.
-    function action(type, name, element, button) {
-        var data = { e: String(name || 'Annet').trim().slice(0, 100) || 'Annet' };
-        if (element) data.p = place(element);
+    function action(type, name, element, button, own) {
+        // Code can run on a page that is not counted. Then nothing is read from that page.
+        var meta = metaFor(element || (counting ? d.body : null));
+        if (element) set(meta, 'plassering', place(element));
         var text = button && label(button);
-        if (text) data.b = text;
-        send(type, data);
+        if (text) set(meta, 'knapp', text);
+        for (var key in own) {
+            delete meta[key];
+            set(meta, key, own[key]);
+        }
+        send(type, { e: String(name || 'Annet').trim().slice(0, 100) || 'Annet', m: meta });
+    }
+
+    // Keeps the first value for a key, so the closest element wins.
+    function set(meta, key, value) {
+        if (!meta[key] && /^(string|number|boolean)$/.test(typeof value)) meta[key] = String(value).trim().slice(0, 100);
+    }
+
+    // data-kundevink-meta-plan="Pro" on the element, anything around it, or the script itself.
+    function metaFor(element) {
+        var meta = {};
+        for (var node = element; node; node = parent(node)) read(node, meta);
+        read(script, meta);
+        return meta;
+    }
+    function read(node, meta) {
+        for (var i = 0; i < node.attributes.length; i++) {
+            var found = /^data-kundevink-meta-(.+)$/.exec(node.attributes[i].name);
+            if (found) set(meta, found[1], node.attributes[i].value);
+        }
+    }
+    function parent(node) {
+        return node.parentElement || (node.getRootNode && node.getRootNode().host);
     }
 
     function isSubmit(element) {
@@ -111,7 +141,7 @@
     var roles = { banner: 'header', navigation: 'nav', main: 'main', complementary: 'aside', contentinfo: 'footer', dialog: 'dialog' };
     function place(element) {
         var parts = [];
-        for (var node = element; node; node = node.parentElement || (node.getRootNode && node.getRootNode().host)) {
+        for (var node = element; node; node = parent(node)) {
             var part = roles[node.getAttribute('role')] || node.localName;
             if (/^(header|nav|main|aside|footer|dialog)$/.test(part) && parts.indexOf(part) < 0) parts.unshift(part);
         }
@@ -215,8 +245,8 @@
     }
 
     var waiting = (w.kundevink && w.kundevink.q) || [];
-    w.kundevink = function (name) { action('kundevink', name); };
-    w.kundevink.hendelse = function (name) { action('hendelse', name); };
+    w.kundevink = function (name, meta) { action('kundevink', name, null, null, meta); };
+    w.kundevink.hendelse = function (name, meta) { action('hendelse', name, null, null, meta); };
     w.kundevink.klar = true;
 
     function start() {

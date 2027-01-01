@@ -14,19 +14,16 @@
         <dl class="facts">
             <div><dt>Når</dt><dd>{{ $when($row->occurred_at, 'dddd D. MMMM YYYY [kl.] HH.mm') }}</dd></div>
             <div><dt>På siden</dt><dd>{{ $titles[$row->path] }} @if ($titles[$row->path] !== $row->path)<span class="muted">{{ $row->path }}</span>@endif</dd></div>
-            <div><dt>Hvor på siden</dt><dd>
-                @if ($row->place === null)<span class="muted">Ikke registrert</span>
-                @else{{ App\Tracking\Place::label($row->place) }} @if ($row->place !== '')<code>{{ App\Tracking\Place::tags($row->place) }}</code>@endif
-                @endif
-            </dd></div>
-            @if ($row->button !== null)<div><dt>Tekst på knappen</dt><dd>«{{ $row->button }}»</dd></div>@endif
+            @foreach (App\Tracking\Meta::read($row->meta) as $key => $value)
+                <div><dt>{{ App\Tracking\Meta::label($key) }}</dt><dd>@include('partials.meta-value', ['key' => $key, 'text' => $value])</dd></div>
+            @endforeach
             <div><dt>Kom fra</dt><dd>{{ $row->source }} <span class="muted">{{ $row->channel !== $row->source ? $row->channel : '' }}</span></dd></div>
             <div><dt>Enhet</dt><dd>{{ implode(', ', array_filter([$row->device, $row->browser, $row->system])) ?: 'Ukjent' }}</dd></div>
             <div><dt>Omtrentlig sted</dt><dd>{{ $location ?: 'Ukjent' }}</dd></div>
         </dl>
     </section>
-    <section class="card" id="plassering">
-        @include('partials.places', ['name' => $row->name])
+    <section class="card" id="meta">
+        @include('partials.meta-counts', ['name' => $row->name])
         <div class="controls">@include('partials.period')</div>
     </section>
     <section class="card">

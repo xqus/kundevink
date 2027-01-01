@@ -53,7 +53,22 @@ Bruker nettstedet Content-Security-Policy, må `connect-src` tillate `https://tv
 
 `/demo` er en oppdiktet nettside som kjører `k.js` med en valgfri ID og viser hva som sendes. Nettstedet må være lagt til med samme adresse som Tvinkle selv kjører på.
 
-For trykk og skjemaer sender koden også hvilken del av siden de var i, som `footer nav` (`App\Tracking\Place`). For skjemaer sendes også teksten på knappen (`b`), aldri det som er skrevet i feltene. Treff uten dette virker som før.
+### Meta
+
+Alle treff kan ha med korte, navngitte verdier. Koden fyller selv inn `plassering` (delen av siden, som `footer nav`) og `knapp` (teksten på knappen som sendte skjemaet, aldri det som er skrevet i feltene). Eieren kan legge til egne:
+
+```html
+<a href="tel:22334455" data-kundevink-meta-avdeling="Bergen">   <!-- på elementet eller noe rundt det -->
+<body data-kundevink-meta-sidetype="produkt">                   <!-- hele siden, også sidevisningen. Virker også på script-linjen -->
+```
+
+```js
+window.kundevink && kundevink('Booket time', { avdeling: 'Bergen' });
+```
+
+I treffet ligger verdiene i `m`. `p` og `b` fra eldre kode blir til `plassering` og `knapp`. `App\Tracking\Meta` rydder i navn og verdier og kaster det som ligner e-postadresser og telefonnumre. Verdiene lagres i `events.meta` og summeres i `daily_stats` som `navn=verdi`.
+
+Et filter på kundevink, hendelse eller meta velger både besøkene og hvilke kundevink som telles.
 
 Under Innstillinger kan eieren velge hvilke handlinger som skal telle som kundevink.
 

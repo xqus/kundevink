@@ -148,8 +148,7 @@ class HitProcessor
             'name' => $name,
             'is_kundevink' => $isKundevink,
             'path' => $hit['path'],
-            'place' => $hit['place'] ?? null,
-            'button' => $hit['button'] ?? null,
+            'meta' => empty($hit['meta']) ? null : json_encode($hit['meta'], JSON_THROW_ON_ERROR),
         ]);
     }
 

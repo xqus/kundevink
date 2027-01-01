@@ -11,6 +11,7 @@
                 <li>nettleser, system, type enhet og språk, uten versjoner</li>
                 <li>omtrentlig by og land, slått opp på vår egen server</li>
                 <li>trykk på telefonnummer, e-post og merkede knapper, og at et skjema ble sendt. Vi ser også hvilken del av siden det skjedde i, for eksempel menyen eller bunnen, og teksten på knappen som sendte skjemaet</li>
+                <li>opplysninger eieren av nettsiden selv legger ved, for eksempel hva slags side det er. Verdier med e-postadresse eller telefonnummer lagres ikke</li>
                 <li>hvor lenge siden var synlig</li>
             </ul>
             <h2>Dette lagrer vi ikke</h2>

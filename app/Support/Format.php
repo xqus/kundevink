@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Tracking\Meta;
 use Illuminate\Support\Carbon;
 
 class Format
@@ -77,6 +78,7 @@ class Format
             in_array($dimension, ['kundevink', 'hendelse']) => self::action($value),
             $dimension === 'land' => self::country($value),
             $dimension === 'sprak' => self::language($value),
+            $dimension === 'meta' => ($pair = Meta::split($value)) ? Meta::label($pair[0]).': '.Meta::text(...$pair) : $value,
             default => $value,
         };
     }
