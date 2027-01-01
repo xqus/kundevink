@@ -142,6 +142,28 @@ Lag den første kontoen med `php artisan account:create`. Åpen registrering er 
   Kontroller loggen etter oppsett.
 - Ikke sett en proxy eller et CDN foran `/h`. Da får alle besøkende samme adresse, og data går gjennom en tredjepart.
 
+## Hjelpen
+
+`/hjelp` er åpen for alle og setter ingen informasjonskapsler. Den skal alltid stemme med produktet: en endring i det brukeren ser eller gjør, oppdaterer artiklene og skjermbildene i samme commit.
+
+- **Artiklene** er Markdown i `resources/help/nb/{emne}/{artikkel}.md`, med `title` og `summary` øverst. Emnene og rekkefølgen står i `resources/help/nb/index.php`. En ny artikkel må føres opp der.
+- **I en artikkel:** `%navn%` er produktnavnet, `%adresse%` er adressen produktet kjører på, og `%dager%` er antall dager enkeltbesøk lagres. `[tekst](hjelp:emne/artikkel#del)` lenker til en annen artikkel, `![Beskrivelse](bilde:navn "Bildetekst")` viser et skjermbilde, `![Beskrivelse](tegning:navn)` viser en tegning, og `> **Merk:** …` blir en framhevet merknad.
+- **Skjermbildene** ligger i `public/bilder/hjelp` og tas fra eksempeldataene:
+
+  ```sh
+  php artisan migrate:fresh --seed   # ferske eksempeldata
+  npm run build
+  npm run shots                      # alle bildene
+  npm run shots -- dashbord okter    # bare disse
+  ```
+
+  Lista over bilder står øverst i `tests/browser/help-shots.mjs`. Et nytt bilde er én ny linje der. Sett `CHROME_PATH` hvis Chrome ligger et uvanlig sted.
+- **Tegningene** er SVG i `resources/help/art`. De settes rett inn i siden og bruker klassene nederst i `resources/css/help.css`, så de følger fargene.
+- **Søket** leser `/hjelp/sok.json` i nettleseren (`resources/js/help.js`). Uten JavaScript svarer `/hjelp/sok`.
+- **Et nytt språk** er en ny mappe ved siden av `nb`, og et eget `App\Help\Library` med den mappen som rot.
+- `HelpTest` åpner hver artikkel og feiler når en lenke, et anker, et skjermbilde eller en tegning mangler, og når en artikkel viser eldre navn i koden.
+- Ikke skriv at samtykke ikke trengs. Det som står om regler, skal ha lenke til Nkom, Datatilsynet eller Lovdata.
+
 ## Laravel Boost
 
 Prosjektet bruker [Laravel Boost](https://laravel.com/docs/boost). Retningslinjene ligger i `CLAUDE.md`, ferdighetene i `.claude/skills` og MCP-tjeneren i `.mcp.json`. De oppdateres ved `composer update`, eller med `php artisan boost:update`. Boost er bare med under utvikling.

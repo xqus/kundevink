@@ -73,7 +73,7 @@
         @if ($site && $live !== null && ! $shared)@include('partials.live-map')@endif
         <footer class="foot">
             <span>Lagret i Norge, på servere fra et finsk selskap. Ingen informasjonskapsler på nettsiden din.</span>
-            <a href="{{ route('privacy') }}">Personvern</a>
+            <span><a href="{{ route('help') }}">Hjelp</a> · <a href="{{ route('privacy') }}">Personvern</a></span>
         </footer>
     </div>
 </x-base>

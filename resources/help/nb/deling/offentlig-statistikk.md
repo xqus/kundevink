@@ -1,0 +1,48 @@
+---
+title: Offentlig statistikk
+summary: En egen side som hvem som helst kan åpne, med bare de delene av statistikken du krysser av.
+---
+Noen vil vise tallene sine åpent: en forening, et åpent prosjekt, eller en bedrift som vil vise at nettsiden er godt besøkt. Den offentlige siden er laget for det.
+
+Den er **av** til du slår den på.
+
+![Delen Offentlig statistikk under Innstillinger, med en avkrysning for å slå på siden og en liste over delene som kan vises.](bilde:innstillinger-offentlig)
+
+## Slå den på
+
+1. Åpne **Innstillinger**, og gå til **Offentlig statistikk**.
+2. Kryss av **Vis en offentlig side**.
+3. Kryss av delene som skal vises.
+4. Trykk **Lagre**.
+
+Adressen til siden står der etterpå. Den kan du lenke til fra nettsiden din.
+
+## Delene du kan velge
+
+Besøkende er alltid med. Resten velger du:
+
+- Sidevisninger
+- Besøk
+- Tid på siden
+- Mest besøkte sider
+- Hvor de besøkende kommer fra
+- Byer og land
+- Enhet, nettleser og system
+- Kundevink: antall, type og hvor mange som tok kontakt
+
+![Den offentlige siden, med besøkende, grafen og delene eieren har valgt.](bilde:offentlig-side "Slik ser siden ut for den som åpner den.")
+
+## Det som aldri vises
+
+- **Enkeltbesøk.** Økter og enkeltkundevink er ikke et valg.
+- **Små tall.** Rader med færre enn fem besøkende blir ikke med, så ingen skiller seg ut på en side alle kan åpne.
+- **Innstillinger**, mottakere og alt annet som hører til kontoen.
+
+## Tenk over dette først
+
+- **Sider** og **henvisere** kan røpe adresser du ikke har lenket til, for eksempel en kampanjeside som ikke er lansert.
+- **Kundevink** forteller konkurrentene dine hvor mange henvendelser du får.
+
+## Slå den av
+
+Fjern krysset og lagre. Siden slutter å virke med en gang.

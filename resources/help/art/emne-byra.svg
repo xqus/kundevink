@@ -1,0 +1,7 @@
+<svg class="art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+<rect class="a-peach" x="14" y="22" width="68" height="54" rx="16" transform="rotate(6 48 48)"/>
+<rect class="a-card a-line" x="14" y="24" width="30" height="22" rx="5"/><rect class="a-card a-line" x="52" y="24" width="30" height="22" rx="5"/>
+<rect class="a-card a-line" x="14" y="54" width="30" height="22" rx="5"/><rect class="a-card a-line" x="52" y="54" width="30" height="22" rx="5"/>
+<path class="a-line a-green-s" d="M20 39l6-6 5 4 7-7M58 39l6-5 5 3 7-7M20 69l6-4 5 2 7-7"/>
+<path class="a-line" d="M62 65h10M67 60v10"/>
+</svg>

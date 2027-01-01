@@ -17,6 +17,7 @@
                 <a href="#slik">Slik virker det</a>
                 <a href="#byra">For byråer</a>
                 @if ($showPrices)<a href="#pris">Pris</a>@endif
+                <a href="{{ route('help') }}">Hjelp</a>
                 <a class="btn" href="{{ route('login') }}">Logg inn</a>
             </nav>
         </header>
@@ -77,7 +78,7 @@
 
         <footer class="foot" style="border-top: 1px solid var(--selected-line); padding-top: 24px">
             <span>{{ config('app.name') }} er laget i Bergen.</span>
-            <span><a href="{{ route('privacy') }}">Personvern</a>@if ($contact) · <a href="mailto:{{ $contact }}">Kontakt</a>@endif</span>
+            <span><a href="{{ route('help') }}">Hjelp</a> · <a href="{{ route('privacy') }}">Personvern</a>@if ($contact) · <a href="mailto:{{ $contact }}">Kontakt</a>@endif</span>
         </footer>
     </div>
 </x-base>

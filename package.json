@@ -5,7 +5,8 @@
     "scripts": {
         "build": "vite build",
         "dev": "vite",
-        "test": "node --test tests/browser/*.test.mjs"
+        "test": "node --test tests/browser/*.test.mjs",
+        "shots": "node tests/browser/help-shots.mjs"
     },
     "devDependencies": {
         "@fontsource-variable/bricolage-grotesque": "^6.0.3",

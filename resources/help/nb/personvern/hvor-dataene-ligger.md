@@ -1,0 +1,56 @@
+---
+title: Hvor dataene ligger
+summary: Tallene dine er lagret i Norge, på servere fra et finsk selskap. Her er hva det betyr, og hva du bør spørre alle leverandører om.
+---
+## Hvor %navn% lagrer
+
+Alt vi lagrer om besøkene på nettsiden din, er **lagret i Norge, på servere fra et finsk selskap**.
+
+- Treffene fra nettsiden din går rett til våre servere. Det står ingen mellomstasjon eller noe innholdsnettverk imellom.
+- Stedet slås opp i en liste som ligger på vår egen server. IP-adressen sendes ikke til noen.
+- Kodelinjen hentes fra vår egen adresse, ikke fra et nettverk hos en tredjepart.
+
+## Hvorfor stedet betyr noe
+
+GDPR gjelder i hele EU og EØS, og opplysninger kan flyte fritt innenfor det området. Det er når opplysninger sendes *ut*, at det blir vanskelig.
+
+## Overføring ut av EU og EØS
+
+Skal personopplysninger sendes til et land utenfor EU og EØS, må det finnes et grunnlag for overføringen. De vanligste er:
+
+- **En beslutning fra EU-kommisjonen** om at landet har godt nok vern. Det finnes for blant annet Storbritannia, Sveits og Japan.
+- **Standardavtaler** (*Standard Contractual Clauses*) mellom den som sender og den som mottar, sammen med en vurdering av om vernet holder i praksis.
+
+### USA
+
+USA er det landet flest spør om, fordi de største leverandørene er amerikanske.
+
+- I 2020 opphevet EU-domstolen den daværende ordningen, Privacy Shield, i dommen kjent som Schrems II.
+- I 2023 kom en ny ordning, *EU-U.S. Data Privacy Framework*. Amerikanske selskaper som er sertifisert under den, kan motta opplysninger.
+- Ordningen har vært angrepet i retten. Sjekk hva som gjelder nå hos [Datatilsynet](https://www.datatilsynet.no).
+
+Dette er bakgrunnen for at mange europeiske virksomheter har sett etter europeiske alternativer til amerikanske verktøy.
+
+## Spørsmål å stille alle leverandører
+
+Disse spørsmålene gjelder like mye for nyhetsbrev, booking og regnskap som for statistikk:
+
+1. **Hvor lagres dataene?** Land, ikke bare «i skyen».
+2. **Hvem eier serverne?** Og hvilket land hører det selskapet hjemme i?
+3. **Hvilke underleverandører brukes?**
+4. **Sendes noe ut av EU og EØS?** I så fall på hvilket grunnlag?
+5. **Hva lagres, og hvor lenge?**
+6. **Kan jeg få en databehandleravtale?**
+7. **Hva skjer med dataene når jeg sier opp?**
+
+En leverandør som svarer tydelig på alle sju, er som regel grei å ha med å gjøre.
+
+## Våre svar
+
+| Spørsmål | Svar |
+| --- | --- |
+| Hvor lagres dataene? | I Norge. |
+| Hvem eier serverne? | Et finsk selskap. |
+| Hva lagres, og hvor lenge? | Se [Hva vi leser og lagrer](hjelp:personvern/hva-vi-leser-og-lagrer). |
+| Databehandleravtale? | Ta kontakt. Se [Roller og ansvar](hjelp:personvern/roller-og-ansvar#databehandleravtale-med-oss). |
+| Når jeg sier opp? | Sletter du nettstedet, slettes alle tallene for godt. |

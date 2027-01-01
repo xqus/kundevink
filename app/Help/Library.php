@@ -1,0 +1,264 @@
+<?php
+
+namespace App\Help;
+
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
+use RuntimeException;
+
+/**
+ * The help section. Each language has a folder in resources/help. Sections and their order
+ * are in {language}/index.php, and each article is a Markdown file in {language}/{section}/{article}.md.
+ * Drawings are shared by all languages.
+ *
+ * In an article:
+ *   %navn%                                   the product name
+ *   %adresse%                                the host the product runs on
+ *   %dager%                                  days before single visits are deleted
+ *   [tekst](hjelp:seksjon/artikkel#del)      a link to another article
+ *   ![Beskrivelse](bilde:dashbord "Tekst")   a screenshot from public/bilder/hjelp
+ *   ![Beskrivelse](tegning:besokskode)       a drawing from resources/help/art
+ *   > **Merk:** …                            a highlighted note
+ */
+class Library
+{
+    /** @var array<string, array{title: string, summary: string, art: string, articles: list<string>}> */
+    private array $sections;
+
+    public function __construct(private readonly string $root)
+    {
+        $this->sections = require $root.'/index.php';
+    }
+
+    /** @return array<string, array{title: string, summary: string, art: string, articles: list<array{slug: string, title: string, summary: string}>}> */
+    public function sections(): array
+    {
+        $sections = [];
+        foreach ($this->sections as $slug => $section) {
+            $section['articles'] = array_map(fn (string $article): array => ['slug' => $article] + $this->head($slug, $article), $section['articles']);
+            $sections[$slug] = $section;
+        }
+
+        return $sections;
+    }
+
+    public function has(string $section, string $article): bool
+    {
+        return in_array($article, $this->sections[$section]['articles'] ?? [], true);
+    }
+
+    /**
+     * @return array{section: string, slug: string, title: string, summary: string, html: string, toc: list<array{id: string, text: string, level: int}>, text: string}
+     */
+    public function article(string $section, string $article): array
+    {
+        $path = $this->path($section, $article);
+
+        $build = function () use ($section, $article, $path): array {
+            [$head, $body] = $this->read($path);
+            [$html, $toc] = $this->headings($this->render($body));
+
+            return ['section' => $section, 'slug' => $article] + $head + ['html' => $html, 'toc' => $toc, 'text' => self::plain($html)];
+        };
+
+        // Each deploy has its own folder, so a new release never reads the old pages.
+        return app()->isProduction() ? Cache::rememberForever('hjelp:'.md5($path.filemtime($path)), $build) : $build();
+    }
+
+    /** @return list<array{section: string, slug: string, title: string}> Every article in reading order. */
+    public function order(): array
+    {
+        $order = [];
+        foreach ($this->sections() as $slug => $section) {
+            foreach ($section['articles'] as $article) {
+                $order[] = ['section' => $slug, 'slug' => $article['slug'], 'title' => $article['title']];
+            }
+        }
+
+        return $order;
+    }
+
+    /**
+     * What the search in the browser reads.
+     *
+     * @return list<array{u: string, t: string, s: string, d: string, h: list<array{id: string, text: string}>, x: string}>
+     */
+    public function searchIndex(): array
+    {
+        $index = [];
+        foreach ($this->order() as $entry) {
+            $article = $this->article($entry['section'], $entry['slug']);
+            $index[] = [
+                'u' => route('help.article', [$entry['section'], $entry['slug']], false),
+                't' => $article['title'],
+                's' => $this->sections[$entry['section']]['title'],
+                'd' => $article['summary'],
+                'h' => array_map(fn (array $heading): array => ['id' => $heading['id'], 'text' => $heading['text']], $article['toc']),
+                'x' => $article['text'],
+            ];
+        }
+
+        return $index;
+    }
+
+    /**
+     * The same search without JavaScript. Every word must be found, at the start of a word.
+     *
+     * @return list<array{u: string, t: string, s: string, d: string}>
+     */
+    public function search(string $query): array
+    {
+        $words = array_filter(preg_split('/\s+/', self::fold($query)) ?: []);
+        if ($words === []) {
+            return [];
+        }
+        $found = [];
+        foreach ($this->searchIndex() as $entry) {
+            $title = self::fold($entry['t']);
+            $headings = self::fold(implode(' ', array_column($entry['h'], 'text')).' '.$entry['d']);
+            $text = self::fold($entry['x']);
+            $score = 0;
+            foreach ($words as $word) {
+                // The word must begin a word: "søk" finds "søkefelt", but not "besøk".
+                $pattern = '/(?<![\\p{L}\\p{N}])'.preg_quote($word, '/').'/u';
+                $hit = (preg_match($pattern, $title) ? 12 : 0) + (preg_match($pattern, $headings) ? 4 : 0) + min(3, (int) preg_match_all($pattern, $text));
+                if ($hit === 0) {
+                    continue 2;
+                }
+                $score += $hit;
+            }
+            $found[] = [$score, $entry];
+        }
+        usort($found, fn (array $a, array $b): int => $b[0] <=> $a[0]);
+
+        return array_map(fn (array $row): array => $row[1], array_slice($found, 0, 30));
+    }
+
+    /** Lower case, so that "Søk" and "søk" are the same word. */
+    public static function fold(string $text): string
+    {
+        return mb_strtolower(trim($text));
+    }
+
+    /** @return array{title: string, summary: string} */
+    private function head(string $section, string $article): array
+    {
+        return $this->read($this->path($section, $article))[0];
+    }
+
+    private function path(string $section, string $article): string
+    {
+        if (! $this->has($section, $article)) {
+            throw new RuntimeException("Ukjent hjelpeartikkel: {$section}/{$article}");
+        }
+
+        return "{$this->root}/{$section}/{$article}.md";
+    }
+
+    /** @return array{0: array{title: string, summary: string}, 1: string} */
+    private function read(string $path): array
+    {
+        if (! preg_match('/\A---\n(.*?)\n---\n(.*)\z/s', str_replace("\r\n", "\n", (string) file_get_contents($path)), $parts)) {
+            throw new RuntimeException("Mangler tittel og sammendrag øverst i {$path}");
+        }
+        $head = ['title' => '', 'summary' => ''];
+        foreach (explode("\n", $parts[1]) as $line) {
+            [$key, $value] = array_map('trim', explode(':', $line, 2) + [1 => '']);
+            if (array_key_exists($key, $head)) {
+                $head[$key] = $this->fill($value);
+            }
+        }
+
+        return [$head, $parts[2]];
+    }
+
+    private function fill(string $text): string
+    {
+        return strtr($text, [
+            '%navn%' => config('app.name'),
+            '%adresse%' => parse_url((string) config('app.url'), PHP_URL_HOST) ?: 'localhost',
+            '%dager%' => (string) config('kundevink.retention_days'),
+        ]);
+    }
+
+    private function render(string $markdown): string
+    {
+        $markdown = preg_replace_callback('/\]\(hjelp:([a-z0-9-]+)\/([a-z0-9-]+)(#[a-z0-9-]+)?\)/', function (array $link): string {
+            if (! $this->has($link[1], $link[2])) {
+                throw new RuntimeException("Lenke til en hjelpeartikkel som ikke finnes: {$link[1]}/{$link[2]}");
+            }
+
+            return ']('.route('help.article', [$link[1], $link[2]], false).($link[3] ?? '').')';
+        }, $this->fill($markdown));
+
+        $html = Str::markdown($markdown);
+        $html = preg_replace_callback('/<p><img src="(bilde|tegning):([a-z0-9-]+)" alt="([^"]*)"(?: title="([^"]*)")? \/><\/p>/', fn (array $image): string => $image[1] === 'bilde'
+            ? $this->screenshot($image[2], $image[3], $image[4] ?? '')
+            : $this->drawing($image[2], $image[3], $image[4] ?? ''), $html);
+        $html = preg_replace('/<pre><code[^>]*>(.*?)\n?<\/code><\/pre>/s', '<div class="code"><pre tabindex="0">$1</pre><button type="button" class="btn outline" data-copy aria-live="polite">Kopier</button></div>', $html);
+        $html = str_replace(['<table>', '</table>'], ['<div class="scroll"><table class="list">', '</table></div>'], $html);
+        $html = preg_replace('/<a href="(https?:\/\/[^"]+)"/', '<a href="$1" rel="noopener"', $html);
+
+        return $html;
+    }
+
+    private function screenshot(string $name, string $alt, string $caption): string
+    {
+        $file = public_path("bilder/hjelp/{$name}.webp");
+        if (! is_file($file)) {
+            throw new RuntimeException("Mangler skjermbildet {$name}. Kjør npm run shots.");
+        }
+        [$width, $height] = getimagesize($file);
+
+        return sprintf(
+            '<figure class="picture"><a href="%1$s"><img src="%1$s" width="%2$d" height="%3$d" loading="lazy" alt="%4$s"></a>%5$s</figure>',
+            "/bilder/hjelp/{$name}.webp?v=".filemtime($file), $width, $height, $alt, $caption === '' ? '' : "<figcaption>{$caption}</figcaption>",
+        );
+    }
+
+    private function drawing(string $name, string $alt, string $caption): string
+    {
+        return sprintf('<figure class="drawing">%s%s</figure>', self::art($name, $alt), $caption === '' ? '' : "<figcaption>{$caption}</figcaption>");
+    }
+
+    /** A drawing as inline SVG, so that it follows the colours of the page. */
+    public static function art(string $name, string $label = ''): string
+    {
+        $file = resource_path("help/art/{$name}.svg");
+        if (! is_file($file)) {
+            throw new RuntimeException("Mangler tegningen {$name}.");
+        }
+        $accessible = $label === '' ? 'aria-hidden="true"' : 'role="img" aria-label="'.e($label).'"';
+
+        return preg_replace('/<svg /', "<svg {$accessible} ", (string) file_get_contents($file), 1);
+    }
+
+    /**
+     * Gives every h2 and h3 an id, and returns them as the table of contents.
+     *
+     * @return array{0: string, 1: list<array{id: string, text: string, level: int}>}
+     */
+    private function headings(string $html): array
+    {
+        $toc = [];
+        $html = preg_replace_callback('/<h([23])>(.*?)<\/h\1>/s', function (array $heading) use (&$toc): string {
+            $text = html_entity_decode(strip_tags($heading[2]), ENT_QUOTES | ENT_HTML5);
+            $id = $base = Str::slug($text, '-', 'nb') ?: 'del';
+            for ($n = 2; in_array($id, array_column($toc, 'id'), true); $n++) {
+                $id = "{$base}-{$n}";
+            }
+            $toc[] = ['id' => $id, 'text' => $text, 'level' => (int) $heading[1]];
+
+            return "<h{$heading[1]} id=\"{$id}\">{$heading[2]}<a class=\"anchor\" href=\"#{$id}\" aria-label=\"Lenke til «".e($text)."»\">#</a></h{$heading[1]}>";
+        }, $html);
+
+        return [$html, $toc];
+    }
+
+    private static function plain(string $html): string
+    {
+        $html = preg_replace(['/<svg.*?<\/svg>/s', '/<button.*?<\/button>/s', '/<a class="anchor".*?<\/a>/s'], ' ', $html);
+
+        return trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(preg_replace('/<\/(p|li|h[1-6]|td|th|pre|figcaption|div)>/', '$0 ', $html)), ENT_QUOTES | ENT_HTML5)));
+    }
+}

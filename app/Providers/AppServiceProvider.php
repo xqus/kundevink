@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Help\Library;
 use App\Models\Site;
 use App\Tracking\Geo;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -22,6 +23,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(Geo::class);
+        $this->app->singleton(Library::class, fn (): Library => new Library(resource_path('help/nb')));
     }
 
     public function boot(): void
