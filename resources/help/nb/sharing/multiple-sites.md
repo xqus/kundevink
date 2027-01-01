@@ -4,15 +4,15 @@ summary: Ha flere nettsteder på samme konto, bytt mellom dem, og rydd opp i dem
 ---
 En konto kan ha så mange nettsteder du trenger. Hvert nettsted har sin egen kodelinje, sine egne tall, sine egne mottakere og sin egen deling.
 
-## Legg til et nettsted
+## Legg til et nettsted {#add-a-site}
 
 Trykk på navnet på nettstedet øverst i dashbordet, og velg **Legg til nettsted**. Skriv navn og nettadresse. Etterpå får du kodelinjen for det nye nettstedet.
 
-## Bytt mellom nettsteder
+## Bytt mellom nettsteder {#switch-sites}
 
 Trykk på navnet på nettstedet øverst. Menyen viser de andre nettstedene dine med navn og adresse, og **Alle nettsteder**.
 
-## Alle nettsteder på én side
+## Alle nettsteder på én side {#all-sites}
 
 **Alle nettsteder** viser ett kort for hvert nettsted, med kundevink og besøkende de siste sju dagene og om sporingen virker. Kurven i bakgrunnen er besøkende per dag. Trykk på et kort for å åpne dashbordet.
 
@@ -20,7 +20,7 @@ Trykk på navnet på nettstedet øverst. Menyen viser de andre nettstedene dine 
 
 Kurven på hvert kort har sin egen skala. Sammenlign nettsteder med tallene, ikke med høyden på kurven.
 
-## Ett nettsted eller flere?
+## Ett nettsted eller flere? {#one-or-several}
 
 Bruk **ett** nettsted for ett domene, også når det har mange sider og avdelinger. Vil du skille mellom avdelingene, bruk [meta](help:events/meta).
 
@@ -28,11 +28,11 @@ Bruk **flere** når nettsidene har hvert sitt domene, eller når ulike folk skal
 
 `www.eksempel.no` og `eksempel.no` regnes som samme nettsted.
 
-## Endre navn, adresse eller tidssone
+## Endre navn, adresse eller tidssone {#change-name-address-time-zone}
 
-Under **Innstillinger**, i delen **Nettstedet**. Navnet er det som står øverst i dashbordet og i mandagsmailen. Mer om [tidssone](help:dashboard/period-and-comparison#tidssone). Bytter nettsiden domene, endrer du adressen her. Tallene blir med.
+Under **Innstillinger**, i delen **Nettstedet**. Navnet er det som står øverst i dashbordet og i mandagsmailen. Mer om [tidssone](help:dashboard/period-and-comparison#time-zone). Bytter nettsiden domene, endrer du adressen her. Tallene blir med.
 
-## Slett et nettsted
+## Slett et nettsted {#delete-a-site}
 
 Nederst under **Innstillinger** ligger **Slett nettstedet**. Du må skrive nettadressen for å bekrefte.
 

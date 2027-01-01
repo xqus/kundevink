@@ -6,29 +6,29 @@ Trykk på navnet ditt øverst til høyre når du er logget inn, og velg **Konto*
 
 ![Menyen under navnet øverst til høyre, med konto, hjelp, utseende og utlogging.](bilde:user-menu)
 
-## Bedriftens navn og svaradresse
+## Bedriftens navn og svaradresse {#name-and-reply-address}
 
 Navnet brukes i mandagsmailen. **Svaradresse** er dit svarene går når noen svarer på mandagsmailen.
 
-## Kolleger
+## Kolleger {#colleagues}
 
 Under **Kolleger** ser du hvem som har tilgang til kontoen, og kan invitere flere. Se [Inviter noen](help:sharing/invite).
 
-## Bytt passord
+## Bytt passord {#change-password}
 
 Skriv passordet du har nå, og det nye. Det nye må ha minst ti tegn.
 
 Velg et passord du ikke bruker andre steder. En passordbehandler gjør det enkelt. Mer i [Sikre kontoene dine](help:protect-yourself/secure-your-accounts).
 
-## Glemt passordet
+## Glemt passordet {#forgot-password}
 
 På innloggingssiden velger du **Glemt passord**. Du får en e-post med en lenke for å velge et nytt.
 
-## Lyst eller mørkt utseende
+## Lyst eller mørkt utseende {#theme}
 
 I menyen under navnet ditt bytter du mellom lyst og mørkt. Valget gjelder bare deg, og følger kontoen din.
 
-## Informasjonskapsler når du er logget inn
+## Informasjonskapsler når du er logget inn {#cookies}
 
 Nettsiden din får ingen informasjonskapsler fra oss. Men når *du* logger inn hos %navn%, bruker vi en informasjonskapsel for å huske at du er logget inn. Den er nødvendig for at innloggingen skal virke, og brukes ikke til noe annet.
 

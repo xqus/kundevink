@@ -7,7 +7,7 @@
     </div>
     @if ($choice['properties'] === [])
         <p>{{ $account }} har ingen nettsteder i Search Console. Legg til {{ $site->host }} der først, eller bruk en annen Google-konto.</p>
-        <ul class="links"><li><a href="{{ route('help.article', ['dashboard', 'search-terms']) }}#er-ikke-nettstedet-i-search-console">Slik legger du til nettstedet hos Google</a></li></ul>
+        <ul class="links"><li><a href="{{ route('help.article', ['dashboard', 'search-terms']) }}#not-in-search-console">Slik legger du til nettstedet hos Google</a></li></ul>
         <form method="post" action="{{ route('search.connect', $site) }}">@csrf<button class="btn">Bruk en annen Google-konto</button></form>
     @else
         @if ($choice['connected'])<p><span class="status">Vi har lesetilgang med {{ $account }}.</span></p>@endif

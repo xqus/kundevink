@@ -5,17 +5,17 @@ summary: Tre tall som ofte blandes sammen, og hva forskjellen betyr i praksis.
 ---
 ![Én besøkende har to besøk på samme dag. Det første har tre sidevisninger, det andre har to.](tegning:besok)
 
-## Sidevisning
+## Sidevisning {#page-view}
 
 En side ble åpnet. Det er det enkleste tallet, og det minst nyttige alene. Ti sidevisninger kan være ti interesserte, eller én som lette og ikke fant fram.
 
-## Besøk
+## Besøk {#visit}
 
 Ett besøk, eller en *økt*, er en sammenhengende stund på nettsiden. Den varer til den besøkende har vært borte i 30 minutter.
 
 Et besøk kan ha én sidevisning eller femti.
 
-## Besøkende
+## Besøkende {#visitor}
 
 Hvor mange ulike nettlesere som var innom i løpet av en dag.
 
@@ -25,7 +25,7 @@ Legg merke til ordet *nettlesere*. Statistikk teller ikke mennesker:
 - En familie som deler et nettbrett, er én besøkende.
 - En hel skoleklasse bak samme nett, med like nettbrett, kan bli talt som færre enn de er.
 
-## Et eksempel
+## Et eksempel {#example}
 
 Kari søker etter en rørlegger mandag morgen. Hun åpner forsiden, prissiden og kontaktsiden. Etter lunsj kommer hun tilbake og åpner prissiden og kontaktsiden igjen, og ringer. Onsdag er hun innom forsiden for å finne adressen.
 
@@ -38,7 +38,7 @@ Kari søker etter en rørlegger mandag morgen. Hun åpner forsiden, prissiden og
 
 Kari er én person, men uka viser to besøkende. Det er fordi %navn% teller besøkende per dag og ikke kan kjenne henne igjen på onsdag.
 
-## Hvorfor vi teller per dag
+## Hvorfor vi teller per dag {#why-per-day}
 
 Skulle vi visst at det var Kari på onsdag også, måtte vi lagret noe som kjente igjen nettleseren hennes over tid. Det har vi valgt å ikke gjøre.
 
@@ -46,7 +46,7 @@ Konsekvensen er at «besøkende» for en uke eller en måned er summen av dagene
 
 Forklaringen på hvordan det gjøres, står i [Telling uten informasjonskapsler](help:counting-visits/cookieless).
 
-## Hvilket tall skal jeg se på?
+## Hvilket tall skal jeg se på? {#which-number}
 
 | Du lurer på | Se på |
 | --- | --- |

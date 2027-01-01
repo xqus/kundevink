@@ -148,7 +148,7 @@ Innlogging og registrering telles av serveren når de lykkes (`App\Tracking\OwnS
   3. Legg til tilgangen `https://www.googleapis.com/auth/webmasters.readonly` under «Data Access».
   4. Lag en OAuth-klient av typen «Web application» med videresending til `https://tvinkle.com/google/callback`.
   5. Publiser appen («In production»). Så lenge den står i «Testing», slutter tilkoblingene å virke etter sju dager.
-  6. Før Google har godkjent appen, får brukerne en advarsel, og høyst 100 kan koble til.
+  6. Se «Verification centre». Merkevaren må være godkjent. Lesetilgangen til Search Console regnes ikke som sensitiv (sjekket 1. januar 2027), så den trenger ingen egen godkjenning.
 - Nginx logger IP-adresser som standard. Slå det av for sporingen:
 
   ```nginx
@@ -166,7 +166,7 @@ Innlogging og registrering telles av serveren når de lykkes (`App\Tracking\OwnS
 `/help` er åpen for alle og setter ingen informasjonskapsler. Teksten er norsk, men adressene er engelske: `/help/{emne}/{artikkel}`, og mappene og filene heter det samme som i adressen. En engelsk utgave kan senere ligge under `/en/help/` med de samme navnene. De gamle adressene under `/hjelp` sendes videre fra `resources/help/redirects.php`. Bytter en artikkel adresse, får den en linje der. Den skal alltid stemme med produktet: en endring i det brukeren ser eller gjør, oppdaterer artiklene og skjermbildene i samme commit.
 
 - **Artiklene** er Markdown i `resources/help/nb/{emne}/{artikkel}.md`, med `title` og `summary` øverst. Emnene og rekkefølgen står i `resources/help/nb/index.php`. En ny artikkel må føres opp der.
-- **I en artikkel:** `%navn%` er produktnavnet, `%adresse%` er adressen produktet kjører på, og `%dager%` er antall dager enkeltbesøk lagres. `[tekst](help:emne/artikkel#del)` lenker til en annen artikkel, `![Beskrivelse](bilde:navn "Bildetekst")` viser et skjermbilde, `![Beskrivelse](tegning:navn)` viser en tegning, og `> **Merk:** …` blir en framhevet merknad.
+- **I en artikkel:** `%navn%` er produktnavnet, `%adresse%` er adressen produktet kjører på, og `%dager%` er antall dager enkeltbesøk lagres. `[tekst](help:emne/artikkel#del)` lenker til en annen artikkel, `![Beskrivelse](bilde:navn "Bildetekst")` viser et skjermbilde, `![Beskrivelse](tegning:navn)` viser en tegning, og `> **Merk:** …` blir en framhevet merknad. Hver overskrift slutter med et engelsk merke, `## Slå den av {#turn-off}`, som blir adressen til den delen av siden.
 - **Skjermbildene** ligger i `public/images/help` og tas fra eksempeldataene:
 
   ```sh

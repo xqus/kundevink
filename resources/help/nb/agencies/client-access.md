@@ -2,7 +2,7 @@
 title: Gi kunden tilgang
 summary: Tre måter å la kunden se tallene sine på: mandagsmailen, egen innlogging eller en lenke.
 ---
-## Velg måte
+## Velg måte {#choose-a-way}
 
 | | Mandagsmailen | Egen innlogging | En lenke |
 | --- | --- | --- | --- |
@@ -13,7 +13,7 @@ summary: Tre måter å la kunden se tallene sine på: mandagsmailen, egen innlog
 
 Du kan bruke flere samtidig. Uansett måte ser kunden bare sitt eget nettsted og kan ikke endre noe.
 
-## Mandagsmailen
+## Mandagsmailen {#weekly-report}
 
 Det enkleste, og for de fleste kunder nok. Kunden får rapporten hver mandag med byråets navn og logo øverst, og kan åpne dashbordet fra e-posten uten å logge inn.
 
@@ -25,13 +25,13 @@ Det enkleste, og for de fleste kunder nok. Kunden får rapporten hver mandag med
 
 Legg gjerne til flere hos kunden, for eksempel daglig leder og den som svarer på telefonen. Mer i [Mottakere](help:weekly-report/recipients).
 
-### Slik ser kunden den
+### Slik ser kunden den {#how-the-client-sees-it}
 
 ![Mandagsmailen slik en kunde av byrået får den, med byråets navn øverst og som avsender.](bilde:agency-email "Med logo lastet opp står logoen her i stedet for navnet.")
 
 Svarer kunden på e-posten, går svaret til byråets svaradresse. Se [Byråets navn og logo](help:agencies/name-and-logo).
 
-## Egen innlogging
+## Egen innlogging {#own-login}
 
 For kunder som vil følge med selv.
 
@@ -48,21 +48,21 @@ Har samme person flere nettsteder hos dere, inviterer du samme adresse på hvert
 
 > **Merk:** Får du beskjed om at adressen ikke kan inviteres, har den en konto fra før, for eksempel som kollega hos dere eller som kunde et annet sted. Bruk en annen adresse, eller del med en lenke.
 
-### Hva kunden ser
+### Hva kunden ser {#what-the-client-sees}
 
 - Dashbordet, kundevink og økter for sitt eget nettsted.
 - Byråets logo øverst.
 - Ikke de andre kundene deres.
 - Ikke Innstillinger. Kunden kan ikke endre noe.
 
-### Fjern tilgangen
+### Fjern tilgangen {#remove-access}
 
 Trykk **Fjern tilgang** ved siden av kunden, samme sted. Kunden mister tilgangen med en gang. Får kunden også mandagsmailen, fjerner du mottakeren under **Mandagsmail**.
 
-## En lenke
+## En lenke {#link}
 
 Skal kunden bare ta en rask titt, eller vil du vise tallene i et møte, kan du lage [en lenke](help:sharing/share-link).
 
-## Når kundeforholdet tar slutt
+## Når kundeforholdet tar slutt {#when-a-client-leaves}
 
-Se [Administrer kundenes nettsteder](help:agencies/client-sites#nar-en-kunde-slutter).
+Se [Administrer kundenes nettsteder](help:agencies/client-sites#when-a-client-leaves).

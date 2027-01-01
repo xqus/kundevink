@@ -2,7 +2,7 @@
 title: Byer, land, språk og enheter
 summary: Hvor de besøkende omtrent er, hvilket språk nettleseren står på, og om de bruker mobil eller PC.
 ---
-## Byer og land
+## Byer og land {#cities-and-countries}
 
 Stedet slår vi opp fra IP-adressen i det øyeblikket treffet kommer inn. Vi lagrer byen og landet, og kaster adressen.
 
@@ -12,11 +12,11 @@ Bruk derfor byene til å se hovedtrekk, som at de fleste er fra distriktet ditt,
 
 Står det **Ukjent**, fant vi ikke noe sted for adressen. Noen ganger kjenner vi bare landet. Da står landet uten by.
 
-## Språk
+## Språk {#language}
 
 Språket nettleseren er satt opp med. Bokmål og nynorsk vises sammen som norsk. Språk sier noe om hvem som leser, og kan være et hint om at en engelsk side ville vært til nytte.
 
-## Enheter
+## Enheter {#devices}
 
 Kortet **Enhet** har tre faner:
 
@@ -30,6 +30,6 @@ Land, enheter, nettlesere og systemer har hvert sitt flagg eller ikon, og byene 
 
 Vi lagrer navnet, ikke versjonen. «Safari på iOS» er nok til statistikk, og for lite til å skille folk fra hverandre.
 
-### Hva du kan bruke det til
+### Hva du kan bruke det til {#what-to-use-it-for}
 
 Sammenlign kolonnene Besøkende og Kundevink. Kommer de fleste besøkene fra mobil, men de fleste kundevink fra PC, er det et tegn på at nettsiden er vanskeligere å bruke på mobil. Sjekk at telefonnummeret kan trykkes på, og at skjemaet er lett å fylle ut med tommelen.

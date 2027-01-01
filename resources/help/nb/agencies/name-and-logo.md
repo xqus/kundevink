@@ -6,7 +6,7 @@ For kundene til et byrå er det byrået som er avsenderen. De ser byråets navn 
 
 ![Siden Konto for et byrå, med navn, svaradresse og opplasting av logo.](bilde:agency-account)
 
-## Sett navn, logo og svaradresse
+## Sett navn, logo og svaradresse {#set-name-logo-reply-address}
 
 1. Åpne **Konto**, eller trykk **Navn og logo** i kontrollpanelet.
 2. Skriv navnet slik kundene kjenner dere.
@@ -14,7 +14,7 @@ For kundene til et byrå er det byrået som er avsenderen. De ser byråets navn 
 4. Last opp logoen.
 5. Trykk **Lagre endringer**.
 
-## Krav til logoen
+## Krav til logoen {#logo-requirements}
 
 - PNG eller JPG.
 - Høyst 1 MB.
@@ -23,7 +23,7 @@ For kundene til et byrå er det byrået som er avsenderen. De ser byråets navn 
 
 Uten logo bruker vi navnet som tekst.
 
-## Hvor det vises
+## Hvor det vises {#where-it-shows}
 
 | Sted | Hva kunden ser |
 | --- | --- |
@@ -33,6 +33,6 @@ Uten logo bruker vi navnet som tekst.
 
 Dere selv ser %navn% sitt navn når dere er logget inn. Kundene ser byrået.
 
-## Se hvordan det blir
+## Se hvordan det blir {#preview}
 
 Åpne **Mandagsmail** for en av kundene. Forhåndsvisningen viser e-posten slik kunden får den. Med **Send en test til meg** får du den i innboksen.

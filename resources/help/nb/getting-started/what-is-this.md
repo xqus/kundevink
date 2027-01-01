@@ -9,14 +9,14 @@ Hver gang noen trykker på telefonnummeret, trykker på e-postadressen eller sen
 
 ![Dashbordet med nøkkeltall øverst og en kurve over besøkende, der hvert kundevink er tegnet som en prikk over dagen det skjedde.](bilde:dashboard "Dashbordet, med oppdiktede tall. Hver prikk over kurven er ett kundevink.")
 
-## Dette får du
+## Dette får du {#what-you-get}
 
 - **Kundevink** som telles av seg selv: trykk på telefonnummer og e-post, og sendte skjemaer. Du kan også [merke hva som helst selv](help:events/mark-your-own).
 - **Et dashbord** med besøkende, sidevisninger, kilder, kampanjer, byer og enheter, der kundevink har sin egen kolonne overalt.
 - **Mandagsmailen**: en kort e-post på vanlig norsk om uka som gikk, med høyst ett vink om hva du kan gjøre bedre.
 - **Deling**: en lenke, en invitasjon eller en offentlig side, alt etter hvem som skal se tallene.
 
-## Slik virker det, kort fortalt
+## Slik virker det, kort fortalt {#how-it-works}
 
 ![Fire steg: nettsiden din, kodelinjen som sender et treff, serveren som teller og kaster IP-adressen, og dashbordet.](tegning:flyt)
 
@@ -27,18 +27,18 @@ Hver gang noen trykker på telefonnummeret, trykker på e-postadressen eller sen
 
 Koden setter ingen informasjonskapsler og lagrer ingenting i nettleseren til den som besøker siden. Hva vi leser og ikke leser, står i [Hva vi leser og lagrer](help:privacy/what-we-collect).
 
-## Hvem det passer for
+## Hvem det passer for {#who-it-is-for}
 
 %navn% er laget for bedrifter som lever av at folk tar kontakt: håndverkere, klinikker, frisører, regnskapsførere, utleiere og andre som har en nettside for å få telefoner, e-poster og bestillinger.
 
 Det er også laget for [webbyråer](help:agencies/control-panel) som vil vise kundene sine hva nettsiden faktisk gir, med byråets eget navn på rapporten.
 
-## Hva det ikke er
+## Hva det ikke er {#what-it-is-not}
 
 - Ikke et annonseverktøy. Vi bygger ikke profiler av folk og deler ikke data med annonsenettverk.
 - Ikke et kundesystem. Vi vet at noen trykket på telefonnummeret, men ikke hvem det var, og ikke om samtalen ble gjennomført.
 - Ikke et verktøy for å følge én person over tid. En besøkende kan ikke kjennes igjen fra dag til dag.
 
-## Neste steg
+## Neste steg {#next-steps}
 
 Har du en konto, er neste steg å [legge inn koden](help:getting-started/install). Det tar et par minutter.

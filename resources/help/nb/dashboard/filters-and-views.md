@@ -6,7 +6,7 @@ Et filter gjør at hele dashbordet bare teller besøk som passer. Slik svarer du
 
 ![Dashbordet filtrert på kanalen Søk. Filteret vises som en merkelapp over grafen.](bilde:dashboard-filter "Et aktivt filter står som en merkelapp over grafen. Trykk på den for å fjerne det.")
 
-## Sett et filter
+## Sett et filter {#set-a-filter}
 
 Den raskeste måten er å **trykke på en rad** i en av tabellene. Trykker du på «Google» under Henvisere, viser hele dashbordet bare besøk fra Google.
 
@@ -14,19 +14,19 @@ Du kan også trykke **Filter** i verktøylinja, velge hva du vil filtrere på, o
 
 Du kan filtrere på side, inngangsside, utgangsside, henviser, kanal, kilde, medium, kampanje, by, enhet, nettleser og system. Kundevink, andre hendelser, land, språk og meta filtrerer du på ved å trykke på raden.
 
-## Flere filtre samtidig
+## Flere filtre samtidig {#several-filters}
 
 Setter du flere filtre, må besøket passe med alle. «Kanal: Søk» og «Enhet: Mobil» gir besøk fra søk på mobil.
 
-## Filter på kundevink
+## Filter på kundevink {#filter-on-leads}
 
 Filtrerer du på en type kundevink, for eksempel «Sendte skjema», velger filteret to ting: besøkene der det skjedde, og hvilke kundevink som telles. Tallet for kundevink viser da bare skjemaene, ikke telefontrykk fra de samme besøkene.
 
-## Fjern et filter
+## Fjern et filter {#remove-a-filter}
 
 Trykk på merkelappen over grafen.
 
-## Lagre en visning
+## Lagre en visning {#save-a-view}
 
 Har du funnet en kombinasjon du vil se igjen, for eksempel «Siste 4 uker, bare fra annonser», kan du lagre den:
 
@@ -36,6 +36,6 @@ Har du funnet en kombinasjon du vil se igjen, for eksempel «Siste 4 uker, bare 
 
 Visningen ligger i menyen til du sletter den med krysset. Alle som har tilgang til nettstedet, ser de samme visningene.
 
-## Del det du ser
+## Del det du ser {#share-what-you-see}
 
 Adressen i nettleseren inneholder perioden og filtrene. Kopier den og send den til en kollega som har tilgang, så ser de det samme som deg.
