@@ -126,7 +126,8 @@ class PagesTest extends TestCase
         $this->post('/nettsteder', ['name' => 'x', 'domain' => 'x.example', 'timezone' => 'Mars/Olympus'])->assertSessionHasErrors('timezone');
 
         $this->get('/n/'.$first->public_id)->assertSee(route('dashboard', $second))->assertSee('Alle nettsteder');
-        $this->get('/oversikt')->assertOk()->assertSee($first->domain)->assertSee($second->domain);
+        $this->get('/oversikt')->assertOk()->assertSee($first->domain)->assertSee($second->domain)
+            ->assertSee('Ingen besøk ennå')->assertDontSee('<svg class="sparkline"', false);
     }
 
     public function test_an_invited_client_is_not_offered_to_add_sites(): void

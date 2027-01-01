@@ -43,6 +43,8 @@ const SHOTS = {
     'innstillinger-del': ['kari', '/n/{site}/innstillinger', '#del'],
     'innstillinger-offentlig': ['kari', '/n/{site}/innstillinger', '#offentlig'],
     'offentlig-side': ['kari', '/n/{site}/innstillinger', { cut: 'top', before: openPublicPage }],
+    'brukermeny': ['kari', '/n/{site}', { cut: '.user-menu .drop', before: (page) => page.locator('.user-menu summary').click() }],
+    'alle-nettsteder': ['kari', '/n/{site}', { cut: '.sites', before: (page) => borrowSites(page, true), after: (page) => borrowSites(page, false) }],
     'nytt-nettsted': ['kari', '/nettsteder/nytt', 'main'],
     'konto': ['kari', '/konto', 'main'],
     'byra-kontrollpanel': ['byra', '/oversikt', 'top'],
@@ -69,6 +71,15 @@ async function openLiveMap(page) {
     await page.reload({ waitUntil: 'networkidle' });
     await page.locator('[data-open-map]').click();
     await page.waitForTimeout(1500);
+}
+
+/** Kari has one site, so two are borrowed from the agency while the picture is taken. */
+async function borrowSites(page, borrow) {
+    execFileSync('php', ['artisan', 'tinker', '--execute', `
+        $owner = App\\Models\\User::firstWhere("email", "${borrow ? 'kari' : 'byra'}@example.com")->account_id;
+        App\\Models\\Site::whereIn("domain", ["fjordvik.example", "lia.example"])->update(["account_id" => $owner]);
+    `], { stdio: 'ignore' });
+    if (borrow) await page.goto(BASE + '/oversikt', { waitUntil: 'networkidle' });
 }
 
 async function openFullList(page) {
@@ -169,6 +180,8 @@ try {
         } catch (error) {
             failed++;
             console.error(`✗ ${name}: ${error.message.split('\n')[0]}`);
+        } finally {
+            if (sessions[who]) await what.after?.(sessions[who].page);
         }
     }
 } finally {

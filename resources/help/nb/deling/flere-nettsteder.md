@@ -10,7 +10,15 @@ Trykk på navnet på nettstedet øverst i dashbordet, og velg **Legg til nettste
 
 ## Bytt mellom nettsteder
 
-Trykk på navnet på nettstedet øverst. Menyen viser de andre nettstedene dine med navn og adresse, og **Alle nettsteder**, som er en oversikt over alle med tallene for de siste sju dagene.
+Trykk på navnet på nettstedet øverst. Menyen viser de andre nettstedene dine med navn og adresse, og **Alle nettsteder**.
+
+## Alle nettsteder på én side
+
+**Alle nettsteder** viser ett kort for hvert nettsted, med kundevink og besøkende de siste sju dagene og om sporingen virker. Kurven i bakgrunnen er besøkende per dag. Trykk på et kort for å åpne dashbordet.
+
+![Tre kort, ett for hvert nettsted, med kundevink og besøkende på en svak kurve.](bilde:alle-nettsteder)
+
+Kurven på hvert kort har sin egen skala. Sammenlign nettsteder med tallene, ikke med høyden på kurven.
 
 ## Ett nettsted eller flere?
 

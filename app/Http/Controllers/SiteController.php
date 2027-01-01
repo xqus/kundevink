@@ -4,17 +4,19 @@ namespace App\Http\Controllers;
 
 use App\Models\Site;
 use App\Stats\SiteStats;
+use App\Stats\Totals;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class SiteController extends Controller
 {
-    private const SORTS = ['kundevink' => 'Flest kundevink', 'endring' => 'Størst nedgang først', 'navn' => 'Navn'];
+    private const SORTS = ['kundevink' => 'Flest kundevink', 'besokende' => 'Flest besøkende', 'endring' => 'Størst nedgang først', 'navn' => 'Navn'];
 
-    /** The control panel for an agency, and a simple list for everyone else. */
+    /** The control panel for an agency, and the same cards for everyone else with several sites. */
     public function index(Request $request): View|RedirectResponse
     {
         $user = $request->user();
@@ -30,13 +32,17 @@ class SiteController extends Controller
 
         $rows = $sites->map(function (Site $site) use ($lastSeen) {
             $today = $site->today();
-            $stats = new SiteStats($site);
+            $from = $today->copy()->subDays(13);
+            $days = (new SiteStats($site))->byDay($from, $today);
+            [$before, $now] = collect(range(0, 13))->map(fn (int $day) => $days[$from->copy()->addDays($day)->toDateString()] ?? new Totals)->chunk(7)->all();
+            $sum = fn (Collection $week) => $week->reduce(fn (Totals $carry, Totals $day) => $carry->plus($day), new Totals);
             $seen = isset($lastSeen[$site->id]) ? Carbon::parse($lastSeen[$site->id]) : null;
 
             return (object) [
                 'site' => $site,
-                'now' => $stats->totals($today->copy()->subDays(6), $today),
-                'before' => $stats->totals($today->copy()->subDays(13), $today->copy()->subDays(7)),
+                'now' => $sum($now),
+                'before' => $sum($before),
+                'curve' => $now->pluck('visitors')->values()->all(),
                 'status' => match (true) {
                     $site->first_hit_at === null => 'waiting',
                     $seen === null || $seen->lt(now()->subDays(3)) => 'silent',
@@ -49,6 +55,7 @@ class SiteController extends Controller
         $rows = match ($sort) {
             'navn' => $rows,
             'endring' => $rows->sortBy(fn ($row) => $row->now->kundevink - $row->before->kundevink),
+            'besokende' => $rows->sortByDesc(fn ($row) => [$row->now->visitors, $row->now->kundevink]),
             default => $rows->sortByDesc(fn ($row) => [$row->now->kundevink, $row->now->visitors]),
         };
 

@@ -58,4 +58,12 @@ class User extends Authenticatable
     {
         $this->notify(new SetPassword($token));
     }
+
+    /** The first letter of the first and last name, for the menu at the top. */
+    public function initials(): string
+    {
+        $words = preg_split('/\s+/u', trim($this->name), -1, PREG_SPLIT_NO_EMPTY);
+
+        return mb_strtoupper(mb_substr($words[0] ?? '', 0, 1).(count($words) > 1 ? mb_substr(end($words), 0, 1) : ''));
+    }
 }

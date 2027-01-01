@@ -39,12 +39,21 @@
             @if ($user)
                 <div class="end">
                     @if ($user->account?->isAgency())<a class="btn plain" href="{{ route('home') }}">Kontrollpanel</a>@endif
-                    <form method="post" action="{{ route('account.theme') }}">
-                        @csrf @method('patch')
-                        <button class="btn plain" name="theme" value="{{ $user->theme === 'dark' ? 'light' : 'dark' }}">{{ $user->theme === 'dark' ? 'Lyst utseende' : 'Mørkt utseende' }}</button>
-                    </form>
-                    <a class="btn plain" href="{{ route('account') }}">Konto</a>
-                    <form method="post" action="{{ route('logout') }}">@csrf<button class="btn plain">Logg ut</button></form>
+                    <details class="menu user-menu">
+                        <summary class="btn plain" title="{{ $user->name }}"><span class="avatar" aria-hidden="true">{{ $user->initials() }}</span><span class="user-name"><span class="sr-only">Meny for </span>{{ $user->name }}</span> <x-icon name="down" /></summary>
+                        <div class="drop">
+                            <p class="who"><strong>{{ $user->name }}</strong><span class="small muted">{{ $user->email }}</span></p>
+                            <hr>
+                            <a href="{{ route('account') }}" @if (request()->routeIs('account')) aria-current="page" @endif><x-icon name="user" />Konto</a>
+                            <a href="{{ route('help') }}"><x-icon name="help" />Hjelp</a>
+                            <form method="post" action="{{ route('account.theme') }}">
+                                @csrf @method('patch')
+                                <button class="item" name="theme" value="{{ $user->theme === 'dark' ? 'light' : 'dark' }}"><x-icon :name="$user->theme === 'dark' ? 'sun' : 'moon'" />{{ $user->theme === 'dark' ? 'Lyst utseende' : 'Mørkt utseende' }}</button>
+                            </form>
+                            <hr>
+                            <form method="post" action="{{ route('logout') }}">@csrf<button class="item danger"><x-icon name="logout" />Logg ut</button></form>
+                        </div>
+                    </details>
                 </div>
             @endif
         </header>

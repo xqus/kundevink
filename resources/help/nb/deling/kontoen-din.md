@@ -2,7 +2,9 @@
 title: Kontoen din
 summary: Navn, svaradresse, passord og utseende.
 ---
-**Konto** finner du øverst til høyre når du er logget inn.
+Trykk på navnet ditt øverst til høyre når du er logget inn, og velg **Konto**.
+
+![Menyen under navnet øverst til høyre, med konto, hjelp, utseende og utlogging.](bilde:brukermeny)
 
 ## Bedriftens navn og svaradresse
 
@@ -24,7 +26,7 @@ På innloggingssiden velger du **Glemt passord**. Du får en e-post med en lenke
 
 ## Lyst eller mørkt utseende
 
-Knappen øverst til høyre bytter mellom lyst og mørkt. Valget gjelder bare deg, og følger kontoen din.
+I menyen under navnet ditt bytter du mellom lyst og mørkt. Valget gjelder bare deg, og følger kontoen din.
 
 ## Informasjonskapsler når du er logget inn
 

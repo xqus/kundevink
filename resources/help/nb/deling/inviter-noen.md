@@ -8,7 +8,7 @@ Det er to slags invitasjoner, og de gir ulik tilgang.
 
 Kolleger er med på kontoen. De ser og kan endre alle nettstedene.
 
-1. Åpne **Konto**, øverst til høyre.
+1. Trykk på navnet ditt øverst til høyre, og velg **Konto**.
 2. Under **Kolleger** skriver du navn og e-post.
 3. Trykk **Inviter kollega**.
 

@@ -4,24 +4,25 @@ summary: Alle kundenes nettsteder på én side, med kundevink og besøk de siste
 ---
 En byråkonto er laget for å holde orden på mange nettsteder. Kontrollpanelet er forsiden når du logger inn.
 
-![Kontrollpanelet for et webbyrå: en liste over kundenes nettsteder med kundevink og besøkende siste sju dager, status for sporingen, og lenker for mottakere og tilgang.](bilde:byra-kontrollpanel "Kontrollpanelet, med oppdiktede kunder.")
+![Kontrollpanelet for et webbyrå: ett kort for hvert nettsted med kundevink og besøkende siste sju dager, en svak kurve i bakgrunnen, status for sporingen, og lenker for mottakere og tilgang.](bilde:byra-kontrollpanel "Kontrollpanelet, med oppdiktede kunder.")
 
 ## Hva du ser
 
-Øverst står summen for alle nettstedene de siste sju dagene. Under kommer én rad per nettsted:
+Øverst står summen for alle nettstedene de siste sju dagene. Under kommer ett kort per nettsted. Trykk på kortet for å åpne dashbordet.
 
-| Kolonne | Viser |
+| På kortet | Viser |
 | --- | --- |
-| **Nettsted** | Navn og adresse. Trykk for å åpne dashbordet. |
-| **Kundevink, 7 dager** | Antallet, og endringen fra de sju dagene før. |
-| **Besøkende, 7 dager** | Antallet, og endringen. |
-| **Sporing** | «Virker» når det kommer treff. «Hent sporingskode» når koden ikke er lagt inn ennå. |
+| **Nettsted** | Navn og adresse. |
+| **Kundevink** | Antallet de siste sju dagene, og endringen fra de sju dagene før. |
+| **Besøkende** | Antallet, og endringen. |
+| **Kurven i bakgrunnen** | Besøkende per dag de siste sju dagene. Hvert kort har sin egen skala, så sammenlign nettsteder med tallene og ikke med høyden på kurven. |
+| **Sporing** | «Virker» når det kommer treff. «Hent sporingskode» når koden ikke er lagt inn ennå. «Ingen besøk på 3 dager» når det har stoppet opp. |
 | **Mandagsmail** | Hvem som får rapporten, eller en lenke for å legge til mottaker. |
 | **Tilgang** | Kunder med egen innlogging, eller en lenke for å invitere. |
 
 ## Finn og sorter
 
-Søkefeltet filtrerer lista mens du skriver. **Sorter etter** velger rekkefølgen, for eksempel flest kundevink først.
+Har du flere enn fem nettsteder, får du et søkefelt som filtrerer kortene mens du skriver. **Sorter etter** velger rekkefølgen: flest kundevink, flest besøkende, størst nedgang først eller navn.
 
 ## Legg til en kunde
 
