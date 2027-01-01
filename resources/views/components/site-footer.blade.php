@@ -18,6 +18,7 @@
         ],
         'Personvern' => array_filter([
             'Personvern' => route('privacy'),
+            'Vilkår' => config('kundevink.provider.name') ? route('terms') : null,
             'Hva vi leser og lagrer' => route('help.article', ['personvern', 'hva-vi-leser-og-lagrer']),
             'Kontakt' => $contact ? 'mailto:'.$contact : null,
             'Stedsdata: DB-IP' => $places ? 'https://db-ip.com' : null,
