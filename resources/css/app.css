@@ -120,6 +120,12 @@ svg.icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentCol
 .menu > summary::-webkit-details-marker { display: none; }
 .menu > .drop { position: absolute; z-index: 10; top: calc(100% + 6px); left: 0; min-width: 260px; max-height: 70vh; overflow-y: auto; background: var(--card); border-radius: 12px; box-shadow: 0 0 0 1px var(--control-line), 0 16px 36px rgba(12, 20, 18, 0.18); padding: 8px; display: flex; flex-direction: column; gap: 2px; }
 .end .menu > .drop { left: auto; right: 0; }
+.links { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 2px 24px; }
+.links a { display: inline-block; padding: 6px 0; }
+.site-name { min-width: 0; max-width: min(360px, 100%); font-size: 17px; font-weight: 600; }
+.site-name > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.drop a > span { min-width: 0; overflow-wrap: anywhere; line-height: 1.35; }
+.drop a .small { font-weight: 400; }
 .drop a, .drop .item { min-height: 40px; padding: 8px 12px; border-radius: 8px; display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--text); font-size: 14px; border: 0; background: none; width: 100%; text-align: left; }
 .drop a:hover, .drop .item:hover { background: var(--ground); }
 .drop a[aria-current] { font-weight: 600; background: var(--ground); }
@@ -241,8 +247,6 @@ tr.open th a::after { content: ''; position: absolute; inset: 0; }
 .code { display: flex; align-items: flex-start; background: var(--ground); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); }
 .code pre { margin: 0; padding: 14px 8px 14px 16px; flex: 1; min-width: 0; overflow-x: auto; font: 14px/1.55 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
 .code .btn { margin: 5px 6px; min-height: 40px; flex: none; }
-.steps { display: flex; flex-direction: column; gap: 18px; }
-.steps > div { display: flex; flex-direction: column; gap: 8px; }
 
 .frame { width: 100%; height: 980px; border: 0; border-radius: 12px; background: #f2f5f1; box-shadow: 0 0 0 1px var(--line); }
 .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 14px; align-items: start; }

@@ -10,7 +10,7 @@ Trykk på navnet på nettstedet øverst i dashbordet, og velg **Legg til nettste
 
 ## Bytt mellom nettsteder
 
-Trykk på navnet på nettstedet øverst. Menyen viser de andre nettstedene dine, og **Alle nettsteder**, som er en oversikt over alle med tallene for de siste sju dagene.
+Trykk på navnet på nettstedet øverst. Menyen viser de andre nettstedene dine med navn og adresse, og **Alle nettsteder**, som er en oversikt over alle med tallene for de siste sju dagene.
 
 ## Ett nettsted eller flere?
 
@@ -22,7 +22,7 @@ Bruk **flere** når nettsidene har hvert sitt domene, eller når ulike folk skal
 
 ## Endre navn, adresse eller tidssone
 
-Under **Innstillinger**, i delen **Nettstedet**. Mer om [tidssone](hjelp:dashbordet/periode-og-sammenligning#tidssone). Bytter nettsiden domene, endrer du adressen her. Tallene blir med.
+Under **Innstillinger**, i delen **Nettstedet**. Navnet er det som står øverst i dashbordet og i mandagsmailen. Mer om [tidssone](hjelp:dashbordet/periode-og-sammenligning#tidssone). Bytter nettsiden domene, endrer du adressen her. Tallene blir med.
 
 ## Slett et nettsted
 

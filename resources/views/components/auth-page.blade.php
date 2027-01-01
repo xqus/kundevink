@@ -1,5 +1,6 @@
 @props(['title'])
 <x-base :title="$title.' · '.config('app.name')">
+    <x-slot:head>{{ $head ?? '' }}</x-slot:head>
     <main class="auth">
         <x-logo />
         <div class="card">

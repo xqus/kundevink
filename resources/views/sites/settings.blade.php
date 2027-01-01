@@ -8,36 +8,27 @@
         @else
             <p><span class="status waiting">Vi har ikke sett noen besøk ennå. Åpne nettsiden etter at koden er lagt inn, og last inn denne siden på nytt.</span></p>
         @endif
-        <p>Lim inn linjen i &lt;head&gt; på alle sidene. I WordPress gjør du det i temaet, eller med et tillegg for kode i toppfeltet.</p>
+        <p>Lim inn linjen i &lt;head&gt; på alle sidene.</p>
         <x-code :code="$site->snippet()" />
         @if ($site->ownsHost(request()->getHost()))<p><a href="{{ route('demo', ['nettsted' => $site->public_id]) }}">Prøv koden på demosiden</a></p>@endif
-        <p class="muted small">Koden setter ingen informasjonskapsler, lagrer ikke IP-adresser og leser aldri det folk skriver i skjemaer. Nevn statistikken i personvernerklæringen på nettsiden.</p>
+        <ul class="links">
+            <li><a href="{{ route('help.article', ['kom-i-gang', 'nettsidebyggere']) }}">Slik gjør du det i WordPress, Wix, Squarespace og andre</a></li>
+            @unless ($site->first_hit_at)<li><a href="{{ route('help.article', ['feilsoking', 'ingen-besok']) }}">Kommer det ingen besøk?</a></li>@endunless
+            <li><a href="{{ route('help.article', ['feilsoking', 'innlogging-og-apper']) }}">Tell bare noen av sidene</a></li>
+            <li><a href="{{ route('help.article', ['personvern', 'personvernerklaeringen']) }}">Nevn statistikken i personvernerklæringen</a></li>
+        </ul>
     </section>
 
     <section class="card" id="tell">
         <h2>Hva som telles som kundevink</h2>
-        <p>Dette telles uten at du gjør noe: trykk på lenker til telefonnummer og e-post, og skjemaer som sendes. Søk, innlogging, handlekurv og kommentarfelt telles ikke.</p>
-        <p>Alt annet kan du merke selv. Velg navnet fritt, det er det som vises i statistikken. Med <code>data-site-lead</code> telles det som kundevink, uten havner det under «Andre hendelser».</p>
-        <div class="steps">
-            <div><h3>En lenke eller knapp</h3><x-code code='<a href="/befaring" data-site-event="Bestilte befaring" data-site-lead>Bestill befaring</a>' /></div>
-            <div><h3>Et skjema med eget navn</h3><x-code code='<form data-site-event="Ba om pristilbud" data-site-lead>' /></div>
-            <div><h3>En takkeside, som teller når den vises</h3><x-code code='<div data-site-event-view="Fullførte bestilling" data-site-lead></div>' /></div>
-            <div><h3>Fra JavaScript, for eksempel i en bookingløsning eller chat</h3><x-code code="window.siteEvent && siteEvent('Booket time', { lead: true });" /></div>
-            <div><h3>Noe du vil telle, men som ikke er en henvendelse</h3><x-code code='<a href="/prisliste.pdf" data-site-event="Lastet ned prisliste">Prisliste</a>' /></div>
-            <div><h3>Noe som ikke skal telles</h3><x-code code='<a href="tel:22334455" data-site-ignore>Vakttelefon for ansatte</a>' /></div>
-            <div><h3>Bare noen av sidene, når resten krever innlogging</h3><p>Legg til dette i kodelinjen. En stjerne betyr «alt som begynner med». Ingenting sendes fra de andre sidene.</p><x-code code='data-pages="/ /priser /hjelp*"' /></div>
-        </div>
-        <h3 id="meta">Meta: send med egne opplysninger</h3>
-        <p>Legg til korte opplysninger på alt som telles, for eksempel hvilken tjeneste eller avdeling det gjelder. Dashbordet viser antall for hver verdi. Hvor på siden det skjedde og teksten på skjemaknappen kommer med av seg selv.</p>
-        <div class="steps">
-            <div><h3>På en lenke, en knapp eller et skjema</h3><x-code code='<a href="tel:22334455" data-site-meta-avdeling="Bergen">' /></div>
-            <div><h3>På en del av siden. Gjelder alt inni</h3><x-code code='<section data-site-meta-tjeneste="Bad">' /></div>
-            <div><h3>På hele siden, også sidevisningen</h3><x-code code='<body data-site-meta-sidetype="produkt">' /></div>
-            <div><h3>Fra JavaScript</h3><x-code code="window.siteEvent && siteEvent('Booket time', { lead: true, meta: { avdeling: 'Bergen' } });" /></div>
-        </div>
-        <p class="muted small">Opptil ti opplysninger om gangen, med navn på høyst 40 tegn og verdier på høyst 100. Ikke send navn eller annet som peker på en person. Verdier med e-postadresse eller sju sifre eller flere på rad blir ikke lagret.</p>
-
-        <p class="muted small">Skjemaer i en ramme fra et annet nettsted, som HubSpot eller Google Forms, kan vi ikke se. Bruk en takkeside til dem.</p>
+        <p>Trykk på telefonnummer og e-post, og skjemaer som sendes, telles av seg selv. Alt annet kan du merke selv.</p>
+        <ul class="links">
+            <li><a href="{{ route('help.article', ['kundevink', 'telles-av-seg-selv']) }}">Dette telles av seg selv</a></li>
+            <li><a href="{{ route('help.article', ['kundevink', 'merk-egne']) }}">Tell andre knapper, lenker, skjemaer og takkesider</a></li>
+            <li><a href="{{ route('help.article', ['kundevink', 'fra-javascript']) }}">Tell fra JavaScript, for eksempel en booking eller chat</a></li>
+            <li><a href="{{ route('help.article', ['kundevink', 'meta']) }}">Send med egne opplysninger, som avdeling eller tjeneste</a></li>
+            <li><a href="{{ route('help.article', ['feilsoking', 'kundevink-mangler']) }}">Mangler det et kundevink?</a></li>
+        </ul>
 
         <h3>Registrert så langt</h3>
         @if ($actions->isEmpty())

@@ -1,6 +1,7 @@
 <x-auth-page :title="'Kom i gang med '.config('app.name')">
     <form class="stack" method="post">
         @csrf
+        <x-counted />
         <fieldset class="stack" style="gap: 6px">
             <legend class="sr-only">Hvem er kontoen for?</legend>
             <label class="check"><input type="radio" name="type" value="standalone" @checked(old('type', request('for') === 'byra' ? 'agency' : 'standalone') === 'standalone')><span>Vi har egen nettside</span></label>
@@ -13,4 +14,5 @@
         <button class="btn">Opprett konto</button>
     </form>
     <p class="small"><a href="{{ route('login') }}">Har du konto? Logg inn</a></p>
+    <x-slot:head><x-own-tracking /></x-slot:head>
 </x-auth-page>

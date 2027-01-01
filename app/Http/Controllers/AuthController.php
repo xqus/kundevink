@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Account;
 use App\Models\User;
+use App\Tracking\OwnSite;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -29,6 +30,7 @@ class AuthController extends Controller
             throw ValidationException::withMessages(['email' => 'E-postadressen og passordet passer ikke sammen.']);
         }
         $request->session()->regenerate();
+        OwnSite::lead($request, 'Logget inn');
 
         return redirect()->intended(route('home'));
     }
@@ -68,6 +70,7 @@ class AuthController extends Controller
         ]));
         Auth::login($user);
         $request->session()->regenerate();
+        OwnSite::lead($request, 'Opprettet konto');
 
         return redirect()->route('sites.create');
     }

@@ -223,7 +223,7 @@ class PagesTest extends TestCase
         $this->get("/n/{$site->public_id}/innstillinger")->assertSee($link);
 
         auth()->logout();
-        $this->get($link)->assertOk()->assertSee($site->domain)->assertDontSee('Innstillinger');
+        $this->get($link)->assertOk()->assertSee($site->name)->assertDontSee('Innstillinger');
         $this->get($link.'/detaljer/side')->assertOk();
         $this->get("/n/{$site->public_id}")->assertRedirect('/logg-inn');
 

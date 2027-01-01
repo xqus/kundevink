@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\Site;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Process;
 use Tests\TestCase;
 
@@ -51,5 +53,36 @@ class AccountCreationTest extends TestCase
             ->assertSessionHasNoErrors()->assertRedirect('/nettsteder/nytt');
         $this->assertAuthenticatedAs(User::firstWhere('email', 'kari@fjordvik.example'));
         $this->get('/nettsteder/nytt')->assertOk();
+    }
+
+    public function test_only_logins_and_registrations_that_succeed_are_counted_on_our_own_site(): void
+    {
+        $site = Site::factory()->create(['domain' => 'localhost']);
+        config(['kundevink.own_site' => $site->public_id, 'kundevink.registration' => true]);
+        $user = User::factory()->create(['password' => 'et-langt-passord']);
+        $names = fn () => DB::table('incoming_hits')->orderBy('id')->pluck('payload')->map(fn (string $hit) => json_decode($hit, true)['name'])->all();
+        $login = fn (array $data) => $this->withHeader('User-Agent', 'Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0')->post('/logg-inn', ['email' => $user->email, ...$data]);
+
+        foreach (['/', '/personvern', '/hjelp', '/registrer'] as $page) {
+            $this->get($page)->assertSee('/k.js');
+        }
+        $this->get('/hjelp/sok?q=noe')->assertDontSee('/k.js');
+        $this->get('/glemt-passord')->assertDontSee('/k.js');
+        $this->get('/logg-inn')->assertSee('data-site="'.$site->public_id.'"', false);
+        $login(['password' => 'feil-passord', 'counted' => 1]);
+        $this->assertSame([], $names());
+
+        $login(['password' => 'et-langt-passord', 'counted' => 1])->assertRedirect('/oversikt');
+        $this->assertSame(['Logget inn'], $names());
+        $this->assertStringNotContainsString($user->email, DB::table('incoming_hits')->value('payload'));
+        $this->get('/oversikt')->assertDontSee('/k.js');
+
+        auth()->logout();
+        $login(['password' => 'et-langt-passord'])->assertRedirect('/oversikt');
+        $this->assertCount(1, $names());
+
+        auth()->logout();
+        $this->post('/registrer', ['type' => 'standalone', 'company' => 'Fjordvik Rør', 'name' => 'Kari', 'email' => 'kari@fjordvik.example', 'password' => 'et-langt-passord', 'counted' => 1]);
+        $this->assertSame(['Logget inn', 'Opprettet konto'], $names());
     }
 }

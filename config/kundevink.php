@@ -13,6 +13,9 @@ return [
     // Let anyone create an account from the landing page.
     'registration' => (bool) env('KUNDEVINK_REGISTRATION', false),
 
+    // The site that counts visits to our own public pages. Off outside production, so tests never reach the real numbers.
+    'own_site' => env('KUNDEVINK_OWN_SITE', env('APP_ENV') === 'production' ? 'cela7hxpo2cn' : null),
+
     // Shown as the contact address on the landing page when set.
     'contact_email' => env('KUNDEVINK_CONTACT_EMAIL'),
 

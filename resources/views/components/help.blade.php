@@ -6,6 +6,8 @@
         @foreach ($data as $thing)
             <script type="application/ld+json">{!! json_encode(['@'.'context' => 'https://schema.org'] + $thing, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
         @endforeach
+        {{-- The title of a search holds what the person wrote, so searches are not counted. --}}
+        @if ($current !== 'sok')<x-own-tracking />@endif
     </x-slot:head>
     <a class="skip" href="#innhold">Hopp til innholdet</a>
     <div class="help">

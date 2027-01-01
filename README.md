@@ -99,6 +99,12 @@ Under Innstillinger kan eieren også lage en lenke som viser dashbordet uten inn
 
 Lag den første kontoen med `php artisan account:create`. Åpen registrering er av til `KUNDEVINK_REGISTRATION=true`.
 
+## Sporing på våre egne sider
+
+`<x-own-tracking />` legger sporingskoden på en åpen side. ID-en står i `config('kundevink.own_site')` og er bare satt i produksjon, så lokale kjøringer, tester og skjermbilder sender ingenting. Bruk den aldri på sider bak innloggingen, delte lenker, kundenes offentlige statistikk eller adresser med en hemmelig kode.
+
+Innlogging og registrering telles av serveren når de lykkes (`App\Tracking\OwnSite`), og bare når sporingskoden fikk kjøre i nettleseren.
+
 ## Produksjon (UpCloud og Forge)
 
 - Legg til `storage` under «Shared paths» før første deploy. Ellers forsvinner byråenes logoer og stedsdataene ved hver deploy.

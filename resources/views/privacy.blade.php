@@ -1,4 +1,5 @@
 <x-base :title="'Slik behandler '.config('app.name').' besøksdata'">
+    <x-slot:head><x-own-tracking /></x-slot:head>
     <div class="landing" style="gap: 40px">
         <header class="top"><x-logo /></header>
         <main class="prose">
@@ -24,6 +25,8 @@
             <p>For å skille besøkende fra hverandre lager vi en kode av IP-adressen, nettleseren og et tilfeldig tall. Tallet byttes hver natt, og det gamle slettes. Derfor kan ikke en besøkende følges fra dag til dag eller fra ett nettsted til et annet.</p>
             <h2>Hvor lenge</h2>
             <p>Enkeltbesøk slettes etter {{ config('kundevink.retention_days') }} dager. Etter det er bare summer per dag igjen.</p>
+            <h2>På våre egne sider</h2>
+            <p>Vi bruker {{ config('app.name') }} på våre egne åpne sider også, på samme måte. Når noen logger inn eller oppretter konto, teller vi at det skjedde, men ikke hvem det var. Sidene bak innloggingen teller vi ikke. Innloggingen bruker en informasjonskapsel for å huske at du er logget inn.</p>
         </main>
     </div>
 </x-base>
