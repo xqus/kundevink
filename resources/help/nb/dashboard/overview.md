@@ -6,7 +6,7 @@ Dashbordet er bygget for å leses ovenfra og ned. Øverst står det viktigste: h
 
 ![Dashbordet med menyen øverst, seks nøkkeltall, en graf og et vink under grafen.](bilde:dashboard "Alle tall i hjelpen er oppdiktede eksempler.")
 
-## Øverst: nettsted og meny
+## Øverst: nettsted og meny {#site-and-menu}
 
 Øverst til venstre står nettstedet du ser på. Har du flere, bytter du her. Ved siden av står hvor mange som er inne akkurat nå. Trykk på tallet for å åpne [kartet](help:dashboard/live).
 
@@ -20,7 +20,7 @@ Menyen under har fem sider:
 - **[Mandagsmail](help:weekly-report/how-it-works)** er rapporten og hvem som får den.
 - **Innstillinger** har kodelinjen, deling, søkeord fra Google og hva som teller som kundevink.
 
-## Verktøylinja
+## Verktøylinja {#toolbar}
 
 | Knapp | Gjør |
 | --- | --- |
@@ -32,13 +32,13 @@ Menyen under har fem sider:
 | Perioden | Velger tidsrom. Se [Periode og sammenligning](help:dashboard/period-and-comparison). |
 | **Sammenlign** | Velger hva perioden måles mot. |
 
-## Nøkkeltallene
+## Nøkkeltallene {#key-figures}
 
 Seks tall oppsummerer perioden: **Kundevink**, **Besøkende**, **Sidevisninger**, **Besøk**, **Ga et vink** og **Tid på siden**. Under hvert tall står endringen og tallet fra perioden du sammenligner med.
 
 Tallene er også knapper. Trykk på ett, og grafen under viser det tallet. Hva hvert av dem betyr, står i [Nøkkeltallene](help:dashboard/key-figures).
 
-## Grafen
+## Grafen {#chart}
 
 ![Grafen med en grønn kurve over besøkende, en grå linje for forrige periode, og gule prikker for hvert kundevink.](bilde:dashboard-chart)
 
@@ -52,11 +52,11 @@ Slik ser du med ett blikk om flere besøk også ga flere henvendelser. Hold peke
 
 Til høyre over grafen bytter du mellom linjer og søyler.
 
-## Vinket
+## Vinket {#tip}
 
 Under grafen kommer noen ganger et vink, for eksempel at en side har mange besøk, men ingen kundevink. Vinket følger faste regler og kommer bare når det er nok besøk til å si noe sikkert. Er det ingenting å si, står det ingenting.
 
-## Tabellene
+## Tabellene {#tables}
 
 ![Seks kort med tabeller: sider, henvisere, kilder, kundevink, byer og enheter. Hver rad har en kolonne for besøkende og en for kundevink.](bilde:dashboard-panels "Hver tabell har faner, og en egen kolonne for kundevink.")
 
@@ -66,14 +66,14 @@ Seks kort forklarer tallene over. Hvert kort har faner:
 | --- | --- |
 | [Sider](help:dashboard/pages) | Sider, Inngang, Utgang |
 | [Henvisere](help:dashboard/sources-and-campaigns) | Henvisere, Kanal |
-| [Kilder](help:dashboard/sources-and-campaigns#kampanjer) | Kilder, Medier, Kampanjer |
+| [Kilder](help:dashboard/sources-and-campaigns#campaigns) | Kilder, Medier, Kampanjer |
 | [Kundevink](help:events/what-is-a-lead) | Kundevink, Andre hendelser |
 | [Byer](help:dashboard/places-and-devices) | Byer, Land, Språk |
-| [Enhet](help:dashboard/places-and-devices#enheter) | Enhet, Nettleser, System |
+| [Enhet](help:dashboard/places-and-devices#devices) | Enhet, Nettleser, System |
 
 Streken under hver rad viser hvor stor raden er mot den største. Trykk på en rad for å bruke den som filter.
 
-### Se hele lista
+### Se hele lista {#full-list}
 
 Hvert kort viser de fem største radene. Trykk på ikonet med to piler øverst til høyre på kortet for å åpne hele lista. Den følger perioden og filtrene du har valgt.
 
@@ -84,17 +84,17 @@ Hvert kort viser de fem største radene. Trykk på ikonet med to piler øverst t
 - **Åpne en rad:** Trykk på pilen til høyre. Øverst ser du søyler for hver time, dag eller uke, ut fra hvor lang perioden er. Hold pekeren over en søyle for å se tallet. Under står antall og andel for hver [metaopplysning](help:events/meta) som fulgte med akkurat den raden, for eksempel hvor mange som trykket i bunnen av siden. Meta finnes for de siste 90 dagene.
 - **Filtrer:** Trykk på navnet for å se dashbordet bare for den raden.
 
-## Søkeord på Google
+## Søkeord på Google {#search-terms}
 
 Har du koblet til Google Search Console, viser et eget kort hva folk søkte etter da de fant deg. Se [Søkeord fra Google](help:dashboard/search-terms).
 
-## Meta
+## Meta {#meta}
 
 Nederst kommer ett kort for hver opplysning som følger med treffene, for eksempel hvor på siden folk trykket. Se [Meta](help:events/meta).
 
 ![Kort for meta nederst på dashbordet, med verdier og antall.](bilde:dashboard-meta)
 
-## Lyst eller mørkt
+## Lyst eller mørkt {#light-or-dark}
 
 Trykk på navnet ditt øverst til høyre for å bytte mellom lyst og mørkt utseende. Valget gjelder bare deg.
 

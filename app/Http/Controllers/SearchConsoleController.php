@@ -57,17 +57,14 @@ class SearchConsoleController extends Controller
             $this->google->release($oldEmail, $oldToken);
         }
 
+        // Connecting again keeps the choice from before. Otherwise the owner always chooses.
         try {
-            $properties = $this->google->properties($connection);
+            $keep = $connection->property !== null && in_array($connection->property, $this->google->properties($connection), true);
         } catch (Throwable $e) {
-            report($e);
-
-            return $this->back($site, 'Google er koblet til, men vi fikk ikke hentet listen over nettsteder. Trykk «Velg nettsted» om litt.');
+            return $this->failed($site, $connection, $e);
         }
-        // Connecting again keeps the choice from before.
-        $property = in_array($connection->property, $properties, true) ? $connection->property : SearchConsole::match($site, $properties);
 
-        return $property === null ? redirect()->route('search.choose', $site) : $this->start($site, $connection, $property);
+        return $keep ? $this->start($site, $connection, $connection->property) : redirect()->route('search.choose', $site);
     }
 
     public function choose(Site $site): View|RedirectResponse
@@ -79,7 +76,12 @@ class SearchConsoleController extends Controller
             return $this->failed($site, $connection, $e);
         }
 
-        return view('sites.search-property', ['site' => $site, 'connection' => $connection, 'properties' => $properties]);
+        return view('sites.search-property', [
+            'site' => $site,
+            'connection' => $connection,
+            'properties' => $properties,
+            'selected' => in_array($connection->property, $properties, true) ? $connection->property : SearchConsole::match($site, $properties),
+        ]);
     }
 
     public function update(Request $request, Site $site): RedirectResponse

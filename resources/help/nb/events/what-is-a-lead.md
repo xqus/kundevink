@@ -7,7 +7,7 @@ Et kundevink er et tegn på at noen ville ha tak i deg: de trykket på telefonnu
 
 ![De fire typene: trykket på telefonnummer, trykket på e-post, sendte skjema, og egne som du merker selv.](tegning:kundevink-typer)
 
-## Fire typer
+## Fire typer {#four-types}
 
 | Type | Telles når |
 | --- | --- |
@@ -18,7 +18,7 @@ Et kundevink er et tegn på at noen ville ha tak i deg: de trykket på telefonnu
 
 De tre første [telles av seg selv](help:events/counted-automatically). Egne [merker du i nettsiden](help:events/mark-your-own).
 
-## Kundevink og andre hendelser
+## Kundevink og andre hendelser {#leads-and-events}
 
 Ikke alt du vil telle, er en henvendelse. At noen lastet ned prislista eller spilte av en film, er nyttig å vite, men det er ikke en kunde som tar kontakt.
 
@@ -29,7 +29,7 @@ Derfor skiller vi mellom to ting:
 
 Du bestemmer selv hva som er hva. Se [Velg hva som teller](help:events/choose-what-counts).
 
-## Lista over kundevink
+## Lista over kundevink {#list}
 
 Siden **Kundevink** i menyen viser hver enkelt henvendelse, med de nyeste øverst.
 
@@ -37,13 +37,13 @@ Siden **Kundevink** i menyen viser hver enkelt henvendelse, med de nyeste øvers
 
 Trykk på en rad for å se [detaljene](help:events/inside-a-lead): besøket som førte fram til kundevinket, og hvor på siden det skjedde.
 
-## Slik telles de
+## Slik telles de {#how-they-are-counted}
 
 - **Én gang per besøk.** Samme handling telles én gang i hvert besøk. Tre trykk på telefonnummeret er ett kundevink.
 - **Ulike handlinger telles hver for seg.** Telefon og skjema i samme besøk er to kundevink.
 - **Roboter telles ikke.** Kjente søkeroboter og automatiske nettlesere er holdt utenfor.
 
-## Det vi ikke kan vite
+## Det vi ikke kan vite {#what-we-cannot-know}
 
 Vi ser trykket, ikke det som skjer etterpå.
 

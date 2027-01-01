@@ -84,7 +84,7 @@
         @if ($asClient && $brand->isAgency())
             <footer class="foot">
                 <span>Lagret i Norge, på servere fra et finsk selskap. Ingen informasjonskapsler på nettsiden din.</span>
-                <span><a href="{{ route('help') }}">Hjelp</a> · <a href="{{ route('privacy') }}">Personvern</a> · <a href="https://db-ip.com">Stedsdata: DB-IP</a></span>
+                <span><a href="{{ route('help') }}">Hjelp</a> · <a href="{{ route('privacy') }}">Personvern</a>@if (config('kundevink.provider.name')) · <a href="{{ route('terms') }}">Vilkår</a>@endif · <a href="https://db-ip.com">Stedsdata: DB-IP</a></span>
             </footer>
         @endif
     </div>

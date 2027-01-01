@@ -6,13 +6,13 @@ Dashbordet viser summer. **Økter** viser enkeltbesøk: hvor det kom fra, hvilke
 
 ![Lista over økter. Hver rad har navn, tidspunkt, sidene som ble åpnet, kilde, enhet og tid.](bilde:sessions)
 
-## Hva du kan bruke det til
+## Hva du kan bruke det til {#what-to-use-it-for}
 
 - **Se veien til et kundevink.** Hvilke sider leste de før de ringte?
 - **Finne ut hvor folk gir opp.** Besøk som går forsiden, priser, og så ut, forteller noe om prissiden.
 - **Sjekke at koden virker.** Ditt eget besøk dukker opp her etter noen sekunder.
 
-## Hva en økt inneholder
+## Hva en økt inneholder {#what-a-session-contains}
 
 | Kolonne | Viser |
 | --- | --- |
@@ -25,28 +25,28 @@ Dashbordet viser summer. **Økter** viser enkeltbesøk: hvor det kom fra, hvilke
 
 Et grått ikon betyr at vi ikke vet hvilket land, hvilken nettleser eller hvilket system det var, eller at vi ikke har et bilde for det. Perioden velger du øverst til høyre.
 
-## Inne i en økt
+## Inne i en økt {#inside-a-session}
 
 ![En økt. Til venstre når den begynte, kilde, enhet og sted. Til høyre alt som skjedde, i rekkefølge.](bilde:session)
 
 Hver økt har sin egen side. Der ser du hele veien gjennom nettstedet, med alle sider, hendelser og kundevink, og klokkeslett. Ved hvert trykk står det hvor på siden det var, for eksempel Sidefelt eller Bunn. Trykk på et kundevink for å se mer om det.
 
-### Hvorfor heter den Arctic Otter?
+### Hvorfor heter den Arctic Otter? {#session-names}
 
 Et navn er lettere å huske og snakke om enn et nummer. Navnet er tilfeldig: det lages bare av løpenummeret til økten, og har ingenting med den besøkende, stedet eller enheten å gjøre.
 
 Neste besøk får et nytt navn, også når det er samme person. To økter med samme ord og ulikt nummer har ingenting med hverandre å gjøre.
 
-## Hva en økt ikke inneholder
+## Hva en økt ikke inneholder {#what-a-session-lacks}
 
 Et besøk kan ikke kobles til en person. Vi lagrer ikke IP-adresse, navn eller noe annet som sier hvem det var.
 
 Besøk kan heller ikke følges fra dag til dag. Kommer samme person tilbake i morgen, er det et nytt besøk uten kobling til det i dag. Hvorfor står i [Telling uten informasjonskapsler](help:counting-visits/cookieless).
 
-## Hvor lenge
+## Hvor lenge {#how-long}
 
 Enkeltbesøk slettes etter %dager% dager. Summene per dag blir stående.
 
-## Hvem ser økter
+## Hvem ser økter {#who-sees-sessions}
 
 Alle som er logget inn med tilgang til nettstedet. Økter er aldri med på [den offentlige siden](help:sharing/public-statistics).

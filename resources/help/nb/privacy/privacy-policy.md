@@ -7,7 +7,7 @@ summary: Hva erklæringen på nettsiden din skal inneholde, og et forslag til av
 
 Alle nettsider som behandler personopplysninger, skal fortelle om det. Det gjelder de aller fleste, fordi et kontaktskjema er nok.
 
-## Hva den skal inneholde
+## Hva den skal inneholde {#what-it-must-contain}
 
 - **Hvem du er.** Navnet på virksomheten, organisasjonsnummer og hvordan man tar kontakt.
 - **Hva du samler inn.** Per formål: kontaktskjema, nyhetsbrev, statistikk, bestillinger.
@@ -17,7 +17,7 @@ Alle nettsider som behandler personopplysninger, skal fortelle om det. Det gjeld
 - **Om noe sendes ut av EU og EØS**, og i så fall på hvilket grunnlag.
 - **Rettighetene**: innsyn, retting, sletting, protest, og retten til å klage til Datatilsynet.
 
-## Slik skriver du den
+## Slik skriver du den {#how-to-write-it}
 
 - Skriv for kundene dine, ikke for en jurist.
 - Vær konkret. «Vi bruker Mailchimp til nyhetsbrev» er bedre enn «vi kan dele data med tredjeparter».
@@ -25,7 +25,7 @@ Alle nettsider som behandler personopplysninger, skal fortelle om det. Det gjeld
 - Lenk til den nederst på alle sider.
 - Gå gjennom den når du legger til et nytt verktøy.
 
-## Forslag til avsnittet om statistikk
+## Forslag til avsnittet om statistikk {#statistics-paragraph}
 
 Teksten under beskriver hva %navn% gjør. Bytt ut det som står i klammer.
 
@@ -54,13 +54,13 @@ etter din egen vurdering].
 Les mer om hvordan statistikken virker: https://%adresse%/privacy
 ```
 
-> **Merk:** Grunnlaget må du fylle inn selv. Vi kan ikke gjøre den vurderingen for deg. Se [Samtykke](help:privacy/consent#hva-vi-kan-si-om-var-egen-statistikk).
+> **Merk:** Grunnlaget må du fylle inn selv. Vi kan ikke gjøre den vurderingen for deg. Se [Samtykke](help:privacy/consent#our-own-statistics).
 
-## Har du lagt til meta?
+## Har du lagt til meta? {#meta}
 
 Sender du med [egne opplysninger](help:events/meta), og de sier noe om den besøkende og ikke bare om siden, bør du nevne det.
 
-## Andre ting folk glemmer
+## Andre ting folk glemmer {#other-things}
 
 - **Kontaktskjemaet.** Hvor havner meldingene, og hvor lenge ligger de der?
 - **Innebygd innhold.** Kart, filmer og innlegg fra sosiale medier kan sette informasjonskapsler.

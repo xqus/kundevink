@@ -5,7 +5,7 @@ summary: Du har besøkt en nettside som bruker %navn%. Her er hva som ble regist
 ---
 Denne siden er for deg som har besøkt en nettside som bruker %navn%, og lurer på hva det betyr for deg.
 
-## Hva som ble registrert
+## Hva som ble registrert {#what-was-recorded}
 
 Da du åpnet siden, fikk vi vite:
 
@@ -18,15 +18,15 @@ Vi lagret **ikke** IP-adressen din, og ikke noe du skrev. Vi satte ingen informa
 
 Hele lista står i [Hva vi leser og lagrer](help:privacy/what-we-collect).
 
-## Kan dere se hvem jeg er?
+## Kan dere se hvem jeg er? {#can-you-see-who-i-am}
 
 Nei. Vi har ingenting som sier hvem du er, og ingenting å slå opp på.
 
 Vi kan heller ikke kjenne deg igjen i morgen, eller se at du har vært på to ulike nettsteder som bruker %navn%. Hvorfor står i [Telling uten informasjonskapsler](help:counting-visits/cookieless).
 
-## Slik slipper du å bli talt
+## Slik slipper du å bli talt {#how-to-opt-out}
 
-### Med en innholdsblokkering
+### Med en innholdsblokkering {#content-blocker}
 
 Har du uBlock Origin eller en lignende blokkering, kan du legge til en regel som stopper koden vår på alle nettsteder:
 
@@ -36,19 +36,19 @@ Har du uBlock Origin eller en lignende blokkering, kan du legge til en regel som
 
 Noen blokkeringslister stopper oss allerede.
 
-### Ved å slå av JavaScript
+### Ved å slå av JavaScript {#disable-javascript}
 
 Statistikken virker bare når nettleseren kjører kode. Uten JavaScript sendes ingenting. Det fører riktignok til at mange nettsider slutter å virke.
 
-### Signaler fra nettleseren
+### Signaler fra nettleseren {#browser-signals}
 
 Koden vår leser i dag ikke signalene «Do Not Track» og «Global Privacy Control». Den behandler alle besøkende likt, og lagrer det samme om alle. Vi sier det rett ut, så du ikke stoler på et signal som ikke blir lest.
 
-## Kan jeg få slettet det dere har om meg?
+## Kan jeg få slettet det dere har om meg? {#deletion}
 
 Vi har ikke noe som kan knyttes til deg, så det finnes ikke noe vi kan finne fram og slette for akkurat deg. Enkeltbesøk slettes uansett etter %dager% dager.
 
-## Hvem har ansvaret?
+## Hvem har ansvaret? {#who-is-responsible}
 
 Nettsiden du besøkte, har valgt å bruke %navn%, og er ansvarlig for statistikken sin. Har du spørsmål om hvorfor de teller besøk, er det dem du skal spørre. Personvernerklæringen deres skal fortelle om det.
 

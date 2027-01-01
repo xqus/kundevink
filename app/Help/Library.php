@@ -20,6 +20,7 @@ use RuntimeException;
  *   ![Beskrivelse](bilde:dashboard "Tekst")  a screenshot from public/images/help
  *   ![Beskrivelse](tegning:besokskode)       a drawing from resources/help/art
  *   > **Merk:** …                            a highlighted note
+ *   ## Overskrift {#anchor}                  a heading, with its English address within the page
  *
  * Above the text, `title` is the heading and the name in the menu, `summary` is the lead and the
  * description search engines show, and `search` (optional) is the page title in the words people search for.
@@ -248,8 +249,11 @@ class Library
     {
         $toc = [];
         $html = preg_replace_callback('/<h([23])>(.*?)<\/h\1>/s', function (array $heading) use (&$toc): string {
+            // "## Overskrift {#anchor}" gives the heading an address that is the same in every language.
+            $named = preg_match('/^(.*?)\s*\{#([a-z0-9-]+)\}\s*$/s', $heading[2], $parts) === 1;
+            $heading[2] = $named ? $parts[1] : $heading[2];
             $text = html_entity_decode(strip_tags($heading[2]), ENT_QUOTES | ENT_HTML5);
-            $id = $base = Str::slug($text, '-', 'nb') ?: 'del';
+            $id = $base = $named ? $parts[2] : (Str::slug($text, '-', 'nb') ?: 'del');
             for ($n = 2; in_array($id, array_column($toc, 'id'), true); $n++) {
                 $id = "{$base}-{$n}";
             }

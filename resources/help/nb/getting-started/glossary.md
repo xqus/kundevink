@@ -3,7 +3,7 @@ title: Ordliste
 search: Ordliste for nettstatistikk: besøk, økt, henviser, UTM og flere
 summary: Ordene vi bruker i %navn% og i resten av hjelpen, forklart på en linje eller to.
 ---
-## Ord i %navn%
+## Ord i %navn% {#product-terms}
 
 | Ord | Betyr |
 | --- | --- |
@@ -23,7 +23,7 @@ summary: Ordene vi bruker i %navn% og i resten av hjelpen, forklart på en linje
 | **Et vink** | Et forslag til noe du kan gjøre, som vi bare viser når tallene gir grunn til det. Har ikke noe med tallet **Ga et vink** å gjøre. |
 | **Treff** | Én melding fra kodelinjen til oss: en sidevisning, en hendelse, eller hvor lenge siden var synlig. |
 
-## Ord om sporing og personvern
+## Ord om sporing og personvern {#tracking-and-privacy-terms}
 
 | Ord | Betyr |
 | --- | --- |

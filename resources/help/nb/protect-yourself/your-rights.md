@@ -5,7 +5,7 @@ summary: Du har rett til å vite hva en virksomhet har om deg, få det rettet og
 ---
 > **Merk:** Dette er en forklaring, ikke juridisk rådgivning. Rettighetene følger av GDPR og gjelder i hele EU og EØS.
 
-## Rettighetene, kort
+## Rettighetene, kort {#rights-in-short}
 
 | Rettighet | Betyr |
 | --- | --- |
@@ -20,7 +20,7 @@ summary: Du har rett til å vite hva en virksomhet har om deg, få det rettet og
 
 Rettighetene har unntak. En nettbutikk kan for eksempel ikke slette fakturaen din, fordi bokføringsloven krever at den tas vare på.
 
-## Slik ber du om innsyn
+## Slik ber du om innsyn {#request-access}
 
 1. Finn kontaktadressen i personvernerklæringen til virksomheten.
 2. Skriv kort. Du trenger ikke begrunne noe.
@@ -43,16 +43,16 @@ Vennlig hilsen
 
 Virksomheten skal svare uten unødig opphold, og senest innen en måned. Fristen kan forlenges når saken er omfattende, men da skal du få beskjed. Det er gratis.
 
-## Slik ber du om sletting
+## Slik ber du om sletting {#request-deletion}
 
 Gjør det samme, og vis til artikkel 17. Vil du slutte å få reklame, holder det å skrive at du protesterer mot direkte markedsføring.
 
-## Reserver deg mot reklame
+## Reserver deg mot reklame {#opt-out-of-marketing}
 
 - **Reservasjonsregisteret** i Brønnøysund stopper telefonsalg og adressert reklame fra virksomheter du ikke er kunde hos.
 - **E-post og SMS** med reklame krever som hovedregel at du har sagt ja på forhånd. Hver melding skal ha en enkel måte å melde seg av på.
 
-## Klag til Datatilsynet
+## Klag til Datatilsynet {#complain}
 
 Får du ikke svar, eller mener du at en virksomhet bryter reglene, kan du klage til [Datatilsynet](https://www.datatilsynet.no). Det er gratis.
 
@@ -62,7 +62,7 @@ Gjelder det en samtykkeboks der nei er vanskeligere enn ja, kan du også tipse [
 
 Bor du i et annet land i EU eller EØS, klager du til tilsynet der du bor.
 
-## Få hjelp
+## Få hjelp {#get-help}
 
 - **[Slettmeg.no](https://slettmeg.no)** er en gratis veiledningstjeneste for deg som opplever krenkelser på nett, eller vil ha noe fjernet.
 - **[Nettvett.no](https://nettvett.no)** har råd om sikker bruk av internett, fra norske myndigheter.

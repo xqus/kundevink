@@ -3,7 +3,7 @@
     <section class="card">
         @if ($properties === [])
             <p>{{ $connection->google_email ?: 'Google-kontoen' }} har ingen nettsteder i Google Search Console. Legg til {{ $site->host }} der først, eller koble til med en annen Google-konto.</p>
-            <ul class="links"><li><a href="{{ route('help.article', ['dashboard', 'search-terms']) }}#er-ikke-nettstedet-i-search-console">Slik legger du til nettstedet hos Google</a></li></ul>
+            <ul class="links"><li><a href="{{ route('help.article', ['dashboard', 'search-terms']) }}#not-in-search-console">Slik legger du til nettstedet hos Google</a></li></ul>
             <form method="post" action="{{ route('search.connect', $site) }}">@csrf<button class="btn outline">Bruk en annen Google-konto</button></form>
         @else
             <p>Dette er nettstedene {{ $connection->google_email ?: 'Google-kontoen' }} har i Search Console. Hvilket av dem hører til {{ $site->host }}?</p>
@@ -11,8 +11,9 @@
                 @csrf @method('put')
                 <div class="field"><label for="property">Nettsted</label>
                     <select id="property" name="property" required>
+                        @if ($selected === null)<option value="">Velg et nettsted</option>@endif
                         @foreach ($properties as $property)
-                            <option value="{{ $property }}" @selected($property === $connection->property)>{{ App\Models\SearchConnection::propertyName($property) }}</option>
+                            <option value="{{ $property }}" @selected($property === $selected)>{{ App\Models\SearchConnection::propertyName($property) }}</option>
                         @endforeach
                     </select></div>
                 @if ($connection->property)<p class="muted small">Velger du et annet enn før, hentes alle søkeordene på nytt.</p>@endif

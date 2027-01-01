@@ -6,7 +6,7 @@ Trykk på en rad i lista **Kundevink** for å åpne den.
 
 ![Et kundevink av typen Trykket på telefonnummer. Til venstre når, hvor og hvor besøket kom fra. Til høyre fordelingen per plassering på siden.](bilde:lead-details)
 
-## Til venstre: dette ene kundevinket
+## Til venstre: dette ene kundevinket {#this-lead}
 
 | Felt | Viser |
 | --- | --- |
@@ -15,20 +15,20 @@ Trykk på en rad i lista **Kundevink** for å åpne den.
 | **Hvor på siden** | Delen av siden, for eksempel Bunn eller Topp › Meny. |
 | **Knapp** | Teksten på knappen, når det var et skjema. |
 | Egne opplysninger | Det du har lagt ved som [meta](help:events/meta). |
-| **Økt** | Lenke til [økten](help:dashboard/sessions#inne-i-en-okt) det skjedde i. |
+| **Økt** | Lenke til [økten](help:dashboard/sessions#inside-a-session) det skjedde i. |
 | **Kom fra** | Henviser og kanal. |
 | **Enhet** | Type enhet, nettleser og system. |
 | **Omtrentlig sted** | By og land. |
 
-### Besøket
+### Besøket {#visit}
 
 Under står hele besøket, steg for steg: hvilke sider som ble åpnet, og når kundevinket kom. Slik ser du hva de leste før de tok kontakt. Ved hvert trykk står det hvor på siden det var, og du kan åpne de andre kundevinkene i samme besøk.
 
-## Til høyre: alle av samme type
+## Til høyre: alle av samme type {#all-of-the-same-type}
 
 Høyre side teller opp alle kundevink av samme type i perioden, fordelt på hver opplysning. Andre typer fra samme besøk er ikke med her.
 
-### Hvor på siden
+### Hvor på siden {#where-on-the-page}
 
 Viser hvor mange som trykket i toppen, i menyen, i hovedinnholdet og i bunnen. Det svarer på et spørsmål mange lurer på: **blir telefonnummeret i toppen faktisk brukt, eller blar folk til bunnen?**
 
@@ -47,20 +47,20 @@ Delene heter slik:
 
 > **Merk:** Plasseringen leses fra hvordan nettsiden er bygget. Er alt laget med `<div>` uten de vanlige elementene, står feltet tomt. Be den som lager nettsiden om å bruke `<header>`, `<nav>`, `<main>` og `<footer>`. Det er også bra for skjermlesere og søkemotorer.
 
-### Knapp
+### Knapp {#button}
 
 For skjemaer ser du hvor mange som brukte hver knapp, etter teksten på den.
 
-### Dine egne opplysninger
+### Dine egne opplysninger {#your-own-meta}
 
 Hver opplysning du sender med, får sin egen tabell.
 
-## Slik telles det
+## Slik telles det {#how-it-is-counted}
 
 Fordelingen teller det første trykket i hvert besøk. Trykker noen både i toppen og i bunnen i samme besøk, er det bare det første som er med.
 
 Perioden bytter du nederst til høyre.
 
-## Hvor lenge
+## Hvor lenge {#how-long}
 
 Enkeltkundevink kan åpnes i %dager% dager. Etter det er bare summene igjen.

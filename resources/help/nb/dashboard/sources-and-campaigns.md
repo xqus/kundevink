@@ -3,13 +3,13 @@ title: Henvisere, kanaler og kampanjer
 search: Henvisere, kanaler og kampanjer i dashbordet
 summary: Hvor de besøkende kom fra, sortert i kanaler, og hvordan du ser hvilke kampanjer som ga kundevink.
 ---
-## Henvisere
+## Henvisere {#referrers}
 
 En henviser er nettstedet besøket kom fra. Vi viser navnet, som «Google» eller «Facebook», ikke hele adressen.
 
 Hva noen søkte etter, følger ikke med besøket. Søkeordene kan du hente fra Google i stedet. Se [Søkeord fra Google](help:dashboard/search-terms).
 
-## Kanal
+## Kanal {#channel}
 
 Henviserne sorteres i kanaler, så du slipper å legge sammen selv:
 
@@ -24,17 +24,17 @@ Henviserne sorteres i kanaler, så du slipper å legge sammen selv:
 | **Andre nettsteder** | Alt annet som lenker til deg |
 | **Direkte** | Besøk der vi ikke vet hvor de kom fra |
 
-### Hva er «Direkte»?
+### Hva er «Direkte»? {#direct}
 
 Direkte betyr at nettleseren ikke fortalte hvor besøket kom fra. Det skjer når noen skriver inn adressen, bruker et bokmerke, trykker på en lenke i en app eller en SMS, eller kommer fra et sted som skjuler henviseren.
 
 Direkte er altså ikke bare «folk som kjenner deg». Det er også alt vi ikke kan vite. Vil du vite mer om trafikken fra SMS, nyhetsbrev og QR-koder, må du [merke lenkene](help:counting-visits/referrers-and-utm).
 
-### Hvordan kjenner vi igjen annonser?
+### Hvordan kjenner vi igjen annonser? {#ads}
 
 Et besøk havner under Annonser når lenken er merket med et medium som `cpc`, `ppc`, `cpm`, `paid`, `annonse` eller `display`, eller når Google Ads eller Microsoft Ads har lagt på sin egen klikk-kode. Selve koden sender vi ikke videre. Vi merker bare at besøket kom fra en annonse.
 
-## Kampanjer
+## Kampanjer {#campaigns}
 
 Kortet **Kilder** har fanene Kilder, Medier og Kampanjer. De fylles fra merkelappene `utm_source`, `utm_medium` og `utm_campaign` i lenkene dine.
 
@@ -44,7 +44,7 @@ https://eksempel-rorlegger.no/tilbud?utm_source=facebook&utm_medium=annonse&utm_
 
 Har du ikke merket noen lenker, er disse fanene tomme. Slik gjør du det, står i [Henvisere og kampanjemerking](help:counting-visits/referrers-and-utm).
 
-## Se hva som gir kundevink
+## Se hva som gir kundevink {#what-gives-leads}
 
 Kolonnen Kundevink står ved siden av Besøkende i alle tabellene. En kilde med 40 besøkende og 6 kundevink er mer verdt enn en med 400 besøkende og 2.
 

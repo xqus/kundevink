@@ -7,7 +7,7 @@ summary: Slik skiller vi besøkende fra hverandre i ett døgn, uten å lagre noe
 
 ![IP-adressen, nettleserens navn og dagens hemmelige tall blandes til en kode. Koden lagres, ingrediensene kastes, og det hemmelige tallet slettes når døgnet er over.](tegning:besokskode)
 
-## Dagens kode
+## Dagens kode {#daily-code}
 
 Når et treff kommer inn, lager vi en kode av fire ting:
 
@@ -18,7 +18,7 @@ Når et treff kommer inn, lager vi en kode av fire ting:
 
 Alt dette kvernes gjennom en regneoperasjon som bare går én vei. Ut kommer en kode som `9f2c41…`. Samme nettleser gir samme kode resten av dagen, så vi kan se at to sidevisninger hører sammen.
 
-## Hva som lagres, og hva som kastes
+## Hva som lagres, og hva som kastes {#stored-and-discarded}
 
 | | Lagres? |
 | --- | --- |
@@ -27,21 +27,21 @@ Alt dette kvernes gjennom en regneoperasjon som bare går én vei. Ut kommer en 
 | Nettleserens fulle navn | Nei. Vi beholder bare «Safari», «iOS» og «Mobil». |
 | Dagens tilfeldige tall | Til døgnet er over. Da slettes det. |
 
-## Hvorfor koden ikke kan føres tilbake
+## Hvorfor koden ikke kan føres tilbake {#why-irreversible}
 
 Regneoperasjonen kan ikke kjøres baklengs. Ingen kan ta koden og regne seg fram til IP-adressen.
 
 Noen kunne likevel prøvd seg fram: regnet ut koden for alle tenkelige IP-adresser og sett hvilken som passet. Det er her det tilfeldige tallet kommer inn. Uten det er gjettingen umulig, og tallet slettes når døgnet er over. Etter det kan heller ikke vi finne tilbake.
 
-## Hvorfor ingen kan følges fra dag til dag
+## Hvorfor ingen kan følges fra dag til dag {#not-across-days}
 
 Neste dag er det tilfeldige tallet nytt. Samme nettleser får en helt annen kode, uten noen sammenheng med den i går. Det er ikke en regel vi har bestemt oss for å følge. Det er slik regnestykket virker.
 
-## Hvorfor ingen kan følges fra nettsted til nettsted
+## Hvorfor ingen kan følges fra nettsted til nettsted {#not-across-sites}
 
 Nettstedet er en del av ingrediensene. Samme person på to nettsteder som begge bruker %navn%, får to ulike koder. Vi kan ikke se at det er samme person, og det kan ingen andre heller.
 
-## Hva det koster
+## Hva det koster {#the-cost}
 
 Måten har en pris, og den skal du kjenne til:
 
@@ -52,7 +52,7 @@ Måten har en pris, og den skal du kjenne til:
 
 For en liten bedrift betyr dette lite. Spørsmålet er sjelden «hvor mange unike personer var innom i mars», men «ringer det flere enn før».
 
-## Er det anonymt?
+## Er det anonymt? {#is-it-anonymous}
 
 Vi er forsiktige med det ordet. IP-adressen er en personopplysning, og vi behandler den i det korte øyeblikket treffet kommer inn, selv om vi ikke lagrer den. Det vi lagrer, er laget for at det ikke skal kunne knyttes til en person.
 

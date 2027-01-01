@@ -4,7 +4,7 @@ summary: Legg til en kunde, finn fram blant mange nettsteder, endre navn og adre
 ---
 Hver kunde er ett nettsted på byråets konto, med sin egen kodelinje, sine egne tall, mottakere og tilganger. Det er ingen grense for hvor mange dere kan ha.
 
-## Legg til en kunde
+## Legg til en kunde {#add-a-client}
 
 ![Skjemaet for å legge til et nettsted, med navn på kunden, nettadresse og tidssone.](bilde:agency-new-site)
 
@@ -20,7 +20,7 @@ Nå får du kodelinjen for kunden. Lim den inn på nettsiden. Se [Legg inn spori
 
 Et nytt nettsted har ingen mottakere. Det er dere som velger hvem hos kunden som skal få rapporten. Se [Gi kunden tilgang](help:agencies/client-access).
 
-## Finn fram
+## Finn fram {#find-a-site}
 
 Har dere flere enn fem nettsteder, får kontrollpanelet et søkefelt og et valg for sortering.
 
@@ -29,7 +29,7 @@ Har dere flere enn fem nettsteder, får kontrollpanelet et søkefelt og et valg 
 
 Inne i et dashbord bytter du kunde ved å trykke på navnet på nettstedet øverst.
 
-## Se at sporingen virker
+## Se at sporingen virker {#check-tracking}
 
 Kortet til hver kunde i kontrollpanelet viser statusen til sporingen:
 
@@ -39,7 +39,7 @@ Kortet til hver kunde i kontrollpanelet viser statusen til sporingen:
 | **Hent sporingskode** | Vi har aldri sett et besøk. | Koden er ikke lagt inn, eller den er lagt inn feil. Se [Ingen besøk i dashbordet](help:troubleshooting/no-visits). |
 | **Ingen besøk på 3 dager** | Det kom besøk før, men ikke nå. | Koden har ofte falt ut etter en oppdatering eller et nytt tema. Sjekk nettsiden. |
 
-## Endre navn, adresse eller tidssone
+## Endre navn, adresse eller tidssone {#change-name-address-time-zone}
 
 ![Delen Nettstedet under Innstillinger, med navn, nettadresse og tidssone.](bilde:agency-site)
 
@@ -49,7 +49,7 @@ Kortet til hver kunde i kontrollpanelet viser statusen til sporingen:
 
 Bytter kunden domene, endrer du nettadressen her. Tallene blir med, og kodelinjen er den samme.
 
-## Når en kunde slutter
+## Når en kunde slutter {#when-a-client-leaves}
 
 Avtal først med kunden hva som skal skje med tallene. Så har dere to valg:
 
@@ -61,7 +61,7 @@ Avtal først med kunden hva som skal skje med tallene. Så har dere to valg:
 
 Husk å fjerne kodelinjen fra nettsiden uansett.
 
-## Det som ikke går ennå
+## Det som ikke går ennå {#not-possible-yet}
 
 - **Flytte et nettsted til en annen konto.** Vil kunden ta over selv, eller bytter kunden byrå, må nettstedet legges til på nytt på den nye kontoen. Tallene blir ikke med.
 - **Gruppere eller merke nettsteder**, for eksempel etter kundeansvarlig.

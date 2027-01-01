@@ -5,9 +5,9 @@ summary: Hva som egentlig skjer når et verktøy «teller besøk», forklart ute
 ---
 Nesten alle verktøy for nettstatistikk virker på en av to måter. Når du kjenner forskjellen, blir tallene lettere å stole på, og lettere å tvile på når det trengs.
 
-## To måter å telle på
+## To måter å telle på {#two-ways}
 
-### Kode på siden
+### Kode på siden {#page-script}
 
 En liten kodebit ligger på nettsiden. Når noen åpner siden, kjører koden i nettleseren deres og sender en melding til statistikkverktøyet: «denne siden ble åpnet».
 
@@ -16,14 +16,14 @@ Slik virker %navn%, Google Analytics, Matomo, Plausible, Pirsch og de fleste and
 - **Fordel:** Koden kjører bare i ekte nettlesere, så de fleste roboter faller bort av seg selv. Den kan også se ting serveren ikke ser, som trykk på telefonnummeret.
 - **Ulempe:** Besøkende som blokkerer koden, telles ikke.
 
-### Serverlogger
+### Serverlogger {#server-logs}
 
 Serveren som nettsiden ligger på, skriver en linje for hver forespørsel den får. Et program leser loggen og teller.
 
 - **Fordel:** Alt telles, også besøkende som blokkerer kode.
 - **Ulempe:** Alt telles, også roboter, og de er ofte flertallet. Loggen inneholder dessuten IP-adresser, og ser ikke hva folk trykker på.
 
-## Hva et treff inneholder
+## Hva et treff inneholder {#what-a-hit-contains}
 
 ![Fire steg: nettsiden din, kodelinjen som sender et treff, serveren som teller og kaster IP-adressen, og dashbordet.](tegning:flyt)
 
@@ -39,7 +39,7 @@ Ut fra dette lager verktøyet statistikken:
 | Nettleserens navn | Enhet, nettleser og system |
 | IP-adressen | Omtrentlig sted, og hjelp til å skille besøkende fra hverandre |
 
-## Det vanskelige: å kjenne igjen en besøkende
+## Det vanskelige: å kjenne igjen en besøkende {#recognising-a-visitor}
 
 Å telle sidevisninger er lett. Det vanskelige er å vite om to sidevisninger kom fra *samme* person. Uten det kan du ikke telle besøkende eller besøk.
 
@@ -51,7 +51,7 @@ Det finnes tre måter å gjøre det på:
 
 %navn% bruker den tredje. Se [Telling uten informasjonskapsler](help:counting-visits/cookieless).
 
-## Ingen tall er fasiten
+## Ingen tall er fasiten {#no-number-is-the-truth}
 
 Uansett måte er nettstatistikk et anslag. Noen blokkerer koden, noen deler nettleser, noen bruker tre enheter. To verktøy på samme nettside viser aldri helt det samme.
 

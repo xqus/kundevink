@@ -2,19 +2,19 @@
 title: Sjekk at det virker
 summary: Slik ser du at koden er på plass og at kundevink blir talt.
 ---
-## Se etter det første besøket
+## Se etter det første besøket {#first-visit}
 
 Åpne nettsiden din i en ny fane, og gå til dashbordet. I løpet av et halvt minutt står besøket der. Under **Innstillinger** står det også når det første besøket kom.
 
 Før det første besøket har kommet, viser dashbordet kodelinjen og teksten «Vi venter på det første besøket».
 
-## Prøv et kundevink
+## Prøv et kundevink {#try-a-lead}
 
 Trykk på telefonnummeret eller e-postadressen på nettsiden din. Åpne så **Kundevink** i menyen. Trykket skal stå øverst i lista.
 
 > **Merk:** Telefonnummeret må være en lenke for at trykket skal telles. Står nummeret bare som tekst, skjer det ingenting når noen trykker på det, og da er det heller ingenting å telle. Se [Kundevink mangler](help:troubleshooting/missing-leads).
 
-## Se selv hva som sendes
+## Se selv hva som sendes {#see-what-is-sent}
 
 Vil du se treffene fra din egen nettside, kan du bruke utviklerverktøyet i nettleseren:
 
@@ -31,6 +31,6 @@ Et treff ser slik ut:
 
 Hva hvert felt er, står i [Hva vi leser og lagrer](help:privacy/what-we-collect).
 
-## Kommer det ingenting?
+## Kommer det ingenting? {#nothing-arrives}
 
 Gå til [Ingen besøk i dashbordet](help:troubleshooting/no-visits). De vanligste årsakene er en reklameblokker i din egen nettleser, feil nettadresse på nettstedet, eller sikkerhetsregler på nettsiden som stopper koden.

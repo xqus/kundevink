@@ -4,13 +4,13 @@ summary: Velg tidsrommet du vil se, bla bakover, og mål det mot forrige periode
 ---
 ![Menyen for periode er åpen, med ferdige valg og felt for egne datoer.](bilde:dashboard-period)
 
-## Velg periode
+## Velg periode {#choose-period}
 
 Trykk på knappen med kalenderen, øverst til høyre, og velg en periode. Siste 4 uker er standard.
 
 Under de ferdige valgene kan du skrive inn egne datoer i **Fra** og **Til**.
 
-## Bruk tastaturet
+## Bruk tastaturet {#keyboard}
 
 Bokstaven til høyre for hvert valg er en snarvei. Den virker også når menyen er lukket, men ikke mens du skriver i et felt.
 
@@ -31,7 +31,7 @@ Bokstaven til høyre for hvert valg er en snarvei. Den virker også når menyen 
 | `A` | Siste 12 måneder |
 | `E` | Hele tiden, fra det første besøket |
 
-## Velg steg i grafen
+## Velg steg i grafen {#chart-step}
 
 Øverst i menyen velger du om hvert punkt i grafen skal være en **dag**, en **uke**, en **måned** eller et **år**. Steg som ikke passer til perioden, er grå. Velger du ny periode, finner vi et steg som passer.
 
@@ -39,11 +39,11 @@ Ser du på én dag, viser grafen time for time. Siste time vises i steg på fem 
 
 Den første og den siste måneden i grafen er ofte ikke hele. Da er tallet lavere uten at besøket har gått ned.
 
-## Bla bakover og framover
+## Bla bakover og framover {#back-and-forward}
 
 Pilene til venstre for perioden flytter deg én hel periode. Ser du på siste 7 dager, går pil venstre til de sju dagene før. Ser du på en måned, går den til måneden før.
 
-## Sammenlign
+## Sammenlign {#compare}
 
 Knappen **Sammenlign** bestemmer hva tallene måles mot:
 
@@ -55,7 +55,7 @@ Knappen **Sammenlign** bestemmer hva tallene måles mot:
 
 Nederst i menyen, og over grafen, står datoene det måles mot. Hele tiden har ingenting å måles mot.
 
-## Samme ukedager
+## Samme ukedager {#same-weekdays}
 
 ![Menyen for sammenligning er åpen, med bryteren Samme ukedager slått på.](bilde:dashboard-comparison)
 
@@ -65,13 +65,13 @@ Med **Samme ukedager** på flytter vi den andre perioden litt lenger tilbake, s�
 
 Bryteren er på fra start, og vi husker valget ditt på alle nettstedene. Er perioden hele uker, som 7 dager eller 4 uker, passer ukedagene uansett.
 
-## Hvor langt tilbake kan jeg se?
+## Hvor langt tilbake kan jeg se? {#how-far-back}
 
 Summer per dag beholder vi, så nøkkeltall og tabeller kan du se for hele tiden nettstedet har vært koblet til.
 
 Enkeltbesøk slettes etter %dager% dager. Derfor viser **Økter** og lista over enkeltkundevink bare de siste %dager% dagene.
 
-## Tidssone
+## Tidssone {#time-zone}
 
 Hvert nettsted har sin egen tidssone. Den bestemmer når en dag begynner, hvilke timer grafen viser, og når mandagsmailen kommer. Hvor den besøkende selv er, spiller ingen rolle.
 

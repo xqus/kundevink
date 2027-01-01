@@ -94,6 +94,20 @@ class PagesTest extends TestCase
         $this->get('/')->assertSee('id="pricing"', false)->assertSee('300 kr')->assertSee('Opptil 5 nettsteder');
     }
 
+    public function test_the_terms_are_hidden_until_the_company_is_known(): void
+    {
+        config(['kundevink.provider' => ['name' => null, 'number' => null, 'email' => null], 'kundevink.registration' => true]);
+        $this->get('/terms')->assertNotFound();
+        $this->get('/sitemap.xml')->assertDontSee('/terms');
+        $this->get(route('register'))->assertOk()->assertDontSee('vilkårene');
+
+        config(['kundevink.provider' => ['name' => 'Eksempel AS', 'number' => '999 999 999', 'email' => 'post@eksempel.example']]);
+        $terms = $this->get('/terms')->assertOk()->assertSee('Eksempel AS')->assertHeaderMissing('X-Robots-Tag');
+        $this->assertEmpty($terms->headers->getCookies());
+        $this->get('/sitemap.xml')->assertSee('/terms');
+        $this->get(route('register'))->assertSee(route('terms'));
+    }
+
     public function test_login_is_limited_per_email_address(): void
     {
         $login = fn (string $email) => $this->post('/login', ['email' => $email, 'password' => 'feil']);

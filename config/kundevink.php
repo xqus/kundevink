@@ -19,6 +19,13 @@ return [
     // Shown as the contact address on the landing page when set.
     'contact_email' => env('KUNDEVINK_CONTACT_EMAIL'),
 
+    // The company customers make the agreement with. The terms are hidden until the name is set.
+    'provider' => [
+        'name' => 'Webmaker Audun Oddekalv',
+        'number' => '931 842 552',
+        'email' => 'hei@webmaker.no',
+    ],
+
     // Kroner per month on the landing page. The price section is hidden until all three are decided.
     'prices' => [
         'business' => null,

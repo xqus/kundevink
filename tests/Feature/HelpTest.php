@@ -50,6 +50,7 @@ class HelpTest extends TestCase
         foreach (glob(resource_path('help/*/*/*.md')) as $file) {
             $text = file_get_contents($file);
             $this->assertStringNotContainsString(config('app.name'), $text, "{$file} skal bruke %navn%");
+            $this->assertDoesNotMatchRegularExpression('/^##+ (?!.* \{#[a-z0-9-]+\}$).*$/m', $text, "{$file} har en overskrift uten engelsk merke");
             $this->assertDoesNotMatchRegularExpression('/data-kundevink|data-nettsted|data-hendelse|data-bare|kundevink\(/', $text, "{$file} viser eldre navn i koden");
         }
     }
@@ -58,8 +59,9 @@ class HelpTest extends TestCase
     {
         $this->get('/help/getting-started/install')->assertOk()
             ->assertSee('På denne siden')
-            ->assertSee('id="2-kopier-kodelinjen"', false)
-            ->assertSee('href="#2-kopier-kodelinjen"', false)
+            ->assertSee('id="copy-the-code"', false)
+            ->assertSee('href="#copy-the-code"', false)
+            ->assertDontSee('{#')
             ->assertSee('data-site=&quot;ID&quot;', false);
     }
 
@@ -106,7 +108,7 @@ class HelpTest extends TestCase
 
     public function test_the_sitemap_lists_every_article_and_section(): void
     {
-        config(['app.url' => 'https://eksempel.test']);
+        config(['app.url' => 'https://eksempel.test', 'kundevink.provider.name' => null]);
 
         $sitemap = $this->get('/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml; charset=utf-8')->assertCookieMissing(config('session.cookie'));
         $addresses = simplexml_load_string($sitemap->getContent())->url;

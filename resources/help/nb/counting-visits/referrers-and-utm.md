@@ -3,7 +3,7 @@ title: Henvisere og kampanjemerking
 search: Henvisere og UTM-merking: se hvor besøkene kommer fra
 summary: Hvordan et verktøy vet hvor et besøk kom fra, hvorfor så mye havner under Direkte, og hvordan du merker lenkene dine med UTM.
 ---
-## Henviseren
+## Henviseren {#referrer}
 
 Når du trykker på en lenke, forteller nettleseren den nye siden hvor du kom fra. Det kalles henviseren (*referrer*).
 
@@ -11,7 +11,7 @@ I dag sender nettlesere vanligvis bare domenet, som `https://www.google.com`, og
 
 Vi beholder bare domenet, og viser det som et navn. Kommer besøket fra en annen side på ditt eget nettsted, regnes det ikke som en henviser.
 
-## Når henviseren mangler
+## Når henviseren mangler {#missing-referrer}
 
 Da havner besøket under **Direkte**. Det skjer når noen:
 
@@ -23,7 +23,7 @@ Da havner besøket under **Direkte**. Det skjer når noen:
 
 Direkte er altså en blanding av trofaste kunder og alt vi ikke kan vite. Løsningen er å merke lenkene du selv deler.
 
-## Merk lenkene dine med UTM
+## Merk lenkene dine med UTM {#utm}
 
 UTM er merkelapper du legger bakerst i en lenke. De forteller hvor lenken ble delt.
 
@@ -39,14 +39,14 @@ https://eksempel-rorlegger.no/tilbud?utm_source=nyhetsbrev&utm_medium=epost&utm_
 
 Bare disse tre leses. Alt annet etter spørsmålstegnet i adressen blir aldri sendt til oss.
 
-### Slik skriver du en merket lenke
+### Slik skriver du en merket lenke {#how-to-write-a-tagged-link}
 
 1. Start med adressen til siden.
 2. Legg til `?` og den første merkelappen.
 3. Legg til `&` før hver neste.
 4. Bruk små bokstaver og bindestrek. Ikke mellomrom, ikke æ, ø og å.
 
-### Hvor det lønner seg
+### Hvor det lønner seg {#where-it-pays-off}
 
 | Sted | Forslag |
 | --- | --- |
@@ -57,15 +57,15 @@ Bare disse tre leses. Alt annet etter spørsmålstegnet i adressen blir aldri se
 | Profilen din i en katalog | `utm_source=gulesider&utm_medium=katalog` |
 | SMS til kunder | `utm_source=sms&utm_medium=sms` |
 
-### Vanlige feil
+### Vanlige feil {#common-mistakes}
 
 - **Ulik skrivemåte.** `Facebook`, `facebook` og `fb` blir tre ulike kilder. Velg én.
 - **Merking av lenker på eget nettsted.** Da overskrives den egentlige kilden. Merk bare lenker som deles *utenfor* nettsiden.
 - **Personopplysninger i merkelappene.** Ikke skriv navn eller e-postadresser der.
 
-## Hva mediet gjør med kanalen
+## Hva mediet gjør med kanalen {#medium-and-channel}
 
-Noen medier flytter besøket til en bestemt [kanal](help:dashboard/sources-and-campaigns#kanal):
+Noen medier flytter besøket til en bestemt [kanal](help:dashboard/sources-and-campaigns#channel):
 
 | `utm_medium` | Kanal |
 | --- | --- |
@@ -73,6 +73,6 @@ Noen medier flytter besøket til en bestemt [kanal](help:dashboard/sources-and-c
 | `email`, `epost`, `e-post`, `newsletter`, `nyhetsbrev` | E-post |
 | `social`, `sosial…` | Sosiale medier |
 
-## Annonseklikk uten merking
+## Annonseklikk uten merking {#untagged-ad-clicks}
 
 Google Ads og Microsoft Ads legger sin egen kode på lenken, som `gclid`. Vi sender aldri selve koden videre. Vi merker bare at besøket kom fra en annonse, så det havner under Annonser.
