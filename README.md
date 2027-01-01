@@ -30,6 +30,8 @@ Logg inn med `kari@example.com` (frittstående bedrift) eller `byra@example.com`
 5. `SiteStats` leser dagssummer for ferdige dager og enkeltbesøk for resten.
 6. `kundevink:mandagsmail` sender rapporten mandag fra kl. 07. Den kan kjøres flere ganger uten at noen får den dobbelt.
 
+Trykk på «besøkende akkurat nå» åpner et kart (`resources/js/live-map.js`). Det spør etter nye treff hvert femte sekund. `places` husker hvor hver by ligger, avrundet til én desimal, fra det første treffet derfra. Landene i `resources/js/map.json` er fra Natural Earth (fritt tilgjengelig), gjort om til én tegning i Mercator-projeksjon. Ingenting hentes fra en karttjeneste.
+
 En besøkende telles én gang per dag. Koden som skiller besøkende fra hverandre, byttes hver natt, så tall for flere dager er summen av dagene.
 
 ## Telle hva som helst

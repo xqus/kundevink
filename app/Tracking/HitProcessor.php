@@ -20,6 +20,9 @@ class HitProcessor
     /** @var array<string, string> */
     private array $titles = [];
 
+    /** @var array<string, true> */
+    private array $places = [];
+
     /** Processes everything that waits. One run at a time keeps visits consistent. */
     public function drain(): int
     {
@@ -36,7 +39,7 @@ class HitProcessor
                 if ($rows->isEmpty()) {
                     break;
                 }
-                $this->rules = $this->titles = [];
+                $this->rules = $this->titles = $this->places = [];
                 try {
                     DB::transaction(fn () => $this->store($rows->all()));
                 } catch (Throwable) {
@@ -55,7 +58,7 @@ class HitProcessor
     private function storeOneByOne(array $rows): void
     {
         foreach ($rows as $row) {
-            $this->rules = $this->titles = [];
+            $this->rules = $this->titles = $this->places = [];
             try {
                 DB::transaction(fn () => $this->store([$row]));
             } catch (Throwable $e) {
@@ -75,6 +78,7 @@ class HitProcessor
 
     private function process(array $hit): void
     {
+        $this->rememberPlace($hit);
         $visit = DB::table('visits')
             ->where(['site_id' => $hit['site_id'], 'day' => $hit['day'], 'visitor' => $hit['visitor']])
             ->orderByDesc('id')
@@ -164,6 +168,17 @@ class HitProcessor
             ['site_id', 'path'],
             ['title'],
         );
+    }
+
+    /** The first hit from a city decides where it is on the map. */
+    private function rememberPlace(array $hit): void
+    {
+        $key = ($hit['country'] ?? '').'/'.($hit['city'] ?? '');
+        if (empty($hit['spot']) || isset($this->places[$key])) {
+            return;
+        }
+        $this->places[$key] = true;
+        DB::table('places')->insertOrIgnore(['country' => $hit['country'], 'city' => $hit['city'], 'lat' => $hit['spot'][0], 'lon' => $hit['spot'][1]]);
     }
 
     private function rules(int $siteId): array

@@ -9,6 +9,7 @@ use App\Stats\Dimension;
 use App\Stats\PageTitles;
 use App\Stats\SiteStats;
 use App\Stats\Tip;
+use App\Support\Format;
 use App\Support\Period;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -40,6 +41,47 @@ class DashboardController extends Controller
     public function live(Site $site): JsonResponse
     {
         return response()->json(['visitors' => (new SiteStats($site))->liveVisitors()]);
+    }
+
+    /** The map over visitors right now. Without "etter" it only says where to start, so old hits are not played. */
+    public function liveMap(Request $request, Site $site): JsonResponse
+    {
+        $stats = new SiteStats($site);
+        $after = $request->has('etter') ? max(0, $request->integer('etter')) : null;
+        $hits = $after === null ? collect() : $stats->hitsAfter($after);
+
+        return response()->json([
+            'visitors' => $stats->liveVisitors(),
+            'places' => $stats->livePlaces()->map(fn ($row) => self::spot($row) + ['visitors' => (int) $row->visitors]),
+            'hits' => $hits->map(function ($row) {
+                $at = Carbon::parse($row->occurred_at);
+
+                return self::spot($row) + [
+                    'at' => $at->timestamp,
+                    'time' => $at->timezone(config('kundevink.timezone'))->format('H.i'),
+                    'text' => $row->kind === 'pageview' ? $row->path : Format::action($row->name),
+                    'kundevink' => (bool) $row->is_kundevink,
+                ];
+            }),
+            'cursor' => $hits->last()->id ?? $after ?? $stats->lastEventId(),
+        ]);
+    }
+
+    /** @return array{key: string, name: string, lat: float|null, lon: float|null} */
+    private static function spot(object $row): array
+    {
+        $country = $row->country === '' ? '' : Format::country($row->country);
+
+        return [
+            'key' => $row->country.'/'.$row->city,
+            'name' => match (true) {
+                $row->city !== '' => in_array($row->country, ['NO', ''], true) ? $row->city : "{$row->city}, {$country}",
+                $country !== '' => "{$country}, ukjent by",
+                default => 'Ukjent sted',
+            },
+            'lat' => $row->lat === null ? null : (float) $row->lat,
+            'lon' => $row->lon === null ? null : (float) $row->lon,
+        ];
     }
 
     /** Everything the dashboard shows. Also used for the page shared from the Monday email. */

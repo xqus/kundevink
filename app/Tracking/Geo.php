@@ -12,7 +12,7 @@ class Geo
 
     private bool $opened = false;
 
-    /** @return array{country: string, city: string} */
+    /** @return array{country: string, city: string, spot: array{float, float}|null} the spot is where the city is, to about ten kilometres */
     public function lookup(string $ip): array
     {
         $record = null;
@@ -22,9 +22,15 @@ class Geo
             // A bad address or a damaged file must not stop the hit.
         }
 
+        $city = self::cleanCity((string) ($record['city']['names']['no'] ?? $record['city']['names']['en'] ?? ''));
+        $location = $record['location'] ?? [];
+
         return [
             'country' => (string) ($record['country']['iso_code'] ?? ''),
-            'city' => self::cleanCity((string) ($record['city']['names']['no'] ?? $record['city']['names']['en'] ?? '')),
+            'city' => $city,
+            'spot' => $city !== '' && isset($location['latitude'], $location['longitude'])
+                ? [round($location['latitude'], 1), round($location['longitude'], 1)]
+                : null,
         ];
     }
 

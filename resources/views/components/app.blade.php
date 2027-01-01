@@ -29,7 +29,11 @@
                     <span style="font-size: 17px; font-weight: 600">{{ $site->domain }}</span>
                 @endif
                 @if ($live !== null)
-                    <span class="live"><span @if (! $shared) data-live="{{ route('live', $site) }}" @endif>{{ tall($live) }} besøkende akkurat nå</span></span>
+                    @if ($shared)
+                        <span class="live">{{ tall($live) }} besøkende akkurat nå</span>
+                    @else
+                        <button type="button" class="btn plain live" aria-haspopup="dialog" data-open-map title="Se dem på kartet"><span data-live="{{ route('live', $site) }}">{{ tall($live) }} besøkende akkurat nå</span></button>
+                    @endif
                 @endif
             @endif
             @if ($user)
@@ -66,6 +70,7 @@
             {{ $slot }}
         </main>
 
+        @if ($site && $live !== null && ! $shared)@include('partials.live-map')@endif
         <footer class="foot">
             <span>Lagret i Norge, på servere fra et finsk selskap. Ingen informasjonskapsler på nettsiden din.</span>
             <a href="{{ route('privacy') }}">Personvern</a>

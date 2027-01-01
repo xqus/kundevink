@@ -67,6 +67,7 @@ Route::middleware('auth')->group(function () {
         Route::controller(DashboardController::class)->group(function () {
             Route::get('/', 'show')->name('dashboard');
             Route::get('/live', 'live')->name('live');
+            Route::get('/live/kart', 'liveMap')->name('live.map');
             Route::get('/detaljer/{dimension}', 'details')->name('details');
             Route::get('/kundevink', 'kundevink')->name('kundevink');
             Route::get('/kundevink/{day}/{event}', 'kundevinkDetail')->where('day', '\d{4}-\d{2}-\d{2}')->whereNumber('event')->name('kundevink.show');

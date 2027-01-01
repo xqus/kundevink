@@ -100,10 +100,48 @@ class SiteStats
 
     public function liveVisitors(): int
     {
-        return DB::table('visits')->where('site_id', $this->site->id)
-            ->where('day', '>=', local_now()->subDay()->toDateString())
-            ->where('last_seen_at', '>=', now()->subMinutes(5))
-            ->distinct()->count('visitor');
+        return $this->liveVisits()->distinct()->count('v.visitor');
+    }
+
+    /** @return Collection<int, object> city, country, lat, lon and visitors right now. lat and lon are null when the place is unknown. */
+    public function livePlaces(): Collection
+    {
+        return $this->withPlace($this->liveVisits())
+            ->selectRaw('v.city, v.country, p.lat, p.lon, count(distinct v.visitor) as visitors')
+            ->groupBy('v.city', 'v.country', 'p.lat', 'p.lon')
+            ->orderByRaw('p.lat is null')->orderByDesc('visitors')->orderBy('v.city')->get();
+    }
+
+    /** @return Collection<int, object> page views and actions stored after one event, oldest first */
+    public function hitsAfter(int $eventId, int $limit = 40): Collection
+    {
+        $since = local_now()->subDay()->toDateString();
+
+        return $this->withPlace(DB::table('events as e')
+            ->join('visits as v', fn ($join) => $join->on('v.id', '=', 'e.visit_id')->on('v.day', '=', 'e.day')))
+            ->where('e.site_id', $this->site->id)->where('e.day', '>=', $since)->where('v.day', '>=', $since)
+            ->where('e.id', '>', $eventId)
+            ->orderByDesc('e.id')->limit($limit)
+            ->get(['e.id', 'e.kind', 'e.name', 'e.is_kundevink', 'e.path', 'e.occurred_at', 'v.city', 'v.country', 'p.lat', 'p.lon'])
+            ->reverse()->values();
+    }
+
+    public function lastEventId(): int
+    {
+        return (int) DB::table('events')->where('site_id', $this->site->id)
+            ->where('day', '>=', local_now()->subDay()->toDateString())->max('id');
+    }
+
+    private function liveVisits(): Builder
+    {
+        return DB::table('visits as v')->where('v.site_id', $this->site->id)
+            ->where('v.day', '>=', local_now()->subDay()->toDateString())
+            ->where('v.last_seen_at', '>=', now()->subMinutes(5));
+    }
+
+    private function withPlace(Builder $query): Builder
+    {
+        return $query->leftJoin('places as p', fn ($join) => $join->on('p.country', '=', 'v.country')->on('p.city', '=', 'v.city'));
     }
 
     /** Raw visits that match the filters, newest first. */

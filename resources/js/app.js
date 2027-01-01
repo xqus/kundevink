@@ -1,4 +1,5 @@
 import { mountChart } from './chart.js';
+import { mountLiveMap } from './live-map.js';
 
 document.querySelectorAll('[data-chart]').forEach(mountChart);
 
@@ -76,6 +77,12 @@ document.querySelectorAll('[data-live]').forEach((element) => {
         }
     }, 30000);
 });
+
+const map = document.querySelector('[data-live-map]');
+if (map) {
+    const opener = document.querySelector('[data-open-map]');
+    mountLiveMap(map, opener, opener.querySelector('[data-live]'));
+}
 
 /* Search in the list of sites. */
 document.querySelectorAll('[data-search]').forEach((input) => {

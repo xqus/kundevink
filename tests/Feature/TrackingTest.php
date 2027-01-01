@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Site;
 use App\Models\User;
+use App\Tracking\Geo;
 use App\Tracking\HitProcessor;
 use App\Tracking\Meta;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -168,6 +169,34 @@ class TrackingTest extends TestCase
             ->assertSee("{$event->day}/{$event->id}?periode=7d");
         $this->get("{$base}?filter[kundevink]=skjema")->assertOk()->assertViewHas('meta', $matches)->assertSee('Tekst på knappen');
         $this->get("{$base}?filter[meta]=plassering%3Dfooter")->assertOk()->assertSee('<strong>Bunn</strong>', false);
+    }
+
+    public function test_the_live_map_shows_places_and_only_new_hits(): void
+    {
+        $bergen = ['country' => 'NO', 'city' => 'Bergen', 'spot' => [60.4, 5.3]];
+        $this->mock(Geo::class)->shouldReceive('lookup')->andReturn($bergen, $bergen, ['country' => '', 'city' => '', 'spot' => null], $bergen);
+        $user = User::factory()->create(['account_id' => $this->site->account_id])->fresh();
+        $url = "/n/{$this->site->public_id}/live/kart";
+
+        $this->hit();
+        $this->hit(server: ['REMOTE_ADDR' => '203.0.113.78']);
+        $this->hit(server: ['REMOTE_ADDR' => '203.0.113.79']);
+        $this->process();
+        $first = $this->actingAs($user)->getJson($url)->assertOk()->assertJson([
+            'visitors' => 3,
+            'places' => [['name' => 'Bergen', 'lat' => 60.4, 'lon' => 5.3, 'visitors' => 2], ['name' => 'Ukjent sted', 'lat' => null, 'visitors' => 1]],
+            'hits' => [],
+        ]);
+
+        $this->hit(['k' => 'kundevink', 'e' => 'telefon']);
+        $this->process();
+        $second = $this->getJson("{$url}?etter={$first['cursor']}")->assertJsonCount(1, 'hits')
+            ->assertJson(['hits' => [['name' => 'Bergen', 'lat' => 60.4, 'text' => 'Trykket på telefonnummer', 'kundevink' => true, 'time' => '11.00']]]);
+        $this->getJson("{$url}?etter={$second['cursor']}")->assertJsonCount(0, 'hits')->assertJson(['cursor' => $second['cursor']]);
+
+        $this->travel(6)->minutes();
+        $this->getJson($url)->assertJson(['visitors' => 0, 'places' => []]);
+        $this->actingAs(User::factory()->create()->fresh())->getJson($url)->assertNotFound();
     }
 
     public function test_the_ip_address_is_never_stored(): void
