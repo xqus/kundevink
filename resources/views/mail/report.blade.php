@@ -18,7 +18,7 @@
         <td style="{{ $heading }}font-size:24px">
             @if ($logo)<img src="{{ $message->embed($logo) }}" alt="{{ $account->name }}" style="display:block;max-height:44px;max-width:200px">
             @elseif ($account->isAgency()){{ $account->name }}
-            @else{{ $wordmark[0] }}@isset($wordmark[1])<span style="background:#FFD2B5;border-radius:4px;padding:0 3px">vink</span>{{ $wordmark[1] }}@endisset @endif
+            @else{{ $wordmark[0] }}@isset($wordmark[1])<span style="background:#FFE45E;border-radius:4px;padding:0 3px">vink</span>{{ $wordmark[1] }}@endisset @endif
         </td>
         <td align="right" style="font-size:13px;color:#52635D">{{ $report->periodName() }} · {{ $site->name }}</td>
     </tr></table>
@@ -29,7 +29,7 @@
         @elseif ($count === 0)
             Nettsiden ga ingen kundevink {{ $report->lastPeriod() }}.
         @else
-            God mandag! Nettsiden ga <span style="background:#FFD2B5;border-radius:6px;padding:0 5px;white-space:nowrap">{{ tall($count) }} kundevink</span> {{ $report->lastPeriod() }}.
+            God mandag! Nettsiden ga <span style="background:#FFE45E;border-radius:6px;padding:0 5px;white-space:nowrap">{{ tall($count) }} kundevink</span> {{ $report->lastPeriod() }}.
         @endif
     </h1>
 
@@ -62,7 +62,7 @@
     @endif
 
     @if ($report->tip)
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:26px"><tr><td style="background:#FFF1E7;border-radius:12px;padding:18px 20px">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:26px"><tr><td style="background:#FFF9DC;border-radius:12px;padding:18px 20px">
             <h2 style="{{ $label }}color:#14312A;margin-bottom:6px">{{ $report->monthly ? 'Månedens vink' : 'Ukas vink' }}</h2><p style="{{ $text }}font-size:15px">{{ $report->tip }}</p></td></tr></table>
     @endif
 

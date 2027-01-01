@@ -1,0 +1,44 @@
+---
+title: Hva er %navn%?
+search: Hva er %navn%? Nettstatistikk for små bedrifter
+summary: Nettstatistikk for små bedrifter, der henvendelsene står først og besøkstallene kommer etterpå.
+---
+De fleste statistikkverktøy svarer på hvor mange som var innom nettsiden. %navn% svarer først på noe annet: **hvor mange tok kontakt?**
+
+Hver gang noen trykker på telefonnummeret, trykker på e-postadressen eller sender et skjema, teller vi det. Vi kaller det et *kundevink*. Rundt det får du all den vanlige statistikken: besøkende, sider, hvor folk kom fra, og hva slags enhet de brukte.
+
+![Dashbordet med nøkkeltall øverst og en kurve over besøkende, der hvert kundevink er tegnet som en prikk over dagen det skjedde.](bilde:dashbord "Dashbordet, med oppdiktede tall. Hver prikk over kurven er ett kundevink.")
+
+## Dette får du
+
+- **Kundevink** som telles av seg selv: trykk på telefonnummer og e-post, og sendte skjemaer. Du kan også [merke hva som helst selv](hjelp:kundevink/merk-egne).
+- **Et dashbord** med besøkende, sidevisninger, kilder, kampanjer, byer og enheter, der kundevink har sin egen kolonne overalt.
+- **Mandagsmailen**: en kort e-post på vanlig norsk om uka som gikk, med høyst ett vink om hva du kan gjøre bedre.
+- **Deling**: en lenke, en invitasjon eller en offentlig side, alt etter hvem som skal se tallene.
+
+## Slik virker det, kort fortalt
+
+![Fire steg: nettsiden din, kodelinjen som sender et treff, serveren som teller og kaster IP-adressen, og dashbordet.](tegning:flyt)
+
+1. Du legger inn én kodelinje på nettsiden.
+2. Når noen åpner en side eller tar kontakt, sender koden et lite treff til oss.
+3. Vi teller treffet og kaster IP-adressen. Den blir aldri lagret.
+4. Tallene dukker opp i dashbordet etter noen sekunder.
+
+Koden setter ingen informasjonskapsler og lagrer ingenting i nettleseren til den som besøker siden. Hva vi leser og ikke leser, står i [Hva vi leser og lagrer](hjelp:personvern/hva-vi-leser-og-lagrer).
+
+## Hvem det passer for
+
+%navn% er laget for bedrifter som lever av at folk tar kontakt: håndverkere, klinikker, frisører, regnskapsførere, utleiere og andre som har en nettside for å få telefoner, e-poster og bestillinger.
+
+Det er også laget for [webbyråer](hjelp:byra/kontrollpanelet) som vil vise kundene sine hva nettsiden faktisk gir, med byråets eget navn på rapporten.
+
+## Hva det ikke er
+
+- Ikke et annonseverktøy. Vi bygger ikke profiler av folk og deler ikke data med annonsenettverk.
+- Ikke et kundesystem. Vi vet at noen trykket på telefonnummeret, men ikke hvem det var, og ikke om samtalen ble gjennomført.
+- Ikke et verktøy for å følge én person over tid. En besøkende kan ikke kjennes igjen fra dag til dag.
+
+## Neste steg
+
+Har du en konto, er neste steg å [legge inn koden](hjelp:kom-i-gang/legg-inn-koden). Det tar et par minutter.

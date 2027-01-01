@@ -1,0 +1,57 @@
+---
+title: Slik virker mandagsmailen
+summary: En kort e-post mandag morgen om uka som gikk: hvor mange kundevink nettsiden ga, hvor de kom fra, og høyst ett vink.
+---
+De færreste som driver en bedrift, logger inn i et statistikkverktøy. Derfor kommer det viktigste til deg, i en e-post du leser på et halvt minutt.
+
+![Mandagsmailen: en overskrift med antall kundevink, fordelt på type, hvor de kom fra, hvilke sider som ga kundevink, ukas vink og resten av tallene.](bilde:mandagsmail-eposten "Mandagsmailen, med oppdiktede tall.")
+
+## Hva som står i den
+
+1. **Overskriften** sier hvor mange kundevink nettsiden ga forrige uke, og om det er flere eller færre enn uka før.
+2. **Typene**: hvor mange som trykket på telefonnummeret, trykket på e-posten, sendte skjema, og egne kundevink.
+3. **Hvor kom de fra?** Kildene som ga kundevink.
+4. **Hvilke sider ga kundevink?**
+5. **Ukas vink**: høyst ett forslag, og bare når tallene gir grunn til det.
+6. **Resten av tallene**: besøk, besøkende og de mest leste sidene.
+7. **Se alle tallene**: en knapp som åpner dashbordet uten innlogging.
+
+## Når den kommer
+
+Mandag morgen, fra klokka sju i [nettstedets tidssone](hjelp:dashbordet/periode-og-sammenligning#tidssone). Den gjelder uka før, mandag til søndag.
+
+## Hvor ofte
+
+Under **Mandagsmail** i menyen velger du:
+
+| Valg | Passer for |
+| --- | --- |
+| Hver mandag | De fleste. |
+| Første mandag i måneden | Nettsteder der det kommer få henvendelser. Da blir tallene store nok til å si noe. |
+| Ikke send | Når ingen trenger den. |
+
+![Siden Mandagsmail, med valg for hvor ofte, mottakere, tidligere vink og en forhåndsvisning.](bilde:mandagsmail)
+
+## Ukas vink
+
+Vinket er ikke skrevet av en språkmodell. Det følger faste regler, så de samme tallene alltid gir det samme vinket, og teksten påstår bare det tallene kan vise.
+
+- Det kommer bare når det er nok besøk til å si noe sikkert.
+- Det samme vinket gjentas ikke uke etter uke.
+- Er det ingenting å si, er det ikke noe vink.
+
+Tidligere vink finner du på siden **Mandagsmail**, under «Tidligere vink».
+
+## Forhåndsvisning og test
+
+Siden **Mandagsmail** viser hvordan den siste ser ut. Med **Send en test til meg** får du den i innboksen din med en gang.
+
+## Hvem står som avsender
+
+For en vanlig bedrift kommer den fra %navn%. Er nettstedet lagt inn av et webbyrå, kommer den med byråets navn og logo. Se [Navn og logo](hjelp:byra/navn-og-logo).
+
+Svarer noen på e-posten, går svaret til svaradressen som er satt under **Konto**.
+
+## Melde seg av
+
+Hver e-post har en lenke for å melde seg av. Den virker med ett trykk, uten innlogging. Se [Mottakere](hjelp:mandagsmailen/mottakere).

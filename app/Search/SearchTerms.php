@@ -53,19 +53,15 @@ class SearchTerms
         $days = $this->query()->where('term', $term)->get(['day', 'clicks', 'impressions'])->keyBy('day');
         // Google is behind, and days without numbers yet would look like days without searches.
         $newest = DB::table('search_terms')->where('site_id', $this->site->id)->max('day');
-        $points = collect(range(0, $this->period->days() - 1))->filter(fn (int $offset) => $this->period->from->copy()->addDays($offset)->toDateString() <= $newest)->map(function (int $offset) use ($days) {
-            $day = $this->period->from->copy()->addDays($offset)->locale('nb');
-            $row = $days->get($day->toDateString());
+        $from = $this->period->from;
 
-            return ['label' => $day->isoFormat('dddd D. MMMM'), 'short' => $day->isoFormat('D. MMM'), 'clicks' => (int) $row?->clicks, 'impressions' => (int) $row?->impressions];
-        });
+        return collect($this->period->points())
+            ->filter(fn (array $point) => $from->copy()->addDays($point['offset'])->toDateString() <= $newest)
+            ->map(function (array $point) use ($from, $days) {
+                $rows = collect(range(0, $point['length'] - 1))->map(fn (int $day) => $days->get($from->copy()->addDays($point['offset'] + $day)->toDateString()));
 
-        return ($this->period->bucket() !== 'week' ? $points : $points->chunk(7)->map(fn (Collection $week) => [
-            'label' => 'uka fra '.$week->first()['label'],
-            'short' => $week->first()['short'],
-            'clicks' => $week->sum('clicks'),
-            'impressions' => $week->sum('impressions'),
-        ]))->values()->all();
+                return ['label' => $point['label'], 'short' => $point['short'], 'clicks' => (int) $rows->sum('clicks'), 'impressions' => (int) $rows->sum('impressions')];
+            })->values()->all();
     }
 
     private function query(): Builder

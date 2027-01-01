@@ -11,10 +11,10 @@
         <p>Lim inn linjen i &lt;head&gt; på alle sidene.</p>
         <x-code :code="$site->snippet()" />
         <ul class="links">
-            <li><a href="{{ route('help.article', ['getting-started', 'site-builders']) }}">Slik gjør du det i WordPress, Wix, Squarespace og andre</a></li>
-            @unless ($site->first_hit_at)<li><a href="{{ route('help.article', ['troubleshooting', 'no-visits']) }}">Kommer det ingen besøk?</a></li>@endunless
-            <li><a href="{{ route('help.article', ['troubleshooting', 'logins-and-apps']) }}">Tell bare noen av sidene</a></li>
-            <li><a href="{{ route('help.article', ['privacy', 'privacy-policy']) }}">Nevn statistikken i personvernerklæringen</a></li>
+            <li><a href="{{ route('help.article', ['kom-i-gang', 'nettsidebyggere']) }}">Slik gjør du det i WordPress, Wix, Squarespace og andre</a></li>
+            @unless ($site->first_hit_at)<li><a href="{{ route('help.article', ['feilsoking', 'ingen-besok']) }}">Kommer det ingen besøk?</a></li>@endunless
+            <li><a href="{{ route('help.article', ['feilsoking', 'innlogging-og-apper']) }}">Tell bare noen av sidene</a></li>
+            <li><a href="{{ route('help.article', ['personvern', 'personvernerklaeringen']) }}">Nevn statistikken i personvernerklæringen</a></li>
         </ul>
     </section>
 
@@ -22,11 +22,11 @@
         <h2>Hva som telles som kundevink</h2>
         <p>Trykk på telefonnummer og e-post, og skjemaer som sendes, telles av seg selv. Alt annet kan du merke selv.</p>
         <ul class="links">
-            <li><a href="{{ route('help.article', ['events', 'counted-automatically']) }}">Dette telles av seg selv</a></li>
-            <li><a href="{{ route('help.article', ['events', 'mark-your-own']) }}">Tell andre knapper, lenker, skjemaer og takkesider</a></li>
-            <li><a href="{{ route('help.article', ['events', 'javascript']) }}">Tell fra JavaScript, for eksempel en booking eller chat</a></li>
-            <li><a href="{{ route('help.article', ['events', 'meta']) }}">Send med egne opplysninger, som avdeling eller tjeneste</a></li>
-            <li><a href="{{ route('help.article', ['troubleshooting', 'missing-leads']) }}">Mangler det et kundevink?</a></li>
+            <li><a href="{{ route('help.article', ['kundevink', 'telles-av-seg-selv']) }}">Dette telles av seg selv</a></li>
+            <li><a href="{{ route('help.article', ['kundevink', 'merk-egne']) }}">Tell andre knapper, lenker, skjemaer og takkesider</a></li>
+            <li><a href="{{ route('help.article', ['kundevink', 'fra-javascript']) }}">Tell fra JavaScript, for eksempel en booking eller chat</a></li>
+            <li><a href="{{ route('help.article', ['kundevink', 'meta']) }}">Send med egne opplysninger, som avdeling eller tjeneste</a></li>
+            <li><a href="{{ route('help.article', ['feilsoking', 'kundevink-mangler']) }}">Mangler det et kundevink?</a></li>
         </ul>
 
         <h3>Registrert så langt</h3>
@@ -83,7 +83,7 @@
                     <form method="post" action="{{ route('search.disconnect', $site) }}">@csrf @method('delete')<button class="btn outline">Koble fra og slett søkeordene</button></form>
                 </div>
             @endif
-            <ul class="links"><li><a href="{{ route('help.article', ['dashboard', 'search-terms']) }}">Slik virker søkeordene, og slik legger du nettstedet til hos Google</a></li></ul>
+            <ul class="links"><li><a href="{{ route('help.article', ['dashbordet', 'sokeord']) }}">Slik virker søkeordene, og slik legger du nettstedet til hos Google</a></li></ul>
         </section>
     @endif
 

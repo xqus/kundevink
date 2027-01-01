@@ -32,5 +32,5 @@
         @include('partials.trail', ['current' => $row->id])
     </section>
     </div>
-    <p class="small muted">Vi lagrer ikke hvem som tok kontakt.@if (in_array($row->name, ['telefon', 'epost'], true)) Vi ser at noen trykket, men ikke om de ringte eller sendte noe.@endif @if ($location)Sted fra <a href="https://db-ip.com" rel="noopener">DB-IP</a>.@endif</p>
+    <p class="small muted">Vi lagrer ikke hvem som tok kontakt.@if (in_array($row->name, ['telefon', 'epost'], true)) Vi ser at noen trykket, men ikke om de ringte eller sendte noe.@endif</p>
 </x-app>

@@ -58,6 +58,20 @@ document.addEventListener('keydown', (event) => {
     });
 });
 
+/* One key picks a period, as shown in the menu. Not while writing, in a dialog, or together with Ctrl and the like. */
+document.querySelector('[data-live-shortcut]')?.addEventListener('click', () => {
+    menus().forEach((menu) => (menu.open = false));
+    document.querySelector('[data-open-map]')?.click();
+});
+document.addEventListener('keydown', (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.repeat || event.key.length !== 1) return;
+    if (event.target.closest('input, select, textarea, [contenteditable]') || document.querySelector('dialog[open]')) return;
+    const choice = [...document.querySelectorAll('[data-key]')].find((item) => item.dataset.key === event.key.toUpperCase());
+    if (!choice) return;
+    event.preventDefault();
+    choice.click();
+});
+
 document.querySelectorAll('[data-copy]').forEach((button) => {
     button.addEventListener('click', async () => {
         const code = button.parentElement.querySelector('pre');

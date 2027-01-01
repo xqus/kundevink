@@ -24,13 +24,10 @@
                 @foreach ($panel as $dimension => $rows)
                     <div role="tabpanel" id="rute-{{ $dimension }}" aria-labelledby="fane-{{ $dimension }}" @if (! $loop->first) hidden @endif>
                         @include('partials.bars', ['public' => true])
-                        @if (in_array($dimension, ['by', 'land']) && $rows->contains(fn ($row) => $row->value !== ''))
-                            <p class="small muted" style="padding: 8px 8px 0">Omtrentlig sted. Data fra <a href="https://db-ip.com" rel="noopener">DB-IP</a>.</p>
-                        @endif
                     </div>
                 @endforeach
             </section>
         @endforeach
     </div>
-    <p class="small muted">En besøkende telles på nytt hver dag. @if ($panels)Rader med færre enn {{ App\Stats\PublicParts::MIN_VISITORS }} besøkende vises ikke.@endif</p>
+    @if ($panels)<p class="small muted">Rader med færre enn {{ App\Stats\PublicParts::MIN_VISITORS }} besøkende vises ikke.</p>@endif
 </x-app>

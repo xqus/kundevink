@@ -15,10 +15,10 @@
                     <div class="help-results" id="hjelp-store-treff" role="listbox" aria-label="Treff" hidden></div>
                 </form>
                 <p class="help-tries">Mye lest:
-                    <a class="chip" href="{{ $link('getting-started', 'install') }}">Legg inn koden</a>
-                    <a class="chip" href="{{ $link('events', 'mark-your-own') }}">Merk egne kundevink</a>
-                    <a class="chip" href="{{ $link('privacy', 'consent') }}">Samtykke</a>
-                    <a class="chip" href="{{ $link('counting-visits', 'why-numbers-differ') }}">Hvorfor tallene er ulike</a>
+                    <a class="chip" href="{{ $link('kom-i-gang', 'legg-inn-koden') }}">Legg inn koden</a>
+                    <a class="chip" href="{{ $link('kundevink', 'merk-egne') }}">Merk egne kundevink</a>
+                    <a class="chip" href="{{ $link('personvern', 'samtykke') }}">Samtykke</a>
+                    <a class="chip" href="{{ $link('telling', 'hvorfor-tallene-er-ulike') }}">Hvorfor tallene er ulike</a>
                 </p>
             </div>
             {!! App\Help\Library::art('forside') !!}
@@ -27,11 +27,11 @@
         <section aria-labelledby="start-tittel">
             <h2 id="start-tittel">Ny her? Tre steg, så er du i gang.</h2>
             <div class="help-start">
-                <a href="{{ $link('getting-started', 'install') }}"><strong>Legg inn kodelinjen</strong><span>Én linje i toppen av nettsiden. Tar et par minutter.</span></a>
-                <a href="{{ $link('getting-started', 'check-it-works') }}"><strong>Sjekk at det virker</strong><span>Åpne nettsiden, trykk på telefonnummeret, og se det dukke opp.</span></a>
-                <a href="{{ $link('dashboard', 'overview') }}"><strong>Les dashbordet</strong><span>En rundtur i tallene, fra kundevink til kilder.</span></a>
+                <a href="{{ $link('kom-i-gang', 'legg-inn-koden') }}"><strong>Legg inn kodelinjen</strong><span>Én linje i toppen av nettsiden. Tar et par minutter.</span></a>
+                <a href="{{ $link('kom-i-gang', 'sjekk-at-det-virker') }}"><strong>Sjekk at det virker</strong><span>Åpne nettsiden, trykk på telefonnummeret, og se det dukke opp.</span></a>
+                <a href="{{ $link('dashbordet', 'oversikt') }}"><strong>Les dashbordet</strong><span>En rundtur i tallene, fra kundevink til kilder.</span></a>
             </div>
-            <p class="help-also">Er dere et webbyrå? <a href="{{ $link('agencies', 'getting-started') }}">Kom i gang med kundenes nettsteder</a>, <a href="{{ $link('agencies', 'colleagues') }}">legg til en kollega</a> eller <a href="{{ $link('agencies', 'client-access') }}">gi kunden tilgang</a>.</p>
+            <p class="help-also">Er dere et webbyrå? <a href="{{ $link('byra', 'kom-i-gang') }}">Kom i gang med kundenes nettsteder</a>, <a href="{{ $link('byra', 'kolleger') }}">legg til en kollega</a> eller <a href="{{ $link('byra', 'gi-kunden-tilgang') }}">gi kunden tilgang</a>.</p>
         </section>
 
         <section aria-labelledby="emner-tittel">
@@ -59,10 +59,10 @@
                 <p>Mye av hjelpen handler om nettet generelt: hvordan besøk telles, hva reglene sier, og hvordan du selv blir sporet mindre. Den er åpen for alle, uten innlogging og uten informasjonskapsler.</p>
             </div>
             <ul>
-                <li><a href="{{ $link('counting-visits', 'how-web-analytics-works') }}">Slik virker nettstatistikk</a></li>
-                <li><a href="{{ $link('privacy', 'cookie-rules') }}">Ekomloven og informasjonskapsler</a></li>
-                <li><a href="{{ $link('protect-yourself', 'how-you-are-tracked') }}">Slik blir du sporet på nett</a></li>
-                <li><a href="{{ $link('protect-yourself', 'your-rights') }}">Rettighetene dine</a></li>
+                <li><a href="{{ $link('telling', 'slik-virker-nettstatistikk') }}">Slik virker nettstatistikk</a></li>
+                <li><a href="{{ $link('personvern', 'ekomloven-og-informasjonskapsler') }}">Ekomloven og informasjonskapsler</a></li>
+                <li><a href="{{ $link('beskytt-deg', 'slik-blir-du-sporet') }}">Slik blir du sporet på nett</a></li>
+                <li><a href="{{ $link('beskytt-deg', 'rettighetene-dine') }}">Rettighetene dine</a></li>
             </ul>
         </section>
     </main>

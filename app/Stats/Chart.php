@@ -5,6 +5,7 @@ namespace App\Stats;
 use App\Models\Site;
 use App\Support\Format;
 use App\Support\Period;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /** Builds the key figures and the curve on the dashboard. */
@@ -21,6 +22,8 @@ class Chart
 
     /** Shown when the pointer rests on a key figure whose name does not say it all. */
     public const HINTS = [
+        'kundevink' => 'Et trykk på telefonnummeret betyr ikke alltid at samtalen ble gjennomført',
+        'besokende' => 'En besøkende telles på nytt hver dag, fordi vi ikke kjenner igjen folk fra dag til dag',
         'andel' => 'Andelen av besøkene som ga minst ett kundevink',
     ];
 
@@ -28,13 +31,13 @@ class Chart
 
     /**
      * @param  list<string>|null  $only  the key figures to include. Nothing about the others is returned
-     * @return array{metrics: array, points: array, compare: ?string}
+     * @return array{metrics: array, points: array, compare: ?string, compareRange: ?string}
      */
     public function data(?array $only = null): array
     {
         $chosen = $only === null ? self::METRICS : array_intersect_key(self::METRICS, array_flip($only));
         $previous = $this->period->previous();
-        if ($previous && ! $this->stats->covers($previous->from)) {
+        if ($previous && ! $this->stats->within($previous)->covers($previous->from)) {
             $previous = null;
         }
 
@@ -90,6 +93,7 @@ class Chart
             'metrics' => $metrics,
             'points' => $points->all(),
             'compare' => $before ? Period::COMPARISONS[$this->period->comparison] : null,
+            'compareRange' => $before ? $previous->range() : null,
         ];
     }
 
@@ -102,86 +106,99 @@ class Chart
     {
         $from = $this->period->from;
         $raw = $this->site->rawSince();
-        $hours = $this->period->bucket() === 'hour' && $from->toDateString() >= $raw->toDateString();
-        if ($hours) {
-            $totals = $this->stats->rowByHour($dimension, $value, $from);
-            $now = now($this->site->timezone);
+        if ($this->hasHours($this->period)) {
+            $totals = $this->stats->rowByHour($dimension, $value, $from, $this->period->to);
 
-            return array_map(fn (int $hour) => [
-                'label' => sprintf('kl. %02d–%02d', $hour, $hour + 1),
-                'short' => sprintf('%02d', $hour),
-                'value' => $from->isSameDay($now) && $hour > $now->hour ? null : ($totals[$hour] ?? 0),
-            ], range(0, 23));
+            return array_map(fn (array $slot) => [
+                'label' => $slot['label'],
+                'short' => $slot['short'],
+                'value' => $slot['future'] ? null : ($totals[$slot['key']] ?? 0),
+            ], $this->slots($this->period));
         }
 
         // Filtered numbers start where the raw visits do. Empty days before that would be wrong.
         $start = $this->stats->covers($from) ? $from : $raw->copy()->min($this->period->to);
         $totals = $this->stats->rowByDay($dimension, $value, $start, $this->period->to);
-        $length = (int) round($start->diffInDays($this->period->to)) + 1;
-        $days = collect(range(0, $length - 1))->map(function (int $offset) use ($start, $totals) {
-            $day = $start->copy()->addDays($offset)->locale('nb');
 
-            return ['label' => $day->isoFormat('dddd D. MMMM'), 'short' => $day->isoFormat('D. MMM'), 'value' => $totals[$day->toDateString()] ?? 0];
-        });
-
-        return ($this->period->bucket() !== 'week' ? $days : $days->chunk(7)->map(fn (Collection $week) => [
-            'label' => 'uka fra '.$week->first()['label'],
-            'short' => $week->first()['short'],
-            'value' => $week->sum('value'),
-        ]))->values()->all();
+        return array_map(fn (array $point) => [
+            'label' => $point['label'],
+            'short' => $point['short'],
+            'value' => collect(self::dates($start, $point))->sum(fn (string $day) => $totals[$day] ?? 0),
+        ], $this->period->points($start));
     }
 
     private function series(Period $period): Collection
     {
-        return match ($this->period->bucket()) {
-            'hour' => $this->hours($period),
-            'day' => $this->days($period),
-            'week' => $this->days($period)->values()->chunk(7)->map(fn (Collection $week) => [
-                'label' => 'Uka fra '.mb_strtolower($week->first()['label']),
-                'short' => $week->first()['short'],
-                'future' => false,
-                'totals' => $week->reduce(fn (Totals $carry, $day) => $carry->plus($day['totals']), new Totals),
-                'kinds' => $this->addKinds($week->pluck('kinds')),
-            ])->values(),
-        };
+        return $this->hasHours($period) ? $this->hours($period) : $this->days($period);
     }
 
+    /** Parts of a day need the raw visits. Older single days have a total, but no hours. */
+    private function hasHours(Period $period): bool
+    {
+        return in_array($this->period->bucket(), ['hour', 'minutes'], true) && $period->from->toDateString() >= $this->site->rawSince()->toDateString();
+    }
+
+    /** The points follow the chosen period, so that an earlier one is cut in the same places. */
     private function days(Period $period): Collection
     {
         $totals = $this->stats->byDay($period->from, $period->to);
         $kinds = $this->stats->kundevinkKinds($period->from, $period->to);
 
-        return collect(range(0, $period->days() - 1))->map(function (int $offset) use ($period, $totals, $kinds) {
-            $day = $period->from->copy()->addDays($offset);
-            $key = $day->toDateString();
+        return collect($this->period->points())->map(function (array $point) use ($period, $totals, $kinds) {
+            $days = collect(self::dates($period->from, $point));
 
             return [
-                'label' => ucfirst($day->locale('nb')->isoFormat('dddd D. MMMM')),
-                'short' => $day->locale('nb')->isoFormat('D. MMM'),
+                'label' => ucfirst($point['label']),
+                'short' => $point['short'],
                 'future' => false,
-                'totals' => $totals[$key] ?? new Totals,
-                'kinds' => $kinds[$key] ?? [],
+                'totals' => $days->reduce(fn (Totals $carry, string $day) => $carry->plus($totals[$day] ?? new Totals), new Totals),
+                'kinds' => $this->addKinds($days->map(fn (string $day) => $kinds[$day] ?? [])),
             ];
         });
     }
 
+    /** @return list<string> the dates one point covers */
+    private static function dates(Carbon $from, array $point): array
+    {
+        return array_map(fn (int $offset) => $from->copy()->addDays($offset)->toDateString(), range($point['offset'], $point['offset'] + $point['length'] - 1));
+    }
+
     private function hours(Period $period): Collection
     {
-        // Single days older than the raw visits have a total, but no hours.
-        if ($period->from->toDateString() < $this->site->rawSince()->toDateString()) {
-            return $this->days($period);
+        $stats = $this->stats->within($period);
+        $totals = $stats->byHour($period->from, $period->to);
+        $kinds = $stats->kundevinkKinds($period->from, $period->to, byHour: true);
+
+        return collect($this->slots($period))->map(fn (array $slot) => [
+            'label' => ucfirst($slot['label']),
+            'totals' => $totals[$slot['key']] ?? new Totals,
+            'kinds' => $kinds[$slot['key']] ?? [],
+        ] + $slot);
+    }
+
+    /** @return list<array{key: int, label: string, short: string, future: bool}> the hours of a day, or the minutes of an hour */
+    private function slots(Period $period): array
+    {
+        if ($period->since) {
+            return array_map(function (int $slot) use ($period) {
+                $start = $period->since->copy()->addMinutes($slot * Period::MINUTES);
+
+                return [
+                    'key' => $slot,
+                    'label' => 'kl. '.$start->format('H.i').'–'.$start->copy()->addMinutes(Period::MINUTES)->format('H.i'),
+                    'short' => $start->format('H.i'),
+                    'future' => false,
+                ];
+            }, range(0, 60 / Period::MINUTES - 1));
         }
-        $totals = $this->stats->byHour($period->from);
-        $kinds = $this->stats->kundevinkKinds($period->from, $period->to, byHour: true);
         $now = now($this->site->timezone);
 
-        return collect(range(0, 23))->map(fn (int $hour) => [
-            'label' => sprintf('Kl. %02d–%02d', $hour, $hour + 1),
+        return array_map(fn (int $hour) => [
+            'key' => $hour,
+            'label' => sprintf('kl. %02d–%02d', $hour, $hour + 1),
             'short' => sprintf('%02d', $hour),
             'future' => $period->from->isSameDay($now) && $hour > $now->hour,
-            'totals' => $totals[$hour] ?? new Totals,
-            'kinds' => $kinds[$hour] ?? [],
-        ]);
+        ], range(0, 23));
     }
 
     private function addKinds(Collection $days): array

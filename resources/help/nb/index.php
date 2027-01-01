@@ -6,64 +6,64 @@
  * `art` is a drawing in resources/help/art.
  */
 return [
-    'getting-started' => [
+    'kom-i-gang' => [
         'title' => 'Kom i gang',
         'summary' => 'Fra kodelinje til de første tallene.',
         'art' => 'emne-start',
-        'articles' => ['what-is-this', 'install', 'site-builders', 'check-it-works', 'glossary'],
+        'articles' => ['hva-er-dette', 'legg-inn-koden', 'nettsidebyggere', 'sjekk-at-det-virker', 'ordliste'],
     ],
-    'dashboard' => [
+    'dashbordet' => [
         'title' => 'Dashbordet',
         'summary' => 'Hva tallene betyr, og hvordan du graver i dem.',
         'art' => 'emne-dashbord',
-        'articles' => ['overview', 'key-figures', 'period-and-comparison', 'filters-and-views', 'pages', 'sources-and-campaigns', 'search-terms', 'places-and-devices', 'live', 'sessions'],
+        'articles' => ['oversikt', 'nokkeltall', 'periode-og-sammenligning', 'filtre-og-visninger', 'sider', 'kilder-og-kampanjer', 'sokeord', 'steder-og-enheter', 'akkurat-na', 'okter'],
     ],
-    'events' => [
+    'kundevink' => [
         'title' => 'Kundevink og hendelser',
         'summary' => 'Tell henvendelsene, og alt annet du vil vite om.',
         'art' => 'emne-kundevink',
-        'articles' => ['what-is-a-lead', 'counted-automatically', 'mark-your-own', 'javascript', 'meta', 'inside-a-lead', 'choose-what-counts'],
+        'articles' => ['hva-er-et-kundevink', 'telles-av-seg-selv', 'merk-egne', 'fra-javascript', 'meta', 'inne-i-et-kundevink', 'velg-hva-som-teller'],
     ],
-    'weekly-report' => [
+    'mandagsmailen' => [
         'title' => 'Mandagsmailen',
         'summary' => 'Uka som gikk, på vanlig norsk.',
         'art' => 'emne-mandagsmail',
-        'articles' => ['how-it-works', 'recipients'],
+        'articles' => ['slik-virker-den', 'mottakere'],
     ],
-    'sharing' => [
+    'deling' => [
         'title' => 'Deling og konto',
         'summary' => 'Gi andre innsyn, og hold orden på flere nettsteder.',
         'art' => 'emne-deling',
-        'articles' => ['share-link', 'invite', 'public-statistics', 'multiple-sites', 'account'],
+        'articles' => ['del-med-lenke', 'inviter-noen', 'offentlig-statistikk', 'flere-nettsteder', 'kontoen-din'],
     ],
-    'agencies' => [
+    'byra' => [
         'title' => 'For webbyråer',
         'summary' => 'Legg til kolleger, hold orden på kundenes nettsteder, og gi kundene tilgang i byråets navn.',
         'art' => 'emne-byra',
-        'articles' => ['getting-started', 'control-panel', 'colleagues', 'client-sites', 'name-and-logo', 'client-access'],
+        'articles' => ['kom-i-gang', 'kontrollpanelet', 'kolleger', 'kundenes-nettsteder', 'navn-og-logo', 'gi-kunden-tilgang'],
     ],
-    'counting-visits' => [
+    'telling' => [
         'title' => 'Slik telles besøk',
         'summary' => 'Hvordan nettstatistikk virker, og hvorfor to verktøy aldri viser samme tall.',
         'art' => 'emne-telling',
-        'articles' => ['how-web-analytics-works', 'visitors-visits-page-views', 'cookieless', 'why-numbers-differ', 'bots', 'ad-blockers', 'referrers-and-utm', 'location-accuracy'],
+        'articles' => ['slik-virker-nettstatistikk', 'besokende-besok-sidevisninger', 'uten-informasjonskapsler', 'hvorfor-tallene-er-ulike', 'roboter', 'reklameblokkere', 'henvisere-og-kampanjemerking', 'hvor-noyaktig-er-sted'],
     ],
-    'privacy' => [
+    'personvern' => [
         'title' => 'Personvern og regler',
         'summary' => 'GDPR, ekomloven og samtykke, forklart for deg som har en nettside.',
         'art' => 'emne-personvern',
-        'articles' => ['what-we-collect', 'gdpr', 'cookie-rules', 'consent', 'privacy-policy', 'roles', 'data-location'],
+        'articles' => ['hva-vi-leser-og-lagrer', 'gdpr-kort-fortalt', 'ekomloven-og-informasjonskapsler', 'samtykke', 'personvernerklaeringen', 'roller-og-ansvar', 'hvor-dataene-ligger'],
     ],
-    'protect-yourself' => [
+    'beskytt-deg' => [
         'title' => 'Beskytt deg på nett',
         'summary' => 'For deg som besøker nettsider og vil bli sporet mindre.',
         'art' => 'emne-beskytt',
-        'articles' => ['how-you-are-tracked', 'browser', 'blocking-and-vpn', 'opt-out', 'your-rights', 'secure-your-accounts'],
+        'articles' => ['slik-blir-du-sporet', 'nettleseren', 'blokkering-og-vpn', 'slipp-a-bli-talt', 'rettighetene-dine', 'sikre-kontoene-dine'],
     ],
-    'troubleshooting' => [
+    'feilsoking' => [
         'title' => 'Feilsøking',
         'summary' => 'Når tallene mangler eller ser rare ut.',
         'art' => 'emne-feilsoking',
-        'articles' => ['no-visits', 'missing-leads', 'csp', 'logins-and-apps', 'own-visits', 'report-not-received'],
+        'articles' => ['ingen-besok', 'kundevink-mangler', 'sikkerhetsregler-csp', 'innlogging-og-apper', 'egne-besok', 'mandagsmailen-kom-ikke'],
     ],
 ];

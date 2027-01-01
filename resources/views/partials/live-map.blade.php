@@ -29,6 +29,6 @@
     @unless (is_file(config('kundevink.geo_database')))
         <p class="notice warn">Stedsdata er ikke lastet ned på serveren ennå, så alle står med ukjent sted. Det hentes av seg selv i løpet av noen minutter.</p>
     @endunless
-    <p class="small muted">«Akkurat nå» er de siste fem minuttene. Treff kommer hit etter noen sekunder. Stedet er omtrentlig, og lagres aldri mer nøyaktig enn by. Data fra <a href="https://db-ip.com" rel="noopener">DB-IP</a>.</p>
+    <p class="small muted">«Akkurat nå» er de siste fem minuttene. Treff kommer hit etter noen sekunder.</p>
     <p class="notice warn" data-problem hidden>Får ikke hentet nye tall akkurat nå. Vi prøver igjen.</p>
 </dialog>
