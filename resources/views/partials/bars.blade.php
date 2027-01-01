@@ -25,7 +25,7 @@
                 @foreach ($rows as $row)
                     @php($label = $metaKey === null ? App\Support\Format::value($dimension, $row->value) : App\Tracking\Meta::text($metaKey, $row->text))
                     <tr style="--w: {{ round($row->$column / $max * 100, 1) }}%" data-name="{{ $label }}" @if ($metaUrl) data-meta="{{ $metaUrl($row->value) }}" @endif>
-                        <th scope="row" @if ($public) title="{{ $label }}" @endif>@if ($pictures)<x-symbol :dimension="$dimension" :value="$row->value" /> @endif @if ($public){{ $label }}@else<a href="{{ $rowUrl($row->value) }}" title="Vis bare {{ $label }}">@if ($metaKey === null){{ $label }}@else @include('partials.meta-value', ['key' => $metaKey, 'text' => $row->text])@endif</a>@endif</th>
+                        <th scope="row" @if ($public) title="{{ $label }}" @endif>@if ($pictures)<x-symbol :dimension="$dimension === 'by' ? 'land' : $dimension" :value="$dimension === 'by' ? $row->country : $row->value" /> @endif @if ($public){{ $label }}@else<a href="{{ $rowUrl($row->value) }}" title="Vis bare {{ $label }}">@if ($metaKey === null){{ $label }}@else @include('partials.meta-value', ['key' => $metaKey, 'text' => $row->text])@endif</a>@endif</th>
                         <td class="num" data-n="{{ $row->$column }}">{{ tall($row->$column) }}</td>
                         @if ($actions || $showKundevink)<td class="num" data-n="{{ $actions ? $row->actions : $row->kundevink }}"><strong>{{ $actions ? App\Support\Format::percent($row->actions / $sum) : tall($row->kundevink) }}</strong></td>@endif
                     </tr>

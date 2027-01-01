@@ -412,12 +412,28 @@ class TrackingTest extends TestCase
         $base = "/n/{$this->site->public_id}/detaljer";
 
         $this->actingAs($user)->get("{$base}/kundevink?rad=telefon")->assertOk()
-            ->assertSeeInOrder(['Bunn', '1', 'Ikke registrert', '1'])->assertDontSee('Topp')->assertDontSee('Sidefelt')->assertDontSee('<html', false);
+            ->assertSeeInOrder(['Bunn', '1', 'Ikke registrert', '1'])->assertDontSee('Topp')->assertDontSee('Sidefelt')->assertDontSee('<html', false)
+            ->assertSee('50')->assertSee('Mest: 2 onsdag 18. november');
+        $this->get("{$base}/kundevink?rad=telefon&periode=idag")->assertSee('Antall per time')->assertSee('Mest: 2 kl. 11–12');
+        $this->get("{$base}/side?rad=/priser&periode=12m")->assertSee('Besøkende per uke');
+        $this->get("{$base}/by?rad=&periode=idag")->assertSee('Besøkende per time');
         $this->get("{$base}/hendelse?rad=Lastet+ned")->assertSee('Sidefelt')->assertDontSee('Bunn');
         $this->get("{$base}/side?rad=/priser")->assertSee('Type')->assertSee('Bunn')->assertSee('Topp');
         $this->get("{$base}/side?rad=/finnes-ikke")->assertOk()->assertSee('Ingen meta');
         $this->get("{$base}/meta?nokkel=plassering")->assertOk()->assertSee('Sidefelt')->assertDontSee('pris</a>', false);
         $this->get("{$base}/kundevink")->assertSee("/n/{$this->site->public_id}?filter%5Bkundevink%5D=telefon", false);
         $this->actingAs(User::factory()->create()->fresh())->get("{$base}/kundevink?rad=telefon")->assertNotFound();
+    }
+
+    public function test_cities_have_the_flag_of_their_country(): void
+    {
+        $this->mock(Geo::class)->shouldReceive('lookup')->andReturn(['country' => 'DK', 'city' => 'Aarhus', 'spot' => [56.2, 10.2]], ['country' => '', 'city' => '', 'spot' => null]);
+        $this->hit();
+        $this->hit([], ['REMOTE_ADDR' => '203.0.113.81']);
+        $this->process();
+
+        $this->actingAs(User::factory()->create(['account_id' => $this->site->account_id])->fresh())
+            ->get("/n/{$this->site->public_id}/detaljer/by")->assertOk()
+            ->assertSee('flagg/dk.svg')->assertSee('ukjent-land.svg');
     }
 }

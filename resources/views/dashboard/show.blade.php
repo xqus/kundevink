@@ -84,7 +84,7 @@
                 </div>
                 @foreach ($panel as $dimension => $content)
                     <div role="tabpanel" id="rute-{{ $dimension }}" aria-labelledby="fane-{{ $dimension }}" @if (! $loop->first) hidden @endif>
-                        @include('partials.expand', ['url' => $detailsUrl($dimension), 'title' => App\Stats\Dimension::LABELS[$dimension][1], 'more' => $content['more'] || ($meta->isNotEmpty() && $content['rows']->isNotEmpty())])
+                        @include('partials.expand', ['url' => $detailsUrl($dimension), 'title' => App\Stats\Dimension::LABELS[$dimension][1], 'more' => $content['rows']->isNotEmpty()])
                         @include('partials.bars', ['dimension' => $dimension, 'rows' => $content['rows'], 'sum' => App\Stats\Dimension::countsActions($dimension) ? $content['sum'] : null])
                         @if ($dimension === 'kundevink' && $latest)
                             <p class="small muted" style="padding: 8px 8px 0">Siste: {{ mb_lcfirst(App\Support\Format::action($latest->name)) }} {{ Carbon\Carbon::parse($latest->occurred_at)->timezone($site->timezone)->locale('nb')->isoFormat('D. MMM [kl.] HH.mm') }}. @unless ($shared)<a href="{{ route('kundevink.show', [$site, $latest->day, $latest->id]) }}">Se mer</a>@endunless</p>

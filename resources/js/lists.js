@@ -45,20 +45,29 @@ export function mountList(list) {
         });
     }
 
+    // The small charts show the number for the bar under the pointer.
+    body.addEventListener('pointerover', (event) => {
+        const chart = event.target.closest('.mini');
+        if (!chart) return;
+        const text = chart.querySelector('[data-tip-text]');
+        text.dataset.first ??= text.textContent;
+        text.textContent = event.target.closest('[data-tip]')?.dataset.tip || text.dataset.first;
+    });
+
     const open = (row) => row.querySelector('.toggle button').getAttribute('aria-expanded') === 'true';
     if (!rows.some((row) => row.dataset.meta)) return;
     const corner = document.createElement('th');
     corner.className = 'toggle';
     corner.scope = 'col';
-    corner.innerHTML = '<span class="sr-only">Meta</span>';
+    corner.innerHTML = '<span class="sr-only">Mer</span>';
     table.tHead.rows[0].append(corner);
     rows.forEach((row) => {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'btn plain';
         button.innerHTML = toggleIcon;
-        button.title = 'Vis meta';
-        button.setAttribute('aria-label', `Meta for ${row.dataset.name}`);
+        button.title = 'Vis mer';
+        button.setAttribute('aria-label', `Vis mer om ${row.dataset.name}`);
         button.setAttribute('aria-expanded', 'false');
         const cell = row.insertCell();
         cell.className = 'toggle';
@@ -66,7 +75,7 @@ export function mountList(list) {
         button.addEventListener('click', async () => {
             const show = !open(row);
             button.setAttribute('aria-expanded', show);
-            button.title = show ? 'Skjul meta' : 'Vis meta';
+            button.title = show ? 'Vis mindre' : 'Vis mer';
             if (extras.has(row)) {
                 extras.get(row).hidden = !show;
                 return;

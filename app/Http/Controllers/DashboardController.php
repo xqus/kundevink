@@ -145,7 +145,16 @@ class DashboardController extends Controller
             // Laravel turns an empty value into null. Empty means "Ukjent" here.
             $value = is_string($request->input('rad')) ? $request->input('rad') : '';
 
-            return view('partials.row-meta', $stats->rowMeta($dimension, $value, $period->from, $period->to) + ['actions' => Dimension::countsActions($dimension)]);
+            $raw = $site->rawSince()->toDateString();
+
+            return view('partials.row-meta', [
+                'meta' => $stats->rowMeta($dimension, $value, $period->from, $period->to),
+                // Meta only exists as long as the raw visits do, so its shares are of the same days.
+                'total' => $stats->rowByDay($dimension, $value, $period->from, $period->to)->filter(fn ($total, $day) => $day >= $raw)->sum(),
+                'actions' => Dimension::countsActions($dimension),
+                'bucket' => $period->bucket(),
+                'points' => (new Chart($site, $stats, $period))->row($dimension, $value),
+            ]);
         }
 
         $meta = $stats->meta($period->from, $period->to);
@@ -163,7 +172,7 @@ class DashboardController extends Controller
             'shared' => $shared,
             'backUrl' => $dashboard($query),
             'rowUrl' => fn (string $value) => $dashboard(['filter' => [$dimension => $value] + $filters] + $query),
-            'metaUrl' => $meta->isEmpty() ? null : fn (string $value) => $request->fullUrlWithQuery(['rad' => $value]),
+            'metaUrl' => fn (string $value) => $request->fullUrlWithQuery(['rad' => $value]),
         ]);
     }
 

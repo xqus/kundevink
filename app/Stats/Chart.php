@@ -88,6 +88,44 @@ class Chart
         ];
     }
 
+    /**
+     * Small bars for one row in a list: visitors, or how many times it happened.
+     *
+     * @return list<array{label: string, short: string, value: ?int}> the value is null for hours to come
+     */
+    public function row(string $dimension, string $value): array
+    {
+        $from = $this->period->from;
+        $raw = $this->site->rawSince();
+        $hours = $this->period->bucket() === 'hour' && $from->toDateString() >= $raw->toDateString();
+        if ($hours) {
+            $totals = $this->stats->rowByHour($dimension, $value, $from);
+            $now = now($this->site->timezone);
+
+            return array_map(fn (int $hour) => [
+                'label' => sprintf('kl. %02d–%02d', $hour, $hour + 1),
+                'short' => sprintf('%02d', $hour),
+                'value' => $from->isSameDay($now) && $hour > $now->hour ? null : ($totals[$hour] ?? 0),
+            ], range(0, 23));
+        }
+
+        // Filtered numbers start where the raw visits do. Empty days before that would be wrong.
+        $start = $this->stats->covers($from) ? $from : $raw->copy()->min($this->period->to);
+        $totals = $this->stats->rowByDay($dimension, $value, $start, $this->period->to);
+        $length = (int) round($start->diffInDays($this->period->to)) + 1;
+        $days = collect(range(0, $length - 1))->map(function (int $offset) use ($start, $totals) {
+            $day = $start->copy()->addDays($offset)->locale('nb');
+
+            return ['label' => $day->isoFormat('dddd D. MMMM'), 'short' => $day->isoFormat('D. MMM'), 'value' => $totals[$day->toDateString()] ?? 0];
+        });
+
+        return ($this->period->bucket() !== 'week' ? $days : $days->chunk(7)->map(fn (Collection $week) => [
+            'label' => 'uka fra '.$week->first()['label'],
+            'short' => $week->first()['short'],
+            'value' => $week->sum('value'),
+        ]))->values()->all();
+    }
+
     private function series(Period $period): Collection
     {
         return match ($this->period->bucket()) {

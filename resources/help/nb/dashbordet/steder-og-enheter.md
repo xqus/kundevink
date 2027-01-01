@@ -26,7 +26,7 @@ Kortet **Enhet** har tre faner:
 | Nettleser | Chrome, Safari, Edge, Firefox og andre |
 | System | iOS, Android, Windows, macOS og andre |
 
-Land, nettlesere og systemer har hvert sitt flagg eller ikon. Et grått ikon betyr at vi ikke har et bilde.
+Land, enheter, nettlesere og systemer har hvert sitt flagg eller ikon, og byene har flagget til landet. Et grått ikon betyr at vi ikke har et bilde.
 
 Vi lagrer navnet, ikke versjonen. «Safari på iOS» er nok til statistikk, og for lite til å skille folk fra hverandre.
 

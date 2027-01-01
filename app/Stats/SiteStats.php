@@ -66,7 +66,7 @@ class SiteStats
     {
         $orderBy ??= Dimension::countsActions($dimension) ? 'actions' : 'visitors';
 
-        return $this->summed($this->source($from, $to, $dimension), 'value')
+        $rows = $this->summed($this->source($from, $to, $dimension), 'value')
             ->orderByDesc($orderBy)->orderByDesc('kundevink')->orderBy('value')
             ->having($orderBy, '>', 0)
             ->limit($limit)->get()
@@ -75,6 +75,24 @@ class SiteStats
                     $row->$sum = (int) $row->$sum;
                 }
             });
+
+        return $dimension === 'by' ? $this->withCountry($rows) : $rows;
+    }
+
+    /** Adds the country of each city, for its flag. Where a name exists in several, the one with most visits here. */
+    private function withCountry(Collection $rows): Collection
+    {
+        $cities = $rows->pluck('value')->filter(fn ($city) => $city !== '')->values();
+        $countries = $cities->isEmpty() ? collect() : DB::table('visits')->where('site_id', $this->site->id)
+            ->where('day', '>=', $this->site->rawSince()->toDateString())->whereIn('city', $cities)->where('country', '!=', '')
+            ->selectRaw('city, country')->groupBy('city', 'country')->orderByRaw('count(*)')->pluck('country', 'city');
+        // Daily totals live longer than the visits.
+        $missing = $cities->reject(fn ($city) => isset($countries[$city]));
+        if ($missing->isNotEmpty()) {
+            $countries = $countries->union(DB::table('places')->whereIn('city', $missing)->pluck('country', 'city'));
+        }
+
+        return $rows->each(fn ($row) => $row->country = $row->value === '' ? '' : ($countries[$row->value] ?? ''));
     }
 
     /** @return array<string|int, array<string, int>> what kind of kundevink came each day, or hour of a single day */
@@ -180,9 +198,9 @@ class SiteStats
     /**
      * What was sent along with one row in a list, by key: a kind of kundevink, a page, a city and so on.
      *
-     * @return array{meta: Collection<string, Collection<int, object>>, total: int} the total is for actions only
+     * @return Collection<string, Collection<int, object>>
      */
-    public function rowMeta(string $dimension, string $value, Carbon $from, Carbon $to): array
+    public function rowMeta(string $dimension, string $value, Carbon $from, Carbon $to): Collection
     {
         $range = [$from->max($this->site->rawSince())->toDateString(), $to->toDateString()];
         $row = new self($this->site, $dimension === 'meta' ? $this->filters : [...$this->filters, $dimension => $value]);
@@ -195,10 +213,33 @@ class SiteStats
             default => null,
         };
 
-        return [
-            'meta' => self::byKey($row->summed($query, 'value')->orderByDesc($actions ? 'actions' : 'visitors')->orderByDesc('kundevink')->orderBy('value')->limit(200)->get()),
-            'total' => $actions ? (int) $row->summed($row->raw($range, $dimension))->value('actions') : 0,
-        ];
+        return self::byKey($row->summed($query, 'value')->orderByDesc($actions ? 'actions' : 'visitors')->orderByDesc('kundevink')->orderBy('value')->limit(200)->get());
+    }
+
+    /** @return Collection<string, int> visitors, or actions, for one row in a list, keyed by date */
+    public function rowByDay(string $dimension, string $value, Carbon $from, Carbon $to): Collection
+    {
+        $column = Dimension::countsActions($dimension) ? 'actions' : 'visitors';
+
+        return DB::query()->fromSub($this->source($from, $to, $dimension), 'rows_')->where('value', $value)
+            ->selectRaw("day, sum({$column}) as total")->groupBy('day')
+            ->pluck('total', 'day')->map(fn ($total) => (int) $total);
+    }
+
+    /** @return Collection<int, int> the same for one day, keyed by hour. A visitor counts in every hour with a hit. */
+    public function rowByHour(string $dimension, string $value, Carbon $day): Collection
+    {
+        $row = $dimension === 'meta' ? $this : new self($this->site, [...$this->filters, $dimension => $value]);
+        $query = $row->events([$day->toDateString(), $day->toDateString()]);
+        match ($dimension) {
+            'kundevink', 'hendelse' => $query->whereRaw(...$row->matching('e', $dimension === 'kundevink')),
+            'side' => $query->where(['e.kind' => 'pageview', 'e.path' => $value]),
+            'meta' => $query->whereRaw(...self::metaIs('e', $value)),
+            default => null,
+        };
+
+        return $query->selectRaw('e.hour, '.(Dimension::countsActions($dimension) ? 'count(*)' : 'count(distinct v.visitor)').' as total')
+            ->groupBy('e.hour')->pluck('total', 'hour')->map(fn ($total) => (int) $total);
     }
 
     /** @return Collection<string, Collection<int, object>> */
