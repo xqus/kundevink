@@ -32,12 +32,14 @@ export function mountChart(card) {
     const legend = card.querySelector('[data-legend-now]');
     const dotLegend = card.querySelector('[data-legend-dots]');
     const announcer = card.querySelector('[data-announce]');
-    const x = (index) => ((index + 0.5) / points.length) * 100;
 
     let metric = card.dataset.metric;
     let bars = false;
     let scale = null;
     let active = null;
+    // A line goes from edge to edge. Bars need half a day of room on each side.
+    const edges = () => !bars && points.length > 1;
+    const x = (index) => (edges() ? index / (points.length - 1) : (index + 0.5) / points.length) * 100;
 
     function draw() {
         const values = points.map((point) => point.values[metric]);
@@ -125,7 +127,8 @@ export function mountChart(card) {
 
     plot.addEventListener('pointermove', (event) => {
         const box = plot.getBoundingClientRect();
-        const index = Math.min(points.length - 1, Math.max(0, Math.floor(((event.clientX - box.left) / box.width) * points.length)));
+        const share = (event.clientX - box.left) / box.width;
+        const index = Math.min(points.length - 1, Math.max(0, edges() ? Math.round(share * (points.length - 1)) : Math.floor(share * points.length)));
         if (index !== active) point(index);
     });
     plot.addEventListener('pointerleave', () => point(null));
