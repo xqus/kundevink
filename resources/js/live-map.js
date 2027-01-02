@@ -65,8 +65,7 @@ export function mountLiveMap(dialog, opener, number) {
 
     function drawMarkers() {
         markers.querySelectorAll('.spot').forEach((node) => node.remove());
-        const { left, right } = area.getBoundingClientRect();
-        const taken = [];
+        const { right } = area.getBoundingClientRect();
         shown.filter((place) => place.lat !== null).forEach((place) => {
             // One session opens at once. Several are shown in the list first.
             const single = place.sessions === 1 && sessions.find((session) => session.key === place.key);
@@ -79,22 +78,13 @@ export function mountLiveMap(dialog, opener, number) {
                 node.addEventListener('click', () => choose(place));
             }
             node.dataset.focus = `spot ${place.key}`;
-            node.title = text;
             node.setAttribute('aria-label', text);
             node.style.setProperty('--size', `${Math.min(34, 12 + 4 * Math.sqrt(place.visitors - 1))}px`);
             const label = element('span', '', text);
             node.append(label);
             if (!put(node, place)) return;
-            // The busiest places come first. A name goes to the left when there is no room to the right,
-            // and is only in the list when neither side is free.
-            const fits = () => {
-                const mine = label.getBoundingClientRect();
-                return mine.right <= right && mine.left >= left
-                    && !taken.some((other) => mine.left < other.right && mine.right > other.left && mine.top < other.bottom && mine.bottom > other.top);
-            };
-            const free = fits() || (node.classList.add('left'), fits());
-            if (free) taken.push(label.getBoundingClientRect());
-            else label.remove();
+            // Only the dot shows. The name comes on hover and with the keyboard, to the left when there is no room to the right.
+            if (label.getBoundingClientRect().right > right) node.classList.add('left');
         });
     }
 

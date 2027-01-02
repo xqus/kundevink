@@ -725,11 +725,12 @@ dialog.modal > * + * { margin-top: 14px; }
 .spot, .ping { position: absolute; width: 0; height: 0; }
 .spot { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: none; cursor: pointer; }
 .spot::after { content: ''; position: absolute; width: max(32px, var(--size)); height: max(32px, var(--size)); translate: -50% -50%; border-radius: 50%; }
-.spot:hover span { text-decoration: underline; }
 .spot:focus-visible { outline: 0; }
 .spot:focus-visible::after { outline: 3px solid var(--action); }
 .spot::before { content: ''; position: absolute; width: var(--size); height: var(--size); translate: -50% -50%; border-radius: 50%; background: var(--chart); box-shadow: 0 0 0 2px var(--card); }
-.spot span { position: absolute; z-index: 1; left: calc(var(--size) / 2 + 6px); translate: 0 -50%; font-size: 13px; font-weight: 600; white-space: nowrap; text-shadow: 0 0 3px var(--card), 0 0 3px var(--card), 0 0 6px var(--card); }
+.spot span { visibility: hidden; position: absolute; z-index: 1; left: calc(var(--size) / 2 + 6px); translate: 0 -50%; font-size: 13px; font-weight: 600; white-space: nowrap; text-shadow: 0 0 3px var(--card), 0 0 3px var(--card), 0 0 6px var(--card); }
+.spot:is(:hover, :focus-visible) { z-index: 2; }
+.spot:is(:hover, :focus-visible) span { visibility: visible; }
 .spot.left span { left: auto; right: calc(var(--size) / 2 + 6px); }
 .ping { z-index: 1; pointer-events: none; }
 .ping::before, .ping::after { content: ''; position: absolute; width: 110px; height: 110px; translate: -50% -50%; border-radius: 50%; border: 3px solid var(--chart); opacity: 0; }
