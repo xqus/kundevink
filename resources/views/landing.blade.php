@@ -17,7 +17,7 @@
                 <a href="#agencies">For byråer</a>
                 <a href="#pricing">Priser</a>
                 <a href="{{ route('help') }}">Hjelp</a>
-                <a class="btn" href="{{ route('login') }}">Logg inn</a>
+                <a class="btn" href="{{ auth()->check() ? route('home') : route('login') }}">{{ auth()->check() ? 'Åpne '.config('app.name') : 'Logg inn' }}</a>
             </nav>
         </header>
 

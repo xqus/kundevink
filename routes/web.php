@@ -19,6 +19,7 @@ use App\Http\Controllers\SiteSettingsController;
 use App\Http\Controllers\WaitingListController;
 use App\Http\Middleware\EnglishAddresses;
 use App\Http\Middleware\HelpForClients;
+use App\Http\Middleware\KnowsWhoIsSignedIn;
 use App\Support\Address;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Session\Middleware\StartSession;
@@ -26,26 +27,27 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 // No session here, so that people who only read about the product get no cookies.
+// KnowsWhoIsSignedIn reads the one that people who are signed in already have.
 Route::withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class])->group(function () {
-    Route::view('/', 'landing')->name('landing');
-    Route::post('/waiting-list', [WaitingListController::class, 'store'])->middleware('throttle:10,1')->name('waiting-list');
+    Route::view('/', 'landing')->middleware(KnowsWhoIsSignedIn::class)->name('landing');
+    Route::post('/waiting-list', [WaitingListController::class, 'store'])->middleware(['throttle:10,1', KnowsWhoIsSignedIn::class])->name('waiting-list');
     Route::get('/waiting-list', fn () => redirect('/#waiting-list'));
     Route::view('/waiting-list/thanks', 'waiting-list-thanks')->name('waiting-list.thanks');
     // Shown in the frame of the help section. Agreements and Google point to these addresses, so they stay outside /help.
-    Route::middleware(HelpForClients::class)->group(function () {
+    Route::middleware([KnowsWhoIsSignedIn::class, HelpForClients::class])->group(function () {
         Route::get('/privacy', [HelpController::class, 'document'])->defaults('document', 'privacy')->name('privacy');
         Route::get('/terms', [HelpController::class, 'document'])->defaults('document', 'terms')->name('terms');
         Route::get('/data-processing-agreement', [HelpController::class, 'document'])->defaults('document', 'data-processing-agreement')->name('dpa');
     });
     Route::get('/demo/{page?}', DemoController::class)->where('page', 'thanks')->name('demo');
-    Route::get('/stats/{publicId}', PublicController::class)->middleware('throttle:60,1')->name('public');
+    Route::get('/stats/{publicId}', PublicController::class)->middleware(['throttle:60,1', KnowsWhoIsSignedIn::class])->name('public');
 
     Route::get('/sitemap.xml', [HelpController::class, 'sitemap'])->name('sitemap');
 
-    Route::controller(HelpController::class)->middleware(HelpForClients::class)->prefix('help')->group(function () {
+    Route::controller(HelpController::class)->middleware([KnowsWhoIsSignedIn::class, HelpForClients::class])->prefix('help')->group(function () {
         Route::get('/', 'index')->name('help');
         Route::get('/search', 'search')->middleware('throttle:60,1')->name('help.search');
-        Route::get('/search.json', 'searchIndex')->name('help.index');
+        Route::get('/search.json', 'searchIndex')->withoutMiddleware(KnowsWhoIsSignedIn::class)->name('help.index');
         Route::get('/{section}', 'section')->name('help.section');
         Route::get('/{section}/{article}', 'article')->name('help.article');
     });
