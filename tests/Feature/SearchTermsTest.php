@@ -57,8 +57,35 @@ class SearchTermsTest extends TestCase
                     && (int) $search['total']->clicks === 11 && $search['named'] === 7
                     && $search['newest']->toDateString() === '2027-01-08';
             });
-        $this->get(route('search-terms', ['site' => $this->site, 'row' => 'rørlegger askøy']))->assertOk()->assertSee('Klikk per dag')->assertSee('Visninger per dag');
+        $this->get(route('search-terms', ['site' => $this->site, 'row' => 'rørlegger askøy']))->assertOk()->assertSee('Visninger per dag')->assertSee('Plassering, 1 er øverst');
         $this->get(route('dashboard', ['site' => $this->site, 'period' => 'today']))->assertOk()->assertSee('Ingen søk i perioden');
+    }
+
+    public function test_an_opened_term_shows_views_and_position_over_time(): void
+    {
+        $this->connection();
+        $row = fn (string $day, int $clicks, int $impressions, float $position, string $term = 'rørlegger') => ['site_id' => $this->site->id, 'day' => $day, 'term' => $term, 'clicks' => $clicks, 'impressions' => $impressions, 'position' => $position];
+        DB::table('search_terms')->insert([
+            $row('2027-01-04', 1, 30, 2), $row('2027-01-05', 0, 10, 6), $row('2027-01-07', 0, 1, 4),
+            $row('2027-01-08', 0, 5, 9, 'noe annet'),
+        ]);
+        $url = fn (array $query) => route('search-terms', ['site' => $this->site, 'row' => 'rørlegger'] + $query);
+
+        $days = collect($this->actingAs($this->owner)->get($url(['period' => '7d']))->assertOk()
+            ->assertSee('Mandag 4. januar: 30 visninger, 1 klikk, plassering 2,0', false)
+            ->assertSee('Torsdag 7. januar: 1 visning, 0 klikk, plassering 4,0', false)
+            ->assertSee('Fredag 8. januar: 0 visninger, 0 klikk"', false)
+            ->assertSee('Lørdag 9. januar: ikke klart hos Google ennå', false)
+            ->viewData('points'))->keyBy('short');
+        $this->assertNull($days['6. jan']['position']);
+        $this->assertTrue($days['8. jan']['known']);
+        $this->assertFalse($days['9. jan']['known']);
+
+        // Over a longer step the position counts more on the day with more impressions.
+        $weeks = $this->get($url(['from' => '2026-12-21', 'to' => '2027-01-10', 'step' => 'week']))->viewData('points');
+        $this->assertEqualsWithDelta((30 * 2 + 10 * 6 + 4) / 41, $weeks[2]['position'], 0.001);
+
+        $this->get($url(['from' => '2027-01-04', 'to' => '2027-01-04']))->assertOk()->assertSee('Velg en lengre periode');
     }
 
     public function test_a_callback_nobody_started_is_refused(): void

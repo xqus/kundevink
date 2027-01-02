@@ -50,9 +50,16 @@ På mobil vises bare klikk og plassering.
 
 ## Se hele lista {#full-list}
 
-Trykk på ikonet med to piler øverst til høyre på kortet. Der kan du søke og sortere. Pilen til høyre på en rad viser klikk og visninger over tid.
+Trykk på ikonet med to piler øverst til høyre på kortet. Der kan du søke og sortere. Pilen til høyre på en rad viser utviklingen over tid, med to linjer i samme graf:
 
-![Hele lista over søkeord i et eget vindu, med én rad åpnet.](image:search-terms-full-list)
+- **Visninger** er den hele, grønne linjen. Tallene står til venstre.
+- **Plassering** er den stiplede, lilla linjen. Tallene står til høyre, med 1 øverst. Går linjen opp, har du klatret på Google.
+
+Hold pekeren over en dag, eller trykk på den, for å se visninger, klikk og plassering. Dager uten visninger har ingen plassering, og der er det et hull i den lilla linjen. Skraverte dager har Google ikke gitt oss tall for ennå.
+
+De to linjene har hver sin skala. At de krysser hverandre, betyr derfor ingenting i seg selv.
+
+![Hele lista over søkeord i et eget vindu, der én rad er åpnet og viser visninger og plassering over tid.](image:search-terms-full-list)
 
 ## Hvorfor stemmer det ikke med resten av dashbordet? {#why-it-differs}
 
