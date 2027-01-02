@@ -62,7 +62,7 @@
             <nav class="nav" aria-label="Nettsted">
                 @foreach (['dashboard' => ['Dashbord', 'dashboard'], 'leads' => ['Kundevink', 'wave'], 'goals' => ['Mål', 'target'], 'funnels' => ['Trakter', 'funnel'], 'visits' => ['Økter', 'route'], 'reports' => ['Mandagsmail', 'mail'], 'settings' => ['Innstillinger', 'settings']] as $route => [$label, $icon])
                     @continue($route === 'settings' && ! $user->manages($site))
-                    <a href="{{ route($route, $site) }}" @if (request()->routeIs($route) || ($route === 'leads' && request()->routeIs('leads.show')) || ($route === 'goals' && request()->routeIs('goals.*')) || ($route === 'funnels' && request()->routeIs('funnels.*')) || ($route === 'dashboard' && request()->routeIs('details', 'search-terms'))) aria-current="page" @endif><x-icon :name="$icon" />{{ $label }}</a>
+                    <a href="{{ route($route, $site) }}" @if (request()->routeIs($route) || ($route === 'leads' && request()->routeIs('leads.show')) || ($route === 'goals' && request()->routeIs('goals.*')) || ($route === 'funnels' && request()->routeIs('funnels.*')) || ($route === 'settings' && request()->routeIs('settings.*')) || ($route === 'dashboard' && request()->routeIs('details', 'search-terms'))) aria-current="page" @endif><x-icon :name="$icon" />{{ $label }}</a>
                 @endforeach
             </nav>
         @endif

@@ -10,12 +10,21 @@ use App\Search\SearchConsole;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\View\View;
 use Throwable;
 
 /** Connects a site to Google Search Console, read only. */
 class SearchConsoleController extends Controller
 {
     public function __construct(private readonly SearchConsole $google) {}
+
+    public function show(Site $site): View
+    {
+        $connection = $site->searchConnection;
+        abort_unless($connection || SearchConsole::isConfigured(), 404);
+
+        return view('sites.settings.google', ['site' => $site, 'google' => $connection, 'canConnectGoogle' => SearchConsole::isConfigured()]);
+    }
 
     public function connect(Request $request, Site $site): RedirectResponse
     {
@@ -74,7 +83,7 @@ class SearchConsoleController extends Controller
             return $this->failed($site, $connection, $e);
         }
 
-        return redirect()->to(route('settings', $site).'#google')->with('google_choice', [
+        return redirect()->route('settings.google', $site)->with('google_choice', [
             'connected' => $connected,
             'properties' => $properties,
             'selected' => in_array($connection->property, $properties, true) ? $connection->property : SearchConsole::match($site, $properties),
@@ -131,6 +140,6 @@ class SearchConsoleController extends Controller
 
     private function back(Site $site, string $message, string $type = 'status'): RedirectResponse
     {
-        return redirect()->to(route('settings', $site).'#google')->with($type, $message);
+        return redirect()->route('settings.google', $site)->with($type, $message);
     }
 }

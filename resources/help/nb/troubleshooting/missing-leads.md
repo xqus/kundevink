@@ -37,7 +37,7 @@ Noen nettsider skjuler nummeret bak en knapp som «Vis nummer», eller setter de
 
 ## Det telles, men ikke som kundevink {#counted-as-event}
 
-Se under **Andre hendelser** på dashbordet. Ligger det der, mangler `data-site-lead` i koden. Gjelder det telefon, e-post eller skjema, er handlingen satt til «Annen hendelse» under Innstillinger. Se [Velg hva som teller](help:events/choose-what-counts).
+Se under **Andre hendelser** på dashbordet. Ligger det der, mangler `data-site-lead` i koden. Gjelder det telefon, e-post eller skjema, er handlingen satt til «Annen hendelse» under Innstillinger, på siden **Hva som telles**. Se [Velg hva som teller](help:events/choose-what-counts).
 
 ## Jeg trykket flere ganger, men ser bare ett {#only-one-counted}
 

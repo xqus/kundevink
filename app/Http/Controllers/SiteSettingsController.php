@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Site;
 use App\Models\User;
-use App\Search\SearchConsole;
 use App\Stats\ActionRules;
 use App\Stats\PublicParts;
 use App\Support\Invitations;
@@ -18,17 +17,33 @@ use Illuminate\View\View;
 
 class SiteSettingsController extends Controller
 {
-    public function edit(Site $site, ActionRules $rules): View
+    public function edit(Site $site): View
     {
-        return view('sites.settings', [
+        return view('sites.settings.general', ['site' => $site]);
+    }
+
+    public function trackingCode(Site $site): View
+    {
+        return view('sites.settings.tracking-code', ['site' => $site]);
+    }
+
+    public function leads(Site $site, ActionRules $rules): View
+    {
+        return view('sites.settings.leads', [
             'site' => $site,
             'actions' => $rules->automatic($site),
             'marked' => $rules->known($site)->whereNotIn('name', ActionRules::AUTOMATIC),
-            'publicParts' => PublicParts::chosen($site),
-            'google' => $site->searchConnection,
-            'canConnectGoogle' => SearchConsole::isConfigured(),
-            'clients' => $site->clients()->orderBy('name')->get(),
         ]);
+    }
+
+    public function sharing(Site $site): View
+    {
+        return view('sites.settings.sharing', ['site' => $site, 'clients' => $site->clients()->orderBy('name')->get()]);
+    }
+
+    public function publicPage(Site $site): View
+    {
+        return view('sites.settings.public', ['site' => $site, 'publicParts' => PublicParts::chosen($site)]);
     }
 
     public function update(Request $request, Site $site): RedirectResponse
@@ -91,14 +106,14 @@ class SiteSettingsController extends Controller
             $site->forceFill(['share_token' => Str::random(40)])->save();
         }
 
-        return redirect()->to(route('settings', $site).'#share')->with('status', 'Lenken er klar til å deles.');
+        return redirect()->route('settings.sharing', $site)->with('status', 'Lenken er klar til å deles.');
     }
 
     public function unshare(Site $site): RedirectResponse
     {
         $site->forceFill(['share_token' => null])->save();
 
-        return redirect()->to(route('settings', $site).'#share')->with('status', 'Lenken er slått av og virker ikke lenger.');
+        return redirect()->route('settings.sharing', $site)->with('status', 'Lenken er slått av og virker ikke lenger.');
     }
 
     public function publish(Request $request, Site $site): RedirectResponse
@@ -110,7 +125,7 @@ class SiteSettingsController extends Controller
         ]);
         $site->update(['is_public' => $request->boolean('is_public'), 'public_parts' => array_values($data['parts'] ?? [])]);
 
-        return redirect()->to(route('settings', $site).'#public')
+        return redirect()->route('settings.public', $site)
             ->with('status', $site->is_public ? 'Lagret. Den offentlige siden er åpen for alle.' : 'Lagret. Det finnes ingen offentlig side.');
     }
 

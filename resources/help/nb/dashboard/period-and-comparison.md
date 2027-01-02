@@ -75,6 +75,6 @@ Enkeltbesøk slettes etter %days% dager. Derfor viser **Økter** og lista over e
 
 Hvert nettsted har sin egen tidssone. Den bestemmer når en dag begynner, hvilke timer grafen viser, og når mandagsmailen kommer. Hvor den besøkende selv er, spiller ingen rolle.
 
-Du velger tidssone når du legger til nettstedet, og kan endre den under **Innstillinger**, i delen **Nettstedet**. Velg byen som er nærmest dem nettstedet er for.
+Du velger tidssone når du legger til nettstedet, og kan endre den under **Innstillinger**, på siden **Nettstedet**. Velg byen som er nærmest dem nettstedet er for.
 
 Bytter du tidssone, gjelder den framover. Besøk som allerede er talt, blir ikke flyttet til en annen dag.

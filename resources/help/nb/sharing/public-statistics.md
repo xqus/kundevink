@@ -6,11 +6,11 @@ Noen vil vise tallene sine åpent: en forening, et åpent prosjekt, eller en bed
 
 Den er **av** til du slår den på.
 
-![Delen Offentlig statistikk under Innstillinger, med en avkrysning for å slå på siden og en liste over delene som kan vises.](image:settings-public)
+![Siden Offentlig statistikk under Innstillinger, med en avkrysning for å slå på siden og en liste over delene som kan vises.](image:settings-public)
 
 ## Slå den på {#turn-on}
 
-1. Åpne **Innstillinger**, og gå til **Offentlig statistikk**.
+1. Åpne **Innstillinger**, og velg **Offentlig statistikk** i menyen til venstre.
 2. Kryss av **Vis en offentlig side**.
 3. Kryss av delene som skal vises.
 4. Trykk **Lagre**.

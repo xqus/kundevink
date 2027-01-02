@@ -9,7 +9,7 @@ Når noen kommer fra Google, forteller ikke nettleseren hva de søkte etter. Goo
 
 ## Koble til {#connect}
 
-1. Åpne **Innstillinger**, og gå til **Søkeord fra Google**.
+1. Åpne **Innstillinger**, og velg **Søkeord fra Google** i menyen til venstre.
 2. Trykk **Koble til Google**, og logg inn med Google-kontoen som har tilgang til nettstedet i Search Console.
 3. Sett krysset for Search Console når Google spør hva vi skal få lov til. Uten det får vi ingen søkeord.
 4. Når du kommer tilbake, viser et vindu at Google er koblet til. Velg hvilket nettsted i Search Console tallene skal hentes fra, og trykk **Hent søkeordene**. Kjenner vi igjen nettstedet, er det valgt på forhånd.
@@ -18,7 +18,7 @@ Når noen kommer fra Google, forteller ikke nettleseren hva de søkte etter. Goo
 
 Søkeordene for de siste fire ukene kommer med en gang. Resten, inntil 16 måneder tilbake, hentes i løpet av noen timer. Etterpå kommer nye tall av seg selv flere ganger om dagen.
 
-![Delen Søkeord fra Google under Innstillinger, etter at Google er koblet til.](image:settings-google)
+![Siden Søkeord fra Google under Innstillinger, etter at Google er koblet til.](image:settings-google)
 
 ### Er ikke nettstedet i Search Console? {#not-in-search-console}
 
@@ -76,7 +76,7 @@ Ingenting om de besøkende. Vi spør Google om tallene, og sender bare hvilket n
 
 ## Koble fra {#disconnect}
 
-Trykk **Koble fra og slett søkeordene** under **Innstillinger**. Da slettes nøkkelen og alle søkeordene hos oss. Tallene hos Google blir stående, så du kan koble til igjen senere.
+Trykk **Koble fra og slett søkeordene** under **Innstillinger**, på siden **Søkeord fra Google**. Da slettes nøkkelen og alle søkeordene hos oss. Tallene hos Google blir stående, så du kan koble til igjen senere.
 
 Du kan også fjerne tilgangen hos Google, under [tredjepartstilgang på Google-kontoen](https://myaccount.google.com/connections). Da kommer det ingen nye tall, men de gamle blir stående til du kobler fra hos oss.
 

@@ -28,7 +28,9 @@
                     <h1>Se hva som <span class="marker">faktisk</span> skjer på nettsiden din.</h1>
                     <p class="lead">{{ config('app.name') }} viser hvor mange som er innom, hvor de kommer fra, og hva de gjør der. Tallene er lette å forstå, og vi lagrer ikke hvem de besøkende er. Hver mandag får du en kort oppsummering på e-post.</p>
                     <div class="controls"><a class="btn" href="{{ $start }}">{{ $startText }}</a><a class="btn plain" href="#dashboard">Se dashbordet</a></div>
-                    <p class="muted" style="font-size: 14px">Lagret i Norge, på servere fra et finsk selskap. Ingen informasjonskapsler.</p>
+                    <div class="callout">
+                        <p><strong>Vi tar vare på dem som besøker deg.</strong> Du skal få vite hvordan nettsiden gjør det, uten at noen blir overvåket. Derfor er {{ config('app.name') }} laget med GDPR og privatliv i tankene: ingen informasjonskapsler, ingen lagrede IP-adresser, og tallene ligger i Norge. <a href="{{ route('privacy') }}">Slik gjør vi det</a></p>
+                    </div>
                 </div>
                 <div class="card sample">
                     <span class="small muted">En uke på nettsiden, med oppdiktede tall</span>
@@ -62,7 +64,7 @@
             <section class="columns">
                 <div class="card deep">
                     <h2>Ingen informasjonskapsler. Ingen lagrede IP-adresser.</h2>
-                    <p>Vi lagrer ikke hvem de besøkende er, bare hva som skjedde. Alt ligger i Norge, på servere fra et finsk selskap. <a href="{{ route('privacy') }}" style="color: inherit">Les hvordan det virker</a></p>
+                    <p>Vi lagrer ikke hvem de besøkende er, bare hva som skjedde. Alt ligger i Norge. <a href="{{ route('privacy') }}" style="color: inherit">Les hvordan det virker</a></p>
                 </div>
                 <div class="card" id="agencies">
                     <h2>For webbyråer: la rapporten gå ut i deres navn.</h2>

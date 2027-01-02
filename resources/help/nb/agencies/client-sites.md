@@ -42,11 +42,10 @@ Kortet til hver kunde viser statusen til sporingen:
 
 ## Endre navn, adresse eller tidssone {#change-name-address-time-zone}
 
-![Delen Nettstedet under Innstillinger, med navn, nettadresse og tidssone.](image:agency-site)
+![Siden Nettstedet under Innstillinger, med navn, nettadresse og tidssone.](image:agency-site)
 
 1. Åpne kundens dashbord, og gå til **Innstillinger**.
-2. Gå ned til delen **Nettstedet**.
-3. Endre det som skal endres, og trykk **Lagre endringer**.
+2. Siden **Nettstedet** er åpen. Endre det som skal endres, og trykk **Lagre endringer**.
 
 Bytter kunden domene, endrer du nettadressen her. Tallene blir med, og kodelinjen er den samme.
 
@@ -56,7 +55,7 @@ Avtal først med kunden hva som skal skje med tallene. Så har dere to valg:
 
 **Behold nettstedet en stund.** Fjern kodelinjen fra nettsiden, fjern mottakerne og fjern kundens tilgang. Tallene blir liggende, og enkeltbesøk slettes av seg selv etter %days% dager.
 
-**Slett nettstedet.** Nederst under **Innstillinger** ligger **Slett nettstedet**. Du må skrive nettadressen for å bekrefte.
+**Slett nettstedet.** Under **Innstillinger**, nederst på siden **Nettstedet**, ligger **Slett nettstedet**. Du må skrive nettadressen for å bekrefte.
 
 > **Merk:** Sletting kan ikke angres. Alle tall, mottakere og tilganger for nettstedet slettes for godt. Sikkerhetskopiene slettes i løpet av 30 dager.
 
