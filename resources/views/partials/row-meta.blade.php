@@ -19,9 +19,6 @@
             </table>
         </div>
     @endif
-    @if ($countryUrl)
-        <p class="only"><a href="{{ $countryUrl }}">Vis bare besøk fra {{ $country === '' ? 'ukjent land' : App\Support\Format::country($country) }}</a></p>
-    @endif
     @if ($meta->isEmpty() && $cities->isNotEmpty())
         {{-- The cities are enough. --}}
     @elseif ($meta->isEmpty())

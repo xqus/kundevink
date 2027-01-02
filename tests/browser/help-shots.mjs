@@ -155,7 +155,8 @@ async function openFullList(page) {
 }
 
 async function openCountry(page) {
-    await page.locator('#pane-country tbody a').first().click();
+    await page.locator('#pane-country [data-full-list]').click();
+    await page.locator('#full-list .toggle button').first().click();
     await page.locator('#full-list .cities').waitFor();
 }
 

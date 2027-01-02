@@ -20,7 +20,7 @@ class SharedController extends Controller
         return view('dashboard.show', DashboardController::data($request, $site) + [
             'shared' => true,
             'savedViews' => collect(),
-            'detailsUrl' => fn (string $dimension, ?string $key = null, ?string $open = null) => route('shared.details', ['token' => $token, 'dimension' => $dimension, 'key' => $key, 'open' => $open] + DashboardController::viewQuery($request)),
+            'detailsUrl' => fn (string $dimension, ?string $key = null) => route('shared.details', ['token' => $token, 'dimension' => $dimension, 'key' => $key] + DashboardController::viewQuery($request)),
             'termsUrl' => route('shared.search-terms', ['token' => $token] + DashboardController::viewQuery($request)),
         ]);
     }

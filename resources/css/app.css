@@ -339,7 +339,6 @@ tbody th { font-weight: 500; }
 .row-more { --bar: var(--chart); display: flex; flex-direction: column; gap: 18px; padding: 14px; border-radius: 12px; background: var(--ground); font-size: 14px; }
 .row-more.warm { --bar: var(--bar-lead); }
 .row-more .cities { max-height: 420px; overflow-y: auto; }
-.row-more .only { margin: 0; }
 .row-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); align-items: start; gap: 16px 24px; }
 .row-meta table { border-collapse: separate; border-spacing: 0 3px; }
 /* A bar under each value, on a track that stands for all of it */

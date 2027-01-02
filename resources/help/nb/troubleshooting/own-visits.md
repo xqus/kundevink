@@ -39,7 +39,7 @@ Alle på kontoret telles også. Er nettsiden startsiden i nettleseren på jobben
 
 ## Se om det er dere {#check-if-it-is-you}
 
-Trykk på landet under **Land**, og så på byen deres, for å se bare besøk derfra. Mange besøk fra samme sted, på samme enhet og nettleser, uten henviser, er sannsynligvis dere selv. Husk at [stedet er omtrentlig](help:counting-visits/location-accuracy).
+Åpne [lista over byer](help:dashboard/places-and-devices#cities-and-countries), og trykk på byen deres for å se bare besøk derfra. Mange besøk fra samme sted, på samme enhet og nettleser, uten henviser, er sannsynligvis dere selv. Husk at [stedet er omtrentlig](help:counting-visits/location-accuracy).
 
 ## Trykk du gjør når du tester {#test-clicks}
 

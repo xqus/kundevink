@@ -73,7 +73,7 @@ Seks kort forklarer tallene over. Hvert kort har faner:
 | [Land](help:dashboard/places-and-devices) | Land, Nettleserspråk |
 | [Enhet](help:dashboard/places-and-devices#devices) | Enhet, Nettleser, System |
 
-Streken under hver rad viser hvor stor raden er mot den største. Trykk på en rad for å bruke den som filter. Trykker du på et land, ser du i stedet [byene der](help:dashboard/places-and-devices#cities-and-countries).
+Streken under hver rad viser hvor stor raden er mot den største. Trykk på en rad for å bruke den som filter.
 
 ### Se hele lista {#full-list}
 
@@ -83,8 +83,8 @@ Hvert kort viser de fem største radene. Trykk på ikonet med to piler øverst t
 
 - **Søk:** Lange lister har et søkefelt øverst.
 - **Sorter:** Trykk på en overskrift. Trykk én gang til for å snu rekkefølgen.
-- **Åpne en rad:** Trykk på pilen til høyre. Øverst ser du søyler for hver time, dag eller uke, ut fra hvor lang perioden er. Hold pekeren over en søyle for å se tallet. Under står antall og andel for hver [metaopplysning](help:events/meta) som fulgte med akkurat den raden, for eksempel hvor mange som trykket i bunnen av siden. Meta finnes for de siste 90 dagene.
-- **Filtrer:** Trykk på navnet for å se dashbordet bare for den raden. I lista over land åpner navnet raden, og filteret ligger under byene.
+- **Åpne en rad:** Trykk på pilen til høyre. Øverst ser du søyler for hver time, dag eller uke, ut fra hvor lang perioden er. Hold pekeren over en søyle for å se tallet. Under står antall og andel for hver [metaopplysning](help:events/meta) som fulgte med akkurat den raden, for eksempel hvor mange som trykket i bunnen av siden. Meta finnes for de siste 90 dagene. Åpner du et land, ser du også [byene der](help:dashboard/places-and-devices#cities-and-countries).
+- **Filtrer:** Trykk på navnet for å se dashbordet bare for den raden.
 
 ## Søkeord på Google {#search-terms}
 

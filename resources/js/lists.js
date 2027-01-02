@@ -72,11 +72,6 @@ export function mountList(list) {
         const cell = row.insertCell();
         cell.className = 'toggle';
         cell.append(button);
-        row.querySelector('[data-open-row]')?.addEventListener('click', (event) => {
-            if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-            event.preventDefault();
-            button.click();
-        });
         button.addEventListener('click', async () => {
             const show = !open(row);
             button.setAttribute('aria-expanded', show);
@@ -97,7 +92,6 @@ export function mountList(list) {
                 const response = await fetch(row.dataset.meta);
                 if (!response.ok || response.redirected) throw new Error(response.status);
                 content.innerHTML = await response.text();
-                if ('open' in row.dataset) row.scrollIntoView({ block: 'nearest' });
             } catch {
                 content.innerHTML = '<p class="muted" role="status">Fikk ikke hentet dette. Lukk raden og prøv igjen.</p>';
                 // Try again the next time the row is opened.
@@ -107,7 +101,6 @@ export function mountList(list) {
                 }, { once: true, capture: true });
             }
         });
-        if ('open' in row.dataset) button.click();
     });
 }
 
@@ -121,7 +114,7 @@ export function mountListDialog(dialog) {
             if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             event.preventDefault();
             const mine = ++round;
-            title.textContent = link.dataset.title ?? link.getAttribute('aria-label').split(': ').slice(1).join(': ');
+            title.textContent = link.getAttribute('aria-label').split(': ').slice(1).join(': ');
             body.innerHTML = '<p class="muted" role="status">Henter …</p>';
             dialog.showModal();
             try {

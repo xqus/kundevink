@@ -269,10 +269,8 @@ class StatsTest extends TestCase
         $country = ['site' => $this->site, 'dimension' => 'country', 'period' => '30d'];
         $dashboard = fn (array $filter) => e(route('dashboard', ['site' => $this->site, 'filter' => $filter, 'period' => '30d']));
         $this->get(route('dashboard', [$this->site, 'period' => '30d']))->assertOk()
-            ->assertSee(e(route('details', ['site' => $this->site, 'dimension' => 'country', 'open' => 'NO', 'period' => '30d'])), false)->assertDontSee('pane-city');
-        $this->get(route('details', $country + ['open' => 'NO']))->assertOk()->assertSee('data-open >', false);
+            ->assertSee(e(route('dashboard', ['site' => $this->site, 'period' => '30d', 'filter' => ['country' => 'NO']])), false)->assertDontSee('pane-city');
         $this->get(route('details', $country + ['row' => 'NO']))->assertOk()
-            ->assertSee($dashboard(['country' => 'NO']), false)
             ->assertSee($dashboard(['country' => 'NO', 'city' => 'Bergen']), false)
             ->assertSee('Ukjent by');
 

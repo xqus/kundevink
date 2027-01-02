@@ -4,11 +4,18 @@ summary: Hvor de besøkende omtrent er, hvilket språk nettleseren står på, og
 ---
 ## Land og byer {#cities-and-countries}
 
-Kortet **Land** viser hvilke land de besøkende kommer fra. Trykk på et land for å se byene der, med besøkende og kundevink for hver by.
+Kortet **Land** viser hvilke land de besøkende kommer fra. Trykk på et land for å se hele dashbordet bare for det landet.
+
+Slik ser du byene:
+
+1. Trykk på ikonet med to piler øverst til høyre på kortet. Da åpnes hele lista.
+2. Trykk på pilen til høyre for et land.
+
+Hver by står med besøkende og kundevink.
 
 ![Norge er åpnet i lista over land. Under står besøkende per dag og en tabell over byene, med besøkende og kundevink.](image:dashboard-country "Byene står under landet de ligger i.")
 
-Trykk på en by for å se hele dashbordet bare for den byen. Lenken **Vis bare besøk fra** under byene gjør det samme for hele landet.
+Trykk på en by for å se dashbordet bare for den byen.
 
 Stedet slår vi opp fra IP-adressen i det øyeblikket treffet kommer inn. Vi lagrer byen og landet, og kaster adressen.
 

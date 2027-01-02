@@ -37,7 +37,7 @@ class DashboardController extends Controller
         return view('dashboard.show', self::data($request, $site) + [
             'choices' => $request->user()->view_choices ?? [],
             'savedViews' => $site->savedViews()->orderBy('name')->get(),
-            'detailsUrl' => fn (string $dimension, ?string $key = null, ?string $open = null) => route('details', ['site' => $site, 'dimension' => $dimension, 'key' => $key, 'open' => $open] + self::viewQuery($request)),
+            'detailsUrl' => fn (string $dimension, ?string $key = null) => route('details', ['site' => $site, 'dimension' => $dimension, 'key' => $key] + self::viewQuery($request)),
             'termsUrl' => route('search-terms', ['site' => $site] + self::viewQuery($request)),
         ]);
     }
@@ -184,15 +184,13 @@ class DashboardController extends Controller
 
             $raw = $site->rawSince()->toDateString();
 
-            $only = fn (array $filter) => $dashboard(['filter' => $filter + $filters] + self::viewQuery($request));
             $country = $dimension === 'country' ? $value : '';
 
             return view('partials.row-meta', [
                 'country' => $country,
                 'cities' => $country === '' ? collect() : $stats->cities($country, $period->from, $period->to, self::LIST_ROWS),
-                'countryUrl' => $dimension === 'country' ? $only(['country' => $value]) : null,
                 // With the country too, since several countries can have a city with the same name.
-                'cityUrl' => fn (string $city) => $only(['country' => $country, 'city' => $city]),
+                'cityUrl' => fn (string $city) => $dashboard(['filter' => ['country' => $country, 'city' => $city] + $filters] + self::viewQuery($request)),
                 'meta' => $stats->rowMeta($dimension, $value, $period->from, $period->to),
                 // Meta only exists as long as the raw visits do, so its shares are of the same days.
                 'total' => $stats->rowByDay($dimension, $value, $period->from, $period->to)->filter(fn ($total, $day) => $day >= $raw)->sum(),
@@ -216,8 +214,7 @@ class DashboardController extends Controller
             'rows' => $key === null ? $stats->top($dimension, $period->from, $period->to, self::LIST_ROWS) : $meta->get($key, collect()),
             'shared' => $shared,
             'backUrl' => $dashboard($query),
-            'opened' => $request->has('open') ? (string) $request->input('open') : null,
-            'rowUrl' => fn (string $value) => $dimension === 'country' ? $request->fullUrlWithQuery(['open' => $value]) : $dashboard(['filter' => [$dimension => $value] + $filters] + $query),
+            'rowUrl' => fn (string $value) => $dashboard(['filter' => [$dimension => $value] + $filters] + $query),
             'metaUrl' => fn (string $value) => $request->fullUrlWithQuery(['row' => $value]),
         ]);
     }
