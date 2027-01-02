@@ -202,7 +202,7 @@ class Report
             $sentences[] = self::capitalise($parts ? implode(', ', $parts).', og '.$last : $last).'.';
         }
         if ($leads === 0) {
-            $sentences[] = 'Det kom ingen kundevink '.($this->unfinished ? 'ennå' : "denne {$period}")
+            $sentences[] = ($this->unfinished ? 'Det har ikke kommet noen kundevink så langt' : 'Det kom ingen kundevink '.$this->lastPeriod())
                 .($this->recent ? ', men de siste fire ukene har det kommet '.($this->recent === 1 ? 'ett' : Format::words($this->recent)) : '').'.';
         }
 

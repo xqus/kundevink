@@ -128,7 +128,7 @@ class ReportTest extends TestCase
 
         Mail::assertSent(MondayReport::class, function (MondayReport $mail) {
             $mail->assertHasSubject('Uka di på nett: 6 besøkende');
-            $mail->assertSeeInHtml('Det kom ingen kundevink denne uka, men de siste fire ukene har det kommet to.');
+            $mail->assertSeeInHtml('Det kom ingen kundevink forrige uke, men de siste fire ukene har det kommet to.');
             $mail->assertDontSeeInHtml('samtalen ble gjennomført');
 
             return true;
@@ -148,6 +148,9 @@ class ReportTest extends TestCase
         $mail->assertDontSeeInHtml('rørlegger bergen');
 
         $site->searchConnection()->create(['refresh_token' => 'x', 'property' => 'sc-domain:example.com']);
+        $this->travelTo('2026-11-13 12:00:00');
+        (new MondayReport(Report::upcoming($site)))->assertSeeInHtml('Det har ikke kommet noen kundevink så langt.');
+        $this->travelTo('2026-11-16 06:05:00');
         (new MondayReport(Report::latest($site->fresh())))->assertSeeInHtml('Dette søkte de på i Google')->assertSeeInHtml('rørlegger bergen');
     }
 
