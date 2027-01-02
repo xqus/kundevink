@@ -18,7 +18,7 @@ Dashbordet viser summer. **Økter** viser enkeltbesøk: hvor det kom fra, hvilke
 | --- | --- |
 | Økt | Navnet på økten, for eksempel «Arctic Otter 340». Trykk på det for å åpne den. |
 | Når | Når besøket begynte, i nettstedets tidssone. |
-| Hva skjedde | Sidene i rekkefølge. Åpnes samme side flere ganger på rad, står det for eksempel «/priser × 3». Etter sidene står de to første kundevinkene. «+3» betyr at det er tre til. |
+| Hva skjedde | Adressene til sidene i rekkefølge, med tydelig skrift. Åpnes samme side flere ganger på rad, står det for eksempel «/priser × 3». Etter sidene står de to første kundevinkene. «+3» betyr at det er tre til. |
 | Kom fra | Henviseren. |
 | Enhet | Flagget til landet, logoen til nettleseren og systemet, og om det var mobil, PC eller nettbrett. Hold pekeren over et ikon for å se navnet. |
 | Tid | Hvor lenge nettsiden var synlig. |
@@ -29,7 +29,16 @@ Et grått ikon betyr at vi ikke vet hvilket land, hvilken nettleser eller hvilke
 
 ![En økt. Til venstre når den begynte, kilde, enhet og sted. Til høyre alt som skjedde, i rekkefølge.](image:session)
 
-Hver økt har sin egen side. Der ser du hele veien gjennom nettstedet, med alle sider, hendelser og kundevink, og klokkeslett. Ved hvert trykk står det hvor på siden det var, for eksempel Sidefelt eller Bunn. Trykk på et kundevink for å se mer om det. Gjør noen det samme en gang til i samme økt, står det «igjen» bak. Det teller ikke som et nytt kundevink.
+Hver økt har sin egen side. Der ser du hele veien gjennom nettstedet, med alle sider, hendelser og kundevink, og klokkeslett.
+
+Sidene står med samme skrift som overskriftene, så de er lette å skille fra det den besøkende gjorde. Ikonet foran viser hva slags linje det er:
+
+- **Ark:** en side ble åpnet. Ved siden av står tittelen på siden og adressen. Er adressen lang, blir den kortet ned. Hold pekeren over for å se hele. Trykk på pilen bak adressen for å åpne siden i en ny fane.
+- **Telefonrør, konvolutt eller papirfly:** et trykk på telefonnummeret, et trykk på e-postadressen eller et sendt skjema.
+- **Blink:** et [sidemål](help:events/goals#page) ble nådd.
+- **Peker:** andre hendelser.
+
+Kundevink har gul bakgrunn. Ved hvert trykk står det hvor på siden det var, for eksempel Sidefelt eller Bunn. Trykk på et kundevink for å se mer om det. Gjør noen det samme en gang til i samme økt, står det «igjen» bak. Det teller ikke som et nytt kundevink.
 
 ### Hvorfor heter den Arctic Otter? {#session-names}
 

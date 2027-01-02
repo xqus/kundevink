@@ -16,7 +16,7 @@
                             <th scope="row" class="nowrap"><a href="{{ route('visits.show', [$site, $visit->day, $visit->id]) }}">{{ App\Support\Format::session($visit->id) }}</a></th>
                             <td data-label="Når" class="nowrap">{{ Carbon\Carbon::parse($visit->started_at)->timezone($site->timezone)->locale('nb')->isoFormat('ddd D. MMM HH.mm') }}</td>
                             <td class="summary">@php($happened = App\Support\Trail::summary($events[$visit->id] ?? collect()))<div>
-                                <span class="pages" title="{{ $happened['pages'] }}">{{ $happened['pages'] }}</span>
+                                <span class="pages" title="{{ $happened['pages'] }}">@foreach ($happened['steps'] as $step)<span class="page-name">{{ $step['path'] }}</span>@if ($step['times'] > 1) × {{ $step['times'] }}@endif @unless ($loop->last) → @endunless @endforeach</span>
                                 @foreach ($happened['leads']->take(2) as $event)
                                     <a href="{{ route('leads.show', [$site, $event->day, $event->id]) }}"><span class="tag">{{ App\Support\Format::action($event->name) }}</span></a>
                                 @endforeach

@@ -10,7 +10,7 @@
         <section class="card">
             <dl class="facts">
                 <div><dt>Startet</dt><dd>{{ Carbon\Carbon::parse($row->started_at)->timezone($site->timezone)->locale('nb')->isoFormat('dddd D. MMMM YYYY [kl.] HH.mm') }}</dd></div>
-                <div><dt>Første side</dt><dd>{{ $titles[$row->entry_path] }} @if ($titles[$row->entry_path] !== $row->entry_path)<span class="muted">{{ $row->entry_path }}</span>@endif</dd></div>
+                <div><dt>Første side</dt><dd>{{ $titles[$row->entry_path] }} @if ($titles[$row->entry_path] !== $row->entry_path)<span class="muted">{{ $row->entry_path }}</span>@endif<x-open-page :site="$site" :path="$row->entry_path" /></dd></div>
                 <div><dt>Sidevisninger</dt><dd>{{ num($row->pageviews) }}</dd></div>
                 <div><dt>Kundevink</dt><dd>{{ num($row->leads) }}</dd></div>
                 <div><dt>Tid på siden</dt><dd>{{ App\Support\Format::duration($row->seconds) }}</dd></div>

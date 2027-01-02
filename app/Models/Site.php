@@ -134,6 +134,14 @@ class Site extends Model
         return Attribute::get(fn () => readable_host($this->domain));
     }
 
+    /** The page itself, on the site. Paths come from browsers we do not control, so every part is encoded and the domain is always ours. */
+    public function pageUrl(string $path): string
+    {
+        $scheme = $this->domain === 'localhost' ? 'http' : 'https';
+
+        return "{$scheme}://{$this->domain}/".implode('/', array_map(rawurlencode(...), explode('/', ltrim($path, '/'))));
+    }
+
     public function snippet(): string
     {
         return '<script defer src="'.url('/k.js').'" data-site="'.$this->public_id.'"></script>';

@@ -13,7 +13,7 @@
     <section class="card">
         <dl class="facts">
             <div><dt>Når</dt><dd>{{ $when($row->occurred_at, 'dddd D. MMMM YYYY [kl.] HH.mm') }}</dd></div>
-            <div><dt>På siden</dt><dd>{{ $titles[$row->path] }} @if ($titles[$row->path] !== $row->path)<span class="muted">{{ $row->path }}</span>@endif</dd></div>
+            <div><dt>På siden</dt><dd>{{ $titles[$row->path] }} @if ($titles[$row->path] !== $row->path)<span class="muted">{{ $row->path }}</span>@endif<x-open-page :site="$site" :path="$row->path" /></dd></div>
             @foreach (App\Tracking\Meta::read($row->meta) as $key => $value)
                 <div><dt>{{ App\Tracking\Meta::label($key) }}</dt><dd>@include('partials.meta-value', ['key' => $key, 'text' => $value])</dd></div>
             @endforeach

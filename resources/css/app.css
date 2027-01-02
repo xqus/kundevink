@@ -481,7 +481,18 @@ tr.open th a::after { content: ''; position: absolute; inset: 0; }
 .facts code { background: var(--ground); padding: 2px 6px; border-radius: 6px; font-size: 13px; white-space: nowrap; }
 .steps-taken { display: flex; flex-direction: column; gap: 10px; }
 .steps-taken .where { color: var(--muted); font-size: 14px; margin-left: 4px; }
-.steps-taken li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px; }
+.steps-taken li { display: grid; grid-template-columns: 48px 18px minmax(0, 1fr); gap: 10px; }
+.steps-taken .kind { display: flex; align-items: center; height: 1.5em; color: var(--muted); }
+/* Pages have the typeface of headings, so that they stand apart from what is around them. */
+.steps-taken .page-name, .summary .page-name { font-family: var(--display); font-weight: 600; letter-spacing: -0.01em; color: var(--text); }
+.steps-taken .page-name { font-size: 16px; overflow-wrap: anywhere; }
+.steps-taken .opened { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+.steps-taken .address { display: inline-flex; align-items: center; min-width: 0; max-width: 100%; color: var(--muted); font-size: 14px; }
+.steps-taken .address > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.open-page { display: inline-flex; flex: none; padding: 4px 6px; margin: -4px 0; color: var(--muted); vertical-align: middle; }
+.open-page:hover { color: var(--action); }
+.open-page .icon { width: 15px; height: 15px; }
+.summary .page-name { font-size: 15px; }
 
 /* Goals */
 .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }

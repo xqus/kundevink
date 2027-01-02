@@ -249,6 +249,11 @@ class TrackingTest extends TestCase
         $this->actingAs($user)->get($page)->assertOk()->assertSee($name)
             ->assertSee('Bergen, Norge')->assertSee('Hovedinnhold › Sidefelt')
             ->assertSee(route('leads.show', [$this->site, $event->day, $event->id]));
+        $address = '<span title="/priser">/priser</span>';
+        $link = 'href="https://'.$this->site->domain.'/priser" target="_blank" rel="noopener noreferrer"';
+        $this->get($page)->assertDontSee($address, false)->assertSee($link, false);
+        DB::table('pages')->updateOrInsert(['site_id' => $this->site->id, 'path' => '/priser'], ['title' => 'Våre priser']);
+        $this->get($page)->assertSee('Våre priser')->assertSee($address, false)->assertSee($link, false);
         $this->get("/sites/{$this->site->public_id}/sessions")->assertSee($page)->assertSee($name);
         $this->get("/sites/{$this->site->public_id}/leads/{$event->day}/{$event->id}")->assertSee($name);
         $this->getJson("/sites/{$this->site->public_id}/live/map")
@@ -257,6 +262,14 @@ class TrackingTest extends TestCase
         $other = Site::factory()->create(['account_id' => $this->site->account_id, 'domain' => 'annet.example']);
         $this->get("/sites/{$other->public_id}/sessions/{$visit->day}/{$visit->id}")->assertNotFound();
         $this->actingAs(User::factory()->create()->fresh())->get($page)->assertNotFound();
+    }
+
+    public function test_a_link_to_a_page_never_leaves_the_site(): void
+    {
+        $start = 'https://'.$this->site->domain.'/';
+        foreach (['/' => '', '/om oss/blåbær' => 'om%20oss/bl%C3%A5b%C3%A6r', '@evil.example' => '%40evil.example', '.evil.example' => '.evil.example', '//evil.example' => 'evil.example', '/a?b#c' => 'a%3Fb%23c', 'javascript:alert(1)' => 'javascript%3Aalert%281%29'] as $path => $rest) {
+            $this->assertSame($start.$rest, $this->site->pageUrl($path));
+        }
     }
 
     public function test_the_ip_address_is_never_stored(): void

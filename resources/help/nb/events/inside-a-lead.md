@@ -11,7 +11,7 @@ Trykk på en rad i lista **Kundevink** for å åpne den.
 | Felt | Viser |
 | --- | --- |
 | **Når** | Dag og klokkeslett, i nettstedets tidssone. |
-| **På siden** | Siden det skjedde på. |
+| **På siden** | Siden det skjedde på. Trykk på pilen for å åpne den i en ny fane. |
 | **Hvor på siden** | Delen av siden, for eksempel Bunn eller Topp › Meny. |
 | **Knapp** | Teksten på knappen, når det var et skjema. |
 | Egne opplysninger | Det du har lagt ved som [meta](help:events/meta). |
@@ -22,7 +22,7 @@ Trykk på en rad i lista **Kundevink** for å åpne den.
 
 ### Besøket {#visit}
 
-Under står hele besøket, steg for steg: hvilke sider som ble åpnet, og når kundevinket kom. Slik ser du hva de leste før de tok kontakt. Ved hvert trykk står det hvor på siden det var, og du kan åpne de andre kundevinkene i samme besøk.
+Under står hele besøket, steg for steg: hvilke sider som ble åpnet, og når kundevinket kom. Ikonene er de samme som i [økten](help:dashboard/sessions#inside-a-session). Slik ser du hva de leste før de tok kontakt. Ved hvert trykk står det hvor på siden det var, og du kan åpne de andre kundevinkene i samme besøk.
 
 ## Til høyre: alle av samme type {#all-of-the-same-type}
 
