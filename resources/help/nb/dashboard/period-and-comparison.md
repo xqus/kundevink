@@ -25,7 +25,6 @@ Bokstaven til høyre for hvert valg er en snarvei. Den virker også når menyen 
 | `S` | Siste 7 dager |
 | `J` | Siste 14 dager |
 | `U` | Siste 4 uker |
-| `R` | Siste 30 dager |
 | `K` | Siste 3 måneder |
 | `H` | Siste 6 måneder |
 | `A` | Siste 12 måneder |
@@ -45,7 +44,7 @@ Pilene til venstre for perioden flytter deg én hel periode. Ser du på siste 7 
 
 ## Sammenlign {#compare}
 
-Knappen **Sammenlign** bestemmer hva tallene måles mot:
+Knappen med **vekta**, ved siden av perioden, bestemmer hva tallene måles mot:
 
 | Valg | Måler mot |
 | --- | --- |
@@ -59,9 +58,9 @@ Nederst i menyen, og over grafen, står datoene det måles mot. Hele tiden har i
 
 ![Menyen for sammenligning er åpen, med bryteren Samme ukedager slått på.](image:dashboard-comparison)
 
-De fleste nettsider har faste mønstre gjennom uka. Måler du 30 dager mot de 30 dagene rett før, havner en mandag mot en lørdag, og grafen blir vanskelig å lese.
+De fleste nettsider har faste mønstre gjennom uka. Måler du tre måneder mot de tre månedene rett før, havner ofte en mandag mot en lørdag, og grafen blir vanskelig å lese.
 
-Med **Samme ukedager** på flytter vi den andre perioden litt lenger tilbake, så mandag måles mot mandag og helg mot helg. Siste 30 dager måles da mot 30 dager som begynte 35 dager tidligere. Samme tid i fjor blir 52 uker siden, og ikke samme dato.
+Med **Samme ukedager** på flytter vi den andre perioden litt lenger tilbake, så mandag måles mot mandag og helg mot helg. Velger du for eksempel 30 egne dager, måles de mot 30 dager som begynte 35 dager tidligere. Samme tid i fjor blir 52 uker siden, og ikke samme dato.
 
 Bryteren er på fra start, og vi husker valget ditt på alle nettstedene. Er perioden hele uker, som 7 dager eller 4 uker, passer ukedagene uansett.
 

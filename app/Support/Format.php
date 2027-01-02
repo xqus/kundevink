@@ -124,6 +124,18 @@ class Format
         };
     }
 
+    /**
+     * The stored values whose Norwegian word has this text in it, for those that have a word of their own.
+     *
+     * @return list<string>
+     */
+    public static function valuesWith(string $dimension, string $text): array
+    {
+        $words = in_array($dimension, ['lead', 'event'], true) ? self::ACTIONS : self::VALUES[$dimension] ?? [];
+
+        return array_map(strval(...), array_keys(array_filter($words, fn (string $word) => mb_stripos($word, $text) !== false)));
+    }
+
     public static function dateRange(Carbon $from, Carbon $to): string
     {
         $from = $from->locale('nb');

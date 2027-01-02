@@ -35,8 +35,11 @@ const SHOTS = {
     'settings-google': ['kari', '/sites/{site}/settings/google', '#google'],
     'live-map': ['kari', '/sites/{site}', { cut: '#live-map', before: openLiveMap }],
     'dashboard-period': ['kari', '/sites/{site}', { cut: 'top', height: 860, before: (page) => page.locator('.controls .end summary').first().click() }],
-    'dashboard-comparison': ['kari', '/sites/{site}?period=30d', { cut: 'top', height: 620, before: (page) => page.locator('.controls .end summary').last().click() }],
+    'dashboard-comparison': ['kari', '/sites/{site}?period=3m', { cut: 'top', height: 620, before: (page) => page.locator('.controls .end summary').last().click() }],
     'dashboard-filter': ['kari', '/sites/{site}?filter[channel]=search', { cut: 'top', height: 620 }],
+    'filter-choices': ['kari', '/sites/{site}?filter[channel]=search&filter[page][contains]=/p', { cut: 'top', height: 620, before: (page) => page.locator('.filter summary').last().click() }],
+    'filter-search': ['kari', '/sites/{site}', { cut: 'top', height: 620, before: searchFilters }],
+    'filter-save': ['kari', '/sites/{site}?filter[channel]=search&filter[page][contains]=/p', { cut: 'top', height: 620, before: (page) => page.locator('[data-save-view] summary').click() }],
     'dashboard-dark': ['kari', '/sites/{site}', { cut: 'top', before: (page) => page.evaluate(() => (document.documentElement.dataset.theme = 'dark')) }],
     'leads': ['kari', '/sites/{site}/leads', 'top'],
     'lead-details': ['kari', '/sites/{site}/leads', { cut: 'page', before: (page) => Promise.all([page.waitForURL(/leads\/\d/), page.locator('.card > table tr.open a').first().click()]) }],
@@ -147,6 +150,12 @@ async function widenFrame(page) {
     });
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(500);
+}
+
+async function searchFilters(page) {
+    await page.locator('[data-open-filter]').click();
+    await page.keyboard.type('pris');
+    await page.locator('#filter-options .count').first().waitFor();
 }
 
 async function openFullList(page) {

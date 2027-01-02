@@ -94,6 +94,8 @@ Kortet Land viser byene inne i hvert land (`SiteStats::cities()`). Dagssummene f
 
 Et filter på kundevink, hendelse eller meta velger både besøkene og hvilke kundevink som telles.
 
+`App\Stats\Filter` er ett filter. «Er» står uten noe ekstra i adressen (`filter[page]=/priser`), de andre som `filter[page][not]`, `[contains]` og `[excludes]`. «Er ikke» betyr at det aldri skjedde i besøket. Søkeboksen (`resources/js/filter-bar.js`) henter forslag fra `/filter-values`.
+
 Det en bruker velger å se på (periode, steg, sammenligning, nøkkeltall, graf og faner), ligger i `users.view_choices` og gjelder alle nettstedene. `remember.js` sender inn det som velges på siden, så en lenke utenfra endrer ingenting. `RemembersView` fyller inn det adressen ikke sier noe om, og det som står i adressen, vinner alltid. Egne datoer huskes bare ut dagen, og filtre aldri (`App\Support\ViewChoices`).
 
 Innstillingene for et nettsted er delt i sider (`resources/views/sites/settings`), med menyen i `components/site-settings.blade.php`. Lenker til den gamle, samlede siden, som `/settings#share`, sendes videre til riktig side av `app.js`.

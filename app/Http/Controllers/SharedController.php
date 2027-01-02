@@ -6,6 +6,7 @@ use App\Http\Middleware\ShowsOpenAccounts;
 use App\Models\ReportRecipient;
 use App\Models\Site;
 use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
@@ -33,6 +34,11 @@ class SharedController extends Controller
     public function details(Request $request, string $token, string $dimension): View
     {
         return DashboardController::list($request, $this->site($token), $dimension, fn (array $query) => route('shared', ['token' => $token] + $query), shared: true);
+    }
+
+    public function filterValues(Request $request, string $token): JsonResponse
+    {
+        return DashboardController::suggestions($request, $this->site($token));
     }
 
     public function confirmUnsubscribe(string $token): View

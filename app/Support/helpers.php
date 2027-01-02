@@ -1,5 +1,6 @@
 <?php
 
+use App\Stats\Filter;
 use App\Support\Format;
 
 /** ASCII form of a host name, so that "blåbær.no" matches what browsers send. */
@@ -34,11 +35,31 @@ function view_url(array $changes = []): string
     unset($query['page']);
     // Laravel reads an empty filter as null, and null would fall out of the address.
     if (is_array($query['filter'] ?? null)) {
-        $query['filter'] = array_map(fn ($value) => $value ?? '', $query['filter']);
+        $query['filter'] = Filter::keepEmpty($query['filter']);
     }
     $query = array_filter(array_merge($query, $changes), fn ($value) => $value !== null && $value !== []);
 
     return url()->current().($query ? '?'.http_build_query($query) : '');
+}
+
+/**
+ * The query as the fields of a form, so that what a form does not ask about is kept.
+ *
+ * @param  list<string>  $except
+ * @return array<string, string> "filter[page][not]" => "/prices"
+ */
+function query_fields(array $except = []): array
+{
+    $fields = [];
+    $add = function (array $values, string $name) use (&$add, &$fields): void {
+        foreach ($values as $key => $value) {
+            $key = $name === '' ? (string) $key : "{$name}[{$key}]";
+            is_array($value) ? $add($value, $key) : $fields[$key] = (string) $value;
+        }
+    };
+    $add(request()->except($except), '');
+
+    return $fields;
 }
 
 if (! function_exists('canonical')) {

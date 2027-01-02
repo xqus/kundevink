@@ -7,6 +7,7 @@ use App\Models\Site;
 use App\Search\SearchTerms;
 use App\Stats\Chart;
 use App\Stats\Dimension;
+use App\Stats\Filter;
 use App\Stats\PageTitles;
 use App\Stats\SiteStats;
 use App\Stats\Tip;
@@ -29,6 +30,9 @@ class DashboardController extends Controller
 
     public const LIST_ROWS = 500;
 
+    /** Values of each kind that the filter bar can suggest. */
+    private const SUGGESTED = 200;
+
     /** Query keys that make up a view, for saved views and links. */
     private const VIEW_KEYS = ['period', 'from', 'to', 'compare', 'step', 'weekdays', 'filter', 'metric'];
 
@@ -50,6 +54,27 @@ class DashboardController extends Controller
     public function details(Request $request, Site $site, string $dimension): View
     {
         return self::list($request, $site, $dimension, fn (array $query) => route('dashboard', ['site' => $site] + $query));
+    }
+
+    public function filterValues(Request $request, Site $site): JsonResponse
+    {
+        return self::suggestions($request, $site);
+    }
+
+    /** What the filter bar suggests: the values the site had in the period, by dimension, the most common first. */
+    public static function suggestions(Request $request, Site $site): JsonResponse
+    {
+        $period = Period::fromRequest($request, $site);
+        // Without the other filters, so that the finished days come from the daily totals.
+        $stats = (new SiteStats($site))->within($period);
+
+        return response()->json(collect(Dimension::LABELS)->map(fn (array $labels, string $dimension) => $stats
+            ->top($dimension, $period->from, $period->to, self::SUGGESTED)
+            ->map(fn (object $row) => [
+                'value' => $row->value,
+                'text' => Format::value($dimension, $row->value),
+                'count' => Dimension::countsActions($dimension) ? $row->actions : $row->visitors,
+            ])));
     }
 
     public function live(Site $site): JsonResponse
@@ -230,8 +255,8 @@ class DashboardController extends Controller
             'filters' => $filters,
             'covered' => $period->from->gte($site->rawSince()),
             'rows' => $rows,
-            'kinds' => isset($filters['lead']) ? collect() : $stats->top('lead', $period->from, $period->to, 20),
-            'meta' => isset($filters['lead']) ? $stats->meta($period->from, $period->to, 'leads') : null,
+            'kinds' => is_string($filters['lead'] ?? null) ? collect() : $stats->top('lead', $period->from, $period->to, 20),
+            'meta' => is_string($filters['lead'] ?? null) ? $stats->meta($period->from, $period->to, 'leads') : null,
             'total' => $stats->totals($period->from, $period->to)->leads,
             'periodQuery' => array_filter($request->only(['period', 'from', 'to']), is_string(...)),
             'titles' => PageTitles::for($site, $rows->pluck('path')),
@@ -310,7 +335,7 @@ class DashboardController extends Controller
             'query' => array_intersect_key($query, array_flip(self::VIEW_KEYS)),
         ]);
 
-        return back()->with('status', 'Visningen er lagret.');
+        return back()->with('status', "«{$data['name']}» er lagret. Du finner den under «Lagrede visninger».");
     }
 
     public function deleteView(Site $site, SavedView $view): RedirectResponse
@@ -321,17 +346,10 @@ class DashboardController extends Controller
         return back()->with('status', 'Visningen er slettet.');
     }
 
-    /** @return array{Period, array<string, string>, SiteStats} */
+    /** @return array{Period, array<string, string|array<string, string>>, SiteStats} */
     public static function context(Request $request, Site $site): array
     {
-        $filters = [];
-        foreach ((array) $request->input('filter', []) as $dimension => $value) {
-            // Laravel turns an empty value into null. Empty means "Ukjent" here.
-            if (Dimension::exists((string) $dimension) && ($value === null || is_string($value))) {
-                $filters[$dimension] = mb_substr((string) $value, 0, 255);
-            }
-        }
-
+        $filters = Filter::read($request->input('filter'));
         $period = Period::fromRequest($request, $site);
 
         return [$period, $filters, (new SiteStats($site, $filters))->within($period)];
@@ -341,7 +359,7 @@ class DashboardController extends Controller
     {
         $query = array_filter($request->only(self::VIEW_KEYS), fn ($value) => $value !== null);
         if (is_array($query['filter'] ?? null)) {
-            $query['filter'] = array_map(fn ($value) => $value ?? '', $query['filter']);
+            $query['filter'] = Filter::keepEmpty($query['filter']);
         }
 
         return $query;

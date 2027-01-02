@@ -17,11 +17,11 @@
 
     <div class="controls">
         <a class="btn plain" href="{{ view_url() }}" aria-label="Oppdater"><x-icon name="refresh" /></a>
-        @include('partials.filter-menu', ['hint' => 'Du kan også trykke på en rad i tabellene under.'])
+        @include('partials.filter-menu')
         @if (! $shared && auth()->user()->manages($site))<a class="btn plain" href="{{ route('settings.sharing', $site) }}">Del</a>@endif
         @unless ($shared)
             <details class="menu">
-                <summary class="btn plain">Lagrede visninger</summary>
+                <summary class="btn plain"><x-icon name="bookmark" />Lagrede visninger</summary>
                 <div class="drop">
                     @forelse ($savedViews as $view)
                         <div style="display: flex">

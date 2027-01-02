@@ -84,6 +84,14 @@ class ViewChoicesTest extends TestCase
             ->assertSeeInOrder(['aria-controls="pane-page" aria-selected="false"', 'aria-controls="pane-exit" aria-selected="true"', 'aria-controls="pane-referrer" aria-selected="true"', 'aria-controls="pane-browser" aria-selected="true"'], false);
     }
 
+    public function test_the_last_30_days_left_the_menu_but_still_work_where_they_were_chosen(): void
+    {
+        $this->user->forceFill(['view_choices' => ['period' => ['period' => '30d', 'step' => null]]])->save();
+        $this->user->refresh();
+        $this->actingAs($this->user)->get(route('dashboard', $this->site))->assertOk()->assertSee('Siste 30 dager')->assertDontSee('data-key="R"', false);
+        $this->get(route('dashboard', [$this->site, 'period' => '4w']))->assertSee('Siste 4 uker')->assertDontSee('Siste 30 dager');
+    }
+
     public function test_a_saved_view_and_a_shared_link_are_not_changed_by_what_someone_chose(): void
     {
         $this->choose(['period' => 'today', 'compare' => 'none', 'metric' => 'time']);

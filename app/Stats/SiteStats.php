@@ -22,8 +22,17 @@ class SiteStats
 {
     private const SUMS = ['visitors', 'visits', 'converted', 'pageviews', 'leads', 'seconds', 'actions'];
 
-    /** @param array<string, string> $filters dimension => value */
-    public function __construct(private readonly Site $site, private readonly array $filters = [], private readonly ?Carbon $since = null, private readonly ?Carbon $until = null) {}
+    /** @var list<Filter> */
+    private readonly array $filters;
+
+    /** @param array<array-key, string|array<string, string>|Filter> $filters as in an address, dimension => value, or ready made */
+    public function __construct(private readonly Site $site, array $filters = [], private readonly ?Carbon $since = null, private readonly ?Carbon $until = null)
+    {
+        $this->filters = array_map(
+            fn (string|int $dimension, string|array|Filter $filter) => $filter instanceof Filter ? $filter : Filter::from((string) $dimension, $filter),
+            array_keys($filters), array_values($filters),
+        );
+    }
 
     /** The same numbers for the hour a period covers. Whole days need no limit here. */
     public function within(Period $period): self
@@ -31,7 +40,7 @@ class SiteStats
         return new self($this->site, $this->filters, $period->since, $period->until());
     }
 
-    /** @param array<string, string> $filters */
+    /** @param array<array-key, string|array<string, string>|Filter> $filters */
     public function filtered(array $filters): self
     {
         return new self($this->site, $filters, $this->since, $this->until);
@@ -254,13 +263,13 @@ class SiteStats
     public function rowMeta(string $dimension, string $value, Carbon $from, Carbon $to): Collection
     {
         $range = [$from->max($this->site->rawSince())->toDateString(), $to->toDateString()];
-        $row = $this->filtered($dimension === 'meta' ? $this->filters : [...$this->filters, $dimension => $value]);
+        $row = $this->filtered($dimension === 'meta' ? $this->filters : [...$this->filters, new Filter($dimension, $value)]);
         $actions = Dimension::countsActions($dimension);
 
         $query = $row->metaRows($range, $actions ? $dimension : null);
         match ($dimension) {
             'page' => $query->where('e.path', $value),
-            'meta' => $query->whereRaw(...self::metaIs('e', $value)),
+            'meta' => $query->whereRaw(...self::metaIs('e', new Filter('meta', $value))),
             default => null,
         };
 
@@ -280,13 +289,13 @@ class SiteStats
     /** @return Collection<int, int> the same for one day, keyed by hour, or by part of the hour. A visitor counts in every hour with a hit. */
     public function rowByHour(string $dimension, string $value, Carbon $from, Carbon $to): Collection
     {
-        $row = $dimension === 'meta' ? $this : $this->filtered([...$this->filters, $dimension => $value]);
+        $row = $dimension === 'meta' ? $this : $this->filtered([...$this->filters, new Filter($dimension, $value)]);
         $slot = $this->slot('e.hour', 'e.occurred_at');
         $query = $row->events([$from->toDateString(), $to->toDateString()]);
         match ($dimension) {
             'lead', 'event' => $query->whereRaw(...$row->matching('e', $dimension === 'lead')),
             'page' => $query->where(['e.kind' => 'pageview', 'e.path' => $value]),
-            'meta' => $query->whereRaw(...self::metaIs('e', $value)),
+            'meta' => $query->whereRaw(...self::metaIs('e', new Filter('meta', $value))),
             default => null,
         };
 
@@ -387,9 +396,9 @@ class SiteStats
 
         return match (true) {
             $actions !== null => $query->whereRaw(...$this->matching('e', $actions === 'lead')),
-            isset($this->filters['lead']) => $query->whereRaw(...$this->matching('e', true)),
-            isset($this->filters['event']) => $query->whereRaw(...$this->matching('e', false)),
-            isset($this->filters['meta']) => $query->whereRaw(...$this->matchingMeta('e')),
+            $this->wanted('lead') !== [] => $query->whereRaw(...$this->matching('e', true)),
+            $this->wanted('event') !== [] => $query->whereRaw(...$this->matching('e', false)),
+            $this->wanted('meta') !== [] => $query->whereRaw(...$this->matchingMeta('e')),
             default => $query,
         };
     }
@@ -401,14 +410,14 @@ class SiteStats
      */
     private function matching(string $table, bool $leads): array
     {
-        $sql = "{$table}.kind = 'action' and {$table}.is_lead = ".(int) $leads;
+        $sql = self::action($table, $leads);
         $bindings = [];
-        $name = $this->filters[$leads ? 'lead' : 'event'] ?? null;
-        if ($name !== null) {
-            $sql .= " and {$table}.name = ?";
-            $bindings[] = $name;
+        foreach ($this->wanted($leads ? 'lead' : 'event') as $filter) {
+            [$nameSql, $nameBindings] = $filter->names("{$table}.name");
+            $sql .= " and {$nameSql}";
+            $bindings = [...$bindings, ...$nameBindings];
         }
-        if (isset($this->filters['meta'])) {
+        if ($this->wanted('meta') !== []) {
             [$metaSql, $metaBindings] = $this->matchingMeta($table);
             $sql .= " and {$metaSql}";
             $bindings = [...$bindings, ...$metaBindings];
@@ -417,20 +426,39 @@ class SiteStats
         return ["({$sql})", $bindings];
     }
 
-    /** @return array{string, list<string>} */
-    private function matchingMeta(string $table): array
+    private static function action(string $table, bool $leads): string
     {
-        return self::metaIs($table, $this->filters['meta']);
+        return "{$table}.kind = 'action' and {$table}.is_lead = ".(int) $leads;
+    }
+
+    /** @return list<Filter> the filters that ask for something. Those that ask for visits without it do not pick what to count. */
+    private function wanted(string $dimension): array
+    {
+        return array_values(array_filter($this->filters, fn (Filter $filter) => $filter->dimension === $dimension && ! $filter->isNegative()));
     }
 
     /** @return array{string, list<string>} */
-    private static function metaIs(string $table, string $value): array
+    private function matchingMeta(string $table): array
     {
-        $pair = Meta::split($value);
+        $found = array_map(fn (Filter $filter) => self::metaIs($table, $filter), $this->wanted('meta'));
 
-        return $pair
-            ? ["({$table}.kind != 'repeat' and ifnull(json_unquote(json_extract({$table}.meta, ?)) = ?, 0))", ['$."'.$pair[0].'"', $pair[1]]]
-            : ['0', []];
+        return ['('.implode(' and ', array_column($found, 0)).')', array_merge(...array_column($found, 1))];
+    }
+
+    /** @return array{string, list<string>} */
+    private static function metaIs(string $table, Filter $filter): array
+    {
+        $pair = Meta::split($filter->value);
+        if (! $pair) {
+            return ['0', []];
+        }
+        $value = "json_unquote(json_extract({$table}.meta, ?))";
+        $path = '$."'.$pair[0].'"';
+        if (! $filter->isPart()) {
+            return ["({$table}.kind != 'repeat' and ifnull({$value} = ?, 0))", [$path, $pair[1]]];
+        }
+
+        return ["({$table}.kind != 'repeat' and ifnull(locate(?, {$value} collate utf8mb4_0900_as_ci) > 0, 0))", [trim($pair[1]), $path]];
     }
 
     /** $day and $value are fixed SQL from this class, never input. */
@@ -440,7 +468,7 @@ class SiteStats
         $leads = 'v.leads';
         $pageviews = 'v.pageviews';
 
-        if (isset($this->filters['lead']) || isset($this->filters['meta']) || $this->since) {
+        if ($this->wanted('lead') !== [] || $this->wanted('meta') !== [] || $this->since) {
             $leads = 'ifnull(c.total, 0)';
             [$match, $bindings] = $this->matching('k', true);
             $counts = DB::table('events as k')->where('k.site_id', $this->site->id)->whereBetween('k.day', $range)
@@ -487,23 +515,28 @@ class SiteStats
             $query->where('v.last_seen_at', '>=', $this->since->copy()->utc())->where('v.started_at', '<', $this->until->copy()->utc());
         }
 
-        foreach ($this->filters as $dimension => $value) {
-            if (isset(Dimension::VISIT[$dimension])) {
-                $query->where('v.'.Dimension::VISIT[$dimension], $value);
+        foreach ($this->filters as $filter) {
+            if ($column = Dimension::VISIT[$filter->dimension] ?? null) {
+                [$sql, $bindings] = $filter->names("v.{$column}");
+                $query->whereRaw($filter->isNegative() ? "not ({$sql})" : $sql, $bindings);
 
                 continue;
             }
-            $query->whereExists(function (Builder $exists) use ($dimension, $value, $range) {
-                $exists->selectRaw('1')->from('events as f')
-                    ->whereColumn('f.visit_id', 'v.id')->whereColumn('f.day', 'v.day')->whereBetween('f.day', $range);
-                match ($dimension) {
-                    'page' => $exists->where(['f.kind' => 'pageview', 'f.path' => $value]),
-                    'meta' => $exists->whereRaw(...$this->matchingMeta('f')),
+            $query->whereExists(function (Builder $exists) use ($filter, $range) {
+                [$sql, $bindings] = match ($filter->dimension) {
+                    'page' => $filter->names('f.path'),
+                    'meta' => self::metaIs('f', $filter),
                     // Not a dimension, so it cannot come from an address. GoalStats uses it.
-                    'goal' => $exists->where(['f.kind' => 'action', 'f.name' => $value]),
-                    default => $exists->whereRaw(...$this->matching('f', $dimension === 'lead')),
+                    'goal' => ["f.kind = 'action' and f.name = ?", [$filter->value]],
+                    // What the visit should be without is that action, whatever else the filters say about it.
+                    default => $filter->isNegative() ? $filter->names('f.name') : $this->matching('f', $filter->dimension === 'lead'),
                 };
-            });
+                $exists->selectRaw('1')->from('events as f')
+                    ->whereColumn('f.visit_id', 'v.id')->whereColumn('f.day', 'v.day')->whereBetween('f.day', $range)
+                    ->when($filter->dimension === 'page', fn (Builder $pages) => $pages->where('f.kind', 'pageview'))
+                    ->when(Dimension::countsActions($filter->dimension), fn (Builder $actions) => $actions->whereRaw(self::action('f', $filter->dimension === 'lead')))
+                    ->whereRaw($sql, $bindings);
+            }, not: $filter->isNegative());
         }
 
         return $query;

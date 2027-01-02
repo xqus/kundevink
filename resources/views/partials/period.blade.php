@@ -46,7 +46,7 @@
 </details>
 @if (($compare ?? false) && $period->canCompare())
     <details class="menu">
-        <summary class="btn outline">{{ $period->comparison === 'none' ? 'Ingen sammenligning' : 'Sammenlign: '.mb_strtolower(App\Support\Period::COMPARISONS[$period->comparison]) }}</summary>
+        <summary class="btn outline" title="Sammenlign"><x-icon name="compare" />@if ($period->comparison === 'none')Ingen sammenligning @else<span class="sr-only">Sammenlign: </span>{{ App\Support\Period::COMPARISONS[$period->comparison] }}@endif</summary>
         <div class="drop">
             @foreach (App\Support\Period::COMPARISONS as $key => $label)
                 <a href="{{ view_url(['compare' => $key]) }}" data-remember="{{ json_encode(['compare' => $key]) }}" @if ($period->comparison === $key) aria-current="true" @endif>{{ $label }}</a>

@@ -118,6 +118,48 @@ class StatsTest extends TestCase
         $this->assertSame(1, $this->snapshot(['event' => 'Lastet ned'])['total']->visits);
     }
 
+    public function test_a_filter_can_leave_out_a_value_or_look_for_a_part_of_it(): void
+    {
+        $this->visit('2026-11-16', ['source' => 'Google', 'visitor' => 'a'], ['/help/start', '/priser'], ['form' => true, 'phone' => true]);
+        $this->visit('2026-11-16', ['source' => 'direct', 'visitor' => 'b', 'city' => 'Ås'], ['/priser', '/Help/filter'], ['form' => true, 'Lastet ned 100%' => false]);
+        $this->visit('2026-11-16', ['source' => 'kart.google.no', 'visitor' => 'c', 'device' => 'desktop'], ['/']);
+        app(Rollup::class)->catchUp($this->site);
+        $visitors = function (array $filters): string {
+            $day = Carbon::parse('2026-11-16', 'Europe/Oslo');
+
+            return (new SiteStats($this->site->fresh(), $filters))->visits($day, $day)->pluck('visitor')->sort()->implode('');
+        };
+
+        // "Not" is about the whole visit, not about the other pages in it.
+        $this->assertSame('c', $visitors(['page' => ['not' => '/priser']]));
+        $this->assertSame('ab', $visitors(['page' => ['contains' => '/help']]));
+        $this->assertSame('c', $visitors(['page' => ['excludes' => '/help']]));
+        $this->assertSame('ac', $visitors(['referrer' => ['contains' => 'GOOGLE']]));
+        $this->assertSame('b', $visitors(['referrer' => ['excludes' => 'google']]));
+        $this->assertSame('c', $visitors(['device' => ['not' => 'mobile']]));
+        $this->assertSame('ac', $visitors(['city' => ['not' => 'Ås']]));
+        $this->assertSame('', $visitors(['city' => ['contains' => 'as']]));
+        $this->assertSame('bc', $visitors(['lead' => ['not' => 'phone']]));
+        $this->assertSame('b', $visitors(['event' => ['contains' => '0%']]));
+        $this->assertSame('', $visitors(['event' => ['contains' => '1_0']]));
+        $this->assertSame('ab', $visitors(['meta' => ['contains' => 'button=om FORM']]));
+        $this->assertSame('c', $visitors(['meta' => ['not' => 'plan=Pro']]));
+        $this->assertSame('b', $visitors(['page' => ['contains' => '/help'], 'lead' => ['not' => 'phone']]));
+        // People write the words they see.
+        $this->assertSame('b', $visitors(['referrer' => ['contains' => 'direkte']]));
+        $this->assertSame('a', $visitors(['lead' => ['contains' => 'telefon']]));
+
+        // A part picks what to count, as the whole name does. Leaving something out does not.
+        $this->assertSame(1, $this->snapshot(['lead' => ['contains' => 'telefon']])['total']->leads);
+        $this->assertSame([1, ['form' => 1]], [$this->snapshot(['lead' => ['not' => 'phone']])['total']->leads, array_column($this->snapshot(['lead' => ['not' => 'phone']])['lead'], 'actions', 'value')]);
+
+        // The graph behind a row follows the filter on the same dimension.
+        $day = Carbon::parse('2026-11-16', 'Europe/Oslo');
+        $stats = new SiteStats($this->site->fresh(), ['page' => ['excludes' => '/help']]);
+        $this->assertSame(0, $stats->rowByDay('page', '/priser', $day, $day)->sum());
+        $this->assertSame(0, $stats->rowByHour('page', '/priser', $day, $day)->sum());
+    }
+
     public function test_a_filter_on_an_action_counts_only_that_action(): void
     {
         $this->someVisits();

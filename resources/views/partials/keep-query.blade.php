@@ -1,9 +1,3 @@
-@foreach (request()->except($except) as $key => $value)
-    @if (is_array($value))
-        @foreach ($value as $inner => $text)
-            @if (! is_array($text))<input type="hidden" name="{{ $key }}[{{ $inner }}]" value="{{ $text }}">@endif
-        @endforeach
-    @else
-        <input type="hidden" name="{{ $key }}" value="{{ $value }}">
-    @endif
+@foreach (query_fields($except) as $name => $value)
+    <input type="hidden" name="{{ $name }}" value="{{ $value }}">
 @endforeach

@@ -27,12 +27,12 @@ Fanene under går til sju sider. De fem med tall står til venstre, og **Mandags
 | Knapp | Gjør |
 | --- | --- |
 | Pilene i ring | Henter tallene på nytt. |
-| **Filter** | Viser bare besøk som passer, for eksempel bare dem fra Google. Se [Filtre og lagrede visninger](help:dashboard/filters-and-views). |
+| **Filter** | Åpner søkeboksen for filtre, så du ser bare besøk som passer, for eksempel bare dem fra Google. Se [Filtre og lagrede visninger](help:dashboard/filters-and-views). |
 | **Del** | Går til delingsvalgene. Se [Del med en lenke](help:sharing/share-link). |
 | **Lagrede visninger** | Henter fram en kombinasjon av periode og filter du har lagret. |
 | Pil venstre og høyre | Blar én periode bakover eller framover. |
 | Perioden | Velger tidsrom. Se [Periode og sammenligning](help:dashboard/period-and-comparison). |
-| **Sammenlign** | Velger hva perioden måles mot. |
+| Vekta | Velger hva perioden måles mot. |
 
 ## Nøkkeltallene {#key-figures}
 

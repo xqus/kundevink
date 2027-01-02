@@ -199,6 +199,43 @@ summary.current-site .icon { color: var(--muted); }
 .chip { min-height: 36px; display: inline-flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 10px; background: var(--card); box-shadow: 0 0 0 1px var(--control-line); font-size: 14px; color: var(--text); text-decoration: none; }
 .chip:hover { box-shadow: 0 0 0 1px var(--text); }
 
+/* The filters, in a bar that stands out, so that nobody reads filtered numbers as all of them. */
+.filter-bar { position: relative; display: flex; align-items: flex-start; gap: 4px 8px; padding: 6px 6px 6px 14px; border-radius: 12px; background: var(--action); color: var(--on-action); cursor: text; }
+.filter-bar > .icon { margin: 9px 0; }
+.filter-bar :focus-visible { outline-color: var(--on-action); outline-offset: 1px; }
+.filter-list { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.filter { max-width: 100%; min-width: 0; display: flex; border-radius: 8px; background: var(--card); color: var(--text); font-size: 14px; cursor: default; }
+.filter > .menu { position: static; min-width: 0; }
+.filter summary { min-height: 36px; padding: 0 4px 0 12px; display: flex; align-items: center; gap: 5px; white-space: nowrap; border-radius: 8px 0 0 8px; }
+.filter summary:hover, .filter-remove:hover, .filter .menu[open] > summary { background: color-mix(in srgb, var(--text) 9%, transparent); }
+.filter summary em { font-style: normal; color: var(--action); }
+.filter summary strong { min-width: 0; max-width: 340px; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.filter-remove { flex: none; width: 34px; display: grid; place-items: center; border-radius: 0 8px 8px 0; color: inherit; }
+.filter-remove .icon { width: 15px; height: 15px; }
+.filter-bar .drop { color: var(--text); cursor: default; }
+.filter-bar .drop :focus-visible { outline-color: var(--chart); }
+.filter { position: relative; }
+.filter .drop { min-width: 300px; }
+.filter .drop.from-right { left: auto; right: 0; }
+.filter-tools { cursor: default; }
+.filter .drop a .icon { margin-left: auto; color: var(--action); }
+.filter-value { display: flex; align-items: flex-end; gap: 8px; padding: 6px 12px 10px; }
+.filter-value .field { flex: 1; }
+.filter-add { flex: 1 1 200px; min-width: 0; display: flex; align-items: center; gap: 6px; min-height: 36px; }
+.filter-add input { flex: 1; min-width: 0; height: 36px; padding: 0 4px; border: 0; outline: 0; background: none; color: inherit; font-size: 16px; }
+.filter-add input::placeholder { color: inherit; opacity: 0.85; font-size: 14px; }
+.filter-draft { padding: 0 10px; border-radius: 8px; background: color-mix(in srgb, var(--on-action) 20%, transparent); font-size: 14px; line-height: 36px; white-space: nowrap; }
+.filter-tools { flex: none; display: flex; }
+.filter-tools > a, .filter-tools summary { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 8px; color: inherit; }
+.filter-tools > a:hover, .filter-tools summary:hover, .filter-tools .menu[open] > summary { background: color-mix(in srgb, var(--on-action) 18%, transparent); }
+.filter-tools .drop { left: auto; right: 0; width: 340px; }
+#filter-options { position: absolute; z-index: 10; top: calc(100% + 6px); left: 0; width: min(460px, 100%); max-height: min(420px, 60vh); overflow-y: auto; background: var(--card); border-radius: 12px; box-shadow: 0 0 0 1px var(--control-line), 0 16px 36px rgba(12, 20, 18, 0.18); padding: 8px; display: flex; flex-direction: column; gap: 2px; }
+#filter-options [role='option'] { flex: none; min-height: 40px; padding: 8px 12px; border-radius: 8px; display: flex; align-items: center; gap: 5px; font-size: 14px; cursor: pointer; }
+#filter-options [aria-selected='true'] { background: color-mix(in srgb, var(--text) 9%, transparent); }
+#filter-options strong { min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+#filter-options .count { margin-left: auto; padding-left: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+#filter-options p { padding: 8px 12px; font-size: 14px; color: var(--muted); }
+
 /* Forms */
 .stack { display: flex; flex-direction: column; gap: 16px; }
 .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
@@ -589,6 +626,17 @@ tr.open th a::after { content: ''; position: absolute; inset: 0; }
     .controls, .top { position: relative; }
     .controls .menu, .controls .end, .top .menu { position: static; }
     .menu > .drop, .end .menu > .drop { left: 0; right: 0; }
+    .filter, .filter-tools .menu { position: static; }
+    .filter-bar .drop { width: auto; }
+    .filter-bar { flex-wrap: wrap; gap: 6px; }
+    .filter-bar > .icon, .filter-draft[hidden] { display: none; }
+    .filter-list { display: contents; }
+    .filter-add { flex: 1 1 calc(100% - 94px); }
+    #filter-options { right: 0; }
+    .filter-bar { padding-left: 6px; }
+    .filter-add { padding-left: 8px; }
+    .filter summary, .filter-add, .filter-add input { min-height: 44px; }
+    .filter-remove, .filter-tools > a, .filter-tools summary { width: 44px; min-height: 44px; }
     .figures { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
     .figure { padding: 10px 8px 10px 12px; min-width: 0; }
     .figure .numbers { flex-wrap: wrap; gap: 2px 10px; }

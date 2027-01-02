@@ -25,11 +25,11 @@ class Period
         'all' => 'Hele tiden',
     ];
 
-    /** The quick choices as the menu groups them, each with the key that picks it. */
+    /** The quick choices as the menu groups them, each with the key that picks it. The last 30 days is not among them, since it is so close to 4 weeks, but links and kept choices still have it. */
     public const GROUPS = [
         ['hour' => 'T', 'today' => 'D', 'yesterday' => 'G'],
         ['month' => 'M', 'last-month' => 'F'],
-        ['7d' => 'S', '14d' => 'J', '4w' => 'U', '30d' => 'R'],
+        ['7d' => 'S', '14d' => 'J', '4w' => 'U'],
         ['3m' => 'K', '6m' => 'H', '12m' => 'A'],
         ['all' => 'E'],
     ];

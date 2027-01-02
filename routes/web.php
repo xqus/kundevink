@@ -74,6 +74,7 @@ Route::controller(SharedController::class)->middleware('throttle:120,1')->group(
     Route::get('/shared/{token}', 'dashboard')->name('shared');
     Route::get('/shared/{token}/details/{dimension}', 'details')->name('shared.details');
     Route::get('/shared/{token}/search-terms', 'searchTerms')->name('shared.search-terms');
+    Route::get('/shared/{token}/filter-values', 'filterValues')->name('shared.filter-values');
     Route::get('/unsubscribe/{token}', 'confirmUnsubscribe')->name('reports.unsubscribe');
     Route::post('/unsubscribe/{token}', 'unsubscribe');
     // Mail clients post straight to the address in emails we sent before it was in English.
@@ -128,6 +129,7 @@ Route::middleware('auth')->group(function () {
                 Route::get('/leads/{day}/{event}', 'leadDetail')->where('day', '\d{4}-\d{2}-\d{2}')->whereNumber('event')->name('leads.show');
                 Route::get('/sessions', 'visits')->name('visits');
             });
+            Route::get('/filter-values', 'filterValues')->name('filter-values');
             Route::get('/live', 'live')->name('live');
             Route::get('/live/map', 'liveMap')->name('live.map');
             Route::get('/sessions/{day}/{visit}', 'visitDetail')->where('day', '\d{4}-\d{2}-\d{2}')->whereNumber('visit')->name('visits.show');

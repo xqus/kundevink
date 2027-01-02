@@ -421,6 +421,55 @@ class PagesTest extends TestCase
         }
     }
 
+    public function test_the_filter_bar(): void
+    {
+        $this->seed();
+        $user = User::firstWhere('email', 'kari@example.com');
+        $site = $user->account->sites()->first();
+        $page = "/sites/{$site->public_id}";
+        $this->actingAs($user);
+
+        $this->get($page)->assertOk()->assertSee('data-open-filter', false)->assertDontSee('Lagre som visning');
+        $filters = ['page' => ['contains' => '/pris'], 'device' => ['not' => 'mobile'], 'lead' => 'phone'];
+        $this->get($page.'?'.http_build_query(['filter' => $filters, 'period' => '7d']))->assertOk()->assertViewHas('filters', $filters)
+            ->assertSee('Lagre som visning')
+            ->assertSee('value="Side inneholder /pris, Enhet er ikke Mobil, Kundevink er Trykket på', false)
+            // The form for own dates keeps them all.
+            ->assertSee('name="filter[page][contains]" value="/pris"', false)
+            // One is removed, or asks for something else, and the others stay.
+            ->assertSee(e($page.'?'.http_build_query(['filter' => array_slice($filters, 1), 'period' => '7d'])), false)
+            ->assertSee(e($page.'?'.http_build_query(['filter' => ['page' => ['excludes' => '/pris']] + $filters, 'period' => '7d'])), false);
+
+        // What we do not understand is left out.
+        $this->get($page.'?filter[page][like]=/&filter[device][contains]=m&filter[city][contains]=&filter[lead][not][]=x&filter[entry][not]=')
+            ->assertOk()->assertViewHas('filters', ['entry' => ['not' => '']]);
+
+        foreach (['leads', 'sessions', 'goals', 'funnels', 'goals?goal=form', 'details/page'] as $path) {
+            $this->get("{$page}/{$path}".(str_contains($path, '?') ? '&' : '?').'filter[page][excludes]=/pris&filter[lead][contains]=tele&filter[meta][not]=placement%3Dfooter')
+                ->assertOk()->assertSee('inneholder ikke')->assertDontSee('Lagre som visning');
+        }
+
+        $this->post("{$page}/views", ['name' => 'Uten priser', 'query' => 'filter[page][not]=/priser&period=7d'])->assertSessionHas('status');
+        $this->assertSame(['filter' => ['page' => ['not' => '/priser']], 'period' => '7d'], $site->savedViews()->firstWhere('name', 'Uten priser')->query);
+        $this->get($page)->assertSee('filter%5Bpage%5D%5Bnot%5D=%2Fpriser', false);
+    }
+
+    public function test_the_filter_bar_suggests_what_the_site_has_had(): void
+    {
+        $user = User::factory()->create()->fresh();
+        $site = Site::factory()->create(['account_id' => $user->account_id, 'first_hit_at' => now()]);
+        $site->forceFill(['share_token' => str_repeat('a', 40)])->save();
+        DB::table('visits')->insert(['site_id' => $site->id, 'day' => $site->today()->toDateString(), 'hour' => 1, 'visitor' => 'a', 'started_at' => now(), 'last_seen_at' => now(), 'device' => 'mobile']);
+
+        $this->get("/sites/{$site->public_id}/filter-values")->assertRedirect('/login');
+        $shared = $this->getJson('/shared/'.str_repeat('a', 40).'/filter-values?period=7d')->assertOk();
+        $own = $this->actingAs($user)->getJson("/sites/{$site->public_id}/filter-values?period=7d")->assertOk()
+            ->assertJsonPath('device', [['value' => 'mobile', 'text' => 'Mobil', 'count' => 1]]);
+        $this->assertSame($own->json(), $shared->json());
+        $this->get('/shared/'.str_repeat('a', 40).'?filter[page][not]=/')->assertOk()->assertSee('er ikke')->assertDontSee('Lagre som visning');
+        $this->actingAs(User::factory()->create())->getJson("/sites/{$site->public_id}/filter-values")->assertNotFound();
+    }
+
     public function test_old_words_in_the_query_are_sent_on_once_and_saved_views_keep_working(): void
     {
         $user = User::factory()->create()->fresh();
