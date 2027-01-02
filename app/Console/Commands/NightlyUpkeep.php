@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Site;
+use App\Models\SiteInvitation;
 use App\Stats\Partitions;
 use App\Stats\Rollup;
 use App\Tracking\VisitorHash;
@@ -21,6 +22,8 @@ class NightlyUpkeep extends Command
 
     public function handle(Rollup $rollup, Partitions $partitions): int
     {
+        SiteInvitation::where('sent_at', '<', now()->subDays(SiteInvitation::KEPT_DAYS))->delete();
+
         $failed = false;
         foreach (Site::query()->lazyById() as $site) {
             try {

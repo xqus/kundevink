@@ -106,7 +106,11 @@ Under Innstillinger kan eieren velge hvilke handlinger som skal telle som kundev
 
 Siden Konto (`/account`) er for den som er logget inn: navn og passord. Siden Firma (`/company`) er for det alle på kontoen deler: firmanavn, fakturaopplysninger, whitelabel og kolleger. Inviterte har bare Konto.
 
-Det finnes én type konto, med så mange nettsteder og kolleger man vil. Brukerne på kontoen ser og endrer alle nettstedene. Inviterte ser bare nettstedene de er invitert til, uten å kunne endre noe. Den som legger til et nettsted, velger selv om mandagsmailen skal komme til egen adresse.
+Det finnes én type konto, med så mange nettsteder og kolleger man vil. Brukerne på kontoen ser og endrer alle nettstedene. Inviterte ser bare nettstedene de er invitert til, uten å kunne endre noe.
+
+Et nettsted kan også deles med noen som har sin egen konto, eller som er gjest hos flere firmaer. Tilgangen står i `site_user`, og gjelder ved siden av `users.account_id`. En invitasjon (`site_invitations`) gir ingenting før den er godtatt. Den som inviterer, får samme svar uansett om adressen har en bruker, og ser aldri lenken: ellers kunne de svare for noen andre. En invitasjon kan besvares fra lista over nettsteder først når adressen er bekreftet (`users.email_confirmed_at`), for det første passordet kan være valgt fra en lenke som ble gitt videre. Bekreftet blir den av en lenke som bare går på e-post. Spør alltid `User::manages($site)` om noen kan endre noe, aldri bare om de har en konto.
+
+Den som legger til et nettsted, velger selv om mandagsmailen skal komme til egen adresse.
 
 Whitelabel er et tillegg (`accounts.white_label`, `Account::hasWhiteLabel()`). Med det får mandagsmailen, invitasjonene og dashbordet som deles, kontoens eget navn, logo og svaradresse. Uten står det Tvinkle, og svar på mandagsmailen går til `contact_email`. Det finnes ingen betaling i systemet: kunden spør fra siden Firma (`/company`), og vi fakturerer og slår det på. Oppgi e-postadressen til en som har innlogging på kontoen:
 

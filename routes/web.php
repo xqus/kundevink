@@ -15,6 +15,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SearchConsoleController;
 use App\Http\Controllers\SharedController;
 use App\Http\Controllers\SiteController;
+use App\Http\Controllers\SiteInvitationController;
 use App\Http\Controllers\SiteSettingsController;
 use App\Http\Controllers\WaitingListController;
 use App\Http\Middleware\EnglishAddresses;
@@ -71,6 +72,13 @@ Route::middleware('guest')->controller(AuthController::class)->group(function ()
     Route::post('/reset-password', 'reset')->middleware('throttle:10,1')->name('password.update');
 });
 
+// The link in an invitation to see a site. Works both with and without a user.
+Route::controller(SiteInvitationController::class)->middleware('throttle:30,1')->group(function () {
+    Route::get('/invitation/{token}', 'show')->name('invitation');
+    Route::post('/invitation/{token}', 'accept')->name('invitation.accept');
+    Route::delete('/invitation/{token}', 'decline')->name('invitation.decline');
+});
+
 // Links in the Monday email and links the owner shares, which work without signing in.
 Route::controller(SharedController::class)->middleware('throttle:120,1')->group(function () {
     Route::get('/shared/{token}', 'dashboard')->name('shared');
@@ -86,12 +94,17 @@ Route::controller(SharedController::class)->middleware('throttle:120,1')->group(
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+    // Answers from the list of sites, for those who have shown that the address is theirs.
+    Route::post('/invitations/{invitation}/accept', [SiteInvitationController::class, 'acceptFromList'])->whereNumber('invitation')->name('invitations.accept');
+    Route::post('/invitations/{invitation}/decline', [SiteInvitationController::class, 'declineFromList'])->whereNumber('invitation')->name('invitations.decline');
+
     Route::get('/google/callback', [SearchConsoleController::class, 'callback'])->name('search.callback');
 
     Route::get('/sites', [SiteController::class, 'index'])->name('home');
 
     Route::controller(AccountController::class)->prefix('account')->group(function () {
         Route::get('/', 'edit')->name('account');
+        Route::delete('/shared/{site}', 'leave')->name('account.leave');
         Route::patch('/name', 'name')->name('account.name');
         Route::patch('/theme', 'theme')->name('account.theme');
         Route::patch('/weekdays', 'weekdays')->name('account.weekdays');
@@ -187,6 +200,8 @@ Route::middleware('auth')->group(function () {
                 Route::post('/link', 'share')->name('settings.share');
                 Route::delete('/link', 'unshare')->name('settings.unshare');
                 Route::post('/clients', 'inviteClient')->middleware('throttle:20,1')->name('settings.clients.store');
+                Route::post('/invitations/{invitation}', 'resendInvitation')->whereNumber('invitation')->middleware('throttle:20,1')->name('settings.invitations.resend');
+                Route::delete('/invitations/{invitation}', 'withdrawInvitation')->whereNumber('invitation')->name('settings.invitations.destroy');
                 Route::delete('/clients/{user}', 'removeClient')->name('settings.clients.destroy');
                 Route::delete('/', 'destroy')->name('settings.destroy');
             });

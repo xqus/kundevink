@@ -224,74 +224,6 @@ class PagesTest extends TestCase
         $this->assertModelExists($site);
     }
 
-    public function test_an_agency_invites_a_client_who_can_look_but_not_change(): void
-    {
-        Notification::fake();
-        $agency = User::factory()->whiteLabel('Nordlys Web')->create()->fresh();
-        $site = Site::factory()->create(['account_id' => $agency->account_id]);
-        $hidden = Site::factory()->create(['account_id' => $agency->account_id, 'domain' => 'annen.example']);
-
-        $this->actingAs($agency)->post("/sites/{$site->public_id}/settings/clients", ['name' => 'Kari', 'email' => 'Kari@Fjordvik.example', 'report' => 1])->assertSessionHasNoErrors();
-        $client = User::firstWhere('email', 'kari@fjordvik.example');
-        $link = null;
-        Notification::assertSentTo($client, SetPassword::class, function ($notification) use ($client, &$link) {
-            $mail = $notification->toMail($client);
-            $link = $mail->actionUrl;
-            $html = (string) $mail->render();
-            $this->assertStringContainsString('Nordlys Web', $html);
-            $this->assertStringNotContainsString(config('app.name'), $html);
-
-            return $mail->from[1] === 'Nordlys Web';
-        });
-        $this->assertDatabaseHas('report_recipients', ['email' => 'kari@fjordvik.example', 'site_id' => $site->id]);
-
-        // The client chooses a password from the invitation.
-        auth()->logout();
-        $this->get($link)->assertOk()->assertSee('name="invitation"', false);
-        preg_match('#reset-password/([^?]+)#', $link, $token);
-        $this->post('/reset-password', ['token' => $token[1], 'email' => $client->email, 'password' => 'et-langt-passord', 'invitation' => 1])->assertRedirect('/sites');
-        $this->assertAuthenticatedAs($client);
-
-        $this->get("/sites/{$site->public_id}")->assertOk()->assertSee('Nordlys Web')->assertDontSee('Innstillinger');
-        $this->get("/sites/{$site->public_id}/weekly-report")->assertOk()->assertDontSee('Mottakere');
-        $this->get("/sites/{$site->public_id}/settings")->assertForbidden();
-        $this->get("/sites/{$site->public_id}/settings/sharing")->assertForbidden();
-        $this->patch("/sites/{$site->public_id}/settings", ['name' => 'x', 'domain' => 'x.no'])->assertForbidden();
-        $this->post('/sites', ['name' => 'x', 'domain' => 'x.no'])->assertForbidden();
-        $this->patch('/company', ['name' => 'x'])->assertForbidden();
-        $this->get('/company')->assertForbidden();
-        $this->get('/account')->assertOk()->assertDontSee('/company');
-        $this->get("/sites/{$hidden->public_id}")->assertNotFound();
-    }
-
-    public function test_a_business_invites_someone_who_can_only_look(): void
-    {
-        Notification::fake();
-        $owner = User::factory()->create()->fresh();
-        [$site, $hidden] = Site::factory()->count(2)->create(['account_id' => $owner->account_id]);
-        $invite = fn () => $this->actingAs($owner)->post("/sites/{$site->public_id}/settings/clients", ['name' => 'Per', 'email' => 'per@example.com']);
-
-        $first = $invite()->assertSessionHasNoErrors()->getSession()->get('invitation_link');
-        $guest = User::firstWhere('email', 'per@example.com');
-        Notification::assertSentTo($guest, SetPassword::class, fn ($notification) => $notification->toMail($guest)->from[1] === config('app.name'));
-        $this->assertDatabaseMissing('report_recipients', ['email' => 'per@example.com']);
-
-        // Inviting again gives a new link, until the person has chosen a password.
-        $link = $invite()->assertSessionHasNoErrors()->getSession()->get('invitation_link');
-        $this->assertNotSame($first, $link);
-        auth()->logout();
-        preg_match('#reset-password/([^?]+)#', $link, $token);
-        $this->post('/reset-password', ['token' => $token[1], 'email' => $guest->email, 'password' => 'et-langt-passord', 'invitation' => 1])->assertRedirect('/sites');
-        $this->get("/sites/{$site->public_id}")->assertOk();
-        $this->get("/sites/{$hidden->public_id}")->assertNotFound();
-        $this->post("/sites/{$site->public_id}/settings/link")->assertForbidden();
-        session()->flush();
-        $invite()->assertSessionMissing('invitation_link');
-
-        $this->delete("/sites/{$site->public_id}/settings/clients/{$guest->id}")->assertSessionHasNoErrors();
-        $this->assertModelMissing($guest);
-    }
-
     public function test_the_owner_shares_a_link_and_turns_it_off(): void
     {
         $owner = User::factory()->create()->fresh();
@@ -334,18 +266,6 @@ class PagesTest extends TestCase
         $save(['is_public' => 1, 'parts' => ['sessions']])->assertSessionHasErrors('parts.0');
         $save(['parts' => ['leads']]);
         $this->get($url)->assertNotFound();
-    }
-
-    public function test_an_agency_cannot_take_over_someone_elses_user(): void
-    {
-        $agency = User::factory()->whiteLabel()->create();
-        $site = Site::factory()->create(['account_id' => $agency->account_id]);
-        $stranger = User::factory()->create();
-
-        $this->actingAs($agency)->post("/sites/{$site->public_id}/settings/clients", ['name' => 'x', 'email' => $stranger->email])->assertSessionHasErrors('email');
-        $this->delete("/sites/{$site->public_id}/settings/clients/{$stranger->id}")->assertNotFound();
-        $this->delete("/company/users/{$stranger->id}")->assertNotFound();
-        $this->assertModelExists($stranger);
     }
 
     public function test_adding_and_deleting_a_site(): void

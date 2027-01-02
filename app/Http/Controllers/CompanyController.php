@@ -74,7 +74,10 @@ class CompanyController extends Controller
     public function removeUser(Request $request, User $user): RedirectResponse
     {
         abort_unless($user->account_id === $request->user()->account_id && ! $user->is($request->user()), 404);
-        $user->delete();
+        // Sites other companies share with them are theirs to keep, so then only the place on this account goes.
+        $user->invitedSites()->detach($user->account->sites()->pluck('id'));
+        $user->forceFill(['account_id' => null, 'is_admin' => false])->save();
+        $user->deleteIfNothingLeft();
         DB::table('sessions')->where('user_id', $user->id)->delete();
 
         return back()->with('status', $user->email.' har ikke lenger tilgang.');

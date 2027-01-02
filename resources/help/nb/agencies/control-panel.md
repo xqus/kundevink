@@ -18,7 +18,7 @@ Har kontoen flere nettsteder, er siden **Nettstedene dine** det første du ser n
 | **Kurven i bakgrunnen** | Besøkende per dag de siste sju dagene. Hvert kort har sin egen skala, så sammenlign nettsteder med tallene og ikke med høyden på kurven. |
 | **Sporing** | «Virker» når det kommer treff. «Hent sporingskode» når koden ikke er lagt inn ennå. «Ingen besøk på 3 dager» når det har stoppet opp. |
 | **Mandagsmail** | Hvem som får rapporten, eller en lenke for å legge til mottaker. |
-| **Tilgang** | De inviterte med egen innlogging, eller en lenke for å invitere. |
+| **Tilgang** | Hvor mange som er invitert med egen innlogging, også dem som ikke har svart. |
 
 Søk, sortering, nye kunder og opprydding står i [Administrer kundenes nettsteder](help:agencies/client-sites).
 

@@ -34,7 +34,7 @@ return [
         'title' => 'Deling og konto',
         'summary' => 'Gi andre innsyn, og hold orden på flere nettsteder.',
         'art' => 'topic-sharing',
-        'articles' => ['share-link', 'invite', 'public-statistics', 'multiple-sites', 'account', 'company'],
+        'articles' => ['share-link', 'invite', 'shared-with-you', 'public-statistics', 'multiple-sites', 'account', 'company'],
     ],
     'agencies' => [
         'title' => 'For webbyråer',

@@ -20,10 +20,13 @@ class SiteController extends Controller
     public function index(Request $request): View|RedirectResponse
     {
         $user = $request->user();
-        $sites = $user->visibleSites()->with('account.invoicePlan')->withCount(['clients', 'recipients' => fn ($query) => $query->whereNull('unsubscribed_at')])->get();
+        $sites = $user->visibleSites()->with('account.invoicePlan')->withCount(['clients', 'invitations', 'recipients' => fn ($query) => $query->whereNull('unsubscribed_at')])->get();
+
+        $invitations = $user->siteInvitations()->with('site.account')->orderBy('sent_at')->get();
+        $invitedByEmail = $user->hasInvitationInEmail();
 
         // With a single site there is nothing to choose between.
-        if ($sites->count() === 1) {
+        if ($sites->count() === 1 && $invitations->isEmpty() && ! $invitedByEmail) {
             return redirect()->route('dashboard', $sites->first());
         }
 
@@ -67,6 +70,8 @@ class SiteController extends Controller
             'sort' => $sort,
             'sorts' => self::SORTS,
             'account' => $user->account,
+            'invitations' => $invitations,
+            'invitedByEmail' => $invitedByEmail,
         ]);
     }
 

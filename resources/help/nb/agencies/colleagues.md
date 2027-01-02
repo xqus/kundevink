@@ -37,14 +37,14 @@ Det finnes ikke egne roller, for eksempel en som bare kan se. Inviter derfor bar
 | --- | --- |
 | E-posten kom ikke fram | Se i søppelposten. Send ellers lenken selv. |
 | Lenken er for gammel eller brukt | Fjern kollegaen fra lista, og inviter på nytt. |
-| «Denne adressen er allerede i bruk.» | Adressen har en konto fra før, for eksempel som kunde. En adresse kan bare høre til ett sted. Bruk en annen adresse, eller fjern den gamle tilgangen først. |
+| «Denne adressen er allerede i bruk.» | Personen har en innlogging fra før, for eksempel som kunde. En kollega kan bare høre til én konto. Bruk en annen adresse, fjern den gamle tilgangen først, eller [inviter til ett og ett nettsted](help:agencies/client-access#own-login). |
 
 ## Fjern en kollega {#remove-a-colleague}
 
 1. Åpne **Firma**.
 2. Trykk **Fjern** ved siden av navnet.
 
-Kollegaen blir logget ut med en gang og kan ikke logge inn igjen. Nettstedene, tallene og kundenes tilganger blir stående.
+Kollegaen blir logget ut med en gang og ser ikke nettstedene deres lenger. Innloggingen slettes, men har andre firmaer delt nettsteder med kollegaen, beholder kollegaen dem. Nettstedene, tallene og kundenes tilganger blir stående.
 
 Du kan ikke fjerne deg selv. Be en kollega gjøre det.
 

@@ -22,20 +22,29 @@ Den du inviterer her, ser dashbordet, kundevink, trakter og økter for ett netts
 
 1. Åpne **Innstillinger** for nettstedet, og velg **Del statistikken** i menyen til venstre.
 2. Under **Med egen innlogging** skriver du navn og e-post.
-3. Kryss av hvis personen også skal få mandagsmailen.
+3. Kryss av hvis personen også skal få mandagsmailen. Den begynner når invitasjonen er godtatt.
 4. Trykk **Inviter**.
+
+Personen ser ingenting før invitasjonen er godtatt. Så lenge står det **Venter på svar** i lista. Der kan du også velge **Send på nytt** eller **Trekk tilbake**.
 
 Tilgangen fjerner du samme sted, med **Fjern tilgang**.
 
 ## Slik virker invitasjonen {#how-the-invitation-works}
 
-Den inviterte får en e-post med en lenke for å velge passord. Lenken virker i sju dager og kan brukes én gang.
+Den inviterte får en e-post med en lenke, som virker i sju dager og kan brukes én gang.
 
-Du får også se lenken selv rett etter at du har invitert. Kommer ikke e-posten fram, kan du sende lenken på en annen måte.
+- **Et nettsted:** Den inviterte ser hvem som deler hva, og velger **Godta** eller **Takk nei**. Er de nye hos oss, velger de et passord samtidig. Lenken går bare til e-postadressen, og vises ikke til deg. Slik vet du at det er riktig person som får tilgang. Sier de nei, forsvinner navnet fra lista.
+- **En kollega:** E-posten har en lenke for å velge passord. Du får også se lenken selv rett etter at du har invitert, og kan sende den på en annen måte hvis e-posten ikke kommer fram.
+
+Invitasjoner til et nettsted som ingen svarer på, slettes etter 30 dager.
 
 ## Når personen allerede har en konto {#existing-account}
 
-En e-postadresse kan bare ha én konto. Har personen allerede en egen konto, kan de ikke inviteres inn på ditt nettsted med samme adresse. Gi dem i stedet [en lenke](help:sharing/share-link), eller bruk en annen e-postadresse.
+Det går fint. Inviter adressen personen logger inn med. Når de har godtatt, ligger nettstedet sammen med deres egne, og de beholder kontoen sin som før. Se [Et nettsted noen har delt med deg](help:sharing/shared-with-you).
+
+Den samme personen kan være invitert av flere firmaer. Alt samles i én innlogging.
+
+En **kollega** kan derimot bare høre til én konto. Får du beskjed om at adressen er i bruk, kan du invitere personen til ett og ett nettsted i stedet, eller bruke en annen adresse.
 
 ## Hvem ser hva {#who-sees-what}
 

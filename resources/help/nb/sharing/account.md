@@ -28,6 +28,10 @@ På innloggingssiden velger du **Glemt passord**. Du får en e-post med en lenke
 
 I menyen under navnet ditt bytter du mellom lyst og mørkt. Valget gjelder bare deg, og følger kontoen din.
 
+## Delt med deg {#shared-sites}
+
+Har noen delt et nettsted med deg, står det i en egen del på siden, med hvem som deler. Der kan du også forlate det. Se [Et nettsted noen har delt med deg](help:sharing/shared-with-you#leave).
+
 ## Det som gjelder firmaet {#company}
 
 Firmanavn, fakturaopplysninger, whitelabel og kolleger ligger på en egen side. Se [Firmaet ditt](help:sharing/company).

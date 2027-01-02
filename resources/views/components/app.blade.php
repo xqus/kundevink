@@ -12,7 +12,7 @@
         <header class="top">
             <x-logo :account="$asClient ? $brand : null" :href="$shared ? url()->current() : route('home')" />
             @if ($site)
-                @if ($otherSites->isNotEmpty() || $user?->manages($site))
+                @if ($otherSites->isNotEmpty() || $user?->account_id)
                     <details class="menu site-menu">
                         <summary class="current-site" title="{{ $otherSites->isNotEmpty() ? 'Bytt nettsted' : 'Legg til nettsted' }}"><x-site-label :site="$site" /><x-icon name="switch" /></summary>
                         <div class="drop">
@@ -38,7 +38,7 @@
             @endif
             @if ($user)
                 <div class="end">
-                    @if ($severalSites)<a class="btn plain" href="{{ route('home') }}" @if (request()->routeIs('home')) aria-current="page" @endif>Nettsteder</a>@endif
+                    @if ($severalSites || $invitationCount)<a class="btn plain" href="{{ route('home') }}" @if (request()->routeIs('home')) aria-current="page" @endif>Nettsteder @if ($invitationCount)<span class="tag" title="Du er invitert til å se et nettsted">{{ $invitationCount }}<span class="sr-only"> {{ $invitationCount === 1 ? 'invitasjon' : 'invitasjoner' }}</span></span>@endif</a>@endif
                     <details class="menu user-menu">
                         <summary class="btn plain" title="{{ $user->name }}"><span class="avatar" aria-hidden="true">{{ $user->initials() }}</span><span class="user-name"><span class="sr-only">Meny for </span>{{ $user->name }}</span> <x-icon name="down" /></summary>
                         <div class="drop">
@@ -71,6 +71,10 @@
 
         <main id="content" tabindex="-1" @if ($user) data-remember-url="{{ route('account.view') }}" data-token="{{ csrf_token() }}" data-address="{{ request()->attributes->get('full_address') }}" @endif>
             <x-toasts />
+            {{-- Said on every page for the site, so that nobody mixes it up with their own. --}}
+            @if ($user?->account_id && $site && ! $user->manages($site))
+                <p class="shared-by small"><span class="tag">Delt med deg</span> {{ $brand->name }} deler dette nettstedet med deg. Du kan se tallene, men ikke endre noe.</p>
+            @endif
             {{-- Only for those on the account itself. Never for the ones they share with. --}}
             @if ($user?->account?->isUnpaid() && ! request()->routeIs('admin*') && (! $site || $user->manages($site)))
                 <p class="notice warn" id="payment">

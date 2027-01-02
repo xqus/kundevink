@@ -20,6 +20,8 @@ Nettstedet du ser på, står i en ramme ved siden av logoen, med navn og adresse
 
 Kurven på hvert kort har sin egen skala. Sammenlign nettsteder med tallene, ikke med høyden på kurven.
 
+Nettsteder andre deler med deg, ligger samme sted, merket **Delt med deg**. Se [Et nettsted noen har delt med deg](help:sharing/shared-with-you).
+
 ## Ett nettsted eller flere? {#one-or-several}
 
 Bruk **ett** nettsted for ett domene, også når det har mange sider og avdelinger. Vil du skille mellom avdelingene, bruk [meta](help:events/meta).

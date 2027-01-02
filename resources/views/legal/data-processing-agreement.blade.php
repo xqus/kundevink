@@ -84,7 +84,7 @@
             'Hendelser og kundevink: navn, tidspunkt, side og meta, som hvor på siden det skjedde og teksten på knappen' => $days.' dager',
             'Summer per dag, uten enkeltbesøk' => 'Til nettstedet slettes',
             'Mottakere av rapporten: e-postadresse, og navn hvis du oppgir det' => 'Til du fjerner mottakeren eller sletter nettstedet',
-            'Personer du inviterer: navn og e-postadresse' => 'Til du fjerner personen',
+            'Personer du inviterer: navn og e-postadresse' => 'Til du fjerner personen, eller personen selv forlater nettstedet. Invitasjoner uten svar: 30 dager',
             'Google Search Console, hvis du kobler det til: søkeord med tall, e-postadressen til Google-kontoen og en kryptert nøkkel' => 'Til du kobler fra eller sletter nettstedet',
         ] as $what => $howLong)
             <tr><td>{{ $what }}</td><td>{{ $howLong }}</td></tr>
@@ -131,7 +131,7 @@
 </ul>
 <h3 id="access">Tilgang</h3>
 <ul>
-    <li>Hver konto ser bare sine egne nettsteder. Inviterte ser bare det de er invitert til, og kan ikke endre noe.</li>
+    <li>Hver konto ser bare sine egne nettsteder. Inviterte må godta først, ser bare det de er invitert til, og kan ikke endre noe.</li>
     <li>Passord lagres som en enveiskode (hash), og antall innloggingsforsøk er begrenset.</li>
     <li>Nøkkelen til Google Search Console er kryptert i databasen.</li>
     <li>Bare innehaveren av {{ $provider['name'] }} og Laravel Forge kan logge inn på serveren.</li>

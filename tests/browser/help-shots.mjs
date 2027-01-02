@@ -61,6 +61,8 @@ const SHOTS = {
     'public-page': ['kari', '/sites/{site}/settings/public', { cut: 'top', before: openPublicPage }],
     'user-menu': ['kari', '/sites/{site}', { cut: '.user-menu .drop', before: (page) => page.locator('.user-menu summary').click() }],
     'all-sites': ['kari', '/sites/{site}', { cut: '.sites', before: (page) => borrowSites(page, true), after: (page) => borrowSites(page, false) }],
+    'invitation': ['kari', '/sites/{site}', { cut: 'main', before: (page) => shareWithKari(page, 'invited'), after: (page) => shareWithKari(page, 'none') }],
+    'shared-site': ['kari', '/sites/{site}', { cut: '.sites', before: (page) => shareWithKari(page, 'accepted'), after: (page) => shareWithKari(page, 'none') }],
     'new-site': ['kari', '/sites/new', 'main'],
     'account': ['kari', '/account', 'main'],
     'company': ['kari', '/company', 'main'],
@@ -131,6 +133,20 @@ async function borrowSites(page, borrow) {
         App\\Models\\Site::whereIn("domain", ["fjordvik.example", "lia.example"])->update(["account_id" => $owner]);
     `], { stdio: 'ignore' });
     if (borrow) await page.goto(BASE + '/sites', { waitUntil: 'networkidle' });
+}
+
+/** The agency shares one site with Kari while the picture is taken. */
+async function shareWithKari(page, state) {
+    execFileSync('php', ['artisan', 'tinker', '--execute', `
+        $kari = App\\Models\\User::firstWhere("email", "kari@example.com");
+        $site = App\\Models\\Site::firstWhere("domain", "fjordvik.example");
+        $site->invitations()->where("email", $kari->email)->delete();
+        $site->clients()->detach($kari);
+        $kari->forceFill(["email_confirmed_at" => now()])->save();
+        if ("${state}" === "invited") $site->invitations()->forceCreate(["name" => $kari->name, "email" => $kari->email, "token" => "example", "sent_at" => now()]);
+        if ("${state}" === "accepted") $site->clients()->attach($kari);
+    `], { stdio: 'ignore' });
+    if (state !== 'none') await page.goto(BASE + '/sites', { waitUntil: 'networkidle' });
 }
 
 /** The example data has no saved views, so that the menu explains itself. Three are there while the picture is taken. */
