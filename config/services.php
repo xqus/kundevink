@@ -42,9 +42,15 @@ return [
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
     ],
 
-    // Called while the scheduled jobs are running. Secret, because anyone who has the address can hide that they stopped.
+    // One check per scheduled job, called when it went well. A job without an address is not watched.
+    // Secret, because anyone who has an address can hide that the job stopped.
     'updown' => [
-        'pulse_url' => env('UPDOWN_PULSE_URL'),
+        'scheduler' => env('UPDOWN_SCHEDULER_URL'),
+        'hits:process' => env('UPDOWN_HITS_URL'),
+        'reports:send' => env('UPDOWN_REPORTS_URL'),
+        'stats:maintain' => env('UPDOWN_STATS_URL'),
+        'search:fetch' => env('UPDOWN_SEARCH_URL'),
+        'geo:download' => env('UPDOWN_GEO_URL'),
     ],
 
     'slack' => [

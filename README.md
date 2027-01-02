@@ -159,10 +159,18 @@ Innlogging, registrering og påmelding til ventelisten telles av serveren når d
   ```
 
 - Slå på Laravel Scheduler. Det trengs ingen køarbeider.
-- updown.io varsler når de planlagte jobbene stopper. `jobs:check` ser hvert femte minutt at `hits:process`, `reports:send`, `stats:maintain` og `search:fetch` har gått bra nylig (grensene står i `App\Support\JobWatch`), og kaller da en hemmelig adresse. Er en jobb forsinket eller feiler den, kalles ikke adressen, og updown.io varsler. Kallet har ingen opplysninger om kunder eller besøkende.
-  1. Lag en sjekk av typen «pulse» i updown.io med 15 minutter som periode.
-  2. Legg adressen du får i Forge som `UPDOWN_PULSE_URL`, og kjør `php artisan optimize`. Den skal ikke i koden, for den er hemmelig. Uten den kalles ingenting.
-  3. Får du et varsel, sier `php artisan jobs:check` hvilken jobb det gjelder. Det står også i loggen.
+- updown.io varsler når en planlagt jobb stopper eller feiler. Hver jobb har sin egen sjekk av typen «pulse», og `App\Support\JobPulse` kaller adressen når jobben har gått bra, høyst hvert femte minutt. Blir det stille lenger enn perioden, varsler updown.io. Kallet har ingen opplysninger om kunder eller besøkende.
+
+  | Linje i Forge | Hva | Periode i updown.io |
+  | --- | --- | --- |
+  | `UPDOWN_SCHEDULER_URL` | Scheduleren selv | 15 minutter |
+  | `UPDOWN_HITS_URL` | `hits:process`, treffene | 15 minutter |
+  | `UPDOWN_REPORTS_URL` | `reports:send`, mandagsmailen | 45 minutter |
+  | `UPDOWN_STATS_URL` | `stats:maintain`, dagstallene | 150 minutter |
+  | `UPDOWN_SEARCH_URL` | `search:fetch`, søkeord fra Google | 6 timer |
+  | `UPDOWN_GEO_URL` | `geo:download`, stedsdata hver måned | 32 dager |
+
+  Adressene er hemmelige og skal bare ligge i Forge. Kjør `php artisan optimize` etterpå. En jobb uten linje overvåkes ikke.
 - Lag den første kontoen med linjen under, i kommandofeltet i Forge eller over SSH. Den skriver ut en lenke der du velger passord. Legg til `--white-label` hvis kontoen skal ha det. `--type=agency` virker fortsatt og betyr det samme.
 
   ```sh
