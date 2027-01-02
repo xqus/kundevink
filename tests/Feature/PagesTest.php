@@ -9,6 +9,7 @@ use App\Notifications\SetPassword;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
@@ -86,6 +87,41 @@ class PagesTest extends TestCase
             $this->get($page)->assertSee('/images/share-home.png"', false)->assertDontSee('/images/share.png', false);
         }
         $this->assertSame([1200, 630], array_slice(getimagesize(public_path('images/share-home.png')), 0, 2));
+    }
+
+    public function test_open_pages_show_a_way_in_to_people_who_are_signed_in(): void
+    {
+        config(['session.driver' => 'database']);
+        $user = User::factory()->create(['password' => 'et-langt-passord', 'theme' => 'dark']);
+        $pages = ['/' => 'Åpne '.config('app.name'), '/help' => 'Til dashbordet', '/privacy' => 'Til dashbordet', '/terms' => 'Til dashbordet'];
+        $cookies = collect($this->post('/login', ['email' => $user->email, 'password' => 'et-langt-passord', 'remember' => 1])->assertRedirect('/sites')->headers->getCookies())
+            ->mapWithKeys(fn ($cookie) => [$cookie->getName() => $cookie->getValue()]);
+        $session = $cookies->only(config('session.cookie'));
+        $remembered = $cookies->only(Auth::guard()->getRecallerName());
+        $this->assertCount(1, $remembered);
+        $visit = function (string $page, $cookies) {
+            // As in a new request: nothing is left from the one before.
+            Auth::forgetGuards();
+            $this->app['cookie']->flushQueuedCookies();
+            $this->app['session']->forgetDrivers();
+            $this->app->forgetInstance('session.store');
+
+            return $this->call('GET', $page, cookies: $cookies->all());
+        };
+
+        foreach ([$session, $remembered] as $known) {
+            foreach ($pages as $page => $text) {
+                $response = $visit($page, $known)->assertOk()->assertSee($text)->assertDontSee('Logg inn</a>', false)->assertSee('data-theme="light"', false);
+                $this->assertSame([], $response->headers->getCookies());
+                $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
+            }
+        }
+        foreach ([collect(), collect([config('session.cookie') => 'utløpt'])] as $unknown) {
+            foreach ($pages as $page => $text) {
+                $this->assertSame([], $visit($page, $unknown)->assertOk()->assertSee('Logg inn</a>', false)->assertDontSee($text)->headers->getCookies());
+            }
+        }
+        $visit('/login', $session)->assertRedirect('/sites');
     }
 
     public function test_open_pages_set_no_cookies(): void
