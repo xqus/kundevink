@@ -156,6 +156,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('manage')->group(function () {
             Route::controller(DashboardController::class)->group(function () {
                 Route::post('/views', 'saveView')->name('views.store');
+                Route::patch('/views/{view}', 'renameView')->name('views.update');
                 Route::delete('/views/{view}', 'deleteView')->name('views.destroy');
             });
             Route::controller(GoalController::class)->prefix('goals')->group(function () {

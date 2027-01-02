@@ -38,9 +38,12 @@ class DashboardController extends Controller
 
     public function show(Request $request, Site $site): View
     {
+        $savedViews = $site->savedViews()->orderBy('name')->get();
+
         return view('dashboard.show', self::data($request, $site) + [
             'choices' => $request->user()->view_choices ?? [],
-            'savedViews' => $site->savedViews()->orderBy('name')->get(),
+            'savedViews' => $savedViews,
+            'shownView' => $savedViews->first(fn (SavedView $view) => $view->isShown(self::viewQuery($request))),
             'detailsUrl' => fn (string $dimension, ?string $key = null) => route('details', ['site' => $site, 'dimension' => $dimension, 'key' => $key] + self::viewQuery($request)),
             'termsUrl' => route('search-terms', ['site' => $site] + self::viewQuery($request)),
         ]);
@@ -328,7 +331,7 @@ class DashboardController extends Controller
 
     public function saveView(Request $request, Site $site): RedirectResponse
     {
-        $data = $request->validate(['name' => 'required|string|max:80']);
+        $data = $request->validate(self::nameRules());
         parse_str($request->string('query')->limit(2000, '')->toString(), $query);
         $site->savedViews()->create([
             'name' => $data['name'],
@@ -338,12 +341,30 @@ class DashboardController extends Controller
         return back()->with('status', "«{$data['name']}» er lagret. Du finner den under «Lagrede visninger».");
     }
 
+    public function renameView(Request $request, Site $site, SavedView $view): RedirectResponse
+    {
+        abort_unless($view->site_id === $site->id, 404);
+        $view->update($request->validate(self::nameRules()));
+
+        return back()->with('status', "Visningen heter nå «{$view->name}».");
+    }
+
+    /** Deleted at once. Undo saves it again. */
     public function deleteView(Site $site, SavedView $view): RedirectResponse
     {
         abort_unless($view->site_id === $site->id, 404);
         $view->delete();
 
-        return back()->with('status', 'Visningen er slettet.');
+        return back()->with('status', "«{$view->name}» er slettet.")->with('undo', [
+            'url' => route('views.store', $site),
+            'fields' => ['name' => $view->name, 'query' => http_build_query(Filter::keepEmpty($view->query))],
+        ]);
+    }
+
+    /** @return array<string, string> */
+    private static function nameRules(): array
+    {
+        return ['name' => 'required|string|max:'.SavedView::MAX_NAME];
     }
 
     /** @return array{Period, array<string, string|array<string, string>>, SiteStats} */

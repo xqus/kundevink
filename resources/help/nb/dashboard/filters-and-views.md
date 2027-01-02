@@ -59,9 +59,17 @@ Har du funnet en kombinasjon du vil se igjen, for eksempel «Siste 4 uker, bare 
 
 ![Lagre som visning er åpen, med et forslag til navn.](image:filter-save)
 
-Du finner den igjen under **Lagrede visninger** i verktøylinja. Der kan du også lagre en visning uten filtre.
+Alle som har tilgang til nettstedet, ser de samme visningene.
 
-Visningen ligger der til du sletter den med krysset. Alle som har tilgang til nettstedet, ser de samme visningene.
+Periode og sammenligning uten filter trenger du ikke å lagre. [Det husker vi](help:dashboard/period-and-comparison#remembered) til neste gang.
+
+## Åpne, endre navn og slette {#manage-views}
+
+Visningene ligger under **Lagrede visninger** i verktøylinja. Under hvert navn står perioden og filtrene, og den du ser på nå, har en hake.
+
+![Menyen Lagrede visninger er åpen, med navn, periode og filtre for hver visning.](image:saved-views)
+
+Trykk på blyanten for å endre navnet, og på søppelbøtta for å slette. Slettet du feil, trykker du **Angre** i meldingen nederst til høyre.
 
 ## Del det du ser {#share-what-you-see}
 

@@ -19,32 +19,7 @@
         <a class="btn plain" href="{{ view_url() }}" aria-label="Oppdater"><x-icon name="refresh" /></a>
         @include('partials.filter-menu')
         @if (! $shared && auth()->user()->manages($site))<a class="btn plain" href="{{ route('settings.sharing', $site) }}">Del</a>@endif
-        @unless ($shared)
-            <details class="menu">
-                <summary class="btn plain"><x-icon name="bookmark" />Lagrede visninger</summary>
-                <div class="drop">
-                    @forelse ($savedViews as $view)
-                        <div style="display: flex">
-                            <a href="{{ route('dashboard', ['site' => $site] + App\Support\ViewChoices::complete(App\Support\Address::query($view->query))) }}">{{ $view->name }}</a>
-                            @if (auth()->user()->manages($site))
-                                <form method="post" action="{{ route('views.destroy', [$site, $view]) }}">@csrf @method('delete')<button class="btn plain" aria-label="Slett visningen {{ $view->name }}"><x-icon name="close" /></button></form>
-                            @endif
-                        </div>
-                    @empty
-                        <p class="empty small">Ingen lagrede visninger ennå.</p>
-                    @endforelse
-                    @if (auth()->user()->manages($site))
-                        <hr>
-                        <form class="stack" method="post" action="{{ route('views.store', $site) }}">
-                            @csrf
-                            <input type="hidden" name="query" value="{{ http_build_query(App\Http\Controllers\DashboardController::viewQuery(request())) }}">
-                            <x-field name="name" id="view-name" label="Lagre det du ser nå som" maxlength="80" required />
-                            <button class="btn">Lagre visningen</button>
-                        </form>
-                    @endif
-                </div>
-            </details>
-        @endunless
+        @includeUnless($shared, 'partials.saved-views')
         <div class="end">@include('partials.period', ['compare' => true])</div>
     </div>
 

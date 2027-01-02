@@ -23,6 +23,8 @@
     'logout' => '<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9.5"/>',
     'compare' => '<path d="M12 4v16M8 20h8M4.5 7h15M5.5 7l-3 7a3.2 3.2 0 0 0 6 0zM18.5 7l-3 7a3.2 3.2 0 0 0 6 0z"/>',
     'bookmark' => '<path d="M6.5 4h11a1 1 0 0 1 1 1v15.5L12 16l-6.5 4.5V5a1 1 0 0 1 1-1z"/>',
+    'pencil' => '<path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19zM14 6.5l3.5 3.5"/>',
+    'trash' => '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l.8 12.5h9.4L17.5 7M10 11v5M14 11v5"/>',
     'check' => '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
     'warning' => '<path d="M12 4L2.8 20h18.4zM12 10v4.5M12 17.3v.2"/>',
     'dashboard' => '<rect x="3.5" y="3.5" width="7" height="9" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.5"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.5"/><rect x="3.5" y="15.5" width="7" height="5" rx="1.5"/>',

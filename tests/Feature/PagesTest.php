@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\SavedView;
 use App\Models\Site;
 use App\Models\User;
 use App\Notifications\SetPassword;
@@ -372,6 +373,35 @@ class PagesTest extends TestCase
         $this->post("{$page}/views", ['name' => 'Uten priser', 'query' => 'filter[page][not]=/priser&period=7d'])->assertSessionHas('status');
         $this->assertSame(['filter' => ['page' => ['not' => '/priser']], 'period' => '7d'], $site->savedViews()->firstWhere('name', 'Uten priser')->query);
         $this->get($page)->assertSee('filter%5Bpage%5D%5Bnot%5D=%2Fpriser', false);
+    }
+
+    public function test_saved_views_are_described_renamed_and_deleted_with_undo(): void
+    {
+        $user = User::factory()->create()->fresh();
+        $site = Site::factory()->create(['account_id' => $user->account_id, 'first_hit_at' => now()]);
+        $page = route('dashboard', $site);
+        $this->actingAs($user)->get($page)->assertSee('Ingen lagrede visninger ennå');
+
+        $query = ['filter' => ['page' => ['not' => '/priser'], 'city' => ''], 'period' => '7d'];
+        $ads = $site->savedViews()->create(['name' => 'Annonser', 'query' => $query]);
+        // Only a period, from when the menu could save that.
+        $site->savedViews()->create(['name' => 'I fjor', 'query' => ['period' => '12m', 'compare' => 'last-year']]);
+        $site->savedViews()->create(['name' => 'Side er /a, Kanal er Søk', 'query' => ['filter' => ['page' => '/a', 'channel' => 'search']]]);
+        $this->get($page)->assertSee('Siste 7 dager, By er Ukjent, Side er ikke /priser')->assertSee('Siste 12 måneder, mot samme tid i fjor')
+            ->assertDontSee('Siste 4 uker, Kanal er Søk, Side er /a')->assertViewHas('shownView', null);
+        $this->get(route('dashboard', ['site' => $site] + $ads->address()))->assertViewHas('shownView', fn (?SavedView $view) => $view?->name === 'Annonser')->assertSee('Lagret som «Annonser»');
+
+        $this->patch(route('views.update', [$site, $ads]), ['name' => ''])->assertSessionHasErrors('name');
+        $this->patch(route('views.update', [$site, $ads]), ['name' => 'Uten priser'])->assertSessionHas('status', 'Visningen heter nå «Uten priser».');
+
+        $undo = $this->delete(route('views.destroy', [$site, $ads]))->assertSessionHas('status', '«Uten priser» er slettet.')->getSession()->get('undo');
+        $this->assertModelMissing($ads);
+        $this->get($page)->assertSee('Angre');
+        $this->post($undo['url'], $undo['fields']);
+        $this->assertEquals($query, $site->savedViews()->firstWhere('name', 'Uten priser')->query);
+
+        $other = Site::factory()->create(['account_id' => $user->account_id]);
+        $this->patch(route('views.update', [$other, $site->savedViews()->first()]), ['name' => 'X'])->assertNotFound();
     }
 
     public function test_the_filter_bar_suggests_what_the_site_has_had(): void

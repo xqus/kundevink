@@ -47,12 +47,12 @@
         <div class="filter-tools">
             @if ($canSave)
                 <details class="menu" data-save-view>
-                    <summary title="Lagre som visning" aria-label="Lagre som visning"><x-icon name="bookmark" /></summary>
+                    <summary @class(['saved' => $shownView]) title="{{ $shownView ? "Lagret som «{$shownView->name}»" : 'Lagre som visning' }}" aria-label="Lagre som visning{{ $shownView ? " (lagret som «{$shownView->name}»)" : '' }}"><x-icon name="bookmark" /></summary>
                     <div class="drop">
                         <form class="stack" method="post" action="{{ route('views.store', $site) }}">
                             @csrf
                             <input type="hidden" name="query" value="{{ http_build_query(App\Http\Controllers\DashboardController::viewQuery(request())) }}">
-                            <x-field name="name" id="filter-view-name" label="Lagre som visning" :value="Illuminate\Support\Str::limit(implode(', ', array_map(fn ($filter) => $filter->summary(), $active)), 79, '…')" maxlength="80" autocomplete="off" required hint="Perioden og filtrene blir med." />
+                            <x-field name="name" id="filter-view-name" label="Lagre som visning" :value="App\Models\SavedView::suggestedName($filters)" :maxlength="App\Models\SavedView::MAX_NAME" autocomplete="off" required hint="Perioden og filtrene blir med." />
                             <button class="btn">Lagre</button>
                         </form>
                     </div>
