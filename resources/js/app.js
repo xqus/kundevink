@@ -106,6 +106,13 @@ document.querySelectorAll('[data-live]').forEach((element) => {
     }, 30000);
 });
 
+/* Links from before the settings were split into pages. The part after # never reaches the server. */
+const moved = document.querySelector('[data-moved-anchors]');
+if (moved) {
+    const address = JSON.parse(moved.dataset.movedAnchors)[location.hash.slice(1)];
+    if (address) location.replace(address);
+}
+
 /* A dialog the server has opened: make the rest of the page wait for it. */
 document.querySelectorAll('dialog[open][data-modal]').forEach((dialog) => {
     dialog.close();

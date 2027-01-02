@@ -20,7 +20,7 @@ Fanene under går til sju sider:
 - **[Trakter](help:events/funnels)** viser hvor mange som går fra steg til steg, og hvor resten faller fra.
 - **[Økter](help:dashboard/sessions)** viser ett besøk per rad.
 - **[Mandagsmail](help:weekly-report/how-it-works)** er rapporten og hvem som får den.
-- **Innstillinger** har kodelinjen, deling, søkeord fra Google og hva som teller som kundevink.
+- **Innstillinger** har en egen meny til venstre, med sider for nettstedet, sporingskoden, hva som telles, søkeord fra Google, deling og offentlig statistikk.
 
 ## Verktøylinja {#toolbar}
 

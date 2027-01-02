@@ -30,11 +30,11 @@ Bruk **flere** når nettsidene har hvert sitt domene, eller når ulike folk skal
 
 ## Endre navn, adresse eller tidssone {#change-name-address-time-zone}
 
-Under **Innstillinger**, i delen **Nettstedet**. Navnet er det som står øverst i dashbordet og i mandagsmailen. Mer om [tidssone](help:dashboard/period-and-comparison#time-zone). Bytter nettsiden domene, endrer du adressen her. Tallene blir med.
+Under **Innstillinger**, på siden **Nettstedet**. Navnet er det som står øverst i dashbordet og i mandagsmailen. Mer om [tidssone](help:dashboard/period-and-comparison#time-zone). Bytter nettsiden domene, endrer du adressen her. Tallene blir med.
 
 ## Slett et nettsted {#delete-a-site}
 
-Nederst under **Innstillinger** ligger **Slett nettstedet**. Du må skrive nettadressen for å bekrefte.
+Under **Innstillinger**, nederst på siden **Nettstedet**, ligger **Slett nettstedet**. Du må skrive nettadressen for å bekrefte.
 
 > **Merk:** Sletting kan ikke angres. Alle tall, mottakere og tilganger for nettstedet slettes for godt. Sikkerhetskopiene slettes i løpet av 30 dager.
 

@@ -94,7 +94,7 @@ class SiteController extends Controller
             return $site;
         });
 
-        return redirect()->route('settings', $site)->with('status', 'Nettstedet er lagt til. Lim inn sporingskoden for å komme i gang.');
+        return redirect()->route('settings.tracking-code', $site)->with('status', 'Nettstedet er lagt til. Lim inn sporingskoden for å komme i gang.');
     }
 
     public static function rules(): array

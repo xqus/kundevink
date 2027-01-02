@@ -5,7 +5,7 @@ summary: Hvor du limer inn kodelinjen i de vanligste verktøyene for å lage net
 ---
 Alle verktøyene har et sted for «egen kode i head». Menyene får nye navn fra tid til annen, så finner du ikke valget der vi sier, søk etter «custom code» eller «header code» i hjelpen til verktøyet.
 
-Kodelinjen finner du under **Innstillinger** for nettstedet. Se [Legg inn sporingskoden](help:getting-started/install).
+Kodelinjen finner du under **Innstillinger**, på siden **Sporingskode**. Se [Legg inn sporingskoden](help:getting-started/install).
 
 ## WordPress {#wordpress}
 

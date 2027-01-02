@@ -41,7 +41,7 @@
                     <div class="site-card-head">
                         <div><h2><a href="{{ route('dashboard', $site) }}">{{ $site->name }}</a></h2><p class="muted small">{{ $site->host }}</p></div>
                         @if ($row->status === 'ok')<span class="status">Virker</span>
-                        @elseif ($account)<a class="status {{ $row->status }}" href="{{ route('settings', $site) }}">{{ $row->status === 'waiting' ? 'Hent sporingskode' : 'Ingen besøk på 3 dager' }}</a>
+                        @elseif ($account)<a class="status {{ $row->status }}" href="{{ route('settings.tracking-code', $site) }}">{{ $row->status === 'waiting' ? 'Hent sporingskode' : 'Ingen besøk på 3 dager' }}</a>
                         @else<span class="status {{ $row->status }}">{{ $row->status === 'waiting' ? 'Ikke koblet til' : 'Ingen besøk på 3 dager' }}</span>@endif
                     </div>
                     @if ($row->status === 'waiting')
@@ -58,7 +58,7 @@
                     @if ($account?->id === $site->account_id)
                         <p class="site-card-links small">
                             <span>Mandagsmail: <a href="{{ route('reports', $site) }}">{{ $site->report_frequency === 'off' ? 'Av' : ($site->recipients_count === 0 ? 'Legg til mottaker' : ($site->recipients_count === 1 ? '1 mottaker' : $site->recipients_count.' mottakere')) }}</a></span>
-                            <span>Tilgang: <a href="{{ route('settings', $site) }}#clients">{{ $site->clients_count === 0 ? 'Inviter noen' : ($site->clients_count === 1 ? '1 invitert' : $site->clients_count.' inviterte') }}</a></span>
+                            <span>Tilgang: <a href="{{ route('settings.sharing', $site) }}#clients">{{ $site->clients_count === 0 ? 'Inviter noen' : ($site->clients_count === 1 ? '1 invitert' : $site->clients_count.' inviterte') }}</a></span>
                         </p>
                     @endif
                 </li>

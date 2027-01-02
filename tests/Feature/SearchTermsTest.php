@@ -35,11 +35,11 @@ class SearchTermsTest extends TestCase
         $this->google(['sc-domain:eksempel-rorlegger.example', 'https://noe-annet.example/']);
         $state = $this->startConnecting();
 
-        $this->get('/google/callback?code=kode&state='.$state)->assertRedirect(route('settings', $this->site).'#google');
+        $this->get('/google/callback?code=kode&state='.$state)->assertRedirect(route('settings.google', $this->site));
         $this->assertDatabaseCount('search_terms', 0);
-        $this->get(route('settings', $this->site))->assertOk()->assertSee('Google er koblet til')->assertSee('value="sc-domain:eksempel-rorlegger.example" selected', false);
-        $this->get(route('settings', $this->site))->assertOk()->assertDontSee('<dialog', false);
-        $this->put(route('search.update', $this->site), ['property' => 'sc-domain:eksempel-rorlegger.example'])->assertRedirect(route('settings', $this->site).'#google');
+        $this->get(route('settings.google', $this->site))->assertOk()->assertSee('Google er koblet til')->assertSee('value="sc-domain:eksempel-rorlegger.example" selected', false);
+        $this->get(route('settings.google', $this->site))->assertOk()->assertDontSee('<dialog', false);
+        $this->put(route('search.update', $this->site), ['property' => 'sc-domain:eksempel-rorlegger.example'])->assertRedirect(route('settings.google', $this->site));
 
         $connection = $this->site->searchConnection()->first();
         $this->assertSame('sc-domain:eksempel-rorlegger.example', $connection->property);
@@ -81,7 +81,7 @@ class SearchTermsTest extends TestCase
     public function test_nothing_is_suggested_when_no_property_is_certainly_the_site(): void
     {
         $this->google(['https://eksempel-rorlegger.example/', 'https://www.eksempel-rorlegger.example/']);
-        $this->get('/google/callback?code=kode&state='.$this->startConnecting())->assertRedirect(route('settings', $this->site).'#google');
+        $this->get('/google/callback?code=kode&state='.$this->startConnecting())->assertRedirect(route('settings.google', $this->site));
         $this->get(route('dashboard', $this->site))->assertOk()->assertViewHas('search', null);
         $this->followingRedirects()->get(route('search.choose', $this->site))->assertOk()->assertSee('Velg et nettsted')->assertSee('https://www.eksempel-rorlegger.example/');
 
@@ -140,7 +140,7 @@ class SearchTermsTest extends TestCase
     {
         $this->google([]);
         $this->get('/google/callback?code=kode&state='.$this->startConnecting());
-        $this->get(route('settings', $this->site))->assertOk()->assertSee('har ingen nettsteder i Search Console');
+        $this->get(route('settings.google', $this->site))->assertOk()->assertSee('har ingen nettsteder i Search Console');
     }
 
     public function test_a_passing_error_at_google_does_not_end_the_connection(): void
@@ -197,9 +197,10 @@ class SearchTermsTest extends TestCase
 
     public function test_the_choice_is_hidden_until_the_keys_are_set(): void
     {
-        $this->actingAs($this->owner)->get(route('settings', $this->site))->assertSee('Koble til Google');
+        $this->actingAs($this->owner)->get(route('settings.google', $this->site))->assertSee('Koble til Google');
         config(['services.google' => ['client_id' => null, 'client_secret' => null]]);
-        $this->get(route('settings', $this->site))->assertDontSee('Koble til Google');
+        $this->get(route('settings', $this->site))->assertOk()->assertDontSee('Søkeord fra Google');
+        $this->get(route('settings.google', $this->site))->assertNotFound();
         $this->post(route('search.connect', $this->site))->assertNotFound();
         $this->get(route('search-terms', $this->site))->assertNotFound();
     }

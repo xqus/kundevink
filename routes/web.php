@@ -140,12 +140,17 @@ Route::middleware('auth')->group(function () {
             });
             Route::controller(SearchConsoleController::class)->prefix('settings/google')->group(function () {
                 Route::post('/', 'connect')->middleware('throttle:20,1')->name('search.connect');
-                Route::get('/', 'choose')->name('search.choose');
+                Route::get('/', 'show')->name('settings.google');
+                Route::get('/choose', 'choose')->name('search.choose');
                 Route::put('/', 'update')->name('search.update');
                 Route::delete('/', 'disconnect')->name('search.disconnect');
             });
             Route::controller(SiteSettingsController::class)->prefix('settings')->group(function () {
                 Route::get('/', 'edit')->name('settings');
+                Route::get('/tracking-code', 'trackingCode')->name('settings.tracking-code');
+                Route::get('/leads', 'leads')->name('settings.leads');
+                Route::get('/sharing', 'sharing')->name('settings.sharing');
+                Route::get('/public', 'publicPage')->name('settings.public');
                 Route::patch('/', 'update')->name('settings.update');
                 Route::patch('/actions', 'action')->name('settings.action');
                 Route::put('/public', 'publish')->name('settings.publish');

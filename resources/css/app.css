@@ -478,7 +478,18 @@ tr.open th a::after { content: ''; position: absolute; inset: 0; }
 .prose li { margin-left: 1.2em; list-style: disc; }
 .prose th, .prose td { padding: 10px 16px 10px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 
+/* The settings for one site: a small menu on the left, one page on the right. */
+.settings { display: grid; grid-template-columns: 200px minmax(0, 1fr); align-items: start; gap: 14px 28px; }
+.settings > div { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.side-nav { display: flex; flex-direction: column; gap: 2px; }
+.side-nav a { min-height: 40px; padding: 8px 12px; display: flex; align-items: center; border-radius: 10px; font-weight: 500; text-decoration: none; color: var(--muted); }
+.side-nav a:hover { background: color-mix(in srgb, var(--text) 5%, transparent); color: var(--text); }
+.side-nav a[aria-current] { background: color-mix(in srgb, var(--text) 8%, transparent); font-weight: 600; color: var(--text); }
+
 @media (max-width: 900px) {
+    .settings { grid-template-columns: minmax(0, 1fr); }
+    .side-nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+    .side-nav a { min-height: 44px; }
     .site-foot > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .pair, .hero { grid-template-columns: minmax(0, 1fr); }
 }

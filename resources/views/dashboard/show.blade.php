@@ -8,7 +8,7 @@
             @if (auth()->user()?->manages($site))
                 <p>Legg inn sporingskoden på {{ $site->host }}, og åpne siden i en ny fane. Tallene kommer her i løpet av et halvt minutt.</p>
                 <x-code :code="$site->snippet()" />
-                <p><a href="{{ route('settings', $site) }}">Se hvordan du legger den inn</a></p>
+                <p><a href="{{ route('settings.tracking-code', $site) }}">Se hvordan du legger den inn</a></p>
             @else
                 <p>Tallene kommer her så snart {{ $site->account->name }} har koblet til nettsiden.</p>
             @endif
@@ -18,7 +18,7 @@
     <div class="controls">
         <a class="btn plain" href="{{ view_url() }}" aria-label="Oppdater"><x-icon name="refresh" /></a>
         @include('partials.filter-menu', ['hint' => 'Du kan også trykke på en rad i tabellene under.'])
-        @if (! $shared && auth()->user()->manages($site))<a class="btn plain" href="{{ route('settings', $site) }}#share">Del</a>@endif
+        @if (! $shared && auth()->user()->manages($site))<a class="btn plain" href="{{ route('settings.sharing', $site) }}">Del</a>@endif
         @unless ($shared)
             <details class="menu">
                 <summary class="btn plain">Lagrede visninger</summary>
@@ -82,7 +82,7 @@
             <h2>Søkeord på Google</h2>
             @include('partials.expand', ['url' => $termsUrl, 'title' => 'Søkeord på Google', 'more' => $search['rows']->isNotEmpty()])
             @if ($search['lost'] && ! $shared && auth()->user()->manages($site))
-                <p><span class="status silent">Google slipper oss ikke inn lenger, så det kommer ingen nye tall.</span> <a href="{{ route('settings', $site) }}#google">Koble til på nytt</a></p>
+                <p><span class="status silent">Google slipper oss ikke inn lenger, så det kommer ingen nye tall.</span> <a href="{{ route('settings.google', $site) }}">Koble til på nytt</a></p>
             @endif
             @include('partials.search-terms')
         </section>
