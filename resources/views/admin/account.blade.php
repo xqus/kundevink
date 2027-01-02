@@ -20,7 +20,7 @@
                 <div class="controls"><button class="btn" name="payment" value="paid">Merk som betalt og åpne</button><button class="btn outline" name="payment" value="unpaid">Åpne, men fortsatt ikke betalt</button></div>
             @elseif ($plan->unpaid_since)
                 <p><span class="status silent">Ikke betalt siden {{ $date($plan->unpaid_since) }}</span></p>
-                <p class="muted">De som er på kontoen, ser en vennlig beskjed i dashbordet. Gjester ser ingenting. Stenger du kontoen, stopper dashbordet og mandagsmailen til du merker den som betalt.</p>
+                <p class="muted">De som er på kontoen, ser en vennlig beskjed i dashbordet. Gjester ser ingenting. Stenger du kontoen, stopper dashbordet og mandagsmailen til du merker den som betalt. Etter vilkårene kan du stenge 14 dager etter at du har minnet kunden på fakturaen.</p>
                 <div class="controls"><button class="btn" name="payment" value="paid">Merk som betalt</button><button class="btn danger" name="payment" value="closed">Steng dashbordet</button></div>
             @else
                 <p class="muted">Ingenting er merket. Merker du kontoen som ikke betalt, ser de som er på kontoen, en vennlig beskjed i dashbordet. Ingenting stenges.</p>
