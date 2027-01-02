@@ -51,6 +51,7 @@ return [
         'stats:maintain' => env('UPDOWN_STATS_URL'),
         'search:fetch' => env('UPDOWN_SEARCH_URL'),
         'geo:download' => env('UPDOWN_GEO_URL'),
+        'invoices:send' => env('UPDOWN_INVOICES_URL'),
     ],
 
     'slack' => [

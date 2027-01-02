@@ -19,6 +19,7 @@ class JobPulseTest extends TestCase
         config(['services.updown' => array_map(fn (string $job): string => 'https://pulse.updown.io/'.$job, [
             'scheduler' => 'scheduler', 'hits:process' => 'hits', 'reports:send' => 'reports',
             'stats:maintain' => 'stats', 'search:fetch' => 'search', 'geo:download' => 'geo',
+            'invoices:send' => 'invoices',
         ])]);
         Http::preventStrayRequests();
     }
@@ -28,6 +29,7 @@ class JobPulseTest extends TestCase
     #[TestWith(['stats:maintain', 'stats'])]
     #[TestWith(['search:fetch', 'search'])]
     #[TestWith(['geo:download', 'geo'])]
+    #[TestWith(['invoices:send', 'invoices'])]
     public function test_each_job_calls_its_own_check_only_when_it_went_well(string $job, string $check): void
     {
         Http::fake();

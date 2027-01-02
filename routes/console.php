@@ -26,3 +26,7 @@ Schedule::command('reports:send')
     ->everyFifteenMinutes()
     ->withoutOverlapping(60)->runInBackground()
     ->onSuccess(fn () => JobPulse::send('reports:send'));
+
+// Our own list of invoices to make, on the morning of the 1st. Repeated in case the server was down. Each month is sent once.
+Schedule::command('invoices:send')->hourlyAt(3)->withoutOverlapping(30)->runInBackground()
+    ->onSuccess(fn () => JobPulse::send('invoices:send'));

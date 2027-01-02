@@ -46,8 +46,8 @@
 <h2 id="customers">Når du har konto hos oss</h2>
 <p>For opplysninger om dem som har konto eller får tilgang, er vi selv behandlingsansvarlig. Om de besøkende på kundenes nettsider er vi databehandler. @if (config('product.provider.name'))Det står mer i <a href="{{ route('dpa') }}">databehandleravtalen</a>. @endif</p>
 <ul>
-    <li><strong>Dette lagrer vi:</strong> navn, e-postadresse, bedrift, passordet som en enveiskode, og valgene du gjør på kontoen. Når du logger inn eller åpner en delt lenke, lagrer vi også IP-adressen og nettleseren så lenge økten varer.</li>
-    <li><strong>Hvorfor:</strong> for å levere tjenesten vi har avtalt med deg, og for å holde kontoen trygg.</li>
+    <li><strong>Dette lagrer vi:</strong> navn, e-postadresse, bedrift, passordet som en enveiskode, og valgene du gjør på kontoen. Betaler du for kontoen, lagrer vi også det som skal stå på fakturaen, som organisasjonsnummer, adresse, e-post og referanse, og om den er betalt. Når du logger inn eller åpner en delt lenke, lagrer vi også IP-adressen og nettleseren så lenge økten varer.</li>
+    <li><strong>Hvorfor:</strong> for å levere tjenesten vi har avtalt med deg, for å fakturere den, og for å holde kontoen trygg.</li>
     <li><strong>Hvem som får dem:</strong> UpCloud, som drifter serveren i Norge, Laravel Forge, som vi styrer serveren med, og Mailgun, som sender e-posten fra EU. Sentry får feilmeldinger, men ikke hvem du er, se <a href="#errors">Når noe går galt</a>. Laravel, Mailgun og Sentry er amerikanske, og kan nå opplysningene fra USA. De oppgir at de er sertifisert under EU-U.S. Data Privacy Framework.</li>
     <li><strong>Hvor lenge:</strong> til kontoen slettes, og i sikkerhetskopiene i 30 dager til.</li>
     <li><strong>Rettighetene dine:</strong> du kan be om innsyn, retting og sletting, og protestere mot bruken. Du kan også klage til <a href="https://www.datatilsynet.no" rel="noopener">Datatilsynet</a>.</li>

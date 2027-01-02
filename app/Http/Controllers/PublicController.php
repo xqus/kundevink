@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Middleware\ShowsOpenAccounts;
 use App\Models\Site;
 use App\Stats\Chart;
 use App\Stats\PublicParts;
 use App\Stats\SiteStats;
 use App\Support\Period;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 /** The page anyone can open, with only the parts the owner has chosen. */
@@ -15,9 +17,12 @@ class PublicController extends Controller
 {
     private const PERIODS = ['7d', '4w', '3m', '12m'];
 
-    public function __invoke(Request $request, string $publicId): View
+    public function __invoke(Request $request, string $publicId): View|Response
     {
         $site = Site::with('account')->where('public_id', $publicId)->where('is_public', true)->firstOrFail();
+        if ($site->account->isClosed()) {
+            return ShowsOpenAccounts::unavailable();
+        }
         $parts = PublicParts::chosen($site);
 
         // Filters, free dates and single days could reveal what the owner has left out.

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DemoController;
@@ -93,6 +94,7 @@ Route::middleware('auth')->group(function () {
         Route::patch('/password', 'password')->name('account.password');
         Route::middleware('manage')->group(function () {
             Route::patch('/', 'update')->name('account.update');
+            Route::patch('/invoice-details', 'invoiceDetails')->name('account.invoice-details');
             Route::delete('/logo', 'removeLogo')->name('account.logo.remove');
             Route::post('/users', 'invite')->middleware('throttle:20,1')->name('account.invite');
             Route::delete('/users/{user}', 'removeUser')->name('account.users.remove');
@@ -104,7 +106,15 @@ Route::middleware('auth')->group(function () {
         Route::post('/sites', [SiteController::class, 'store'])->name('sites.store');
     });
 
-    Route::prefix('sites/{site}')->group(function () {
+    Route::middleware('admin')->controller(AdminController::class)->prefix('admin')->group(function () {
+        Route::get('/', 'index')->name('admin');
+        Route::get('/invoices', 'invoices')->name('admin.invoices');
+        Route::get('/accounts/{account}', 'show')->whereNumber('account')->name('admin.account');
+        Route::patch('/accounts/{account}', 'update')->whereNumber('account')->name('admin.account.update');
+        Route::patch('/accounts/{account}/payment', 'payment')->whereNumber('account')->name('admin.account.payment');
+    });
+
+    Route::middleware('open')->prefix('sites/{site}')->group(function () {
         Route::controller(DashboardController::class)->group(function () {
             Route::middleware('remember')->group(function () {
                 Route::get('/', 'show')->name('dashboard');

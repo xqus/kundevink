@@ -38,7 +38,9 @@ class SendReports extends Command
         });
 
         $sites = Site::with(['account', 'recipients' => fn ($query) => $query->whereNull('unsubscribed_at')])
-            ->whereIn('timezone', $zones)->where('report_frequency', '!=', 'off')->whereNotNull('first_hit_at')->lazyById(100);
+            ->whereIn('timezone', $zones)->where('report_frequency', '!=', 'off')->whereNotNull('first_hit_at')
+            // A closed account gets no numbers, and those it shares with are not told why.
+            ->whereDoesntHave('account.invoicePlan', fn ($query) => $query->whereNotNull('closed_at'))->lazyById(100);
 
         foreach ($sites as $site) {
             // Monthly reports go out on the first Monday of the month.

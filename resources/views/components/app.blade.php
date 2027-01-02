@@ -45,6 +45,7 @@
                             <p class="who"><strong>{{ $user->name }}</strong><span class="small muted">{{ $user->email }}</span></p>
                             <hr>
                             <a href="{{ route('account') }}" @if (request()->routeIs('account')) aria-current="page" @endif><x-icon name="user" />Konto</a>
+                            @if ($user->is_admin)<a href="{{ route('admin') }}" @if (request()->routeIs('admin*')) aria-current="page" @endif><x-icon name="settings" />Kundekontoer</a>@endif
                             <a href="{{ route('help') }}"><x-icon name="help" />Hjelp</a>
                             <form method="post" action="{{ route('account.theme') }}">
                                 @csrf @method('patch')
@@ -69,6 +70,15 @@
 
         <main id="content" tabindex="-1" @if ($user) data-remember-url="{{ route('account.view') }}" data-token="{{ csrf_token() }}" data-address="{{ request()->attributes->get('full_address') }}" @endif>
             <x-toasts />
+            {{-- Only for those on the account itself. Never for the ones they share with. --}}
+            @if ($user?->account?->isUnpaid() && ! request()->routeIs('admin*') && (! $site || $user->manages($site)))
+                <p class="notice warn" id="payment">
+                    @if ($user->account->isClosed())Dashbordet og mandagsmailen er stengt til vi har registrert betalingen. Besøkene telles fortsatt, og ingenting er slettet.
+                    @else Hei! Vi kan ikke se at den siste fakturaen er betalt. Har du betalt de siste dagene, kan du se bort fra dette.
+                    @endif
+                    @if ($contact = config('product.contact_email'))Lurer du på noe, eller fant du ikke fakturaen? Skriv til <a href="mailto:{{ $contact }}">{{ $contact }}</a>, så ordner vi det.@endif
+                </p>
+            @endif
             @if (session('invitation_link'))
                 <section class="card">
                     <h2>Lenke til den du inviterte</h2>
