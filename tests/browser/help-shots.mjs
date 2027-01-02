@@ -59,6 +59,7 @@ const SHOTS = {
     'all-sites': ['kari', '/sites/{site}', { cut: '.sites', before: (page) => borrowSites(page, true), after: (page) => borrowSites(page, false) }],
     'new-site': ['kari', '/sites/new', 'main'],
     'account': ['kari', '/account', 'main'],
+    'account-invoice-details': ['kari', '/account', '#invoice-details'],
     'account-white-label': ['kari', '/account', '#white-label'],
     'agency-panel': ['agency', '/sites', 'top'],
     'agency-account': ['agency', '/account', 'main > form.card:first-of-type'],

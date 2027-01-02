@@ -18,6 +18,16 @@
         </form>
         @if ($account->hasWhiteLabel() && $account->logo_path)<form id="remove-logo" method="post" action="{{ route('account.logo.remove') }}">@csrf @method('delete')</form>@endif
 
+        @unless ($account->isAlwaysFree())
+            <form class="card" id="invoice-details" method="post" action="{{ route('account.invoice-details') }}">
+                @csrf @method('patch')
+                <h2>Fakturaopplysninger</h2>
+                <p class="muted">Hit sender vi fakturaen når dere betaler for {{ config('app.name') }}. Er kontoen gratis, trenger dere ikke fylle ut noe. <a href="{{ route('help.article', ['getting-started', 'pricing']) }}">Se prisene</a></p>
+                <div class="stack narrow"><x-invoice-fields :plan="$account->invoicePlan" :name="$account->name" /></div>
+                <div><button class="btn">Lagre fakturaopplysninger</button></div>
+            </form>
+        @endunless
+
         @unless ($account->hasWhiteLabel())
             <section class="card" id="white-label">
                 <h2>Whitelabel: eget navn og logo</h2>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\InvoicePlan;
 use App\Models\User;
 use App\Stats\Chart;
 use App\Stats\Dimension;
@@ -47,6 +48,15 @@ class AccountController extends Controller
         $account->save();
 
         return back()->with('status', 'Lagret.');
+    }
+
+    /** Who the invoice goes to. What the account pays is ours to change, in AdminController. */
+    public function invoiceDetails(Request $request): RedirectResponse
+    {
+        $account = $request->user()->account;
+        $account->invoicePlan()->updateOrCreate([], InvoicePlan::validDetails($request));
+
+        return back()->with('status', 'Fakturaopplysningene er lagret.');
     }
 
     public function removeLogo(Request $request): RedirectResponse

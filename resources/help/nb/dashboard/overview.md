@@ -12,7 +12,7 @@ Ved siden av logoen står nettstedet du ser på, med navn og adresse i en egen r
 
 Øverst til høyre står navnet ditt. Trykk på det for å finne **Konto**, **Hjelp**, lyst eller mørkt utseende og **Logg ut**.
 
-Fanene under går til sju sider:
+Fanene under går til sju sider. De fem med tall står til venstre, og **Mandagsmail** og **Innstillinger** står helt til høyre:
 
 - **Dashbord** er oversikten du ser nå.
 - **Kundevink** viser hver enkelt henvendelse.

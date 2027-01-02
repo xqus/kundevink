@@ -1,6 +1,6 @@
 ---
 title: Kontoen din
-summary: Navn, whitelabel, kolleger, passord og utseende.
+summary: Navn, fakturaopplysninger, whitelabel, kolleger, passord og utseende.
 ---
 Trykk på navnet ditt øverst til høyre når du er logget inn, og velg **Konto**.
 
@@ -9,6 +9,14 @@ Trykk på navnet ditt øverst til høyre når du er logget inn, og velg **Konto*
 ## Bedriftens navn {#name-and-reply-address}
 
 Navnet står i invitasjonene du sender, så den som får dem, ser hvem de kommer fra.
+
+## Fakturaopplysninger {#invoice-details}
+
+Her skriver du hvem fakturaen skal til: navn, organisasjonsnummer, e-post, adresse og en referanse hvis dere bruker det. Vi ber aldri om kortnummer. Er kontoen gratis, trenger du ikke fylle ut noe.
+
+![Skjemaet for fakturaopplysninger på kontosiden.](image:account-invoice-details)
+
+Alle kollegene på kontoen kan se og endre opplysningene. De du har invitert til ett nettsted, ser dem ikke.
 
 ## Eget navn og logo {#white-label}
 
