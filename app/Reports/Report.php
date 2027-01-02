@@ -13,6 +13,9 @@ use Illuminate\Support\Carbon;
 /** The numbers and sentences in the Monday email. */
 class Report
 {
+    /** Reports go out on Mondays from this hour, where the site belongs. */
+    public const SEND_HOUR = 7;
+
     public readonly Totals $totals;
 
     public readonly Totals $before;
@@ -34,12 +37,18 @@ class Report
     /** Leads in the last four weeks, for a quiet week. */
     public readonly int $recent;
 
+    /** More visits can still come, so this is only a preview. */
+    public readonly bool $unfinished;
+
+    /** @param ?Carbon $sendsOn  the Monday it goes out, for a preview */
     public function __construct(
         public readonly Site $site,
         public readonly Carbon $from,
         public readonly Carbon $to,
         public readonly bool $monthly,
+        public readonly ?Carbon $sendsOn = null,
     ) {
+        $this->unfinished = $to->gte($site->today());
         $stats = new SiteStats($site);
         $this->totals = $stats->totals($from, $to);
         $this->before = $monthly
@@ -69,6 +78,46 @@ class Report
             : new self($site, $today->copy()->startOfWeek(Carbon::MONDAY)->subWeek(), $today->copy()->startOfWeek(Carbon::MONDAY)->subDay(), false);
     }
 
+    /** The next report to go out, with the numbers so far. */
+    public static function upcoming(Site $site): self
+    {
+        $now = now($site->timezone);
+        $monthly = $site->report_frequency === 'monthly';
+        $monday = $now->copy()->startOfDay();
+        if (! $monday->isMonday() || $now->hour >= self::SEND_HOUR) {
+            $monday = $monday->next(Carbon::MONDAY);
+        }
+        // A new site gets nothing for a period that ended before its first visit.
+        $firstDay = ($site->first_hit_at ?? $now)->copy()->timezone($site->timezone)->startOfDay();
+
+        for (; ; $monday->addWeek()) {
+            if ($monthly && $monday->day > 7) {
+                continue;
+            }
+            $from = $monthly ? $monday->copy()->subMonthNoOverflow()->startOfMonth() : $monday->copy()->subWeek();
+            $to = $monthly ? $monday->copy()->startOfMonth()->subDay() : $monday->copy()->subDay();
+            if ($to->gte($firstDay)) {
+                return new self($site, $from, $to, $monthly, $monday->copy());
+            }
+        }
+    }
+
+    /** What the one looking at a preview needs to know about it. */
+    public function previewNote(): ?string
+    {
+        if (! $this->sendsOn) {
+            return null;
+        }
+        $day = fn (Carbon $date, string $format) => $date->copy()->locale('nb')->isoFormat($format);
+        $note = $this->site->report_frequency === 'off'
+            ? 'Forhåndsvisning. Mandagsmailen er slått av.'
+            : 'Forhåndsvisning av mandagsmailen som kommer '.$day($this->sendsOn, 'D. MMMM').'.';
+
+        return $this->unfinished
+            ? $note.($this->monthly ? ' Måneden' : ' Uka').' er ikke ferdig, så tallene er fra '.$day($this->from, $this->monthly ? 'D. MMMM' : 'dddd D. MMMM').' til nå.'
+            : $note;
+    }
+
     public function subject(): string
     {
         $count = $this->totals->leads;
@@ -82,7 +131,10 @@ class Report
 
     public function lastPeriod(): string
     {
-        return $this->monthly ? 'forrige måned' : 'forrige uke';
+        return match (true) {
+            $this->unfinished => $this->monthly ? 'så langt denne måneden' : 'så langt denne uka',
+            default => $this->monthly ? 'forrige måned' : 'forrige uke',
+        };
     }
 
     public function periodName(): string
@@ -99,7 +151,8 @@ class Report
         $difference = $this->totals->leads - $this->before->leads;
         $earlier = $this->monthly ? 'måneden før' : 'uka før';
 
-        if ($this->before->visits > 0) {
+        // A part of a week says nothing next to a whole one.
+        if ($this->before->visits > 0 && ! $this->unfinished) {
             $sentences[] = $difference === 0
                 ? "Det er like mange som {$earlier}."
                 : 'Det er '.Format::words(abs($difference)).' '.($difference > 0 ? 'flere' : 'færre')." enn {$earlier}.";
@@ -112,6 +165,14 @@ class Report
         }
 
         return implode(' ', $sentences);
+    }
+
+    /** Why there are no visits. Only a site that has had some can have lost its tracking code. */
+    public function noVisits(): string
+    {
+        return ! $this->unfinished && $this->site->first_hit_at?->lt($this->from)
+            ? 'Hvis nettsiden er endret i det siste, kan sporingskoden ha falt ut. Da må den legges inn på nytt.'
+            : 'Tallene kommer her når de første besøkene er registrert.';
     }
 
     public function traffic(): string

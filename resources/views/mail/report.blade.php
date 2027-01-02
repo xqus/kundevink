@@ -14,6 +14,9 @@
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
 <tr><td style="background:#ffffff;border:1px solid #E3E8E4;border-radius:16px;padding:32px 28px">
 
+    @if ($note = $report->previewNote())
+        <p style="margin:0 0 24px;padding:12px 16px;background:#F2F5F1;border-radius:10px;font-size:14px;line-height:1.5;color:#14312A">{{ $note }}</p>
+    @endif
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
         <td style="{{ $heading }}font-size:24px">
             @if ($logo)<img src="{{ $message->embed($logo) }}" alt="{{ $account->name }}" style="display:block;max-height:44px;max-width:200px">
@@ -34,7 +37,7 @@
     </h1>
 
     @if ($report->totals->visits === 0)
-        <p style="{{ $text }}">Hvis nettsiden er endret i det siste, kan sporingskoden ha falt ut. Da må den legges inn på nytt.</p>
+        <p style="{{ $text }}">{{ $report->noVisits() }}</p>
     @elseif ($count === 0)
         <p style="{{ $text }}">{{ num($report->totals->visitors) }} besøkende var innom.@if ($report->recent) De siste fire ukene kom det {{ num($report->recent) }} kundevink.@endif</p>
     @else

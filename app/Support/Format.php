@@ -15,7 +15,7 @@ class Format
     private const ACTIONS = [
         'phone' => 'Trykket på telefonnummer', 'email' => 'Trykket på e-post', 'form' => 'Sendte skjema', 'other' => 'Annet',
         // What our own site sends.
-        'Logged in' => 'Logget inn', 'Created account' => 'Opprettet konto',
+        'Logged in' => 'Logget inn', 'Created account' => 'Opprettet konto', 'Joined waiting list' => 'Satte seg på ventelisten',
     ];
 
     /** Stored values that have a Norwegian word. Other sources and browsers are shown as they are. */

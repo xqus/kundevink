@@ -14,6 +14,7 @@ use App\Http\Controllers\SearchConsoleController;
 use App\Http\Controllers\SharedController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\SiteSettingsController;
+use App\Http\Controllers\WaitingListController;
 use App\Http\Middleware\EnglishAddresses;
 use App\Support\Address;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -24,6 +25,9 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 // No session here, so that people who only read about the product get no cookies.
 Route::withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class])->group(function () {
     Route::view('/', 'landing')->name('landing');
+    Route::post('/waiting-list', [WaitingListController::class, 'store'])->middleware('throttle:10,1')->name('waiting-list');
+    Route::get('/waiting-list', fn () => redirect('/#waiting-list'));
+    Route::view('/waiting-list/thanks', 'waiting-list-thanks')->name('waiting-list.thanks');
     Route::view('/privacy', 'privacy')->name('privacy');
     Route::get('/terms', fn () => config('product.provider.name') ? view('terms') : abort(404))->name('terms');
     Route::get('/data-processing-agreement', fn () => config('product.provider.name') ? view('data-processing-agreement') : abort(404))->name('dpa');

@@ -1,12 +1,12 @@
 @php
     $open = config('product.registration');
     $contact = config('product.contact_email');
-    $start = $open ? route('register') : ($contact ? 'mailto:'.$contact : route('login'));
-    $startText = $open ? 'Kom i gang' : ($contact ? 'Ta kontakt' : 'Logg inn');
+    $start = $open ? route('register') : '#waiting-list';
+    $startText = $open ? 'Kom i gang' : 'Sett meg på ventelisten';
     $prices = config('product.prices');
     $showPrices = ! in_array(null, $prices, true);
 @endphp
-<x-base :canonical="canonical(route('landing'))" :title="config('app.name').': se hvor mange kunder nettsiden gir deg'" :description="'Nettstatistikk for små bedrifter. '.config('app.name').' teller hvor mange som trykker på telefonnummeret eller e-posten og sender skjema, og forteller det på vanlig norsk hver mandag.'">
+<x-base :canonical="canonical(route('landing'))" :title="config('app.name').': enkel nettstatistikk med godt personvern'" :description="'Se hvor mange som besøker nettsiden, hvor de kommer fra, og hva de gjør der. '.config('app.name').' er enkel nettstatistikk på norsk, uten informasjonskapsler og med data lagret i Norge.'">
     <x-slot:head><x-own-tracking /></x-slot:head>
     <a class="skip" href="#content">Hopp til innholdet</a>
     <div class="landing">
@@ -25,21 +25,26 @@
         <main id="content" style="display: contents">
             <section class="hero">
                 <div>
-                    <h1>Se hvor mange kunder nettsiden <span class="marker">faktisk</span> gir deg.</h1>
-                    <p class="lead">{{ config('app.name') }} teller hvor mange som trykket på telefonnummeret, trykket på e-posten eller sendte et skjema, og hvor de kom fra. Hver mandag får du svaret på vanlig norsk.</p>
+                    <h1>Se hva som <span class="marker">faktisk</span> skjer på nettsiden din.</h1>
+                    <p class="lead">{{ config('app.name') }} viser hvor mange som er innom, hvor de kommer fra, og hva de gjør der. Tallene er lette å forstå, og vi lagrer ikke hvem de besøkende er. Hver mandag får du en kort oppsummering på e-post.</p>
                     <div class="controls"><a class="btn" href="{{ $start }}">{{ $startText }}</a><a class="btn plain" href="#dashboard">Se dashbordet</a></div>
                     <p class="muted" style="font-size: 14px">Lagret i Norge, på servere fra et finsk selskap. Ingen informasjonskapsler.</p>
                 </div>
                 <div class="card sample">
-                    <span class="small muted">Mandagsmailen, med oppdiktede tall</span>
-                    <p class="display">God mandag! Nettsiden ga <span class="marker">7 kundevink</span> forrige uke.</p>
-                    <div class="thirds"><div><b>4</b>trykket på telefonnummer</div><div><b>2</b>sendte skjema</div><div><b>1</b>trykket på e-post</div></div>
-                    <div class="tip" style="padding: 14px 16px; border-radius: 10px"><p style="font-size: 14px"><strong>Ukas vink:</strong> Siden «Bytte varmtvannsbereder» får besøk, men gir ingen kundevink. Prøv å vise telefonnummeret ved siden av overskriften.</p></div>
+                    <span class="small muted">En uke på nettsiden, med oppdiktede tall</span>
+                    <p class="display"><span class="marker">412 besøkende</span> var innom forrige uke.</p>
+                    <svg viewBox="0 0 400 96" aria-hidden="true">
+                        <path class="area" d="M6 62 71 44 135 50 200 22 265 34 329 70 394 58V96H6Z" />
+                        <path class="line" d="M6 62 71 44 135 50 200 22 265 34 329 70 394 58" />
+                        <circle cx="71" cy="44" r="6" /><circle cx="200" cy="22" r="6" /><circle cx="265" cy="34" r="6" />
+                    </svg>
+                    <div class="thirds"><div><b>186</b>kom fra Google</div><div><b>94</b>leste prisene</div><div><b>3</b>kundevink</div></div>
+                    <p class="muted" style="font-size: 14px">Et kundevink er når noen trykker på telefonnummeret eller e-posten, eller sender et skjema.</p>
                 </div>
             </section>
 
             <section id="dashboard">
-                <h2>All statistikken, med kundene tegnet inn.</h2>
+                <h2>All statistikken på ett sted.</h2>
                 <p class="muted">Besøkende, sider, kilder og enheter slik du kjenner det fra andre verktøy. Forskjellen er at hvert kundevink vises som en prikk i grafen og som en egen kolonne overalt.</p>
                 <img class="shot" src="/images/dashboard.png" width="2560" height="1680" loading="lazy" alt="Dashbordet i {{ config('app.name') }} med nøkkeltall, en kurve over besøkende der hvert kundevink er en prikk, og tabeller over sider og henvisere.">
                 <p class="small muted" style="font-size: 14px">Eksempel med oppdiktede tall. Mørkt utseende kan slås på av dem som vil.</p>
@@ -74,6 +79,27 @@
                 </div>
             </section>
             @endif
+
+            @unless ($open)
+            <section id="waiting-list">
+                <div class="card join">
+                    <div>
+                        <h2>Vil du ha {{ config('app.name') }} på nettsiden din?</h2>
+                        <p class="muted">Vi har ikke åpnet for alle ennå. Sett deg på ventelisten, så skriver vi til deg når du kan få en konto. Det koster ingenting og binder deg ikke til noe.</p>
+                        <p class="muted">Listen er for deg som har egen nettside, og for webbyråer som lager nettsider for andre.</p>
+                    </div>
+                    {{-- Counted by the server when it succeeds, so the script must not count it too. --}}
+                    <form class="stack" method="post" action="{{ route('waiting-list') }}#waiting-list" data-site-ignore>
+                        <x-counted />
+                        <x-field name="email" type="email" label="E-post" :value="$typed['email'] ?? null" required maxlength="255" autocomplete="email" />
+                        <x-field name="website" label="Nettside (valgfritt)" :value="$typed['website'] ?? null" maxlength="255" inputmode="url" autocapitalize="none" spellcheck="false" autocomplete="url" />
+                        <div class="trap" aria-hidden="true"><label>La dette feltet stå tomt <input name="subject" tabindex="-1" autocomplete="off"></label></div>
+                        <button class="btn">Sett meg på ventelisten</button>
+                        <p class="small muted">Vi bruker adressen bare til å skrive til deg om {{ config('app.name') }}. <a href="{{ route('privacy') }}#waiting-list">Slik behandler vi den</a></p>
+                    </form>
+                </div>
+            </section>
+            @endunless
         </main>
     </div>
     <x-site-footer />
