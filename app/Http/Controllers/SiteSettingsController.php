@@ -22,7 +22,8 @@ class SiteSettingsController extends Controller
     {
         return view('sites.settings', [
             'site' => $site,
-            'actions' => $rules->known($site),
+            'actions' => $rules->automatic($site),
+            'marked' => $rules->known($site)->whereNotIn('name', ActionRules::AUTOMATIC),
             'publicParts' => PublicParts::chosen($site),
             'google' => $site->searchConnection,
             'canConnectGoogle' => SearchConsole::isConfigured(),
@@ -40,7 +41,7 @@ class SiteSettingsController extends Controller
 
     public function action(Request $request, Site $site, ActionRules $rules): RedirectResponse
     {
-        $data = $request->validate(['name' => 'required|string|max:100', 'is_lead' => 'required|boolean']);
+        $data = $request->validate(['name' => ['required', Rule::in(ActionRules::AUTOMATIC)], 'is_lead' => 'required|boolean']);
         $rules->set($site, $data['name'], (bool) $data['is_lead']);
 
         return back()->with('status', 'Lagret. Tallene for de siste '.config('product.retention_days').' dagene er regnet på nytt.');

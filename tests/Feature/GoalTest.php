@@ -51,16 +51,21 @@ class GoalTest extends TestCase
         return $id;
     }
 
-    private function hit(string $url): void
+    private function event(string $name, bool $isLead): void
+    {
+        $this->hit('https://eksempel.no/', ['type' => 'event', 'name' => $name, 'lead' => $isLead]);
+    }
+
+    private function hit(string $url, array $data = []): void
     {
         $this->call('POST', '/h', server: ['HTTP_USER_AGENT' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36', 'REMOTE_ADDR' => '84.208.20.110'],
-            content: json_encode(['site' => $this->site->public_id, 'type' => 'view', 'url' => $url]))->assertNoContent();
+            content: json_encode($data + ['site' => $this->site->public_id, 'type' => 'view', 'url' => $url]))->assertNoContent();
         app(HitProcessor::class)->drain();
     }
 
-    private function createGoal(string $pattern = '/takk', string $name = 'Bestilte'): Goal
+    private function createGoal(string $pattern = '/takk', string $name = 'Bestilte', bool $isLead = true): Goal
     {
-        $this->actingAs($this->owner)->post(route('goals.store', $this->site), ['type' => 'page', 'pattern' => $pattern, 'name' => $name])->assertSessionHasNoErrors();
+        $this->actingAs($this->owner)->post(route('goals.store', $this->site), ['type' => 'page', 'pattern' => $pattern, 'name' => $name, 'is_lead' => (int) $isLead])->assertSessionHasNoErrors();
 
         return $this->site->goals()->where('name', $name)->sole();
     }
@@ -130,11 +135,11 @@ class GoalTest extends TestCase
         app(Rollup::class)->catchUp($this->site);
         $goal = $this->createGoal();
 
-        $this->patch(route('goals.update', [$this->site, $goal]), ['pattern' => '/kvittering', 'name' => 'Kjøpte'])->assertSessionHasNoErrors();
+        $this->patch(route('goals.update', [$this->site, $goal]), ['pattern' => '/kvittering', 'name' => 'Kjøpte', 'is_lead' => '1'])->assertSessionHasNoErrors();
         $this->assertSame([0, 2], [$this->leads(), $this->leads('Kjøpte')]);
         $this->assertSame(0, DB::table('visits')->where('id', $visit)->value('leads'));
 
-        $this->delete(route('goals.destroy', [$this->site, $goal]))->assertRedirect(route('leads', $this->site));
+        $this->delete(route('goals.destroy', [$this->site, $goal]))->assertRedirect(route('goals', $this->site));
         $this->assertSame(0, $this->leads('Kjøpte'));
         $this->assertSame(0, (int) DB::table('visits')->sum('leads'));
         $this->assertDatabaseMissing('events', ['kind' => 'action']);
@@ -145,7 +150,7 @@ class GoalTest extends TestCase
         $goal = $this->createGoal();
         DB::table('daily_stats')->insert(['site_id' => $this->site->id, 'dimension' => 'lead', 'day' => '2026-01-05', 'value' => 'Bestilte', 'actions' => 4]);
 
-        $this->patch(route('goals.update', [$this->site, $goal]), ['pattern' => '/takk', 'name' => 'Kjøpte'])->assertSessionHasNoErrors();
+        $this->patch(route('goals.update', [$this->site, $goal]), ['pattern' => '/takk', 'name' => 'Kjøpte', 'is_lead' => '1'])->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('daily_stats', ['day' => '2026-01-05', 'value' => 'Kjøpte', 'actions' => 4]);
     }
@@ -153,11 +158,61 @@ class GoalTest extends TestCase
     public function test_an_event_can_be_a_goal_before_it_has_happened(): void
     {
         $this->actingAs($this->owner)->post(route('goals.store', $this->site), ['type' => 'event', 'event' => 'Åpnet chatten'])
-            ->assertRedirect(route('goals.show', ['site' => $this->site, 'goal' => 'Åpnet chatten']));
+            ->assertRedirect(route('goals', ['site' => $this->site, 'goal' => 'Åpnet chatten']));
 
-        $this->assertDatabaseHas('action_rules', ['site_id' => $this->site->id, 'name' => 'Åpnet chatten', 'is_lead' => true]);
-        $this->get(route('leads', $this->site))->assertSee('Åpnet chatten');
-        $this->get(route('goals.show', ['site' => $this->site, 'goal' => 'Åpnet chatten']))->assertOk()->assertSee('Ingen har nådd målet i perioden');
+        $this->assertDatabaseEmpty('action_rules');
+        $this->get(route('goals', $this->site))->assertSee('Åpnet chatten');
+        $this->get(route('goals', ['site' => $this->site, 'goal' => 'Åpnet chatten']))->assertOk()->assertSee('Ingen har nådd målet i perioden');
+    }
+
+    public function test_the_code_on_the_site_decides_whether_an_event_goal_is_a_lead(): void
+    {
+        $this->actingAs($this->owner)->post(route('goals.store', $this->site), ['type' => 'event', 'event' => 'Logget inn']);
+        $row = fn () => $this->get(route('goals', $this->site))->assertOk()->viewData('goals')->firstWhere('name', 'Logget inn');
+        $this->assertNull($row()->isLead);
+
+        $this->event('Logget inn', false);
+        $this->event('Logget inn', false);
+        $this->assertSame([2, false, 0], [$row()->count, $row()->isLead, $this->leads('Logget inn')]);
+        $page = $this->get(route('goals', ['site' => $this->site, 'goal' => 'Logget inn']))->assertOk()->assertSee('er ikke et kundevink');
+        $this->assertSame([2, 1], [collect($page->viewData('points'))->sum('value'), $page->viewData('journeys')->count()]);
+
+        // The site now marks it as a lead. Both kinds are the same goal.
+        $this->event('Logget inn', true);
+        $this->assertSame([3, true, 1], [$row()->count, $row()->isLead, $this->leads('Logget inn')]);
+        $this->event('Logget inn', true);
+        $this->assertTrue($row()->isLead);
+
+        $this->delete(route('goals.destroy', [$this->site, Goal::sole()]))->assertRedirect(route('goals', $this->site));
+        $this->assertSame(1, $this->leads('Logget inn'));
+    }
+
+    public function test_a_page_goal_does_not_have_to_be_a_lead(): void
+    {
+        $visit = $this->visit(['/', '/priser']);
+        app(Rollup::class)->catchUp($this->site);
+        $goal = $this->createGoal('/priser', 'Så prisene', false);
+        $this->hit('https://eksempel.no/priser');
+        $this->hit('https://eksempel.no/priser');
+
+        $row = fn () => $this->get(route('goals', $this->site))->viewData('goals')->firstWhere('name', 'Så prisene');
+        $this->assertSame([2, false, 0], [$row()->count, $row()->isLead, (int) DB::table('visits')->sum('leads')]);
+        $this->get(route('goals', ['site' => $this->site, 'goal' => 'Så prisene']))->assertOk()->assertSee(route('visits.show', [$this->site, '2026-11-16', $visit]));
+        $this->get(route('leads', $this->site))->assertDontSee('Så prisene');
+
+        $this->patch(route('goals.update', [$this->site, $goal]), ['pattern' => '/priser', 'name' => 'Så prisene', 'is_lead' => '1'])->assertSessionHasNoErrors();
+        $this->assertSame([2, true, 2, 2], [$row()->count, $row()->isLead, $this->leads('Så prisene'), (int) DB::table('visits')->sum('leads')]);
+    }
+
+    public function test_only_what_is_counted_without_code_can_be_chosen_in_settings(): void
+    {
+        $this->visit(['/', '!phone', '!Booket time']);
+        $this->actingAs($this->owner)->patch(route('settings.action', $this->site), ['name' => 'Booket time', 'is_lead' => '0'])->assertSessionHasErrors('name');
+        $this->patch(route('settings.action', $this->site), ['name' => 'phone', 'is_lead' => '0'])->assertSessionHasNoErrors();
+
+        $this->assertSame([0, 1], [$this->leads('phone'), $this->leads('Booket time')]);
+        $this->get(route('settings', $this->site))->assertOk()->assertSee('Booket time');
+        $this->get(route('goals', $this->site))->assertSee('Booket time')->assertDontSee('Trykket på telefonnummer');
     }
 
     public function test_the_goal_shows_the_way_there(): void
@@ -168,7 +223,7 @@ class GoalTest extends TestCase
         $this->visit(['/'], 'Facebook');
         $this->createGoal();
 
-        $page = $this->get(route('goals.show', ['site' => $this->site, 'goal' => 'Bestilte']))->assertOk();
+        $page = $this->get(route('goals', ['site' => $this->site, 'goal' => 'Bestilte']))->assertOk();
 
         $this->assertSame([[['/', '/priser'], 2], [[], 1]], $page->viewData('routes')->map(fn ($route) => [$route->steps, $route->count])->all());
         $this->assertSame(['/priser' => 2, '' => 1], $page->viewData('lastPages')->all());
@@ -181,7 +236,7 @@ class GoalTest extends TestCase
     {
         $this->visit(['/', '/kontakt', '!phone', '/om-oss']);
 
-        $page = $this->actingAs($this->owner)->get(route('goals.show', ['site' => $this->site, 'goal' => 'phone']))->assertOk();
+        $page = $this->actingAs($this->owner)->get(route('goals', ['site' => $this->site, 'goal' => 'phone']))->assertOk();
 
         $this->assertSame(['/', '/kontakt'], $page->viewData('routes')->first()->steps);
     }
@@ -191,7 +246,7 @@ class GoalTest extends TestCase
         $this->visit(['/', '/a', '/b', '/c', '/d', '/e', '/takk']);
         $this->createGoal();
 
-        $page = $this->get(route('goals.show', ['site' => $this->site, 'goal' => 'Bestilte']))->assertOk();
+        $page = $this->get(route('goals', ['site' => $this->site, 'goal' => 'Bestilte']))->assertOk();
 
         $this->assertSame(['/', null, '/c', '/d', '/e'], $page->viewData('routes')->first()->steps);
     }
@@ -210,6 +265,7 @@ class GoalTest extends TestCase
     {
         return [
             'no type' => [[], 'type'],
+            'no choice of lead' => [['type' => 'page', 'name' => 'A', 'pattern' => '/a'], 'is_lead'],
             'no address' => [['type' => 'page', 'name' => 'A'], 'pattern'],
             'every page' => [['type' => 'page', 'name' => 'A', 'pattern' => '/*'], 'pattern'],
             'no name' => [['type' => 'page', 'pattern' => '/a'], 'name'],
@@ -226,7 +282,7 @@ class GoalTest extends TestCase
         $client = User::factory()->client()->create()->fresh();
         $this->site->clients()->attach($client);
 
-        $this->actingAs($client)->get(route('goals.show', ['site' => $this->site, 'goal' => 'Bestilte']))->assertOk()->assertDontSee('Endre målet');
+        $this->actingAs($client)->get(route('goals', ['site' => $this->site, 'goal' => 'Bestilte']))->assertOk()->assertDontSee('Endre målet');
         $this->get(route('goals.create', $this->site))->assertForbidden();
         $this->delete(route('goals.destroy', [$this->site, $goal]))->assertForbidden();
         $this->assertModelExists($goal);
@@ -240,7 +296,7 @@ class GoalTest extends TestCase
 
         $this->actingAs($stranger)->delete(route('goals.destroy', [$other, $goal]))->assertNotFound();
         $this->patch(route('goals.update', [$other, $goal]), ['pattern' => '/a', 'name' => 'A'])->assertNotFound();
-        $this->get(route('goals.show', ['site' => $other, 'goal' => 'Bestilte']))->assertNotFound();
+        $this->get(route('goals', ['site' => $other, 'goal' => 'Bestilte']))->assertNotFound();
         $this->assertModelExists($goal);
     }
 }

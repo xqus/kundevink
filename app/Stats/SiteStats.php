@@ -218,6 +218,17 @@ class SiteStats
             ->orderByDesc('e.occurred_at')->orderByDesc('e.id');
     }
 
+    /** The first time in each visit that a goal was reached, whether it counts as a lead or not, newest first. */
+    public function reached(string $name, Carbon $from, Carbon $to): Builder
+    {
+        return $this->events([$from->toDateString(), $to->toDateString()])->where(['e.kind' => 'action', 'e.name' => $name])
+            ->whereNotExists(fn (Builder $earlier) => $earlier->selectRaw('1')->from('events as b')
+                ->whereColumn('b.visit_id', 'e.visit_id')->whereColumn('b.day', 'e.day')->whereColumn('b.id', '<', 'e.id')
+                ->where(['b.kind' => 'action', 'b.name' => $name]))
+            ->select('e.id', 'e.day', 'e.visit_id', 'e.occurred_at', 'e.path', 'e.is_lead', 'v.started_at', 'v.source', 'v.device', 'v.browser', 'v.system', 'v.city', 'v.country')
+            ->orderByDesc('e.occurred_at')->orderByDesc('e.id');
+    }
+
     /** @return Collection<string, Collection<int, object>> how often each meta value was sent, by key. The automatic keys come first. */
     public function meta(Carbon $from, Carbon $to, string $orderBy = 'visitors'): Collection
     {
@@ -476,6 +487,8 @@ class SiteStats
                 match ($dimension) {
                     'page' => $exists->where(['f.kind' => 'pageview', 'f.path' => $value]),
                     'meta' => $exists->whereRaw(...$this->matchingMeta('f')),
+                    // Not a dimension, so it cannot come from an address. GoalStats uses it.
+                    'goal' => $exists->where(['f.kind' => 'action', 'f.name' => $value]),
                     default => $exists->whereRaw(...$this->matching('f', $dimension === 'lead')),
                 };
             });

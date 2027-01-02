@@ -107,7 +107,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/sessions', 'visits')->name('visits');
             Route::get('/sessions/{day}/{visit}', 'visitDetail')->where('day', '\d{4}-\d{2}-\d{2}')->whereNumber('visit')->name('visits.show');
         });
-        Route::get('/goals', [GoalController::class, 'show'])->name('goals.show');
+        Route::get('/goals', [GoalController::class, 'index'])->name('goals');
         Route::get('/funnels', [FunnelController::class, 'index'])->name('funnels');
         Route::get('/funnels/{funnel}', [FunnelController::class, 'show'])->whereNumber('funnel')->name('funnels.show');
         Route::get('/weekly-report', [ReportController::class, 'show'])->name('reports');

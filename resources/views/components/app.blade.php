@@ -60,9 +60,9 @@
 
         @if ($site && $user)
             <nav class="nav" aria-label="Nettsted">
-                @foreach (['dashboard' => 'Dashbord', 'leads' => 'Kundevink', 'funnels' => 'Trakter', 'visits' => 'Økter', 'reports' => 'Mandagsmail', 'settings' => 'Innstillinger'] as $route => $label)
+                @foreach (['dashboard' => 'Dashbord', 'leads' => 'Kundevink', 'goals' => 'Mål', 'funnels' => 'Trakter', 'visits' => 'Økter', 'reports' => 'Mandagsmail', 'settings' => 'Innstillinger'] as $route => $label)
                     @continue($route === 'settings' && ! $user->manages($site))
-                    <a href="{{ route($route, $site) }}" @if (request()->routeIs($route) || ($route === 'leads' && request()->routeIs('goals.*')) || ($route === 'funnels' && request()->routeIs('funnels.*')) || ($route === 'dashboard' && request()->routeIs('details', 'search-terms'))) aria-current="page" @endif>{{ $label }}</a>
+                    <a href="{{ route($route, $site) }}" @if (request()->routeIs($route) || ($route === 'leads' && request()->routeIs('leads.show')) || ($route === 'goals' && request()->routeIs('goals.*')) || ($route === 'funnels' && request()->routeIs('funnels.*')) || ($route === 'dashboard' && request()->routeIs('details', 'search-terms'))) aria-current="page" @endif>{{ $label }}</a>
                 @endforeach
             </nav>
         @endif

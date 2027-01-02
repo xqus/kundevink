@@ -1,32 +1,35 @@
 ---
 title: Velg hva som teller som kundevink
-summary: Flytt en handling mellom Kundevink og Andre hendelser under Innstillinger, uten å røre nettsiden.
+summary: Slik avgjøres det om en handling er et kundevink eller en annen hendelse, og hvor du endrer det.
 ---
-Alt som har blitt talt på nettstedet ditt, står i en liste under **Innstillinger**, i delen **Hva som telles som kundevink**.
+Hvor du bestemmer det, kommer an på hvordan handlingen telles:
 
-![Lista Registrert så langt, med hver handling, antallet, og en nedtrekksmeny for om den teller som kundevink eller annen hendelse.](image:settings-actions)
+| Handling | Her bestemmer du |
+| --- | --- |
+| Trykk på telefon og e-post, og sendte skjemaer | Under **Innstillinger**, i delen **Hva som telles som kundevink**. |
+| Hendelser du har merket i nettsiden | I koden på nettsiden. |
+| Sider som er mål | På målet, under **Mål**. |
 
-## Bytt hva en handling teller som {#change-what-an-action-counts-as}
+## Telefon, e-post og skjema {#change-what-an-action-counts-as}
 
-Velg **Kundevink** eller **Annen hendelse** i nedtrekksmenyen ved siden av handlingen. Valget lagres med en gang.
+Disse telles uten noe i koden, så her velger du selv. Velg **Kundevink** eller **Annen hendelse** i nedtrekksmenyen. Valget lagres med en gang.
 
-Eksempler på når det er nyttig:
+![Lista med telefon, e-post og skjema, antallet, og en nedtrekksmeny for om de teller som kundevink eller annen hendelse.](image:settings-actions)
 
-- E-postlenken din brukes mest av selgere. Gjør «Trykket på e-post» til en annen hendelse, så forstyrrer den ikke tallet.
-- «Lastet ned prisliste» viser seg å være et godt tegn på en kommende kunde. Gjør den til et kundevink.
-
-## Hva som skjer med gamle tall {#old-numbers}
+Et eksempel: E-postlenken din brukes mest av selgere. Gjør «Trykket på e-post» til en annen hendelse, så forstyrrer den ikke tallet.
 
 Endringen gjelder framover, og for de siste %days% dagene. Eldre tall blir stående slik de var, fordi vi da bare har summene igjen.
 
+## Hendelser du har merket selv {#choice-overrides-marking}
+
+Her er det koden som gjelder. Med `data-site-lead` eller `lead: true` er hendelsen et kundevink, og uten er den en annen hendelse. Se [Merk egne kundevink og hendelser](help:events/mark-your-own).
+
+Under **Merket i nettsiden** på Innstillinger ser du hendelsene vi har fått, og hva de teller som. En ny hendelse dukker opp første gang den skjer. Har du nettopp merket en knapp, trykk på den selv, og last inn siden på nytt.
+
+### Endrer du koden {#old-numbers}
+
+Endringen gjelder fra nå av. Det som allerede er talt, blir stående slik det var.
+
 ## Sider som er mål {#goals}
 
-Et [mål](help:events/goals) for en bestemt side står ikke i denne lista. Det endrer og sletter du fra siden **Kundevink**.
-
-## Når dukker en handling opp i lista? {#when-an-action-appears}
-
-Første gang den skjer. Vil du bestemme det før det, lager du et [mål](help:events/goals) med navnet på hendelsen. Har du nettopp merket en ny knapp, trykk på den selv, og last inn Innstillinger på nytt.
-
-## Valget her går foran merkingen {#choice-overrides-marking}
-
-Har du merket en knapp med `data-site-lead`, men valgt «Annen hendelse» her, er det valget her som gjelder. Slik kan du ombestemme deg uten å be noen endre nettsiden.
+Når du lager et [mål](help:events/goals) for en side, velger du om det skal telle som et kundevink. Åpne målet og trykk på **Endre målet** for å ombestemme deg. Da regner vi de siste %days% dagene på nytt.

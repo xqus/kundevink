@@ -357,6 +357,7 @@ tr.open th a::after { content: ''; position: absolute; inset: 0; }
 .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
 .goal-form:has([value='event']:checked) .for-page, .goal-form:has([value='page']:checked) .for-event { display: none; }
 .goal-form .check { padding: 6px 0; }
+.goal-mark { font: 600 14px/1.5 var(--body); letter-spacing: 0; vertical-align: middle; white-space: nowrap; }
 .goal-figures { display: flex; flex-wrap: wrap; gap: 16px 48px; }
 .goal-figures dt { color: var(--muted); font-size: 14px; font-weight: 500; }
 .goal-figures dd { display: flex; align-items: baseline; gap: 10px; }

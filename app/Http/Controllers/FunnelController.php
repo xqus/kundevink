@@ -123,18 +123,18 @@ class FunnelController extends Controller
             'site' => $site,
             'funnel' => $funnel,
             'steps' => array_pad(array_slice($steps, 0, Funnels::MAX_STEPS), Funnels::MAX_STEPS, []),
-            'goals' => $site->goals()->orderBy('name')->get(),
+            'goals' => $site->goals()->whereNotNull('pattern')->orderBy('name')->get(),
             'events' => $this->events($site, $funnel),
             'pages' => DB::table('pages')->where('site_id', $site->id)->orderBy('path')->limit(300)->pluck('path'),
         ]);
     }
 
-    /** @return array<string, string> stored name => name as shown: everything the site has sent lately, or that already counts */
+    /** @return array<string, string> stored name => name as shown: everything the site has sent lately, or that is a goal */
     private function events(Site $site, ?Funnel $funnel): array
     {
         return collect(['phone', 'email', 'form'])
             ->concat($this->rules->known($site)->pluck('name'))
-            ->concat($site->actionRules()->pluck('name'))
+            ->concat($site->goals()->whereNull('pattern')->pluck('name'))
             ->concat($funnel?->steps()->where('kind', FunnelStep::EVENT)->pluck('value') ?? [])
             ->unique()->mapWithKeys(fn (string $name) => [$name => Format::action($name)])->all();
     }
@@ -170,7 +170,7 @@ class FunnelController extends Controller
     private function steps(Site $site, ?Funnel $funnel, array $rows): array
     {
         $events = $this->events($site, $funnel);
-        $goals = $site->goals()->get()->keyBy('id');
+        $goals = $site->goals()->whereNotNull('pattern')->get()->keyBy('id');
         $steps = $errors = [];
 
         foreach ($rows as $i => $row) {

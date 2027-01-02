@@ -11,7 +11,9 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Every kind of lead is a goal: how often it was reached, and how the visitors got there.
+ * Goals are the pages and events the owner has picked, and every kind of lead: how often each was
+ * reached, and how the visitors got there. The same name can have been counted as a lead on some days
+ * and as another event on others, so both are always added together.
  * The way there is read from single visits, so it only goes as far back as those are kept.
  */
 class GoalStats
@@ -29,7 +31,7 @@ class GoalStats
 
     public function __construct(private readonly Site $site, private readonly SiteStats $stats, private readonly Period $period) {}
 
-    /** @return Collection<int, object{name: string, count: int, before: ?int, share: float, goal: ?Goal}> the most reached first, with those nobody has reached yet */
+    /** @return Collection<int, object{name: string, count: int, before: ?int, share: float, goal: ?Goal, isLead: ?bool}> the most reached first, with those nobody has reached yet. isLead is null until we have seen the event. */
     public function all(): Collection
     {
         $counts = $this->counts($this->period);
@@ -37,10 +39,11 @@ class GoalStats
         $before = $previous ? $this->counts($previous) : null;
         $visits = $this->stats->totals($this->period->from, $this->period->to)->visits;
         $goals = $this->site->goals()->get()->keyBy('name');
-        $names = $counts->keys()
+        $seen = app(ActionRules::class)->known($this->site)->pluck('is_lead', 'name');
+        $names = $counts->filter(fn (object $row) => $row->isLead)->keys()
             ->concat($goals->keys())
-            ->concat($this->site->actionRules()->where('is_lead', true)->orderBy('name')->pluck('name'))
-            ->map(strval(...))->unique()->values();
+            ->map(strval(...))->unique()
+            ->sortByDesc(fn (string $name) => $counts[$name]->actions ?? 0)->values();
 
         return $names->map(fn (string $name) => (object) [
             'name' => $name,
@@ -48,6 +51,7 @@ class GoalStats
             'before' => $before === null ? null : ($before[$name]->actions ?? 0),
             'share' => $visits ? ($counts[$name]->visits ?? 0) / $visits : 0,
             'goal' => $goals[$name] ?? null,
+            'isLead' => self::isLead($name, $goals[$name] ?? null, $seen),
         ]);
     }
 
@@ -55,7 +59,13 @@ class GoalStats
     public function find(string $name): ?object
     {
         return $this->all()->firstWhere('name', $name)
-            ?? ($this->isKnown($name) ? (object) ['name' => $name, 'count' => 0, 'before' => null, 'share' => 0, 'goal' => null] : null);
+            ?? ($this->isKnown($name) ? (object) ['name' => $name, 'count' => 0, 'before' => null, 'share' => 0, 'goal' => null, 'isLead' => true] : null);
+    }
+
+    /** @param Collection<string, bool> $seen what each event counted as the last time it was sent */
+    private static function isLead(string $name, ?Goal $goal, Collection $seen): ?bool
+    {
+        return $goal?->isPage() ? $goal->is_lead : ($seen[$name] ?? ($goal ? null : true));
     }
 
     private function isKnown(string $name): bool
@@ -67,7 +77,11 @@ class GoalStats
 
     private function counts(Period $period): Collection
     {
-        return $this->stats->within($period)->top('lead', $period->from, $period->to, 500)->keyBy('value');
+        $stats = $this->stats->within($period);
+
+        return collect(['lead', 'event'])
+            ->flatMap(fn (string $dimension) => $stats->top($dimension, $period->from, $period->to, 500)->each(fn (object $row) => $row->isLead = $dimension === 'lead'))
+            ->groupBy('value')->map(fn (Collection $rows) => (object) ['actions' => $rows->sum('actions'), 'visits' => $rows->sum('visits'), 'isLead' => $rows->contains('isLead', true)]);
     }
 
     private function previous(): ?Period
@@ -86,12 +100,12 @@ class GoalStats
     public function split(SiteStats $reached, string $dimension, int $limit = 8): Collection
     {
         $from = $this->rawFrom();
-        $rows = $reached->top($dimension, $from, $this->period->to, $limit, 'converted');
+        $rows = $reached->top($dimension, $from, $this->period->to, $limit, 'visits');
         $all = $this->stats->top($dimension, $from, $this->period->to, 5000, 'visits')->keyBy('value');
 
         return $rows->each(function (object $row) use ($all) {
-            $row->reached = $row->converted;
-            $row->share = $row->converted / max(1, $row->converted, $all[$row->value]->visits ?? 0);
+            $row->reached = $row->visits;
+            $row->share = $row->visits / max(1, $row->visits, $all[$row->value]->visits ?? 0);
         });
     }
 
@@ -100,9 +114,9 @@ class GoalStats
      *
      * @return Collection<int, object>
      */
-    public function journeys(SiteStats $reached, ?Goal $goal): Collection
+    public function journeys(string $name, ?Goal $goal): Collection
     {
-        $rows = $reached->leads($this->rawFrom(), $this->period->to)->addSelect('v.started_at')->limit(self::MAX_JOURNEYS)->get()->collect();
+        $rows = $this->stats->reached($name, $this->rawFrom(), $this->period->to)->limit(self::MAX_JOURNEYS)->get()->collect();
         $views = $rows->chunk(500)->flatMap(fn (Collection $chunk) => DB::table('events')
             ->where(['site_id' => $this->site->id, 'kind' => 'pageview'])
             ->whereIn('visit_id', $chunk->pluck('visit_id'))->whereIn('day', $chunk->pluck('day')->unique())
@@ -111,11 +125,11 @@ class GoalStats
         return $rows->each(function (object $row) use ($views, $goal) {
             $pages = $views[$row->visit_id] ?? collect();
             // The page itself is the goal, so the way there ends before it.
-            $pages = $goal
+            $pages = $goal?->isPage()
                 ? $pages->takeUntil(fn (object $view) => $view->path === $row->path && $view->occurred_at >= $row->occurred_at)
                 : $pages->filter(fn (object $view) => [$view->occurred_at, $view->id] < [$row->occurred_at, $row->id]);
             $steps = $pages->pluck('path')->values();
-            if (! $goal && $steps->isEmpty()) {
+            if (! $goal?->isPage() && $steps->isEmpty()) {
                 $steps->push($row->path);
             }
             // The same page again is not a new step.
@@ -157,7 +171,7 @@ class GoalStats
     public static function condition(string $name, ?Goal $goal): string
     {
         return match (true) {
-            $goal !== null => 'Noen åpner '.(str_contains($goal->pattern, '*') ? 'en side som passer med ' : '').$goal->pattern,
+            (bool) $goal?->isPage() => 'Noen åpner '.(str_contains($goal->pattern, '*') ? 'en side som passer med ' : '').$goal->pattern,
             $name === 'phone' => 'Noen trykker på et telefonnummer',
             $name === 'email' => 'Noen trykker på en e-postadresse',
             $name === 'form' => 'Noen sender et skjema',

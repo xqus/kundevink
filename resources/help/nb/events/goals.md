@@ -3,21 +3,35 @@ title: Lag mål og se veien dit
 search: Mål og konverteringer i nettstatistikk. Se hvordan de besøkende kom dit
 summary: Bestem selv hva som er et mål på nettsiden, for eksempel takkesiden etter en bestilling, og se hvilke sider og kilder som førte fram.
 ---
-Et mål er noe du vil at de besøkende skal gjøre. Når noen når det, telles det som et kundevink, også i grafen og i mandagsmailen. Andre verktøy kaller det gjerne «conversion goals» eller konverteringer.
+Et mål er noe du vil at de besøkende skal gjøre. Du ser hvor mange som når det, og hvordan de kom dit. Andre verktøy kaller det gjerne «conversion goals» eller konverteringer.
 
-Trykk på telefonnummer og e-post, og skjemaer som sendes, er mål fra starten av. Resten lager du selv.
+Trykk på telefonnummer og e-post, og skjemaer som sendes, er mål fra starten av. Det samme gjelder alt du har merket som kundevink i nettsiden. Resten lager du selv.
 
 ## Lista over mål {#list}
 
-Øverst på siden **Kundevink** står alle målene dine, med antall, endring fra perioden før, og hvor stor andel av besøkene som nådde målet.
+Siden **Mål** i menyen viser alle målene dine, med antall, endring fra perioden før, og hvor stor andel av besøkene som nådde målet.
 
-![Lista over mål, med hva som skal til, antall kundevink, endring og andel av besøkene.](image:goals)
+![Lista over mål, med hva som skal til, antall, endring og andel av besøkene. Noen har merket Kundevink.](image:goals)
+
+Mål med merket **Kundevink** er henvendelser. De teller også i kundevinktallet på dashbordet, i grafen og i mandagsmailen. Resten ser du bare under **Mål** og **Andre hendelser**.
+
+## Når er et mål et kundevink? {#lead-or-not}
+
+| Målet er | Hvem avgjør |
+| --- | --- |
+| En side | Du velger når du lager målet, og kan ombestemme deg senere. |
+| En hendelse fra nettsiden | Koden på nettsiden. Har den [`data-site-lead`](help:events/mark-your-own#lead-or-event) eller `lead: true`, er det et kundevink. |
+| Telefon, e-post eller skjema | Kundevink fra starten av. Du kan endre det under [Innstillinger](help:events/choose-what-counts). |
+
+Å lage et mål av en hendelse gjør den altså ikke til et kundevink. «Logget inn» kan være et nyttig mål uten å være en henvendelse.
+
+Kundevink og sidemål telles én gang per besøk. Andre hendelser telles hver gang de skjer.
 
 ## Lag et nytt mål {#new-goal}
 
-Trykk på **Nytt mål** på siden **Kundevink**, og velg når målet er nådd.
+Trykk på **Nytt mål** på siden **Mål**, og velg når målet er nådd.
 
-![Skjemaet for et nytt mål, med valget mellom en side og en hendelse, adressen til siden og navnet på målet.](image:goal-new)
+![Skjemaet for et nytt mål, med valget mellom en side og en hendelse, adressen til siden, navnet på målet, og om det teller som kundevink.](image:goal-new)
 
 ### Noen åpner en bestemt side {#page}
 
@@ -25,6 +39,7 @@ Passer når handlingen ender på en egen side, som en takkeside eller en kvitter
 
 1. Skriv adressen til siden, for eksempel `/takk`. Du kan også lime inn hele adressen fra nettleseren.
 2. Gi målet et navn som sier hva den besøkende gjorde, for eksempel «Bestilte befaring».
+3. Velg om det er en henvendelse, og skal telle som et kundevink.
 
 Bruk `*` når målet gjelder flere sider:
 
@@ -58,7 +73,7 @@ Trykk på et mål for å åpne siden om det.
 | **Hvor de kom fra** | Hvilke henvisere, kanaler, kampanjer og første sider ga flest? |
 | **Siste side før målet** | Hvilken side fikk dem til å gjøre det? For hendelser står siden det skjedde på. |
 | **Hvem som når målet** | Hvilke enheter, byer og land? |
-| **Siste som nådde målet** | De ti siste, ett besøk per rad. Trykk på en rad for å se [hele besøket](help:events/inside-a-lead). |
+| **Siste som nådde målet** | De ti siste, ett besøk per rad. Trykk på en rad for å se hele besøket. |
 
 **Av besøkene** er andelen av alle besøk fra samme kilde som nådde målet. Ga Google 200 besøk og 10 av dem nådde målet, står det 5 %. Slik ser du om en liten kilde er bedre enn en stor. Er det få besøk bak, hopper andelen mye.
 
@@ -71,13 +86,14 @@ Trykk på et mål for å åpne siden om det.
 
 ## Unngå at det samme telles to ganger {#counted-twice}
 
-Sender noen et skjema og kommer til en takkeside, og takkesiden er et mål, blir det to kundevink: «Sendte skjema» og målet ditt. Da kan du gjøre ett av to:
+Sender noen et skjema og kommer til en takkeside, og takkesiden er et mål som teller som kundevink, blir det to: «Sendte skjema» og målet ditt. Da kan du gjøre ett av tre:
 
 - La være å lage målet, og bruk «Sendte skjema».
+- Behold målet, men velg at det ikke skal telle som kundevink.
 - Behold målet, og gjør «Sendte skjema» til en annen hendelse under [Innstillinger](help:events/choose-what-counts). Det gjelder da alle skjemaene på nettstedet.
 
 ## Endre eller slett {#change-or-delete}
 
-Åpne målet og trykk på **Endre målet**. For en side kan du endre adressen og navnet, eller slette målet. Sletter du det, forsvinner kundevinkene fra de siste %days% dagene, mens eldre summer blir stående. Er målet et steg i en [trakt](help:events/funnels), må du ta det ut av trakten først. En hendelse styrer du under [Innstillinger](help:events/choose-what-counts).
+Åpne målet og trykk på **Endre målet**. For en side kan du endre adressen, navnet og om det teller som kundevink, eller slette målet. Sletter du det, forsvinner tallene fra de siste %days% dagene, mens eldre summer blir stående. Er målet et steg i en [trakt](help:events/funnels), må du ta det ut av trakten først. Sletter du et mål som er en hendelse, telles hendelsen fortsatt som før. Er den et kundevink, blir den stående i lista.
 
 Bare de som eier nettstedet, kan lage og endre mål. De du har gitt innsyn, ser målene og tallene.

@@ -12,10 +12,11 @@ Dashbordet er bygget for å leses ovenfra og ned. Øverst står det viktigste: h
 
 Øverst til høyre står navnet ditt. Trykk på det for å finne **Konto**, **Hjelp**, lyst eller mørkt utseende og **Logg ut**.
 
-Menyen under har seks sider:
+Menyen under har sju sider:
 
 - **Dashbord** er oversikten du ser nå.
-- **Kundevink** viser [målene dine](help:events/goals) og lista over hver enkelt henvendelse.
+- **Kundevink** viser hver enkelt henvendelse.
+- **[Mål](help:events/goals)** viser hvor mange som gjør det du vil, og hvordan de kom dit.
 - **[Trakter](help:events/funnels)** viser hvor mange som går fra steg til steg, og hvor resten faller fra.
 - **[Økter](help:dashboard/sessions)** viser ett besøk per rad.
 - **[Mandagsmail](help:weekly-report/how-it-works)** er rapporten og hvem som får den.

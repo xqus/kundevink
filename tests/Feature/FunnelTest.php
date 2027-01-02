@@ -197,11 +197,11 @@ class FunnelTest extends TestCase
         $this->visit(['/', '/kvittering']);
         $this->visit(['/', '/kvittering']);
         app(Rollup::class)->catchUp($this->site);
-        $goal = $this->site->goals()->create(['name' => 'Bestilte', 'pattern' => '/takk']);
+        $goal = $this->site->goals()->create(['name' => 'Bestilte', 'pattern' => '/takk', 'is_lead' => true]);
         $funnel = $this->funnel(['/', "goal:{$goal->id}"]);
         $this->assertSame([3, 1], $this->counts($funnel));
 
-        $this->patch(route('goals.update', [$this->site, $goal]), ['pattern' => '/kvittering', 'name' => 'Kjøpte'])->assertSessionHasNoErrors();
+        $this->patch(route('goals.update', [$this->site, $goal]), ['pattern' => '/kvittering', 'name' => 'Kjøpte', 'is_lead' => '1'])->assertSessionHasNoErrors();
         $this->assertSame([3, 2], $this->counts($funnel));
 
         $this->followingRedirects()->delete(route('goals.destroy', [$this->site, $goal]))->assertSee('Målet er et steg i')->assertSee('Salg');
@@ -252,7 +252,7 @@ class FunnelTest extends TestCase
 
     public function test_another_site_reaches_neither_the_funnel_nor_its_goals(): void
     {
-        $goal = $this->site->goals()->create(['name' => 'Bestilte', 'pattern' => '/takk']);
+        $goal = $this->site->goals()->create(['name' => 'Bestilte', 'pattern' => '/takk', 'is_lead' => true]);
         $funnel = $this->funnel(['/', "goal:{$goal->id}"]);
         $other = Site::factory()->create();
         $this->actingAs(User::factory()->create(['account_id' => $other->account_id])->fresh());
@@ -266,7 +266,7 @@ class FunnelTest extends TestCase
 
     public function test_a_deleted_site_takes_its_funnels_along(): void
     {
-        $goal = $this->site->goals()->create(['name' => 'Bestilte', 'pattern' => '/takk']);
+        $goal = $this->site->goals()->create(['name' => 'Bestilte', 'pattern' => '/takk', 'is_lead' => true]);
         $this->visit(['/', '/takk']);
         app(Rollup::class)->catchUp($this->site);
         $this->funnel(['/', "goal:{$goal->id}"]);

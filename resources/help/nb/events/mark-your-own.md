@@ -10,7 +10,7 @@ Alt som kan trykkes på, kan telles. Du legger til `data-site-event` med navnet 
 - Med `data-site-lead` telles det som et **kundevink**.
 - Uten havner det under **Andre hendelser**.
 
-Du kan ombestemme deg senere under [Innstillinger](help:events/choose-what-counts), uten å endre nettsiden.
+Det er koden som avgjør. Vil du ombestemme deg, legger du til eller fjerner `data-site-lead`. Endringen gjelder fra da av. Vil du følge en hendelse uten at den er et kundevink, lager du et [mål](help:events/goals) av den.
 
 ## En lenke eller knapp {#link-or-button}
 

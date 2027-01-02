@@ -17,7 +17,7 @@ window.siteEvent && siteEvent('Booket time', { lead: true });
 window.siteEvent && siteEvent('Spilte film');
 ```
 
-Uten `lead: true` havner den under «Andre hendelser».
+Uten `lead: true` havner den under «Andre hendelser». Du kan likevel lage et [mål](help:events/goals) av den, og se hvordan de besøkende kom dit.
 
 ## Med egne opplysninger {#with-meta}
 

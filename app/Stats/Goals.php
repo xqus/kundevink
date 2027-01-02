@@ -10,12 +10,12 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
-/** Saves the pages that count as leads, and counts them in the days that still have raw visits. */
+/** Saves the goals that are pages, and counts them in the days that still have raw visits. */
 class Goals
 {
     public function __construct(private readonly Rollup $rollup) {}
 
-    /** @param array{name: string, pattern: string} $data */
+    /** @param array{name: string, pattern: string, is_lead: bool} $data */
     public function create(Site $site, array $data): Goal
     {
         return $this->whileHitsWait(function () use ($site, $data) {
@@ -26,7 +26,7 @@ class Goals
         }, $site);
     }
 
-    /** @param array{name: string, pattern: string} $data */
+    /** @param array{name: string, pattern: string, is_lead: bool} $data */
     public function update(Site $site, Goal $goal, array $data): void
     {
         $this->whileHitsWait(function () use ($site, $goal, $data) {
@@ -35,11 +35,14 @@ class Goals
             if ($goal->name !== $before['name']) {
                 $this->events($goal)->update(['name' => $goal->name]);
                 // Older days only have totals. Ignored where the new name already has one.
-                DB::update("update ignore daily_stats set value = ? where site_id = ? and dimension = 'lead' and value = ?", [$goal->name, $site->id, $before['name']]);
+                DB::update("update ignore daily_stats set value = ? where site_id = ? and dimension in ('lead', 'event') and value = ?", [$goal->name, $site->id, $before['name']]);
             }
             if ($goal->pattern !== $before['pattern']) {
                 $this->clear($site, $goal);
                 $this->fill($site, $goal);
+            } elseif ($goal->is_lead !== (bool) $before['is_lead']) {
+                $this->events($goal)->update(['is_lead' => $goal->is_lead]);
+                $this->recount($site, $goal);
             }
         }, $site);
     }
@@ -82,7 +85,7 @@ class Goals
         foreach ($first->chunk(1000) as $chunk) {
             DB::table('events')->insertUsing(
                 ['site_id', 'visit_id', 'day', 'hour', 'occurred_at', 'kind', 'name', 'is_lead', 'path', 'goal_id'],
-                $views()->whereIn('id', $chunk->values())->selectRaw("site_id, visit_id, day, hour, occurred_at, 'action', ?, 1, path, ?", [$goal->name, $goal->id]),
+                $views()->whereIn('id', $chunk->values())->selectRaw("site_id, visit_id, day, hour, occurred_at, 'action', ?, ?, path, ?", [$goal->name, $goal->is_lead, $goal->id]),
             );
             Leads::recount($site, $chunk->keys());
         }
@@ -93,6 +96,13 @@ class Goals
         $visits = $this->events($goal)->pluck('visit_id');
         $this->events($goal)->delete();
         foreach ($visits->chunk(1000) as $chunk) {
+            Leads::recount($site, $chunk);
+        }
+    }
+
+    private function recount(Site $site, Goal $goal): void
+    {
+        foreach ($this->events($goal)->pluck('visit_id')->chunk(1000) as $chunk) {
             Leads::recount($site, $chunk);
         }
     }

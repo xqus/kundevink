@@ -30,26 +30,41 @@
             <li><a href="{{ route('help.article', ['troubleshooting', 'missing-leads']) }}">Mangler det et kundevink?</a></li>
         </ul>
 
-        <h3>Registrert så langt</h3>
-        @if ($actions->isEmpty())
-            <p class="muted">Ingen handlinger ennå. De dukker opp her etter første gang, og da kan du velge om de skal telle som kundevink.</p>
+        <h3>Telles av seg selv</h3>
+        <p class="muted small">Her velger du selv. Endringer gjelder også de siste {{ config('product.retention_days') }} dagene. Eldre tall blir stående.</p>
+        <table class="list cards-on-phone" id="automatic">
+            <thead><tr><th scope="col">Handling</th><th scope="col" class="num">Siste {{ config('product.retention_days') }} dager</th><th scope="col">Teller som</th></tr></thead>
+            <tbody>
+                @foreach ($actions as $action)
+                    <tr>
+                        <th scope="row">{{ App\Support\Format::action($action->name) }}</th>
+                        <td class="num" data-label="Antall">{{ num($action->total) }}</td>
+                        <td><form method="post" action="{{ route('settings.action', $site) }}">
+                            @csrf @method('patch')
+                            <input type="hidden" name="name" value="{{ $action->name }}">
+                            <div class="field"><select name="is_lead" aria-label="{{ App\Support\Format::action($action->name) }} teller som" data-submit-on-change style="min-width: 170px">
+                                <option value="1" @selected($action->is_lead)>Kundevink</option>
+                                <option value="0" @selected(! $action->is_lead)>Annen hendelse</option>
+                            </select></div>
+                        </form></td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+
+        <h3>Merket i nettsiden</h3>
+        @if ($marked->isEmpty())
+            <p class="muted">Ingen ennå. Hendelser du merker selv, dukker opp her etter første gang.</p>
         @else
-            <p class="muted small">Endringer gjelder også de siste {{ config('product.retention_days') }} dagene. Eldre tall blir stående.</p>
-            <table class="list cards-on-phone">
-                <thead><tr><th scope="col">Handling</th><th scope="col" class="num">Siste {{ config('product.retention_days') }} dager</th><th scope="col">Teller som</th></tr></thead>
+            <p class="muted small">Koden på nettsiden avgjør. Hendelser med <code>data-site-lead</code> er kundevink.</p>
+            <table class="list cards-on-phone" id="marked">
+                <thead><tr><th scope="col">Hendelse</th><th scope="col" class="num">Siste {{ config('product.retention_days') }} dager</th><th scope="col">Teller som</th></tr></thead>
                 <tbody>
-                    @foreach ($actions as $action)
+                    @foreach ($marked as $action)
                         <tr>
                             <th scope="row">{{ App\Support\Format::action($action->name) }}</th>
                             <td class="num" data-label="Antall">{{ num($action->total) }}</td>
-                            <td><form method="post" action="{{ route('settings.action', $site) }}">
-                                @csrf @method('patch')
-                                <input type="hidden" name="name" value="{{ $action->name }}">
-                                <div class="field"><select name="is_lead" aria-label="{{ App\Support\Format::action($action->name) }} teller som" data-submit-on-change style="min-width: 170px">
-                                    <option value="1" @selected($action->is_lead)>Kundevink</option>
-                                    <option value="0" @selected(! $action->is_lead)>Annen hendelse</option>
-                                </select></div>
-                            </form></td>
+                            <td data-label="Teller som">{{ $action->is_lead ? 'Kundevink' : 'Annen hendelse' }}</td>
                         </tr>
                     @endforeach
                 </tbody>

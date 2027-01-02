@@ -8,10 +8,10 @@
 <x-app :title="$title" :site="$site">
     <div class="head">
         <div>
-            <p><a href="{{ route('leads', ['site' => $site] + $periodQuery) }}">Alle kundevink</a></p>
-            <h1>{{ $title }}</h1>
-            <p>{{ App\Stats\GoalStats::condition($row->name, $row->goal) }}. Telles én gang per besøk.
-                @if ($manages)<a href="{{ $row->goal ? route('goals.edit', [$site, $row->goal]) : route('settings', $site).'#actions' }}">Endre målet</a>@endif</p>
+            <p><a href="{{ route('goals', ['site' => $site] + $periodQuery) }}">Alle mål</a></p>
+            <h1>{{ $title }} @if ($row->isLead)<span class="tag goal-mark">Kundevink</span>@endif</h1>
+            <p>{{ App\Stats\GoalStats::condition($row->name, $row->goal) }}. {{ $row->isLead || $row->goal?->isPage() ? 'Telles én gang per besøk.' : ($row->isLead === null ? 'Koden på nettsiden avgjør om det er et kundevink.' : 'Telles hver gang, og er ikke et kundevink.') }}
+                @if ($manages && $row->goal)<a href="{{ route('goals.edit', [$site, $row->goal]) }}">Endre målet</a>@elseif ($manages && in_array($row->name, App\Stats\ActionRules::AUTOMATIC, true))<a href="{{ route('settings', $site) }}#actions">Velg om det teller som kundevink</a>@endif</p>
         </div>
         <div class="controls">@include('partials.period', ['compare' => false])</div>
     </div>
@@ -19,14 +19,14 @@
 
     <section class="card">
         <dl class="goal-figures">
-            <div><dt>Kundevink</dt><dd><strong class="marker">{{ num($row->count) }}</strong>@if ($change) <span @class(['small', 'up' => $change['up'] === true, 'down' => $change['up'] === false])>{{ $change['text'] }}</span>@endif @if ($row->before !== null)<span class="small muted">før: {{ num($row->before) }}</span>@endif</dd></div>
+            <div><dt>Antall</dt><dd><strong class="marker">{{ num($row->count) }}</strong>@if ($change) <span @class(['small', 'up' => $change['up'] === true, 'down' => $change['up'] === false])>{{ $change['text'] }}</span>@endif @if ($row->before !== null)<span class="small muted">før: {{ num($row->before) }}</span>@endif</dd></div>
             <div><dt>Andel av besøkene</dt><dd><strong>{{ App\Support\Format::percent($row->share, 1) }}</strong></dd></div>
             @if ($journeys->isNotEmpty())
                 <div><dt>Sider på veien, vanligvis</dt><dd><strong>{{ num($journeys->map(fn ($journey) => count($journey->steps))->median()) }}</strong></dd></div>
                 <div><dt>Tid til målet, vanligvis</dt><dd><strong>{{ App\Support\Format::duration($journeys->median('seconds')) }}</strong></dd></div>
             @endif
         </dl>
-        <div class="row-more warm">@include('partials.mini-bars', ['unit' => 'Kundevink', 'bucket' => $period->bucket()])
+        <div class="row-more warm">@include('partials.mini-bars', ['unit' => 'Antall', 'bucket' => $period->bucket()])
             @if ($row->count === 0)<p class="muted">Ingen har nådd målet i perioden.</p>@endif</div>
     </section>
 
@@ -52,7 +52,7 @@
         <div class="grid">
             @include('goals.split', ['split' => $origins, 'title' => 'Hvor de kom fra'])
             <section class="card" style="gap: 10px">
-                <h2>{{ $row->goal ? 'Siste side før målet' : 'Siden det skjedde på' }}</h2>
+                <h2>{{ $row->goal?->isPage() ? 'Siste side før målet' : 'Siden det skjedde på' }}</h2>
                 <div class="scroll"><table class="bars warm">
                     <thead><tr><th scope="col">Side</th><th scope="col" class="num">Besøk</th><th scope="col" class="num">Andel</th></tr></thead>
                     <tbody>
@@ -76,7 +76,7 @@
                 <tbody>
                     @foreach ($latest as $journey)
                         <tr class="open">
-                            <th scope="row" class="nowrap"><a href="{{ route('leads.show', [$site, $journey->day, $journey->id] + $periodQuery) }}">{{ $when($journey->occurred_at) }}</a></th>
+                            <th scope="row" class="nowrap"><a href="{{ ($journey->is_lead ? route('leads.show', [$site, $journey->day, $journey->id] + $periodQuery) : route('visits.show', [$site, $journey->day, $journey->visit_id] + $periodQuery)) }}">{{ $when($journey->occurred_at) }}</a></th>
                             <td data-label="Veien dit">@include('goals.steps', ['steps' => $journey->steps])</td>
                             <td data-label="Kom fra">{{ App\Support\Format::value('referrer', $journey->source) }}</td>
                             <td data-label="Enhet" class="nowrap"><span class="device"><x-visit-symbols :row="$journey" />{{ App\Support\Format::value('device', $journey->device) }}</span></td>
@@ -85,7 +85,7 @@
                     @endforeach
                 </tbody>
             </table>
-            @if ($row->count > $latest->count())<p><a href="{{ route('leads', ['site' => $site, 'filter' => ['lead' => $row->name] + $filters] + $periodQuery) }}">Se alle</a></p>@endif
+            @if ($row->isLead && $row->count > $latest->count())<p><a href="{{ route('leads', ['site' => $site, 'filter' => ['lead' => $row->name] + $filters] + $periodQuery) }}">Se alle</a></p>@endif
         </section>
     @endif
     <p class="small muted">Veien dit gjelder det ene besøket. Kom noen tilbake en annen dag, vet vi ikke at det er den samme.</p>

@@ -73,7 +73,8 @@ class DatabaseSeeder extends Seeder
     private function fill(Site $site, int $size, int $days): void
     {
         $now = now(config('product.timezone'));
-        $goal = $site->goals()->create(['name' => self::GOAL[1], 'pattern' => self::GOAL[0]]);
+        $goal = $site->goals()->create(['name' => self::GOAL[1], 'pattern' => self::GOAL[0], 'is_lead' => true]);
+        $site->goals()->create(['name' => 'Lastet ned prisliste']);
         $visits = $events = [];
         $id = (int) DB::table('visits')->max('id');
 

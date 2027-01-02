@@ -4,6 +4,7 @@ namespace App\Tracking;
 
 use App\Models\ActionRule;
 use App\Models\Goal;
+use App\Stats\ActionRules;
 use App\Support\OlderNames;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -133,13 +134,18 @@ class HitProcessor
     /** The page can be a goal in itself. Then it also becomes an action, which counts once in each visit. */
     private function reachGoals(int $visitId, array $hit): void
     {
-        $this->goals[$hit['site_id']] ??= Goal::where('site_id', $hit['site_id'])->orderBy('id')->get();
+        $this->goals[$hit['site_id']] ??= Goal::where('site_id', $hit['site_id'])->whereNotNull('pattern')->orderBy('id')->get();
         foreach ($this->goals[$hit['site_id']] as $goal) {
-            if ($goal->matches($hit['path']) && ! $this->hasLead($visitId, $hit, $goal->name)) {
-                $this->event($visitId, ['meta' => null] + $hit, 'action', $goal->name, true, $goal->id);
-                $this->update($visitId, $hit, ['leads' => DB::raw('leads + 1')]);
+            if ($goal->matches($hit['path']) && ! $this->hasReached($visitId, $hit, $goal)) {
+                $this->event($visitId, ['meta' => null] + $hit, 'action', $goal->name, (bool) $goal->is_lead, $goal->id);
+                $this->update($visitId, $hit, $goal->is_lead ? ['leads' => DB::raw('leads + 1')] : []);
             }
         }
+    }
+
+    private function hasReached(int $visitId, array $hit, Goal $goal): bool
+    {
+        return DB::table('events')->where(['visit_id' => $visitId, 'day' => $hit['day'], 'goal_id' => $goal->id])->exists();
     }
 
     private function hasLead(int $visitId, array $hit, string $name): bool
@@ -212,6 +218,6 @@ class HitProcessor
 
     private function rules(int $siteId): array
     {
-        return $this->rules[$siteId] ??= ActionRule::where('site_id', $siteId)->pluck('is_lead', 'name')->all();
+        return $this->rules[$siteId] ??= ActionRule::where('site_id', $siteId)->whereIn('name', ActionRules::AUTOMATIC)->pluck('is_lead', 'name')->all();
     }
 }
