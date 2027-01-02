@@ -67,9 +67,36 @@ const SHOTS = {
     'agency-recipients': ['agency', '/sites/{site}/weekly-report', { cut: 'top', before: widenFrame }],
     'agency-email': ['agency', '/sites/{site}/weekly-report/preview', { cut: 'page', width: 680, before: (page) => openSentEmail(page) }],
     'agency-clients': ['agency', '/sites/{site}/settings/sharing', '#share'],
-    // What a link to the site shows when it is shared. A PNG, since not every service reads WebP.
+    '../share-home': [null, '/', { cut: 'top', width: 1200, height: 630, png: true, before: makeShareCard }],
+    // What a link to the help shows when it is shared. A PNG, since not every service reads WebP.
     '../share': [null, '/help', { cut: 'top', width: 1200, height: 630, png: true, before: (page) => page.addStyleTag({ content: '.help-top kbd, .help-login { visibility: hidden }' }) }],
 };
+
+/** What a link to the front page shows when it is shared: the logo, the headline and the curve, large enough to read in a chat. */
+async function makeShareCard(page) {
+    await page.addStyleTag({ content: `
+        body { overflow: hidden; }
+        .share { box-sizing: border-box; width: 1200px; height: 630px; padding: 0 56px; display: grid; grid-template-columns: 590px 1fr; gap: 40px; align-items: center; }
+        .share > div:first-child { display: flex; flex-direction: column; align-items: flex-start; gap: 44px; }
+        .share .logo { font-size: 56px; }
+        .share h1 { font-size: 78px; line-height: 1.04; margin: 0; }
+        .share .sample { padding: 36px 32px; gap: 28px; }
+        .share .sample .display { font-size: 42px; }
+        .share .thirds { grid-template-columns: 1fr 1fr; gap: 14px; }
+        .share .thirds > div { font-size: 22px; padding: 16px 20px; }
+        .share .thirds b { font-size: 46px; }
+    ` });
+    await page.evaluate(() => {
+        const [logo, heading, sample] = ['.landing .logo', '.hero h1', '.sample'].map((part) => document.querySelector(part));
+        sample.querySelectorAll('.muted, .thirds > :nth-child(2)').forEach((part) => part.remove());
+        const card = document.createElement('div');
+        card.className = 'share landing';
+        const text = document.createElement('div');
+        text.append(logo, heading);
+        card.append(text, sample);
+        document.body.replaceChildren(card);
+    });
+}
 
 /**
  * The example data has nobody on the site right now. This moves a few of today's

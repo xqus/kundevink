@@ -2,14 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\WaitingListJoined;
 use App\Models\WaitingListEntry;
+use App\Support\MailProvider;
 use App\Tracking\OwnSite;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ViewErrorBag;
+
+use function Illuminate\Support\defer;
 
 /** The form on the landing page. It has no session, so errors are shown in the answer itself. */
 class WaitingListController extends Controller
@@ -39,6 +44,11 @@ class WaitingListController extends Controller
         // The same answer either way, so nobody can find out who is on the list.
         if ($entry->wasRecentlyCreated) {
             OwnSite::lead($request, 'Joined waiting list', route('landing'));
+            $contact = config('product.contact_email');
+            if ($contact && ! MailProvider::isMissing()) {
+                // After the answer is sent, so that a slow or failing email provider never stands in the way.
+                defer(fn () => Mail::to($contact)->send(new WaitingListJoined($entry)));
+            }
         }
 
         return $done;

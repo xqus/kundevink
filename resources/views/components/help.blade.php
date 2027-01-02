@@ -1,6 +1,6 @@
 {{-- The frame around the help section: search at the top, the sections to the left. --}}
 @props(['title', 'description' => null, 'sections', 'current' => null, 'query' => '', 'type' => 'website', 'index' => true, 'data' => []])
-<x-base :title="$title.' · '.config('app.name')" :description="$description" :canonical="$index ? canonical(url()->current()) : null" :type="$type" :index="$index">
+<x-base :title="$title.' · '.config('app.name')" :description="$description" :canonical="$index ? canonical(url()->current()) : null" image="/images/share.png" :type="$type" :index="$index">
     <x-slot:head>
         @vite(['resources/css/help.css', 'resources/js/help.js'])
         @foreach ($data as $thing)

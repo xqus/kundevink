@@ -77,6 +77,14 @@ class PagesTest extends TestCase
         $this->get('/help/events/meta')->assertHeaderMissing('X-Robots-Tag');
     }
 
+    public function test_shared_links_to_open_pages_show_the_picture_of_the_front_page(): void
+    {
+        foreach (['/', '/privacy', '/terms', '/data-processing-agreement'] as $page) {
+            $this->get($page)->assertSee('/images/share-home.png"', false)->assertDontSee('/images/share.png', false);
+        }
+        $this->assertSame([1200, 630], array_slice(getimagesize(public_path('images/share-home.png')), 0, 2));
+    }
+
     public function test_open_pages_set_no_cookies(): void
     {
         foreach (['/', '/privacy'] as $page) {

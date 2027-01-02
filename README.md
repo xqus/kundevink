@@ -113,7 +113,7 @@ Under Innstillinger kan eieren også lage en lenke som viser dashbordet uten inn
 
 Lag den første kontoen med `php artisan account:create`. Åpen registrering er av til `REGISTRATION_OPEN=true`.
 
-Så lenge registreringen er av, har forsiden en venteliste (`waiting_list`). Den som får en konto, tas av listen av seg selv. Åpnes registreringen, forsvinner skjemaet, og da må delen om ventelisten i `getting-started/what-is-this.md` bort.
+Så lenge registreringen er av, har forsiden en venteliste (`waiting_list`). Den som får en konto, tas av listen av seg selv. `contact_email` får en e-post for hver ny på listen. Går den ikke ut, er påmeldingen lagret likevel. Åpnes registreringen, forsvinner skjemaet, og da må delen om ventelisten i `getting-started/what-is-this.md` bort.
 
 ```sh
 php artisan waiting-list                             # hvem som står der
@@ -224,7 +224,7 @@ Innlogging, registrering og påmelding til ventelisten telles av serveren når d
   Lista over bilder står øverst i `tests/browser/help-shots.mjs`. Et nytt bilde er én ny linje der. Sett `CHROME_PATH` hvis Chrome ligger et uvanlig sted.
 - **Tegningene** er SVG i `resources/help/art`. De settes rett inn i siden og bruker klassene nederst i `resources/css/help.css`, så de følger fargene.
 - **Søket** leser `/help/search.json` i nettleseren (`resources/js/help.js`). Uten JavaScript svarer `/help/search`.
-- **Søkemotorer:** `search` øverst i en artikkel er sidetittelen, skrevet i ordene folk søker med. Uten den brukes `title`. `summary` blir beskrivelsen i søketreffet. Hver side peker på én adresse under `APP_URL` (`canonical()`), så samme side på et annet domene ikke teller som en kopi. `/sitemap.xml` lages av emnelista, og `public/robots.txt` peker dit. Bildet som vises når en lenke deles, er `public/images/share.png`, og tas av `npm run shots -- ../share`. Ikke endre adressen til en artikkel uten å sende den gamle videre.
+- **Søkemotorer:** `search` øverst i en artikkel er sidetittelen, skrevet i ordene folk søker med. Uten den brukes `title`. `summary` blir beskrivelsen i søketreffet. Hver side peker på én adresse under `APP_URL` (`canonical()`), så samme side på et annet domene ikke teller som en kopi. `/sitemap.xml` lages av emnelista, og `public/robots.txt` peker dit. Bildet som vises når en lenke deles, er `public/images/share.png` for hjelpen og `public/images/share-home.png` for forsiden og de andre åpne sidene. De tas av `npm run shots -- ../share ../share-home`. Discord og andre husker bildet lenge, så et nytt utseende bør få et nytt filnavn. Ikke endre adressen til en artikkel uten å sende den gamle videre.
 - **Et nytt språk** er en ny mappe ved siden av `nb`, og et eget `App\Help\Library` med den mappen som rot.
 - `HelpTest` åpner hver artikkel og feiler når en lenke, et anker, et skjermbilde eller en tegning mangler, og når en artikkel viser eldre navn i koden.
 - Ikke skriv at samtykke ikke trengs. Det som står om regler, skal ha lenke til Nkom, Datatilsynet eller Lovdata.
