@@ -461,6 +461,10 @@ tr.open th a::after { content: ''; position: absolute; inset: 0; }
 .hero .lead { font-size: 19px; }
 .sample { transform: rotate(1.2deg); padding: 28px; gap: 16px; }
 .sample .display { font-size: 28px; line-height: 1.15; }
+.sample svg { width: 100%; height: auto; overflow: visible; }
+.sample .area { fill: var(--chart); opacity: .12; }
+.sample .line { fill: none; stroke: var(--chart); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.sample circle { fill: #f7cf1d; stroke: #14312a; stroke-width: 2; }
 .thirds { display: grid; grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 1fr)); gap: 10px; }
 .thirds > div { background: var(--ground); border-radius: 10px; padding: 12px; font-size: 13px; }
 .thirds b { display: block; font: 700 26px/1.2 var(--display); }
