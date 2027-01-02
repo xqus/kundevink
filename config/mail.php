@@ -49,6 +49,12 @@ return [
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],
 
+        'mailgun' => [
+            'transport' => 'mailgun',
+            // Someone may be waiting for the page, so give up before the browser does.
+            'client' => ['timeout' => 15],
+        ],
+
         'ses' => [
             'transport' => 'ses',
         ],

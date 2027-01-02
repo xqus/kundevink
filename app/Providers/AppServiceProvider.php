@@ -4,12 +4,15 @@ namespace App\Providers;
 
 use App\Help\Library;
 use App\Models\Site;
+use App\Support\MailProvider;
 use App\Tracking\Geo;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
@@ -32,6 +35,14 @@ class AppServiceProvider extends ServiceProvider
         Password::defaults(fn () => Password::min(10));
         Paginator::defaultSimpleView('partials.pagination');
         URL::forceHttps($this->app->isProduction());
+
+        // Links must go straight to us, and nobody is told who opened an email. The name is an option in
+        // Mailgun's API and not a valid header, so it is only added there. It counts whatever is chosen for the domain.
+        Event::listen(function (MessageSending $event): void {
+            if (MailProvider::isMailgun()) {
+                $event->message->getHeaders()->addTextHeader('o:tracking', 'no');
+            }
+        });
 
         // The address alone is not enough: a whole office can share one, and an attacker can use many.
         RateLimiter::for('login', fn (Request $request): array => [

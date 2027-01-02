@@ -14,6 +14,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password as PasswordRule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class AuthController extends Controller
 {
@@ -82,7 +83,12 @@ class AuthController extends Controller
     public function sendReset(Request $request): RedirectResponse
     {
         $data = $request->validate(['email' => 'required|email']);
-        Password::sendResetLink(['email' => mb_strtolower($data['email'])]);
+        // An error page would only be shown for addresses that have an account.
+        try {
+            Password::sendResetLink(['email' => mb_strtolower($data['email'])]);
+        } catch (TransportExceptionInterface $exception) {
+            report($exception);
+        }
 
         // The same answer either way, so nobody can find out who has an account.
         return back()->with('status', 'Hvis adressen har en konto, har vi sendt en lenke for å velge nytt passord.');

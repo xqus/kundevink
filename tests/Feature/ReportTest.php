@@ -9,6 +9,11 @@ use App\Reports\Report;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpClient\MockHttpClient;
+use Symfony\Component\HttpClient\Response\MockResponse;
+use Symfony\Component\Mailer\Bridge\Mailgun\Transport\MailgunApiTransport;
+use Symfony\Component\Mailer\Exception\TransportException;
 use Tests\TestCase;
 
 class ReportTest extends TestCase
@@ -141,6 +146,64 @@ class ReportTest extends TestCase
         $this->artisan('reports:send');
         Mail::assertSent(MondayReport::class, fn (MondayReport $mail) => $mail->hasSubject('Måneden di på nett: 1 kundevink'));
         Mail::assertSentCount(1);
+    }
+
+    public function test_reports_are_kept_for_later_while_no_mail_provider_is_set_up(): void
+    {
+        config(['mail.default' => 'log']);
+        $this->travelTo('2026-11-16 06:05:00');
+        $site = $this->site();
+        $this->artisan('reports:send')->assertFailed();
+        $this->assertDatabaseCount('sent_reports', 0);
+
+        $this->actingAs(User::factory()->create(['account_id' => $site->account_id]));
+        foreach (['log', 'mailgun'] as $mailer) {
+            config(['mail.default' => $mailer, 'services.mailgun.secret' => null]);
+            $this->post(route('reports.test', $site))->assertSessionHas('warning')->assertSessionMissing('status');
+        }
+    }
+
+    public function test_a_test_report_tells_whether_it_was_sent(): void
+    {
+        $site = $this->site();
+        $this->actingAs($user = User::factory()->create(['account_id' => $site->account_id])->fresh());
+
+        $this->post(route('reports.test', $site))->assertSessionHas('status');
+        $sent = Mail::getSymfonyTransport()->messages()->sole()->getOriginalMessage();
+        $this->assertSame($user->email, $sent->getTo()[0]->getAddress());
+
+        Mail::shouldReceive('to->send')->andThrow(new TransportException('Refused'));
+        $this->followingRedirects()->from(route('reports', $site))->post(route('reports.test', $site))
+            ->assertOk()->assertSee('Testen ble ikke sendt.')->assertDontSee('Testen er sendt');
+    }
+
+    public function test_mailgun_gets_the_report_in_the_eu_without_tracking(): void
+    {
+        config(['mail.default' => 'mailgun', 'services.mailgun.domain' => 'mg.example.com', 'services.mailgun.secret' => 'key']);
+        $this->assertSame('mailgun+api://api.eu.mailgun.net?domain=mg.example.com', (string) Mail::getSymfonyTransport());
+
+        $request = [];
+        Mail::setSymfonyTransport(new MailgunApiTransport('key', 'mg.example.com', 'eu', new MockHttpClient(
+            function (string $method, string $url, array $options) use (&$request): MockResponse {
+                for ($body = ''; ($part = $options['body'](8192)) !== '';) {
+                    $body .= $part;
+                }
+                $request = ['url' => $url, 'body' => $body];
+
+                return new MockResponse('{"id": "1", "message": "Queued"}');
+            }
+        )));
+        Storage::fake('public')->put('logos/nordlys.png', 'logo');
+        $agency = User::factory()->whiteLabel('Nordlys Web')->create();
+        $agency->account->update(['logo_path' => 'logos/nordlys.png']);
+        $site = $this->site($agency);
+        Mail::to('kari@example.com')->send(new MondayReport(Report::latest($site), $site->recipients()->first()));
+
+        $this->assertSame('https://api.eu.mailgun.net/v3/mg.example.com/messages', $request['url']);
+        foreach (['o:tracking' => 'no', 'h:List-Unsubscribe-Post' => 'List-Unsubscribe=One-Click', 'to' => 'kari@example.com'] as $name => $value) {
+            $this->assertMatchesRegularExpression('/name="'.$name.'"\r\n\r\n'.$value.'\r\n/', $request['body']);
+        }
+        $this->assertStringContainsString('src="cid:nordlys.png"', $request['body']);
     }
 
     public function test_the_link_in_the_email_works_until_unsubscribing(): void

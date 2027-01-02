@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Mail\MondayReport;
 use App\Models\Site;
 use App\Reports\Report;
+use App\Support\MailProvider;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -21,6 +22,13 @@ class SendReports extends Command
 
     public function handle(): int
     {
+        // The log driver accepts everything, so the reports would be marked as sent and never arrive.
+        if (MailProvider::isMissing()) {
+            $this->error('No mail provider is set up. Nothing was sent.');
+
+            return self::FAILURE;
+        }
+
         $sent = $failed = 0;
         // Monday morning comes at different times around the world.
         $zones = Site::query()->distinct()->pluck('timezone')->filter(function (string $zone) {

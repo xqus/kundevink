@@ -32,6 +32,7 @@ Trykk **Send en test til meg** på siden **Mandagsmail**. Testen går til adress
 
 - **Kommer testen**, virker sendingen. Da var det mottakerlista eller tidspunktet.
 - **Kommer den ikke**, heller ikke i søppelposten, er det noe med e-posten hos deg eller oss.
+- **Står det at testen ikke ble sendt**, er feilen hos oss. Prøv igjen litt senere. Skjer det flere ganger, skriv til oss på %contact%.
 
 ## 6. Filter hos arbeidsgiveren {#employer-filter}
 
