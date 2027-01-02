@@ -175,7 +175,7 @@ class SiteStats
 
         return $this->withPlace(DB::table('events as e')
             ->join('visits as v', fn ($join) => $join->on('v.id', '=', 'e.visit_id')->on('v.day', '=', 'e.day')))
-            ->where('e.site_id', $this->site->id)->where('e.day', '>=', $since)->where('v.day', '>=', $since)
+            ->where('e.site_id', $this->site->id)->where('e.day', '>=', $since)->where('v.day', '>=', $since)->where('e.kind', '!=', 'repeat')
             ->orderByDesc('e.id')
             ->select('e.id', 'e.kind', 'e.name', 'e.is_lead', 'e.path', 'e.occurred_at', 'e.visit_id', 'e.day', 'v.browser', 'v.system', 'v.city', 'v.country', 'p.lat', 'p.lon');
     }
@@ -353,6 +353,7 @@ class SiteStats
             ->selectRaw("e.day, {$value} as value, count(distinct v.visitor) as visitors, count(distinct v.id) as visits,
                 count(distinct if(e.is_lead, v.id, null)) as converted, sum(e.kind = 'pageview') as pageviews,
                 sum(e.is_lead) as leads, 0 as seconds, count(*) as actions")
+            ->where('e.kind', '!=', 'repeat')
             ->groupBy('e.day', DB::raw($value));
 
         return match (true) {
@@ -399,7 +400,7 @@ class SiteStats
         $pair = Meta::split($value);
 
         return $pair
-            ? ["ifnull(json_unquote(json_extract({$table}.meta, ?)) = ?, 0)", ['$."'.$pair[0].'"', $pair[1]]]
+            ? ["({$table}.kind != 'repeat' and ifnull(json_unquote(json_extract({$table}.meta, ?)) = ?, 0))", ['$."'.$pair[0].'"', $pair[1]]]
             : ['0', []];
     }
 

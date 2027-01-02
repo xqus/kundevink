@@ -7,6 +7,8 @@
             <span>
                 @if ($event->kind === 'pageview')
                     Åpnet {{ $titles[$event->path] }}
+                @elseif ($event->kind === 'repeat')
+                    {{ App\Support\Format::action($event->name) }} igjen
                 @elseif (! $event->is_lead)
                     {{ App\Support\Format::action($event->name) }}
                 @elseif ($event->id === ($current ?? null))

@@ -29,7 +29,7 @@ Et grått ikon betyr at vi ikke vet hvilket land, hvilken nettleser eller hvilke
 
 ![En økt. Til venstre når den begynte, kilde, enhet og sted. Til høyre alt som skjedde, i rekkefølge.](image:session)
 
-Hver økt har sin egen side. Der ser du hele veien gjennom nettstedet, med alle sider, hendelser og kundevink, og klokkeslett. Ved hvert trykk står det hvor på siden det var, for eksempel Sidefelt eller Bunn. Trykk på et kundevink for å se mer om det.
+Hver økt har sin egen side. Der ser du hele veien gjennom nettstedet, med alle sider, hendelser og kundevink, og klokkeslett. Ved hvert trykk står det hvor på siden det var, for eksempel Sidefelt eller Bunn. Trykk på et kundevink for å se mer om det. Gjør noen det samme en gang til i samme økt, står det «igjen» bak. Det teller ikke som et nytt kundevink.
 
 ### Hvorfor heter den Arctic Otter? {#session-names}
 

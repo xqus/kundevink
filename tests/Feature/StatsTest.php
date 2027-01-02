@@ -151,11 +151,13 @@ class StatsTest extends TestCase
         app(Rollup::class)->catchUp($this->site);
 
         app(ActionRules::class)->set($this->site->fresh(), 'Lastet ned', true);
-        // Two downloads in one visit count once.
+        // Two downloads in one visit count once, and the second is not another event either.
         $this->assertSame(5, $this->snapshot()['total']->leads);
+        $this->assertSame([], $this->snapshot()['event']);
 
         app(ActionRules::class)->set($this->site->fresh(), 'Lastet ned', false);
         $this->assertSame(3, $this->snapshot()['total']->leads);
+        $this->assertSame(3, $this->snapshot()['event'][0]->actions);
     }
 
     public function test_periods(): void

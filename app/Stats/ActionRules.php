@@ -28,15 +28,15 @@ class ActionRules
         ActionRule::updateOrCreate(['site_id' => $site->id, 'name' => $name], ['is_lead' => $isLead]);
 
         DB::transaction(function () use ($site, $name, $isLead) {
-            $mine = fn () => DB::table('events')->where(['site_id' => $site->id, 'kind' => 'action', 'name' => $name]);
+            $mine = fn () => DB::table('events')->where(['site_id' => $site->id, 'name' => $name])->whereIn('kind', ['action', 'repeat']);
             $visits = $mine()->distinct()->pluck('visit_id');
 
-            $mine()->update(['is_lead' => false]);
+            $mine()->update(['is_lead' => false, 'kind' => $isLead ? 'repeat' : 'action']);
             foreach ($visits->chunk(1000) as $chunk) {
                 if ($isLead) {
                     // Only the first one in each visit counts.
                     $first = $mine()->whereIn('visit_id', $chunk)->groupBy('visit_id')->selectRaw('min(id) as id')->pluck('id');
-                    $mine()->whereIn('id', $first)->update(['is_lead' => true]);
+                    $mine()->whereIn('id', $first)->update(['is_lead' => true, 'kind' => 'action']);
                 }
                 Leads::recount($site, $chunk);
             }

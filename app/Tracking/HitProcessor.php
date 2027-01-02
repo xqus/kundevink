@@ -124,11 +124,9 @@ class HitProcessor
         $name = $hit['name'] !== '' ? $hit['name'] : 'other';
         $counts = $this->rules($hit['site_id'])[$name] ?? $hit['kind'] === 'lead';
 
-        // Trying the same number twice is still one enquiry.
+        // Trying the same number twice is still one enquiry. Funnels need to know when it happened again.
         $repeated = $counts && $this->hasLead($visitId, $hit, $name);
-        if (! $repeated) {
-            $this->event($visitId, $hit, 'action', $name, $counts);
-        }
+        $this->event($visitId, $hit, $repeated ? 'repeat' : 'action', $name, $counts && ! $repeated);
         $this->update($visitId, $hit, $counts && ! $repeated ? ['leads' => DB::raw('leads + 1')] : []);
     }
 

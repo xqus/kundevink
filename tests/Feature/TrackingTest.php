@@ -363,6 +363,7 @@ class TrackingTest extends TestCase
         $this->process();
 
         $this->assertDatabaseHas('visits', ['leads' => 2]);
+        $this->assertDatabaseHas('events', ['name' => 'phone', 'kind' => 'repeat', 'is_lead' => false]);
         $this->assertSame(['phone', 'Bestilte befaring'], DB::table('events')->where('is_lead', true)->orderBy('id')->pluck('name')->all());
     }
 
