@@ -3,7 +3,7 @@
     <div class="head">
         <div>
             <h1>Nettstedene dine</h1>
-            @if ($rows->isNotEmpty())
+            @if ($rows->contains(fn ($row) => $row->status !== 'closed'))
                 @php($total = $rows->sum(fn ($row) => $row->now->leads))
                 <p>Siste 7 dager: <strong>{{ num($total) }} kundevink</strong> og {{ num($rows->sum(fn ($row) => $row->now->visitors)) }} besøkende på {{ $rows->count() === 1 ? 'ett nettsted' : num($rows->count()).' nettsteder' }}.</p>
             @endif
@@ -37,14 +37,17 @@
             @foreach ($rows as $row)
                 @php($site = $row->site)
                 <li class="card site-card" data-words="{{ mb_strtolower($site->name.' '.$site->host) }}">
-                    @include('partials.sparkline', ['values' => $row->curve])
+                    @if ($row->curve)@include('partials.sparkline', ['values' => $row->curve])@endif
                     <div class="site-card-head">
                         <div><h2><a href="{{ route('dashboard', $site) }}">{{ $site->name }}</a></h2><p class="muted small">{{ $site->host }}</p></div>
-                        @if ($row->status === 'ok')<span class="status">Virker</span>
+                        @if ($row->status === 'closed')<span class="status silent">Ikke tilgjengelig</span>
+                        @elseif ($row->status === 'ok')<span class="status">Virker</span>
                         @elseif ($account)<a class="status {{ $row->status }}" href="{{ route('settings.tracking-code', $site) }}">{{ $row->status === 'waiting' ? 'Hent sporingskode' : 'Ingen besøk på 3 dager' }}</a>
                         @else<span class="status {{ $row->status }}">{{ $row->status === 'waiting' ? 'Ikke koblet til' : 'Ingen besøk på 3 dager' }}</span>@endif
                     </div>
-                    @if ($row->status === 'waiting')
+                    @if ($row->status === 'closed')
+                        <p class="muted site-card-empty">Dashbordet er ikke tilgjengelig akkurat nå.</p>
+                    @elseif ($row->status === 'waiting')
                         <p class="muted site-card-empty">Ingen besøk ennå. Tallene kommer når sporingskoden ligger på nettsiden.</p>
                     @else
                         <dl>

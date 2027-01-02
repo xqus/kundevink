@@ -109,6 +109,22 @@ php artisan account:white-label kunde@example.com
 php artisan account:white-label kunde@example.com --off   # logoen og svaradressen blir liggende
 ```
 
+Den 1. i måneden, etter klokken 7, sender `invoices:send` en oversikt til `contact_email` over fakturaene vi skal lage: til hvem, for hva og hvor mye (`App\Reports\InvoiceOverview`). Prisene står i `config/product.php`, og avtalte priser bare i databasen (`invoice_plans`). Er det ingenting å fakturere eller følge opp, kommer det ingen e-post. Systemet fakturerer aldri selv.
+
+Du styrer det fra `/admin`, «Kundekontoer» i menyen under navnet ditt. Siden er bare for brukere med `users.is_admin`, og alle andre får 404. Tilgangen gis bare med kommandoen:
+
+```sh
+php artisan user:admin deg@example.com         # --off tar den bort
+php artisan invoices:send --preview            # vis neste oversikt uten å sende den
+```
+
+En konto kommer med når den er satt til «Faktureres». Alle får minst 21 dager gratis (`InvoicePlan::FREE_DAYS`), og den første fakturaen er for den første hele måneden etter det. Kontoer som skulle ha betalt, men som ingen har bestemt noe om, står under «Følg opp». «Gratis for alltid» er aldri med.
+
+Mangler en betaling, skjer alt i to steg som velges for hånd (`Account::isUnpaid()`, `isClosed()`):
+
+1. «Ikke betalt»: de som er på kontoen selv, ser en beskjed i dashbordet. Gjester merker ingenting.
+2. «Stengt»: dashbordet og mandagsmailen stopper, men besøkene telles, og kontoen og innstillingene virker. Inviterte, delte lenker og den offentlige siden får en generell feilmelding (503), uten et ord om betaling (`ShowsOpenAccounts`).
+
 Kolonnen `accounts.type` er fra da det fantes to typer, og leses ikke lenger.
 
 Under Innstillinger kan eieren også lage en lenke som viser dashbordet uten innlogging, og slå den av igjen. Den offentlige siden er noe annet: den er av til eieren slår den på, og viser bare delene eieren har krysset av (`App\Stats\PublicParts`).
@@ -171,6 +187,7 @@ Innlogging, registrering og påmelding til ventelisten telles av serveren når d
   | `UPDOWN_STATS_URL` | `stats:maintain`, dagstallene | 150 minutter |
   | `UPDOWN_SEARCH_URL` | `search:fetch`, søkeord fra Google | 6 timer |
   | `UPDOWN_GEO_URL` | `geo:download`, stedsdata den 3. og 17. | 20 dager |
+  | `UPDOWN_INVOICES_URL` | `invoices:send`, fakturaoversikten | 150 minutter |
 
   Adressene er hemmelige og skal bare ligge i Forge. Kjør `php artisan optimize` etterpå. En jobb uten linje overvåkes ikke.
 - Lag den første kontoen med linjen under, i kommandofeltet i Forge eller over SSH. Den skriver ut en lenke der du velger passord. Legg til `--white-label` hvis kontoen skal ha det. `--type=agency` virker fortsatt og betyr det samme.

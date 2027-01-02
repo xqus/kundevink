@@ -12,7 +12,7 @@
     <li><strong>Har du kontoen for din egen nettside,</strong> er du behandlingsansvarlig, og vi er databehandler.</li>
     <li><strong>Er du et webbyrå med kundenes nettsider på kontoen,</strong> er kunden din vanligvis behandlingsansvarlig. Da er du databehandler for kunden, og vi er underdatabehandler for deg. Du må ha en databehandleravtale med kunden og lov til å bruke oss. Instrukser fra kunden går gjennom deg.</li>
 </ul>
-<p>For opplysninger om deg som kunde hos oss, som navn, e-post og innlogging på kontoen, er vi selv behandlingsansvarlig. De er ikke en del av denne avtalen, men står på siden om <a href="{{ route('privacy') }}#customers">personvern</a>.</p>
+<p>For opplysninger om deg som kunde hos oss, som navn, e-post, innlogging og fakturaopplysninger, er vi selv behandlingsansvarlig. De er ikke en del av denne avtalen, men står på siden om <a href="{{ route('privacy') }}#customers">personvern</a>.</p>
 <h2 id="what-we-process">3. Hva vi behandler</h2>
 <p>Vedlegg A beskriver formålet, hvem opplysningene gjelder, hva vi behandler og hvor lenge.</p>
 <h2 id="instructions">4. Vi følger instruksene dine</h2>

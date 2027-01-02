@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Middleware\ShowsOpenAccounts;
 use App\Models\ReportRecipient;
 use App\Models\Site;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
@@ -54,12 +56,15 @@ class SharedController extends Controller
     /** Unsubscribing also closes the link to the numbers. */
     private function site(string $token): Site
     {
-        if ($site = Site::with('account')->where('share_token', $token)->first()) {
-            return $site;
+        if (! $site = Site::with('account')->where('share_token', $token)->first()) {
+            $recipient = $this->recipient($token);
+            abort_if($recipient->unsubscribed_at !== null, 404);
+            $site = $recipient->site;
         }
-        $recipient = $this->recipient($token);
-        abort_if($recipient->unsubscribed_at !== null, 404);
+        if ($site->account->isClosed()) {
+            throw new HttpResponseException(ShowsOpenAccounts::unavailable());
+        }
 
-        return $recipient->site;
+        return $site;
     }
 }

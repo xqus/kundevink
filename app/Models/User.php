@@ -16,11 +16,13 @@ class User extends Authenticatable
 
     protected $fillable = ['account_id', 'name', 'email', 'password', 'theme', 'match_weekdays', 'view_choices'];
 
+    protected $attributes = ['is_admin' => false];
+
     protected $hidden = ['password', 'remember_token'];
 
     protected function casts(): array
     {
-        return ['password' => 'hashed', 'match_weekdays' => 'boolean', 'view_choices' => 'array'];
+        return ['password' => 'hashed', 'match_weekdays' => 'boolean', 'view_choices' => 'array', 'is_admin' => 'boolean'];
     }
 
     protected static function booted(): void

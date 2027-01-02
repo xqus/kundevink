@@ -20,7 +20,7 @@ class SiteController extends Controller
     public function index(Request $request): View|RedirectResponse
     {
         $user = $request->user();
-        $sites = $user->visibleSites()->with('account')->withCount(['clients', 'recipients' => fn ($query) => $query->whereNull('unsubscribed_at')])->get();
+        $sites = $user->visibleSites()->with('account.invoicePlan')->withCount(['clients', 'recipients' => fn ($query) => $query->whereNull('unsubscribed_at')])->get();
 
         // With a single site there is nothing to choose between.
         if ($sites->count() === 1) {
@@ -31,6 +31,9 @@ class SiteController extends Controller
             ->groupBy('site_id')->selectRaw('site_id, max(last_seen_at) as seen')->pluck('seen', 'site_id');
 
         $rows = $sites->map(function (Site $site) use ($lastSeen) {
+            if ($site->account->isClosed()) {
+                return (object) ['site' => $site, 'now' => new Totals, 'before' => new Totals, 'curve' => [], 'status' => 'closed'];
+            }
             $today = $site->today();
             $from = $today->copy()->subDays(13);
             $days = (new SiteStats($site))->byDay($from, $today);
