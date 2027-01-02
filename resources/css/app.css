@@ -482,6 +482,8 @@ tr.open th a::after { content: ''; position: absolute; inset: 0; }
 .hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 48px; align-items: center; }
 .hero > div:first-child { display: flex; flex-direction: column; gap: 22px; }
 .hero .lead { font-size: 19px; }
+.callout { background: color-mix(in srgb, var(--text) 5%, var(--ground)); border-radius: 12px; padding: 16px 20px; }
+.landing .callout p { font-size: 15px; }
 .sample { transform: rotate(1.2deg); padding: 28px; gap: 16px; }
 .sample .display { font-size: 28px; line-height: 1.15; }
 .sample svg { width: 100%; height: auto; overflow: visible; }
