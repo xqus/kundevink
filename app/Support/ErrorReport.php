@@ -3,6 +3,8 @@
 namespace App\Support;
 
 use Illuminate\Database\QueryException;
+use InvalidArgumentException;
+use Sentry\Dsn;
 use Sentry\Event;
 use Sentry\EventHint;
 use Sentry\Logs\Log;
@@ -25,9 +27,16 @@ class ErrorReport
         '/(?<![A-Za-z0-9])(?=[A-Za-z]*\d)[A-Za-z0-9]{32,}(?![A-Za-z0-9])/' => '[secret]',
     ];
 
+    /** A mistyped address only turns the reports off, and never gets in the way of the site. */
     public static function europeanDsn(?string $dsn): ?string
     {
-        return $dsn && str_ends_with((string) parse_url($dsn, PHP_URL_HOST), '.de.sentry.io') ? $dsn : null;
+        try {
+            $address = Dsn::createFromString(trim((string) $dsn));
+        } catch (InvalidArgumentException) {
+            return null;
+        }
+
+        return str_ends_with($address->getHost(), '.de.sentry.io') && ctype_digit($address->getProjectId()) ? (string) $address : null;
     }
 
     public static function error(Event $event, ?EventHint $hint = null): Event

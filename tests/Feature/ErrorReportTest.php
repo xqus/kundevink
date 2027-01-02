@@ -166,6 +166,26 @@ class ErrorReportTest extends TestCase
         $this->assertNull(ErrorReport::europeanDsn(null));
     }
 
+    #[DataProvider('mistypedAddresses')]
+    public function test_a_mistyped_address_only_turns_the_reports_off(string $dsn): void
+    {
+        $this->dsn($dsn);
+        $config = require config_path('sentry.php');
+
+        $this->assertNull($config['dsn']);
+    }
+
+    public static function mistypedAddresses(): array
+    {
+        return [
+            'placeholders' => ['https://key@o[id].ingest.de.sentry.io/[id]'],
+            'no project' => ['https://key@o1.ingest.de.sentry.io/'],
+            'project that is not a number' => ['https://key@o1.ingest.de.sentry.io/PROJECT'],
+            'no key' => ['https://o1.ingest.de.sentry.io/1'],
+            'not an address' => ['sentry'],
+        ];
+    }
+
     private function report(): string
     {
         return implode("\n", $this->sent);
