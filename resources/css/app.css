@@ -131,6 +131,11 @@ svg.icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentCol
 .btn.outline { background: var(--card); color: var(--text); border: 1px solid var(--control-line); font-weight: 500; font-size: 14px; }
 .btn.plain { background: none; color: var(--text); font-weight: 500; font-size: 14px; padding: 0 10px; min-width: 44px; }
 .btn.outline:hover, .btn.plain:hover { background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text); }
+.btn.back { min-height: 34px; max-width: 100%; padding: 0 12px 0 9px; gap: 6px; border-radius: 8px; font-size: 13px; }
+.btn.back .icon { width: 16px; height: 16px; flex: none; }
+.btn.back span { overflow: hidden; text-overflow: ellipsis; }
+.head .btn.back { margin-bottom: 12px; }
+.auth .card .btn.back { justify-self: start; margin-top: 16px; }
 .btn.danger { background: none; color: var(--danger); border: 1px solid currentColor; }
 .btn.danger:hover { background: color-mix(in srgb, var(--danger) 10%, transparent); color: var(--danger); }
 .btn[aria-pressed='true'] { background: var(--ground); }

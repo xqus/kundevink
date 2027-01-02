@@ -2,7 +2,7 @@
 @php($type = old('type', 'page'))
 <x-app :title="$goal ? 'Endre målet' : 'Nytt mål'" :site="$site">
     <div class="head"><div>
-        <p><a href="{{ $goal ? route('goals', ['site' => $site, 'goal' => $goal->name]) : route('goals', $site) }}">{{ $goal ? App\Support\Format::action($goal->name) : 'Alle mål' }}</a></p>
+        <x-back href="{{ $goal ? route('goals', ['site' => $site, 'goal' => $goal->name]) : route('goals', $site) }}">{{ $goal ? App\Support\Format::action($goal->name) : 'Alle mål' }}</x-back>
         <h1>{{ $goal ? 'Endre målet' : 'Nytt mål' }}</h1>
         @unless ($goal)<p>Et mål er noe du vil at de besøkende skal gjøre. Du ser hvor mange som når det, og hvordan de kom dit.</p>@endunless
     </div></div>

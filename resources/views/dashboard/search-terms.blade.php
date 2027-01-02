@@ -1,5 +1,5 @@
 <x-app title="Søkeord på Google" :site="$site" :shared="$shared">
-    <div class="head"><div><p style="margin: 0 0 6px"><a href="{{ $backUrl }}">Tilbake til dashbordet</a></p><h1>Søkeord på Google</h1></div>
+    <div class="head"><div><x-back href="{{ $backUrl }}">Tilbake til dashbordet</x-back><h1>Søkeord på Google</h1></div>
         <div class="controls">@include('partials.period')</div></div>
     <section class="card">
         {{-- app.js puts this in the dialog on the dashboard. --}}

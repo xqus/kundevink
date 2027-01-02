@@ -5,6 +5,7 @@
     'down' => '<path d="M6 9l6 6 6-6"/>',
     'switch' => '<path d="M7 9.5l5-5 5 5M7 14.5l5 5 5-5"/>',
     'left' => '<path d="M15 6l-6 6 6 6"/>',
+    'back' => '<path d="M19 12H5M11 6l-6 6 6 6"/>',
     'right' => '<path d="M9 6l6 6-6 6"/>',
     'refresh' => '<path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4"/>',
     'search' => '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',

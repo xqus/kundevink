@@ -1,7 +1,7 @@
 {{-- A new funnel, or a change to one. Every step is here from the start, and funnel-form.js hides the empty ones. --}}
 <x-app :title="$funnel ? 'Endre trakten' : 'Ny trakt'" :site="$site">
     <div class="head"><div>
-        <p><a href="{{ $funnel ? route('funnels.show', [$site, $funnel]) : route('funnels', $site) }}">{{ $funnel ? $funnel->name : 'Alle trakter' }}</a></p>
+        <x-back href="{{ $funnel ? route('funnels.show', [$site, $funnel]) : route('funnels', $site) }}">{{ $funnel ? $funnel->name : 'Alle trakter' }}</x-back>
         <h1>{{ $funnel ? 'Endre trakten' : 'Ny trakt' }}</h1>
         <p>Velg stegene i den rekkefølgen du vil at de besøkende skal ta dem. To steg er nok, og åtte er det meste.</p>
     </div></div>

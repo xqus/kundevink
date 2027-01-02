@@ -3,7 +3,7 @@
 <x-app :title="$funnel->name" :site="$site">
     <div class="head">
         <div>
-            <p><a href="{{ route('funnels', ['site' => $site] + $query) }}">Alle trakter</a></p>
+            <x-back href="{{ route('funnels', ['site' => $site] + $query) }}">Alle trakter</x-back>
             <h1>{{ $funnel->name }}</h1>
             <p>Besøk som tok stegene i rekkefølge.
                 @if (auth()->user()->manages($site))<a href="{{ route('funnels.edit', [$site, $funnel]) }}">Endre trakten</a>@endif</p>

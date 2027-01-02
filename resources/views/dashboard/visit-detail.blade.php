@@ -2,7 +2,7 @@
 <x-app :title="App\Support\Format::session($row->id)" :site="$site">
     <div class="head">
         <div>
-            <p><a href="{{ route('visits', $site) }}">Alle økter</a></p>
+            <x-back href="{{ route('visits', $site) }}">Alle økter</x-back>
             <h1>{{ App\Support\Format::session($row->id) }}</h1>
         </div>
     </div>
