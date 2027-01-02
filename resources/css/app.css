@@ -99,6 +99,8 @@ svg.icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentCol
 .live::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--chart); }
 .nav { display: flex; gap: 4px; box-shadow: inset 0 -1px 0 var(--control-line); overflow-x: auto; scrollbar-width: none; }
 .nav a { flex: none; min-height: 44px; padding: 0 15px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid transparent; border-bottom-color: var(--control-line); border-radius: 10px 10px 0 0; background: color-mix(in srgb, var(--text) 5%, transparent); font-weight: 500; text-decoration: none; color: var(--muted); white-space: nowrap; }
+/* The pages about the site itself, not its numbers, sit at the right. */
+.nav .end { margin-left: auto; }
 .nav a:hover { background: color-mix(in srgb, var(--text) 9%, transparent); color: var(--text); }
 /* The chosen tab is open at the bottom, so that it runs into the page below. Same weight as the others, or the tabs move when it changes. */
 .nav a[aria-current] { background: var(--ground); border-color: var(--control-line); border-bottom-color: var(--ground); box-shadow: inset 0 3px 0 var(--chart); color: var(--text); }
