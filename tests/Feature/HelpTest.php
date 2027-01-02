@@ -78,8 +78,34 @@ class HelpTest extends TestCase
     {
         $index = $this->getJson('/help/search.json')->assertOk()->json();
 
-        $this->assertCount(count(app(Library::class)->order()), $index);
+        $this->assertCount(count(app(Library::class)->order()) + 3, $index);
+        $this->assertContains('/data-processing-agreement', array_column($index, 'u'));
         $this->assertSame(['u', 't', 's', 'd', 'h', 'x'], array_keys($index[0]));
+    }
+
+    public function test_the_terms_and_privacy_pages_are_in_the_help_menu_and_keep_their_addresses(): void
+    {
+        $anchors = [
+            '/privacy' => ['google', 'waiting-list', 'customers'],
+            '/terms' => ['parties'],
+            '/data-processing-agreement' => ['processing', 'subprocessors', 'security'],
+        ];
+        foreach ($anchors as $address => $ids) {
+            $page = $this->get($address)->assertOk()
+                ->assertSee('På denne siden')
+                ->assertSee('href="'.url($address).'"  aria-current="page"', false)
+                ->assertSee('<link rel="canonical" href="'.canonical($address).'">', false);
+            $this->assertEmpty($page->headers->getCookies(), $address);
+            foreach ($ids as $id) {
+                $page->assertSee('id="'.$id.'"', false)->assertSee('href="#'.$id.'"', false);
+            }
+            $this->get('/help/privacy/consent')->assertSee('href="'.url($address).'"', false);
+        }
+
+        foreach (glob(resource_path('views/legal/*.blade.php')) as $file) {
+            $this->assertDoesNotMatchRegularExpression('/<h[23]>/', file_get_contents($file), "{$file} has a heading without an English id");
+        }
+        $this->get('/help/search?q=underleverandører')->assertOk()->assertSee('href="/data-processing-agreement"', false);
     }
 
     public function test_unknown_addresses_are_not_found_and_a_section_lists_its_articles(): void

@@ -85,6 +85,29 @@ class Library
     }
 
     /**
+     * Our own terms and privacy pages. They have addresses outside /help, and their text is in resources/views/legal.
+     *
+     * @return array<string, array{route: string, title: string, heading: string, search: string, summary: string}>
+     */
+    public function documents(): array
+    {
+        $documents = array_map(fn (array $document): array => array_map($this->fill(...), $document), require $this->root.'/documents.php');
+
+        // The agreements need a company to be made with.
+        return config('product.provider.name') ? $documents : array_intersect_key($documents, ['privacy' => true]);
+    }
+
+    /**
+     * @return array{route: string, title: string, heading: string, search: string, summary: string, html: string, toc: list<array{id: string, text: string, level: int}>, text: string}
+     */
+    public function document(string $name): array
+    {
+        [$html, $toc] = $this->headings($this->scrollingTables(view("legal.{$name}")->render()));
+
+        return $this->documents()[$name] + ['html' => $html, 'toc' => $toc, 'text' => self::plain($html)];
+    }
+
+    /**
      * What the search in the browser reads.
      *
      * @return list<array{u: string, t: string, s: string, d: string, h: list<array{id: string, text: string}>, x: string}>
@@ -101,6 +124,17 @@ class Library
                 'd' => $article['summary'],
                 'h' => array_map(fn (array $heading): array => ['id' => $heading['id'], 'text' => $heading['text']], $article['toc']),
                 'x' => $article['text'],
+            ];
+        }
+        foreach (array_keys($this->documents()) as $name) {
+            $document = $this->document($name);
+            $index[] = [
+                'u' => route($document['route'], [], false),
+                't' => $document['title'],
+                's' => 'Vilkår og personvern',
+                'd' => $document['summary'],
+                'h' => array_map(fn (array $heading): array => ['id' => $heading['id'], 'text' => $heading['text']], $document['toc']),
+                'x' => $document['text'],
             ];
         }
 
@@ -205,10 +239,15 @@ class Library
             ? $this->screenshot($image[2], $image[3], $image[4] ?? '')
             : $this->drawing($image[2], $image[3], $image[4] ?? ''), $html);
         $html = preg_replace('/<pre><code[^>]*>(.*?)\n?<\/code><\/pre>/s', '<div class="code"><pre tabindex="0">$1</pre><button type="button" class="btn outline" data-copy aria-live="polite">Kopier</button></div>', $html);
-        $html = str_replace(['<table>', '</table>'], ['<div class="scroll"><table class="list">', '</table></div>'], $html);
+        $html = $this->scrollingTables($html);
         $html = preg_replace('/<a href="(https?:\/\/[^"]+)"/', '<a href="$1" rel="noopener"', $html);
 
         return $html;
+    }
+
+    private function scrollingTables(string $html): string
+    {
+        return str_replace(['<table>', '</table>'], ['<div class="scroll"><table class="list">', '</table></div>'], $html);
     }
 
     private function screenshot(string $name, string $alt, string $caption): string
@@ -250,18 +289,20 @@ class Library
     private function headings(string $html): array
     {
         $toc = [];
-        $html = preg_replace_callback('/<h([23])>(.*?)<\/h\1>/s', function (array $heading) use (&$toc): string {
+        $html = preg_replace_callback('/<h([23])(?: id="([a-z0-9-]+)")?>(.*?)<\/h\1>/s', function (array $heading) use (&$toc): string {
             // "## Overskrift {#anchor}" gives the heading an address that is the same in every language.
-            $named = preg_match('/^(.*?)\s*\{#([a-z0-9-]+)\}\s*$/s', $heading[2], $parts) === 1;
-            $heading[2] = $named ? $parts[1] : $heading[2];
-            $text = html_entity_decode(strip_tags($heading[2]), ENT_QUOTES | ENT_HTML5);
-            $id = $base = $named ? $parts[2] : (Str::slug($text, '-', 'nb') ?: 'section');
+            [, $level, $id, $content] = $heading;
+            if (preg_match('/^(.*?)\s*\{#([a-z0-9-]+)\}\s*$/s', $content, $parts) === 1) {
+                [, $content, $id] = $parts;
+            }
+            $text = html_entity_decode(strip_tags($content), ENT_QUOTES | ENT_HTML5);
+            $id = $base = $id ?: Str::slug($text, '-', 'nb') ?: 'section';
             for ($n = 2; in_array($id, array_column($toc, 'id'), true); $n++) {
                 $id = "{$base}-{$n}";
             }
-            $toc[] = ['id' => $id, 'text' => $text, 'level' => (int) $heading[1]];
+            $toc[] = ['id' => $id, 'text' => $text, 'level' => (int) $level];
 
-            return "<h{$heading[1]} id=\"{$id}\">{$heading[2]}<a class=\"anchor\" href=\"#{$id}\" aria-label=\"Lenke til «".e($text)."»\">#</a></h{$heading[1]}>";
+            return "<h{$level} id=\"{$id}\">{$content}<a class=\"anchor\" href=\"#{$id}\" aria-label=\"Lenke til «".e($text)."»\">#</a></h{$level}>";
         }, $html);
 
         return [$html, $toc];

@@ -42,6 +42,14 @@ class HelpController extends Controller
         ]);
     }
 
+    /** The privacy page, the terms and the data processing agreement. */
+    public function document(string $document): View
+    {
+        abort_unless(isset($this->library->documents()[$document]), 404);
+
+        return view('help.document', ['sections' => $this->library->sections(), 'slug' => $document, 'document' => $this->library->document($document)]);
+    }
+
     public function search(Request $request): View
     {
         $query = is_string($request->query('q')) ? mb_substr(trim($request->query('q')), 0, 100) : '';
@@ -76,10 +84,8 @@ class HelpController extends Controller
                 $addresses[] = route('help.article', [$slug, $article['slug']]);
             }
         }
-        $addresses[] = route('privacy');
-        if (config('product.provider.name')) {
-            $addresses[] = route('terms');
-            $addresses[] = route('dpa');
+        foreach ($this->library->documents() as $document) {
+            $addresses[] = route($document['route']);
         }
 
         return response()->view('help.sitemap', ['addresses' => array_map(canonical(...), $addresses)])->header('Content-Type', 'application/xml; charset=utf-8');

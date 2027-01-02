@@ -1,6 +1,6 @@
 {{-- The frame around the help section: search at the top, the sections to the left. --}}
-@props(['title', 'description' => null, 'sections', 'current' => null, 'query' => '', 'type' => 'website', 'index' => true, 'data' => []])
-<x-base :title="$title.' · '.config('app.name')" :description="$description" :canonical="$index ? canonical(url()->current()) : null" image="/images/share.png" :type="$type" :index="$index">
+@props(['title', 'description' => null, 'sections', 'current' => null, 'query' => '', 'type' => 'website', 'image' => '/images/share.png', 'index' => true, 'data' => []])
+<x-base :title="$title.' · '.config('app.name')" :description="$description" :canonical="$index ? canonical(url()->current()) : null" :image="$image" :type="$type" :index="$index">
     <x-slot:head>
         @vite(['resources/css/help.css', 'resources/js/help.js'])
         @foreach ($data as $thing)
@@ -37,6 +37,14 @@
                             </ul>
                         </div>
                     @endforeach
+                    <div>
+                        <h2>Vilkår og personvern</h2>
+                        <ul>
+                            @foreach (app(App\Help\Library::class)->documents() as $slug => $document)
+                                <li><a href="{{ route($document['route']) }}" @if ($current === $slug) aria-current="page" @endif>{{ $document['title'] }}</a></li>
+                            @endforeach
+                        </ul>
+                    </div>
                 </nav>
             </div>
 

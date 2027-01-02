@@ -28,9 +28,10 @@ Route::withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, Pr
     Route::post('/waiting-list', [WaitingListController::class, 'store'])->middleware('throttle:10,1')->name('waiting-list');
     Route::get('/waiting-list', fn () => redirect('/#waiting-list'));
     Route::view('/waiting-list/thanks', 'waiting-list-thanks')->name('waiting-list.thanks');
-    Route::view('/privacy', 'privacy')->name('privacy');
-    Route::get('/terms', fn () => config('product.provider.name') ? view('terms') : abort(404))->name('terms');
-    Route::get('/data-processing-agreement', fn () => config('product.provider.name') ? view('data-processing-agreement') : abort(404))->name('dpa');
+    // Shown in the frame of the help section. Agreements and Google point to these addresses, so they stay outside /help.
+    Route::get('/privacy', [HelpController::class, 'document'])->defaults('document', 'privacy')->name('privacy');
+    Route::get('/terms', [HelpController::class, 'document'])->defaults('document', 'terms')->name('terms');
+    Route::get('/data-processing-agreement', [HelpController::class, 'document'])->defaults('document', 'data-processing-agreement')->name('dpa');
     Route::get('/demo/{page?}', DemoController::class)->where('page', 'thanks')->name('demo');
     Route::get('/stats/{publicId}', PublicController::class)->middleware('throttle:60,1')->name('public');
 
