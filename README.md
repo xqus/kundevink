@@ -168,7 +168,7 @@ Innlogging, registrering og påmelding til ventelisten telles av serveren når d
   | `UPDOWN_REPORTS_URL` | `reports:send`, mandagsmailen | 45 minutter |
   | `UPDOWN_STATS_URL` | `stats:maintain`, dagstallene | 150 minutter |
   | `UPDOWN_SEARCH_URL` | `search:fetch`, søkeord fra Google | 6 timer |
-  | `UPDOWN_GEO_URL` | `geo:download`, stedsdata hver måned | 32 dager |
+  | `UPDOWN_GEO_URL` | `geo:download`, stedsdata den 3. og 17. | 20 dager |
 
   Adressene er hemmelige og skal bare ligge i Forge. Kjør `php artisan optimize` etterpå. En jobb uten linje overvåkes ikke.
 - Lag den første kontoen med linjen under, i kommandofeltet i Forge eller over SSH. Den skriver ut en lenke der du velger passord. Legg til `--white-label` hvis kontoen skal ha det. `--type=agency` virker fortsatt og betyr det samme.
@@ -198,7 +198,7 @@ Innlogging, registrering og påmelding til ventelisten telles av serveren når d
   Alle e-poster sendes med `o:tracking=no`, så lenkene går aldri gjennom Mailgun. Så lenge `MAIL_MAILER=log` eller nøkkelen mangler, sender `reports:send` ingenting og sier fra, i stedet for å merke rapportene som sendt.
 
 - Databehandleravtalen (`/data-processing-agreement`) lister underleverandører, lagringstid, sikkerhetskopier og sikkerhetstiltak. Endres noe av dette, må avtalen, personvernsiden og hjelpen endres samtidig, og kundene varsles 30 dager før en ny underleverandør tas i bruk.
-- Hent stedsdata med `php artisan geo:download`. Mangler filen, henter serveren den selv innen fem minutter. Senere oppdateres de automatisk hver måned. Uten filen vises sted som «Ukjent».
+- Hent stedsdata med `php artisan geo:download`. Mangler filen, henter serveren den selv innen fem minutter. Senere hentes de automatisk den 3. og 17. hver måned. Uten filen vises sted som «Ukjent».
 - Søkeord fra Google er skjult til `GOOGLE_CLIENT_ID` og `GOOGLE_CLIENT_SECRET` er satt. Lag dem i Google Cloud:
   1. Lag et prosjekt, og slå på «Google Search Console API».
   2. Sett opp «Google Auth Platform» med målgruppen «External». Hjemmeside: `https://tvinkle.com`. Personvern: `https://tvinkle.com/privacy`.
