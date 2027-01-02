@@ -17,9 +17,9 @@ Nederst velger du om du vil ha [mandagsmailen](help:weekly-report/how-it-works) 
 
 ## 2. Kopier kodelinjen {#copy-the-code}
 
-Under **Innstillinger** finner du kodelinjen til nettstedet. Trykk **Kopier**.
+Åpne **Innstillinger**, og velg **Sporingskode** i menyen til venstre. Der står kodelinjen til nettstedet. Trykk **Kopier**.
 
-![Innstillinger-siden med kortet Sporingskode, som viser kodelinjen og en Kopier-knapp.](image:settings-code "Kodelinjen er lik på alle sidene på nettstedet.")
+![Innstillinger med menyen til venstre og siden Sporingskode åpen. Den viser kodelinjen og en Kopier-knapp.](image:settings-code "Kodelinjen er lik på alle sidene på nettstedet.")
 
 Linjen ser slik ut. `ID` er byttet ut med din egen kode:
 

@@ -11,7 +11,7 @@
             <p><a href="{{ route('goals', ['site' => $site] + $periodQuery) }}">Alle mål</a></p>
             <h1>{{ $title }} @if ($row->isLead)<span class="tag goal-mark">Kundevink</span>@endif</h1>
             <p>{{ App\Stats\GoalStats::condition($row->name, $row->goal) }}. {{ $row->isLead || $row->goal?->isPage() ? 'Telles én gang per besøk.' : ($row->isLead === null ? 'Koden på nettsiden avgjør om det er et kundevink.' : 'Telles hver gang, og er ikke et kundevink.') }}
-                @if ($manages && $row->goal)<a href="{{ route('goals.edit', [$site, $row->goal]) }}">Endre målet</a>@elseif ($manages && in_array($row->name, App\Stats\ActionRules::AUTOMATIC, true))<a href="{{ route('settings', $site) }}#actions">Velg om det teller som kundevink</a>@endif</p>
+                @if ($manages && $row->goal)<a href="{{ route('goals.edit', [$site, $row->goal]) }}">Endre målet</a>@elseif ($manages && in_array($row->name, App\Stats\ActionRules::AUTOMATIC, true))<a href="{{ route('settings.leads', $site) }}">Velg om det teller som kundevink</a>@endif</p>
         </div>
         <div class="controls">@include('partials.period', ['compare' => false])</div>
     </div>

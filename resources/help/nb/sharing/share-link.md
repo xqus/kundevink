@@ -4,11 +4,11 @@ summary: Lag en lenke som viser dashbordet uten innlogging, og slå den av igjen
 ---
 Den raskeste måten å gi noen innsyn på er en lenke. Den som har lenken, ser dashbordet for nettstedet, men kan ikke endre noe.
 
-![Delen Del statistikken under Innstillinger, med valgene lenke og egen innlogging.](image:settings-share)
+![Siden Del statistikken under Innstillinger, med valgene lenke og egen innlogging.](image:settings-share)
 
 ## Lag lenken {#create-the-link}
 
-1. Åpne **Innstillinger**, og gå til **Del statistikken**. Knappen **Del** i dashbordet tar deg rett dit.
+1. Åpne **Innstillinger**, og velg **Del statistikken** i menyen til venstre. Knappen **Del** i dashbordet tar deg rett dit.
 2. Trykk **Lag en lenke**.
 3. Kopier lenken og send den.
 

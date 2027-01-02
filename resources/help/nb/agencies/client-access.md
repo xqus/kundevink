@@ -37,9 +37,9 @@ Svarer kunden på e-posten, går svaret til svaradressen deres når dere har whi
 
 For kunder som vil følge med selv.
 
-![Delen for å invitere en kunde med egen innlogging, under Innstillinger for nettstedet.](image:agency-clients)
+![Siden for å invitere en kunde med egen innlogging, under Innstillinger for nettstedet.](image:agency-clients)
 
-1. Åpne **Innstillinger** for kundens nettsted, eller trykk **Inviter noen** på kortet til kunden.
+1. Åpne **Innstillinger** for kundens nettsted, og velg **Del statistikken** i menyen til venstre. Eller trykk **Inviter noen** på kortet til kunden.
 2. Under **Med egen innlogging** skriver du navn og e-post.
 3. Kryss av for mandagsmailen hvis kunden skal ha den også.
 4. Trykk **Inviter**.

@@ -61,6 +61,8 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+/* Room for the scrollbar on short pages too, so that nothing moves sideways from page to page. */
+html { scrollbar-gutter: stable; }
 body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; background: var(--ground); color: var(--text); font: 400 15px/1.5 var(--body); -webkit-font-smoothing: antialiased; }
 h1, h2, h3, p, dl, dd, ul, ol, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
@@ -98,8 +100,8 @@ svg.icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentCol
 .nav { display: flex; gap: 4px; box-shadow: inset 0 -1px 0 var(--control-line); overflow-x: auto; scrollbar-width: none; }
 .nav a { flex: none; min-height: 44px; padding: 0 15px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid transparent; border-bottom-color: var(--control-line); border-radius: 10px 10px 0 0; background: color-mix(in srgb, var(--text) 5%, transparent); font-weight: 500; text-decoration: none; color: var(--muted); white-space: nowrap; }
 .nav a:hover { background: color-mix(in srgb, var(--text) 9%, transparent); color: var(--text); }
-/* The chosen tab is open at the bottom, so that it runs into the page below. */
-.nav a[aria-current] { background: var(--ground); border-color: var(--control-line); border-bottom-color: var(--ground); box-shadow: inset 0 3px 0 var(--chart); font-weight: 600; color: var(--text); }
+/* The chosen tab is open at the bottom, so that it runs into the page below. Same weight as the others, or the tabs move when it changes. */
+.nav a[aria-current] { background: var(--ground); border-color: var(--control-line); border-bottom-color: var(--ground); box-shadow: inset 0 3px 0 var(--chart); color: var(--text); }
 .nav a[aria-current] .icon { color: var(--chart); }
 .nav a:focus-visible { outline-offset: -3px; border-radius: 10px 10px 0 0; }
 .foot { font-size: 13px; color: var(--muted); display: flex; gap: 4px 20px; flex-wrap: wrap; justify-content: space-between; padding-top: 6px; }
@@ -512,7 +514,18 @@ tr.open th a::after { content: ''; position: absolute; inset: 0; }
 .prose li { margin-left: 1.2em; list-style: disc; }
 .prose th, .prose td { padding: 10px 16px 10px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 
+/* The settings for one site: a small menu on the left, one page on the right. */
+.settings { display: grid; grid-template-columns: 200px minmax(0, 1fr); align-items: start; gap: 14px 28px; }
+.settings > div { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.side-nav { display: flex; flex-direction: column; gap: 2px; }
+.side-nav a { min-height: 40px; padding: 8px 12px; display: flex; align-items: center; border-radius: 10px; font-weight: 500; text-decoration: none; color: var(--muted); }
+.side-nav a:hover { background: color-mix(in srgb, var(--text) 5%, transparent); color: var(--text); }
+.side-nav a[aria-current] { background: color-mix(in srgb, var(--text) 8%, transparent); font-weight: 600; color: var(--text); }
+
 @media (max-width: 900px) {
+    .settings { grid-template-columns: minmax(0, 1fr); }
+    .side-nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+    .side-nav a { min-height: 44px; }
     .site-foot > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .pair, .hero, .join { grid-template-columns: minmax(0, 1fr); }
 }

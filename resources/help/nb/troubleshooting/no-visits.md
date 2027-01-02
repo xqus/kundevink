@@ -21,7 +21,7 @@ Linjen skal se slik ut, med din egen kode:
 
 ## 3. Stemmer adressen? {#address-matches}
 
-Treff blir avvist når adressen til siden ikke hører til nettstedet du har lagt til. Sjekk **Nettadresse** under Innstillinger.
+Treff blir avvist når adressen til siden ikke hører til nettstedet du har lagt til. Sjekk **Nettadresse** under Innstillinger, på siden **Nettstedet**.
 
 - `eksempel.no` og `www.eksempel.no` regnes som det samme.
 - Et underdomene som `butikk.eksempel.no` er et annet nettsted, og må legges til for seg.
@@ -37,7 +37,7 @@ Treff blir avvist når adressen til siden ikke hører til nettstedet du har lagt
 | `k.js` med status 200, og `h` med status 204 | Alt virker. Vent et halvt minutt og oppdater dashbordet. |
 | `k.js` er blokkert, eller mangler | En blokkering i nettleseren, eller sikkerhetsregler på nettsiden. Se [Sikkerhetsregler (CSP)](help:troubleshooting/csp). |
 | `k.js` lastes, men ingen `h` | Siden er holdt utenfor med `data-pages`, eller koden mangler `data-site`. |
-| `h` med status 404 | Koden til nettstedet er feil. Kopier linjen på nytt fra Innstillinger. |
+| `h` med status 404 | Koden til nettstedet er feil. Kopier linjen på nytt fra **Sporingskode** under Innstillinger. |
 | `h` med status 422 | Adressen til siden hører ikke til nettstedet. Se punkt 3. |
 | `h` med status 429 | For mange treff fra deg på kort tid. Vent et minutt. |
 

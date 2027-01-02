@@ -4,7 +4,7 @@ summary: Slik ser du at koden er på plass og at kundevink blir talt.
 ---
 ## Se etter det første besøket {#first-visit}
 
-Åpne nettsiden din i en ny fane, og gå til dashbordet. I løpet av et halvt minutt står besøket der. Under **Innstillinger** står det også når det første besøket kom.
+Åpne nettsiden din i en ny fane, og gå til dashbordet. I løpet av et halvt minutt står besøket der. Under **Innstillinger**, på siden **Sporingskode**, står det også når det første besøket kom.
 
 Før det første besøket har kommet, viser dashbordet kodelinjen og teksten «Vi venter på det første besøket».
 

@@ -20,7 +20,7 @@ Du fjerner en kollega samme sted, med **Fjern**.
 
 Den du inviterer her, ser dashbordet, kundevink, trakter og økter for ett nettsted. De ser ikke de andre nettstedene dine, og kan ikke endre noe.
 
-1. Åpne **Innstillinger** for nettstedet, og gå til **Del statistikken**.
+1. Åpne **Innstillinger** for nettstedet, og velg **Del statistikken** i menyen til venstre.
 2. Under **Med egen innlogging** skriver du navn og e-post.
 3. Kryss av hvis personen også skal få mandagsmailen.
 4. Trykk **Inviter**.

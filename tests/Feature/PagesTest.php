@@ -25,7 +25,7 @@ class PagesTest extends TestCase
         $site = Site::first();
         $base = '/sites/'.$site->public_id;
 
-        foreach (['', '/live', '/leads', '/funnels', '/funnels/new', '/funnels/'.$site->funnels()->min('id'), '/funnels/'.$site->funnels()->min('id').'?period=hour', '/funnels/'.$site->funnels()->min('id').'?period=12m', '/funnels/'.$site->funnels()->min('id').'?filter[channel]=search&period=12m', '/sessions', '/weekly-report', '/weekly-report/preview', '/settings', '/details/country', '/details/language', '/details/meta', '/search-terms', '/search-terms?row=akutt+r%C3%B8rlegger'] as $page) {
+        foreach (['', '/live', '/leads', '/funnels', '/funnels/new', '/funnels/'.$site->funnels()->min('id'), '/funnels/'.$site->funnels()->min('id').'?period=hour', '/funnels/'.$site->funnels()->min('id').'?period=12m', '/funnels/'.$site->funnels()->min('id').'?filter[channel]=search&period=12m', '/sessions', '/weekly-report', '/weekly-report/preview', '/settings', '/settings/tracking-code', '/settings/leads', '/settings/google', '/settings/sharing', '/settings/public', '/details/country', '/details/language', '/details/meta', '/search-terms', '/search-terms?row=akutt+r%C3%B8rlegger'] as $page) {
             $this->get($base.$page)->assertOk();
         }
         foreach (['period=today', 'period=yesterday', 'period=12m&compare=last-year', 'from=2026-06-01&to=2026-06-01', 'filter[referrer]=Google&filter[source]=', 'filter[page]=/priser&period=12m', 'filter[lead]=form&period=today', 'filter[meta]=sidetype%3Dtjeneste', 'filter[meta]=', 'filter=tull&period[]=x&from[]=1', 'compare=none'] as $query) {
@@ -167,7 +167,7 @@ class PagesTest extends TestCase
         $site = Site::factory()->create();
         $this->actingAs(User::factory()->whiteLabel()->create());
 
-        foreach (['', '/leads', '/sessions', '/weekly-report', '/settings'] as $page) {
+        foreach (['', '/leads', '/sessions', '/weekly-report', '/settings', '/settings/tracking-code', '/settings/leads', '/settings/google', '/settings/sharing', '/settings/public'] as $page) {
             $this->get('/sites/'.$site->public_id.$page)->assertNotFound();
         }
         $this->delete('/sites/'.$site->public_id.'/settings', ['confirm' => $site->domain])->assertNotFound();
@@ -205,6 +205,7 @@ class PagesTest extends TestCase
         $this->get("/sites/{$site->public_id}")->assertOk()->assertSee('Nordlys Web')->assertDontSee('Innstillinger');
         $this->get("/sites/{$site->public_id}/weekly-report")->assertOk()->assertDontSee('Mottakere');
         $this->get("/sites/{$site->public_id}/settings")->assertForbidden();
+        $this->get("/sites/{$site->public_id}/settings/sharing")->assertForbidden();
         $this->patch("/sites/{$site->public_id}/settings", ['name' => 'x', 'domain' => 'x.no'])->assertForbidden();
         $this->post('/sites', ['name' => 'x', 'domain' => 'x.no'])->assertForbidden();
         $this->patch('/account', ['name' => 'x'])->assertForbidden();
@@ -245,7 +246,7 @@ class PagesTest extends TestCase
         $site = Site::factory()->create(['account_id' => $owner->account_id]);
         $this->actingAs($owner)->post("/sites/{$site->public_id}/settings/link")->assertRedirect();
         $link = route('shared', $site->fresh()->share_token);
-        $this->get("/sites/{$site->public_id}/settings")->assertSee($link);
+        $this->get("/sites/{$site->public_id}/settings/sharing")->assertSee($link);
 
         auth()->logout();
         $this->get($link)->assertOk()->assertSee($site->name)->assertDontSee('Innstillinger');
@@ -297,12 +298,12 @@ class PagesTest extends TestCase
 
     public function test_adding_and_deleting_a_site(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create()->refresh();
         $this->actingAs($user)->post('/sites', ['name' => 'Eksempel', 'domain' => 'ikke en adresse'])->assertSessionHasErrors('domain');
         $this->post('/sites', ['name' => 'Eksempel', 'domain' => 'https://www.Eksempel.no/om', 'report' => 1])->assertSessionHasNoErrors();
         $site = Site::firstWhere('domain', 'eksempel.no');
         $this->assertSame([$user->email], $site->recipients()->pluck('email')->all());
-        $this->get("/sites/{$site->public_id}/settings")->assertSee($site->public_id);
+        $this->get("/sites/{$site->public_id}/settings/tracking-code")->assertSee($site->snippet());
 
         DB::table('daily_stats')->insert(['site_id' => $site->id, 'dimension' => 'total', 'day' => '2026-11-01']);
         foreach ([$site->id, $site->id + 1] as $id) {

@@ -24,7 +24,7 @@ Samme side, under **Hvor ofte**:
 
 ## 4. Er det mandag formiddag? {#monday-morning}
 
-Mandagsmailen sendes mandag morgen fra klokka sju i nettstedets tidssone. Tidssonen står under **Innstillinger**, i delen **Nettstedet**. Den kan bruke litt tid på å komme fram.
+Mandagsmailen sendes mandag morgen fra klokka sju i nettstedets tidssone. Tidssonen står under **Innstillinger**, på siden **Nettstedet**. Den kan bruke litt tid på å komme fram.
 
 ## 5. Send en test {#send-a-test}
 

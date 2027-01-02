@@ -6,7 +6,7 @@ Hvor du bestemmer det, kommer an på hvordan handlingen telles:
 
 | Handling | Her bestemmer du |
 | --- | --- |
-| Trykk på telefon og e-post, og sendte skjemaer | Under **Innstillinger**, i delen **Hva som telles som kundevink**. |
+| Trykk på telefon og e-post, og sendte skjemaer | Under **Innstillinger**, på siden **Hva som telles**. |
 | Hendelser du har merket i nettsiden | I koden på nettsiden. |
 | Sider som er mål | På målet, under **Mål**. |
 
@@ -24,7 +24,7 @@ Endringen gjelder framover, og for de siste %days% dagene. Eldre tall blir ståe
 
 Her er det koden som gjelder. Med `data-site-lead` eller `lead: true` er hendelsen et kundevink, og uten er den en annen hendelse. Se [Merk egne kundevink og hendelser](help:events/mark-your-own).
 
-Under **Merket i nettsiden** på Innstillinger ser du hendelsene vi har fått, og hva de teller som. En ny hendelse dukker opp første gang den skjer. Har du nettopp merket en knapp, trykk på den selv, og last inn siden på nytt.
+Under **Merket i nettsiden** på den samme siden ser du hendelsene vi har fått, og hva de teller som. En ny hendelse dukker opp første gang den skjer. Har du nettopp merket en knapp, trykk på den selv, og last inn siden på nytt.
 
 ### Endrer du koden {#old-numbers}
 

@@ -211,7 +211,7 @@ class GoalTest extends TestCase
         $this->patch(route('settings.action', $this->site), ['name' => 'phone', 'is_lead' => '0'])->assertSessionHasNoErrors();
 
         $this->assertSame([0, 1], [$this->leads('phone'), $this->leads('Booket time')]);
-        $this->get(route('settings', $this->site))->assertOk()->assertSee('Booket time');
+        $this->get(route('settings.leads', $this->site))->assertOk()->assertSee('Booket time');
         $this->get(route('goals', $this->site))->assertSee('Booket time')->assertDontSee('Trykket på telefonnummer');
     }
 
