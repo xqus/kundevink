@@ -37,7 +37,8 @@ blir lest, hvor de besøkende kommer fra, og hvor mange som tar kontakt.
 
 %name% setter ingen informasjonskapsler og lagrer ingenting i nettleseren din.
 IP-adressen din brukes i det øyeblikket siden åpnes, til å finne omtrentlig by
-og til å skille besøkende fra hverandre i ett døgn. Adressen blir ikke lagret.
+og til å skille besøkende fra hverandre i ett døgn. Adressen blir ikke lagret
+sammen med besøket, men kan havne i en feillogg hvis noe går galt teknisk.
 Vi kan ikke kjenne deg igjen fra dag til dag, og ikke fra nettsted til nettsted.
 
 Dette registreres: hvilke sider som åpnes, hvilket nettsted du kom fra, type

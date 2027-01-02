@@ -52,13 +52,19 @@ Alle forespørsler på nettet har med noen opplysninger, også vår:
 
 ## Det vi aldri lagrer {#what-we-never-store}
 
-- **IP-adressen.**
+- **IP-adressen sammen med besøket.** Unntaket er [feilloggen](#error-log).
 - **Det fulle navnet på nettleseren.**
 - **Det som skrives i skjemaer.** Koden leser det aldri. Det eneste vi tar fra et skjema, er teksten på send-knappen.
 - **Informasjonskapsler**, eller noe annet i nettleseren til den besøkende.
 - **Søkeord, koder og annet i adressen** etter spørsmålstegnet, bortsett fra UTM-merkelappene.
 - **Selve klikk-koden fra annonser**, som `gclid`. Vi merker bare at besøket kom fra en annonse.
 - **Meta-verdier som ligner e-postadresser eller telefonnumre.** De blir kastet.
+
+## Når noe går galt {#error-log}
+
+Serveren har feillogger. Feiler en forespørsel, kan loggen få med IP-adressen, tidspunktet og tekniske opplysninger om forespørselen. Vi bruker loggene bare til å finne og rette feil. Vanlige treff skrives ikke dit.
+
+Vi planlegger å bruke Sentry til å varsle oss om feil, med lagring i EU og uten IP-adresser. Det er ikke tatt i bruk ennå.
 
 ## Søkeord fra Google {#search-terms}
 

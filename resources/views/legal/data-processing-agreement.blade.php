@@ -3,7 +3,7 @@
     $provider = config('product.provider');
     $days = config('product.retention_days');
 @endphp
-<p>Gjelder fra 1. januar 2027.</p>
+<p>Gjelder fra 1. januar 2027. Sist endret 2. januar 2027.</p>
 <h2 id="parties">1. Hvem avtalen er mellom</h2>
 <p>Avtalen er mellom {{ $provider['name'] }}, org.nr. {{ $provider['number'] }} («vi»), og virksomheten som har kontoen i {{ config('app.name') }} («du»). Den er en del av <a href="{{ route('terms') }}">vilkårene</a>, og gjelder så lenge vi behandler personopplysninger for deg. Sier vilkårene og denne avtalen noe ulikt om personopplysninger, gjelder denne avtalen.</p>
 <p>Avtalen oppfyller kravet om databehandleravtale i artikkel 28 i personvernforordningen (GDPR). Ord som «personopplysninger» og «behandling» betyr det samme her som der.</p>
@@ -34,7 +34,7 @@
 <p>Bare de som trenger det for å levere tjenesten, får tilgang til opplysningene, og de har taushetsplikt. Taushetsplikten gjelder også etter at avtalen er slutt.</p>
 <p>Vi har tekniske og organisatoriske tiltak som passer til risikoen, slik artikkel 32 krever. De står i vedlegg C. Vi kan endre tiltakene, men ikke slik at sikkerheten samlet sett blir dårligere.</p>
 <h2 id="using-subprocessors">7. Underleverandører</h2>
-<p>Du godtar at vi bruker underleverandørene i vedlegg B. Vil vi ta i bruk en ny eller bytte ut en, får du beskjed på e-post minst 30 dager før.</p>
+<p>Du godtar at vi bruker underleverandørene i vedlegg B. Vil vi ta i bruk en ny eller bytte ut en, får du beskjed på e-post minst 30 dager før. Det gjelder ikke Sentry, som er ført opp i vedlegg B på forhånd.</p>
 <ul>
     <li>Er du uenig av saklige grunner, si fra innen fristen. Finner vi ingen løsning, kan du si opp før endringen gjelder, og få tilbake det du har betalt for tiden etter.</li>
     <li>Underleverandøren skal ha de samme pliktene om personvern som vi har etter denne avtalen.</li>
@@ -77,7 +77,8 @@
     <thead><tr><th scope="col">Opplysning</th><th scope="col">Hvor lenge</th></tr></thead>
     <tbody>
         @foreach ([
-            'IP-adresse og full nettleseridentitet (user agent)' => 'Brukes bare i det øyeblikket treffet kommer inn. Lagres ikke',
+            'IP-adresse og full nettleseridentitet (user agent)' => 'Brukes i det øyeblikket treffet kommer inn. Lagres ikke i databasen',
+            'Feillogger på serveren: IP-adresse, tidspunkt og tekniske opplysninger om forespørselen eller treffet som feilet' => 'Bare når noe går galt. Brukes bare til å finne og rette feil',
             'Tilfeldig tall som brukes til å lage dagens besøkskode' => 'Til døgnet er over for alle nettstedene',
             'Besøk: dagens besøkskode, tidspunkt, varighet, sider, henviser, kampanje, type enhet, nettleser, system, språk, omtrentlig by og land' => $days.' dager',
             'Hendelser og kundevink: navn, tidspunkt, side og meta, som hvor på siden det skjedde og teksten på knappen' => $days.' dager',
@@ -111,6 +112,13 @@
     <li><strong>Hvor:</strong> EU</li>
     <li><strong>Overføring ut av EØS:</strong> e-posten behandles og lagres i EU-regionen til Mailgun. Selskapet er amerikansk, så opplysningene kan nås fra USA, for eksempel ved kundestøtte. Grunnlag: EU-U.S. Data Privacy Framework, som Mailgun oppgir at de er sertifisert under</li>
 </ul>
+<h3 id="sentry">Functional Software, Inc. (Sentry), San Francisco, USA</h3>
+<ul>
+    <li><strong>Status:</strong> planlagt, ikke tatt i bruk ennå</li>
+    <li><strong>Hva de gjør:</strong> skal varsle oss om feil i {{ config('app.name') }}. Får tekniske opplysninger om feilen, som kan omfatte opplysninger om treffet eller brukeren det gjelder. Vi setter det opp slik at IP-adresser ikke sendes med</li>
+    <li><strong>Hvor:</strong> EU. Sentry oppgir at feilmeldingene lagres i Frankfurt i Tyskland</li>
+    <li><strong>Overføring ut av EØS:</strong> selskapet er amerikansk, så opplysningene kan nås fra USA, for eksempel ved kundestøtte. Grunnlag: EU-U.S. Data Privacy Framework, som Sentry oppgir at de er sertifisert under</li>
+</ul>
 <p>Mailgun får ingen opplysninger om enkeltbesøk. Rapporten inneholder bare summer.</p>
 <p>Google er ikke underleverandøren vår. Kobler du til Search Console, henter vi tall fra din egen Google-konto, og sender ingenting om de besøkende til Google. Steder slås opp i en liste fra DB-IP som ligger på vår egen server, så DB-IP får heller ingen opplysninger.</p>
 
@@ -134,6 +142,6 @@
     <li>Trafikken til og fra {{ config('app.name') }} er kryptert (HTTPS).</li>
     <li>Opplysningene lagres i Norge.</li>
     <li>Endringer i koden testes automatisk før de tas i bruk.</li>
-    <li>Webserveren logger ikke treffene fra sporingen, og dermed heller ikke IP-adressene til de besøkende.</li>
+    <li>Webserveren har ingen logg over vanlige treff. Den har en feillogg, der IP-adressen til en besøkende kan havne når noe går galt.</li>
     <li>UpCloud tar sikkerhetskopi av serveren. Kopiene lagres i 30 dager.</li>
 </ul>

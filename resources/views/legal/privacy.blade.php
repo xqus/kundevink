@@ -12,7 +12,7 @@
 </ul>
 <h2 id="what-we-do-not-store">Dette lagrer vi ikke</h2>
 <ul>
-    <li>IP-adressen. Den brukes i det øyeblikket treffet kommer inn, og blir ikke lagret</li>
+    <li>IP-adressen sammen med besøket. Den brukes i det øyeblikket treffet kommer inn, og blir ikke en del av statistikken. Går noe galt, kan den havne i <a href="#errors">feilloggen</a></li>
     <li>det som skrives i skjemaer. Koden leser det aldri</li>
     <li>informasjonskapsler eller annet i nettleseren til den besøkende</li>
 </ul>
@@ -20,6 +20,9 @@
 <p>For å skille besøkende fra hverandre lager vi en kode av IP-adressen, nettleseren og et tilfeldig tall. Tallet byttes hver natt, og det gamle slettes. Derfor kan ikke en besøkende følges fra dag til dag eller fra ett nettsted til et annet.</p>
 <h2 id="how-long">Hvor lenge</h2>
 <p>Enkeltbesøk slettes etter {{ config('product.retention_days') }} dager. Etter det er bare summer per dag igjen. Vi har sikkerhetskopier i 30 dager, så det som slettes, også det tilfeldige tallet, kan ligge der så lenge.</p>
+<h2 id="errors">Når noe går galt</h2>
+<p>Serveren har feillogger. Feiler en forespørsel, kan loggen få med IP-adressen, tidspunktet og tekniske opplysninger om forespørselen. Det gjelder både besøkende på nettsider med {{ config('app.name') }} og dem som bruker våre egne sider. Vi bruker loggene bare til å finne og rette feil. Vanlige treff og besøk logger vi ikke der.</p>
+<p>Vi planlegger å bruke Sentry til å varsle oss om feil. Det er ikke tatt i bruk ennå. Feilmeldingene skal lagres i EU, og vi setter det opp slik at IP-adresser ikke sendes med. Sentry er amerikansk, og kan nå opplysningene fra USA. De oppgir at de er sertifisert under EU-U.S. Data Privacy Framework.</p>
 <h2 id="google">Søkeord fra Google Search Console</h2>
 <p>Eieren av et nettsted kan koble til Google Search Console. Det er frivillig, og gjelder bare eierens egen Google-konto, ikke de besøkende.</p>
 <ul>
@@ -45,7 +48,7 @@
 <ul>
     <li><strong>Dette lagrer vi:</strong> navn, e-postadresse, bedrift, passordet som en enveiskode, og valgene du gjør på kontoen. Når du logger inn eller åpner en delt lenke, lagrer vi også IP-adressen og nettleseren så lenge økten varer.</li>
     <li><strong>Hvorfor:</strong> for å levere tjenesten vi har avtalt med deg, og for å holde kontoen trygg.</li>
-    <li><strong>Hvem som får dem:</strong> UpCloud, som drifter serveren i Norge, Laravel Forge, som vi styrer serveren med, og Mailgun, som sender e-posten fra EU. Laravel og Mailgun er amerikanske, og kan nå opplysningene fra USA. De oppgir at de er sertifisert under EU-U.S. Data Privacy Framework.</li>
+    <li><strong>Hvem som får dem:</strong> UpCloud, som drifter serveren i Norge, Laravel Forge, som vi styrer serveren med, og Mailgun, som sender e-posten fra EU. Laravel og Mailgun er amerikanske, og kan nå opplysningene fra USA. De oppgir at de er sertifisert under EU-U.S. Data Privacy Framework. Sentry kommer i tillegg når vi tar det i bruk, se <a href="#errors">Når noe går galt</a>.</li>
     <li><strong>Hvor lenge:</strong> til kontoen slettes, og i sikkerhetskopiene i 30 dager til.</li>
     <li><strong>Rettighetene dine:</strong> du kan be om innsyn, retting og sletting, og protestere mot bruken. Du kan også klage til <a href="https://www.datatilsynet.no" rel="noopener">Datatilsynet</a>.</li>
 </ul>

@@ -39,7 +39,7 @@ Neste besøk får et nytt navn, også når det er samme person. To økter med sa
 
 ## Hva en økt ikke inneholder {#what-a-session-lacks}
 
-Et besøk kan ikke kobles til en person. Vi lagrer ikke IP-adresse, navn eller noe annet som sier hvem det var.
+Et besøk kan ikke kobles til en person. Det har verken IP-adresse, navn eller noe annet som sier hvem det var.
 
 Besøk kan heller ikke følges fra dag til dag. Kommer samme person tilbake i morgen, er det et nytt besøk uten kobling til det i dag. Hvorfor står i [Telling uten informasjonskapsler](help:counting-visits/cookieless).
 
