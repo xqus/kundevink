@@ -65,6 +65,7 @@ class DatabaseSeeder extends Seeder
         User::create(['account_id' => $agency->id, 'name' => 'Ingrid Eksempel', 'email' => 'ingrid@nordlys.example', 'password' => 'password-for-testing']);
         $client = $agency->sites()->orderBy('id')->first();
         $client->clients()->attach(User::create(['name' => 'Jon Fjordvik', 'email' => 'jon@fjordvik.example', 'password' => 'password-for-testing']));
+        $client->invitations()->forceCreate(['name' => 'Siri Fjordvik', 'email' => 'siri@fjordvik.example', 'token' => hash('sha256', 'example'), 'sent_at' => now()]);
         $client->recipients()->create(['name' => 'Jon Fjordvik', 'email' => 'jon@fjordvik.example']);
         Site::first()->recipients()->create(['name' => 'Kari Eksempel', 'email' => 'kari@example.com']);
         $this->search(Site::first());

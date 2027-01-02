@@ -108,9 +108,13 @@ class AuthController extends Controller
         ]);
         $data['email'] = mb_strtolower($data['email']);
 
-        $status = Password::broker($request->boolean('invitation') ? 'invitations' : 'users')->reset($data, function (User $user, string $password) {
+        $status = Password::broker($request->boolean('invitation') ? 'invitations' : 'users')->reset($data, function (User $user, string $password) use ($request) {
             $user->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();
             DB::table('sessions')->where('user_id', $user->id)->delete();
+            // This link only goes to the address itself. The first one can also be passed on by whoever invites.
+            if (! $request->boolean('invitation')) {
+                $user->confirmEmail();
+            }
             Auth::login($user);
         });
 
@@ -119,6 +123,6 @@ class AuthController extends Controller
         }
         $request->session()->regenerate();
 
-        return redirect()->route('home');
+        return redirect()->intended(route('home'));
     }
 }

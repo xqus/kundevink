@@ -13,6 +13,19 @@
         <div class="row narrow" style="align-items: flex-start"><x-field name="current_password" type="password" label="Passordet du har nå" required autocomplete="current-password" /><x-field name="password" type="password" label="Nytt passord" required minlength="10" autocomplete="new-password" hint="Minst 10 tegn." /></div>
         <div><button class="btn">Bytt passord</button></div>
     </form>
+    @if ($sharedSites->isNotEmpty())
+        <section class="card" id="shared-sites">
+            <h2>Delt med deg</h2>
+            <p class="muted">Du kan se tallene for disse nettstedene, men ikke endre noe.@if (auth()->user()->account_id) De koster deg ingenting.@elseif ($sharedSites->count() === 1) Forlater du det siste, slettes også innloggingen din.@endif</p>
+            <table class="list cards-on-phone"><thead><tr><th scope="col">Nettsted</th><th scope="col">Delt av</th><th></th></tr></thead><tbody>
+                @foreach ($sharedSites as $shared)
+                    <tr><th scope="row"><a href="{{ route('dashboard', $shared) }}">{{ $shared->name }}</a></th><td>{{ $shared->account->name }}</td>
+                        <td class="num"><form method="post" action="{{ route('account.leave', $shared) }}">@csrf @method('delete')<button class="btn plain" aria-label="Forlat {{ $shared->name }}">Forlat</button></form></td></tr>
+                @endforeach
+            </tbody></table>
+            <p class="small muted">Vil du se et nettsted igjen etterpå, må du bli invitert på nytt. Får du mandagsmailen, melder du deg av nederst i den.</p>
+        </section>
+    @endif
     {{-- These parts were on this page before they moved to "Firma". app.js sends old links on. --}}
     @if (auth()->user()->account_id)
         <template data-moved-anchors="{{ json_encode([

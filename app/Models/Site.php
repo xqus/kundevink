@@ -65,6 +65,12 @@ class Site extends Model
         return $this->belongsToMany(User::class);
     }
 
+    /** Offers that are not accepted yet. */
+    public function invitations(): HasMany
+    {
+        return $this->hasMany(SiteInvitation::class);
+    }
+
     public function recipients(): HasMany
     {
         return $this->hasMany(ReportRecipient::class);

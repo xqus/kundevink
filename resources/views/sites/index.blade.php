@@ -20,7 +20,27 @@
         <p class="notice">Mandagsmailen går ut i navnet {{ $account->name }}. <a href="{{ route('company') }}">Legg til {{ ! $account->logo_path && ! $account->reply_to ? 'logo og svaradresse' : ($account->logo_path ? 'svaradresse' : 'logo') }}</a>, så mottakerne kjenner dere igjen.</p>
     @endif
 
-    @if ($rows->isEmpty())
+    @if ($invitations->isNotEmpty() || $invitedByEmail)
+        <section class="card invitations" id="invitations" aria-labelledby="invitations-heading">
+            <h2 id="invitations-heading">{{ $invitations->count() > 1 ? 'Du er invitert' : 'Du har fått en invitasjon' }}</h2>
+            @if ($invitedByEmail)
+                <p>Åpne lenken i e-posten vi har sendt til {{ auth()->user()->email }}. Første gang må du svare derfra, så vi vet at adressen er din.</p>
+            @endif
+            @foreach ($invitations as $invitation)
+                <div class="invitation">
+                    <p><strong>{{ $invitation->site->account->name }}</strong> vil dele statistikken for <strong>{{ $invitation->site->host }}</strong> med deg. Du kan se tallene, men ikke endre noe.</p>
+                    <div class="row">
+                        <form method="post" action="{{ route('invitations.accept', $invitation->id) }}">@csrf<button class="btn" aria-label="Godta invitasjonen til {{ $invitation->site->host }}">Godta</button></form>
+                        <form method="post" action="{{ route('invitations.decline', $invitation->id) }}">@csrf<button class="btn outline" aria-label="Takk nei til {{ $invitation->site->host }}">Takk nei</button></form>
+                    </div>
+                </div>
+            @endforeach
+        </section>
+    @endif
+
+    @if ($rows->isEmpty() && ! $account && ($invitations->isNotEmpty() || $invitedByEmail))
+        {{-- The invitation above says what to do. --}}
+    @elseif ($rows->isEmpty())
         <section class="card">
             <h2>{{ $account ? 'Legg til det første nettstedet' : 'Du har ikke tilgang til noen nettsteder' }}</h2>
             <p class="muted">{{ $account ? 'Du får en kodelinje som limes inn på nettsiden. Etterpå ser du tallene her.' : 'Be den som har nettstedet, om å gi deg tilgang.' }}</p>
@@ -36,13 +56,14 @@
         <ul class="sites" id="sites">
             @foreach ($rows as $row)
                 @php($site = $row->site)
+                @php($own = $account?->id === $site->account_id)
                 <li class="card site-card" data-words="{{ mb_strtolower($site->name.' '.$site->host) }}">
                     @if ($row->curve)@include('partials.sparkline', ['values' => $row->curve])@endif
                     <div class="site-card-head">
                         <div><h2><a href="{{ route('dashboard', $site) }}">{{ $site->name }}</a></h2><p class="muted small">{{ $site->host }}</p></div>
                         @if ($row->status === 'closed')<span class="status silent">Ikke tilgjengelig</span>
                         @elseif ($row->status === 'ok')<span class="status">Virker</span>
-                        @elseif ($account)<a class="status {{ $row->status }}" href="{{ route('settings.tracking-code', $site) }}">{{ $row->status === 'waiting' ? 'Hent sporingskode' : 'Ingen besøk på 3 dager' }}</a>
+                        @elseif ($own)<a class="status {{ $row->status }}" href="{{ route('settings.tracking-code', $site) }}">{{ $row->status === 'waiting' ? 'Hent sporingskode' : 'Ingen besøk på 3 dager' }}</a>
                         @else<span class="status {{ $row->status }}">{{ $row->status === 'waiting' ? 'Ikke koblet til' : 'Ingen besøk på 3 dager' }}</span>@endif
                     </div>
                     @if ($row->status === 'closed')
@@ -58,11 +79,14 @@
                             @endforeach
                         </dl>
                     @endif
-                    @if ($account?->id === $site->account_id)
+                    @if ($own)
                         <p class="site-card-links small">
                             <span>Mandagsmail: <a href="{{ route('reports', $site) }}">{{ $site->report_frequency === 'off' ? 'Av' : ($site->recipients_count === 0 ? 'Legg til mottaker' : ($site->recipients_count === 1 ? '1 mottaker' : $site->recipients_count.' mottakere')) }}</a></span>
-                            <span>Tilgang: <a href="{{ route('settings.sharing', $site) }}#clients">{{ $site->clients_count === 0 ? 'Inviter noen' : ($site->clients_count === 1 ? '1 invitert' : $site->clients_count.' inviterte') }}</a></span>
+                            @php($invited = $site->clients_count + $site->invitations_count)
+                            <span>Tilgang: <a href="{{ route('settings.sharing', $site) }}#clients">{{ $invited === 0 ? 'Inviter noen' : ($invited === 1 ? '1 invitert' : $invited.' inviterte') }}</a></span>
                         </p>
+                    @elseif ($account)
+                        <p class="site-card-links small"><span><span class="tag">Delt med deg</span> av {{ $site->account->name }}</span> <a href="{{ route('account') }}#shared-sites">Forlat</a></p>
                     @endif
                 </li>
             @endforeach

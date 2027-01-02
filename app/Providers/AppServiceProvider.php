@@ -57,6 +57,7 @@ class AppServiceProvider extends ServiceProvider
             $user = ($data['shared'] ?? false) ? null : Auth::user();
             $others = $site && $user ? $user->visibleSites()->whereKeyNot($site->id)->limit(200)->get() : collect();
             $view->with('otherSites', $others);
+            $view->with('invitationCount', $user ? $user->siteInvitations()->count() + (int) $user->hasInvitationInEmail() : 0);
             $view->with('severalSites', $site ? $others->isNotEmpty() : (bool) $user?->visibleSites()->skip(1)->take(1)->exists());
         });
 

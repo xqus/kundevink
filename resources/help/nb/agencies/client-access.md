@@ -44,11 +44,13 @@ For kunder som vil følge med selv.
 3. Kryss av for mandagsmailen hvis kunden skal ha den også.
 4. Trykk **Inviter**.
 
-Kunden får en e-post med knappen **Velg passord**. Lenken virker i sju dager og kan brukes én gang. Siden viser også lenken etterpå, så du kan sende den selv hvis e-posten ikke kommer fram.
+Kunden får en e-post med knappen **Se invitasjonen**, og velger passord samtidig med å godta. Lenken virker i sju dager og kan brukes én gang. Kunden ser ingenting før invitasjonen er godtatt.
+
+Så lenge står det **Venter på svar** ved navnet. Kom ikke e-posten fram, be kunden se i søppelposten, og trykk **Send på nytt**. Lenken går bare til kundens egen adresse, så ingen andre kan svare. **Trekk tilbake** stopper invitasjonen.
 
 Har samme person flere nettsteder hos dere, inviterer du samme adresse på hvert av dem. Da får kunden én innlogging med alle sine nettsteder.
 
-> **Merk:** Får du beskjed om at adressen ikke kan inviteres, har den en konto fra før, for eksempel som kollega hos dere eller som kunde et annet sted. Bruk en annen adresse, eller del med en lenke.
+Har kunden sin egen konto, eller er invitert av andre også, inviterer du på samme måte. Nettstedet kommer sammen med kundens egne, merket med navnet deres. Se [hvordan det ser ut for kunden](help:sharing/shared-with-you).
 
 ### Hva kunden ser {#what-the-client-sees}
 
@@ -59,7 +61,7 @@ Har samme person flere nettsteder hos dere, inviterer du samme adresse på hvert
 
 ### Fjern tilgangen {#remove-access}
 
-Trykk **Fjern tilgang** ved siden av kunden, samme sted. Kunden mister tilgangen med en gang. Får kunden også mandagsmailen, fjerner du mottakeren under **Mandagsmail**.
+Trykk **Fjern tilgang** ved siden av kunden, samme sted. Kunden mister tilgangen med en gang, men beholder sin egen konto og det andre deler. Får kunden også mandagsmailen, fjerner du mottakeren under **Mandagsmail**.
 
 ## En lenke {#link}
 

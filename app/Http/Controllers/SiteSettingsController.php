@@ -3,13 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Site;
+use App\Models\SiteInvitation;
 use App\Models\User;
 use App\Stats\ActionRules;
 use App\Stats\PublicParts;
 use App\Support\Invitations;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -38,7 +38,7 @@ class SiteSettingsController extends Controller
 
     public function sharing(Site $site): View
     {
-        return view('sites.settings.sharing', ['site' => $site, 'clients' => $site->clients()->orderBy('name')->get()]);
+        return view('sites.settings.sharing', ['site' => $site, 'clients' => $site->clients()->orderBy('name')->get(), 'invitations' => $site->invitations()->orderBy('name')->get()]);
     }
 
     public function publicPage(Site $site): View
@@ -62,39 +62,56 @@ class SiteSettingsController extends Controller
         return back()->with('status', 'Lagret. Tallene for de siste '.config('product.retention_days').' dagene er regnet på nytt.');
     }
 
+    /** The answer is the same whether or not the address already has a user, so that nobody can find out here. */
     public function inviteClient(Request $request, Site $site): RedirectResponse
     {
         $data = $request->validate(['name' => 'required|string|max:100', 'email' => 'required|email|max:255']);
         $email = mb_strtolower($data['email']);
-        $user = User::where('email', $email)->first();
 
-        // Do not reveal or touch people who belong to another account.
-        if ($user && ! $this->isOwnClient($user, $site)) {
-            throw ValidationException::withMessages(['email' => 'Denne adressen kan ikke inviteres. Den er allerede i bruk i '.config('app.name').'. Bruk en delbar lenke i stedet.']);
+        // These two are already shown to the one who invites.
+        if ($site->account->users()->where('email', $email)->exists()) {
+            throw ValidationException::withMessages(['email' => 'Denne personen er kollega hos dere, og ser nettstedet fra før.']);
+        }
+        if ($client = $site->clients()->where('email', $email)->first()) {
+            // Invited before invitations had to be accepted, and has not chosen a password yet.
+            if (Invitations::isPending($client)) {
+                Invitations::send($client, $site->account, $site);
+
+                return back()->with('status', 'Vi har sendt en ny lenke til '.$email.'.');
+            }
+            throw ValidationException::withMessages(['email' => 'Denne personen har allerede tilgang.']);
         }
 
-        DB::transaction(function () use (&$user, $data, $email, $site, $request): void {
-            $user ??= Invitations::create($data['name'], $email);
-            $site->clients()->syncWithoutDetaching([$user->id]);
-            if ($request->boolean('report')) {
-                $site->recipients()->firstOrCreate(['email' => $email], ['name' => $data['name']]);
-            }
-        });
+        $invitation = $site->invitations()->firstOrNew(['email' => $email]);
+        $invitation->fill(['name' => $data['name'], 'wants_report' => $request->boolean('report')]);
 
-        $response = back()->with('status', $email.' har fått tilgang til '.$site->name.'.');
+        return $this->sendInvitation($invitation);
+    }
 
-        return $user->wasRecentlyCreated || Invitations::isPending($user)
-            ? $response->with('invitation_link', Invitations::send($user, $site->account, $site))
-            : $response;
+    public function resendInvitation(Site $site, int $invitation): RedirectResponse
+    {
+        return $this->sendInvitation($site->invitations()->findOrFail($invitation));
+    }
+
+    public function withdrawInvitation(Site $site, int $invitation): RedirectResponse
+    {
+        $invitation = $site->invitations()->findOrFail($invitation);
+        $invitation->delete();
+
+        return back()->with('status', 'Invitasjonen til '.$invitation->email.' er trukket tilbake.');
+    }
+
+    private function sendInvitation(SiteInvitation $invitation): RedirectResponse
+    {
+        return $invitation->send()
+            ? back()->with('status', 'Invitasjonen er sendt til '.$invitation->email.'.')
+            : back()->with('warning', 'Invitasjonen er lagret, men e-posten gikk ikke ut. Prøv «Send på nytt» om litt.');
     }
 
     public function removeClient(Site $site, User $user): RedirectResponse
     {
         abort_unless($site->clients()->whereKey($user->id)->exists(), 404);
-        $site->clients()->detach($user->id);
-        if ($user->account_id === null && ! $user->invitedSites()->exists()) {
-            $user->delete();
-        }
+        $user->loseAccessTo($site);
 
         return back()->with('status', $user->email.' har ikke lenger tilgang.');
     }
@@ -135,14 +152,8 @@ class SiteSettingsController extends Controller
         $request->validate(['confirm' => ['required', 'in:'.$site->domain]], ['confirm.*' => 'Skriv '.$site->host.' for å bekrefte.']);
         $clients = $site->clients()->whereNull('account_id')->get();
         $site->delete();
-        $clients->reject(fn (User $user) => $user->invitedSites()->exists())->each->delete();
+        $clients->each->deleteIfNothingLeft();
 
         return redirect()->route('home')->with('status', $site->name.' og alle tallene er slettet.');
-    }
-
-    private function isOwnClient(User $user, Site $site): bool
-    {
-        return $user->account_id === null
-            && $user->invitedSites()->where('account_id', $site->account_id)->exists();
     }
 }
