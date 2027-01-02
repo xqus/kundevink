@@ -32,11 +32,13 @@ class PagesTest extends TestCase
             $this->get("$base?$query")->assertOk();
         }
         $this->get('/account')->assertOk();
+        $this->get('/company')->assertOk();
         $this->get('/sites')->assertRedirect(route('dashboard', $site));
 
         $this->actingAs(User::firstWhere('email', 'agency@example.com'));
         $this->get('/sites?sort=change')->assertOk()->assertSee('Fjordvik Rør')->assertSee('Hent sporingskode');
         $this->get('/account')->assertOk();
+        $this->get('/company')->assertOk();
         $this->get('/sites/new')->assertOk();
     }
 
@@ -102,7 +104,7 @@ class PagesTest extends TestCase
             ->assertSee("Ti nettsteder blir 1{$space}738 kr");
         $this->get('/help/getting-started/pricing')->assertOk()->assertSee("<strong>1{$space}346 kr</strong>", false)->assertSee("<strong>2{$space}527 kr</strong>", false)
             ->assertDontSee('%price')->assertDontSee('%free');
-        $this->actingAs(User::factory()->create()->fresh())->get('/account')->assertSee('789 kr');
+        $this->actingAs(User::factory()->create()->fresh())->get('/company')->assertSee('789 kr');
     }
 
     public function test_the_terms_are_hidden_until_the_company_is_known(): void
@@ -219,7 +221,9 @@ class PagesTest extends TestCase
         $this->get("/sites/{$site->public_id}/settings/sharing")->assertForbidden();
         $this->patch("/sites/{$site->public_id}/settings", ['name' => 'x', 'domain' => 'x.no'])->assertForbidden();
         $this->post('/sites', ['name' => 'x', 'domain' => 'x.no'])->assertForbidden();
-        $this->patch('/account', ['name' => 'x'])->assertForbidden();
+        $this->patch('/company', ['name' => 'x'])->assertForbidden();
+        $this->get('/company')->assertForbidden();
+        $this->get('/account')->assertOk()->assertDontSee('/company');
         $this->get("/sites/{$hidden->public_id}")->assertNotFound();
     }
 
@@ -303,7 +307,7 @@ class PagesTest extends TestCase
 
         $this->actingAs($agency)->post("/sites/{$site->public_id}/settings/clients", ['name' => 'x', 'email' => $stranger->email])->assertSessionHasErrors('email');
         $this->delete("/sites/{$site->public_id}/settings/clients/{$stranger->id}")->assertNotFound();
-        $this->delete("/account/users/{$stranger->id}")->assertNotFound();
+        $this->delete("/company/users/{$stranger->id}")->assertNotFound();
         $this->assertModelExists($stranger);
     }
 
@@ -344,16 +348,28 @@ class PagesTest extends TestCase
         $this->assertTrue($ticked());
     }
 
+    public function test_the_page_about_you_changes_your_name_and_not_the_company(): void
+    {
+        $user = User::factory()->create()->fresh();
+        $company = $user->account->name;
+
+        $this->actingAs($user)->get('/account')->assertOk()->assertSee(route('company'))->assertDontSee('Inviter kollega');
+        $this->patch('/account/name', ['name' => 'Nytt Navn', 'email' => 'ny@example.com'])->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('users', ['id' => $user->id, 'name' => 'Nytt Navn', 'email' => $user->email]);
+        $this->assertDatabaseHas('accounts', ['id' => $user->account_id, 'name' => $company]);
+    }
+
     public function test_an_account_without_white_label_can_ask_for_it_but_not_set_a_logo(): void
     {
         Storage::fake('public');
         $user = User::factory()->create()->fresh();
 
-        $this->actingAs($user)->get('/account')->assertSee('Spør om whitelabel')->assertDontSee('name="logo"', false)->assertDontSee('name="reply_to"', false);
-        $this->patch('/account', ['name' => 'Nytt navn', 'reply_to' => 'post@fjordvik.example', 'logo' => UploadedFile::fake()->image('logo.png', 300, 80)])->assertSessionHasNoErrors();
+        $this->actingAs($user)->get('/company')->assertSee('Spør om whitelabel')->assertDontSee('name="logo"', false)->assertDontSee('name="reply_to"', false);
+        $this->patch('/company', ['name' => 'Nytt navn', 'reply_to' => 'post@fjordvik.example', 'logo' => UploadedFile::fake()->image('logo.png', 300, 80)])->assertSessionHasNoErrors();
         $this->assertDatabaseHas('accounts', ['id' => $user->account_id, 'name' => 'Nytt navn', 'reply_to' => null, 'logo_path' => null]);
 
-        $this->actingAs(User::factory()->whiteLabel()->create()->fresh())->get('/account')->assertDontSee('Spør om whitelabel')->assertSee('name="logo"', false)->assertSee('name="reply_to"', false);
+        $this->actingAs(User::factory()->whiteLabel()->create()->fresh())->get('/company')->assertDontSee('Spør om whitelabel')->assertSee('name="logo"', false)->assertSee('name="reply_to"', false);
     }
 
     public function test_a_colleague_is_invited_in_our_name_unless_the_account_has_white_label(): void
@@ -361,7 +377,7 @@ class PagesTest extends TestCase
         Notification::fake();
         $owners = [config('app.name') => User::factory()->create()->fresh(), 'Nordlys Web' => User::factory()->whiteLabel('Nordlys Web')->create()->fresh()];
         foreach (array_keys($owners) as $i => $sender) {
-            $this->actingAs($owners[$sender])->post('/account/users', ['invite_name' => 'Per', 'email' => "per{$i}@example.com"])->assertSessionHasNoErrors();
+            $this->actingAs($owners[$sender])->post('/company/users', ['invite_name' => 'Per', 'email' => "per{$i}@example.com"])->assertSessionHasNoErrors();
             $colleague = User::firstWhere('email', "per{$i}@example.com");
             Notification::assertSentTo($colleague, SetPassword::class, function ($notification) use ($colleague, $sender, $owners) {
                 $mail = $notification->toMail($colleague);
@@ -376,8 +392,8 @@ class PagesTest extends TestCase
         Storage::fake('public');
         $agency = User::factory()->whiteLabel()->create();
 
-        $this->actingAs($agency)->patch('/account', ['name' => 'Nytt navn', 'logo' => UploadedFile::fake()->createWithContent('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>')])->assertSessionHasErrors('logo');
-        $this->patch('/account', ['name' => 'Nytt navn', 'reply_to' => 'post@nordlys.example', 'logo' => UploadedFile::fake()->image('logo.png', 300, 80)])->assertSessionHasNoErrors();
+        $this->actingAs($agency)->patch('/company', ['name' => 'Nytt navn', 'logo' => UploadedFile::fake()->createWithContent('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>')])->assertSessionHasErrors('logo');
+        $this->patch('/company', ['name' => 'Nytt navn', 'reply_to' => 'post@nordlys.example', 'logo' => UploadedFile::fake()->image('logo.png', 300, 80)])->assertSessionHasNoErrors();
         $account = $agency->account()->first();
         $this->assertSame('Nytt navn', $account->senderName());
         Storage::disk('public')->assertExists($account->logo_path);

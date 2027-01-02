@@ -10,14 +10,14 @@
         </div>
         @if ($account)
             <div class="controls">
-                @if ($whiteLabel)<a class="btn plain" href="{{ route('help.section', 'agencies') }}">Hjelp for webbyråer</a><a class="btn outline" href="{{ route('account') }}">Navn og logo</a>@endif
+                @if ($whiteLabel)<a class="btn plain" href="{{ route('help.section', 'agencies') }}">Hjelp for webbyråer</a><a class="btn outline" href="{{ route('company') }}">Navn og logo</a>@endif
                 <a class="btn" href="{{ route('sites.create') }}">Legg til nettsted</a>
             </div>
         @endif
     </div>
 
     @if ($whiteLabel && $rows->isNotEmpty() && (! $account->logo_path || ! $account->reply_to))
-        <p class="notice">Mandagsmailen går ut i navnet {{ $account->name }}. <a href="{{ route('account') }}">Legg til {{ ! $account->logo_path && ! $account->reply_to ? 'logo og svaradresse' : ($account->logo_path ? 'svaradresse' : 'logo') }}</a>, så mottakerne kjenner dere igjen.</p>
+        <p class="notice">Mandagsmailen går ut i navnet {{ $account->name }}. <a href="{{ route('company') }}">Legg til {{ ! $account->logo_path && ! $account->reply_to ? 'logo og svaradresse' : ($account->logo_path ? 'svaradresse' : 'logo') }}</a>, så mottakerne kjenner dere igjen.</p>
     @endif
 
     @if ($rows->isEmpty())

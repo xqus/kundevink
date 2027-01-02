@@ -1,30 +1,18 @@
 ---
 title: Kontoen din
-summary: Navn, fakturaopplysninger, whitelabel, kolleger, passord og utseende.
+summary: Navnet ditt, passord og utseende.
 ---
 Trykk på navnet ditt øverst til høyre når du er logget inn, og velg **Konto**.
 
-![Menyen under navnet øverst til høyre, med konto, hjelp, utseende og utlogging.](image:user-menu)
+![Menyen under navnet øverst til høyre, med konto, firma, hjelp, utseende og utlogging.](image:user-menu)
 
-## Bedriftens navn {#name-and-reply-address}
+![Siden Konto, med navnet ditt og bytte av passord.](image:account)
 
-Navnet står i invitasjonene du sender, så den som får dem, ser hvem de kommer fra.
+## Navnet ditt {#your-name}
 
-## Fakturaopplysninger {#invoice-details}
+Navnet står i menyen øverst til høyre, og i lista over kolleger. Skriv et nytt og trykk **Lagre endringer**.
 
-Her skriver du hvem fakturaen skal til: navn, organisasjonsnummer, e-post, adresse og en referanse hvis dere bruker det. Vi ber aldri om kortnummer. Er kontoen gratis, trenger du ikke fylle ut noe.
-
-![Skjemaet for fakturaopplysninger på kontosiden.](image:account-invoice-details)
-
-Alle kollegene på kontoen kan se og endre opplysningene. De du har invitert til ett nettsted, ser dem ikke.
-
-## Eget navn og logo {#white-label}
-
-Med tillegget whitelabel får mandagsmailen, invitasjonene og dashbordet du deler, deres eget navn og logo i stedet for %name%. Du kan også sette en svaradresse. Se [Whitelabel](help:agencies/name-and-logo).
-
-## Kolleger {#colleagues}
-
-Under **Kolleger** ser du hvem som har tilgang til kontoen, og kan invitere flere. Se [Inviter noen](help:sharing/invite).
+Siden viser også e-postadressen du logger inn med. Den kan ikke endres her.
 
 ## Bytt passord {#change-password}
 
@@ -39,6 +27,10 @@ På innloggingssiden velger du **Glemt passord**. Du får en e-post med en lenke
 ## Lyst eller mørkt utseende {#theme}
 
 I menyen under navnet ditt bytter du mellom lyst og mørkt. Valget gjelder bare deg, og følger kontoen din.
+
+## Det som gjelder firmaet {#company}
+
+Firmanavn, fakturaopplysninger, whitelabel og kolleger ligger på en egen side. Se [Firmaet ditt](help:sharing/company).
 
 ## Informasjonskapsler når du er logget inn {#cookies}
 

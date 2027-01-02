@@ -45,7 +45,8 @@
                             <p class="who"><strong>{{ $user->name }}</strong><span class="small muted">{{ $user->email }}</span></p>
                             <hr>
                             <a href="{{ route('account') }}" @if (request()->routeIs('account')) aria-current="page" @endif><x-icon name="user" />Konto</a>
-                            @if ($user->is_admin)<a href="{{ route('admin') }}" @if (request()->routeIs('admin*')) aria-current="page" @endif><x-icon name="settings" />Kundekontoer</a>@endif
+                            @if ($user->account_id)<a href="{{ route('company') }}" @if (request()->routeIs('company')) aria-current="page" @endif><x-icon name="company" />Firma</a>@endif
+                            @if ($user->is_admin)<a href="{{ route('admin') }}" @if (request()->routeIs('admin*')) aria-current="page" @endif><x-icon name="customers" />Kundekontoer</a>@endif
                             <a href="{{ route('help') }}"><x-icon name="help" />Hjelp</a>
                             <form method="post" action="{{ route('account.theme') }}">
                                 @csrf @method('patch')

@@ -31,7 +31,7 @@ return [
     'attributes' => [
         'name' => 'navn',
         'invite_name' => 'navn',
-        'company' => 'navn på bedriften',
+        'company' => 'navn på firmaet',
         'email' => 'e-post',
         'password' => 'passord',
         'current_password' => 'passordet du har nå',

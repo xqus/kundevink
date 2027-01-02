@@ -55,7 +55,7 @@ Siden **Mandagsmail** viser hvordan den neste blir, med tallene så langt. Med *
 
 ## Hvem står som avsender {#sender}
 
-Den kommer fra %name%, og svar på den går til oss. Har kontoen tillegget [whitelabel](help:agencies/name-and-logo), kommer den i stedet med kontoens eget navn og logo, og svarene går til svaradressen som er satt under **Konto**.
+Den kommer fra %name%, og svar på den går til oss. Har kontoen tillegget [whitelabel](help:agencies/name-and-logo), kommer den i stedet med kontoens eget navn og logo, og svarene går til svaradressen som er satt under **Firma**.
 
 ## Melde seg av {#unsubscribe}
 
