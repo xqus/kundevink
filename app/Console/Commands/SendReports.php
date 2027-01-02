@@ -34,7 +34,7 @@ class SendReports extends Command
         $zones = Site::query()->distinct()->pluck('timezone')->filter(function (string $zone) {
             $now = now($zone);
 
-            return $now->isMonday() && $now->hour >= 7 && $now->hour < 12;
+            return $now->isMonday() && $now->hour >= Report::SEND_HOUR && $now->hour < 12;
         });
 
         $sites = Site::with(['account', 'recipients' => fn ($query) => $query->whereNull('unsubscribed_at')])

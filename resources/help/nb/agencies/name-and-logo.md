@@ -51,4 +51,4 @@ Uten logo bruker vi navnet som tekst.
 
 ## Se hvordan det blir {#preview}
 
-Åpne **Mandagsmail** for en av kundene. Forhåndsvisningen viser e-posten slik kunden får den. Med **Send en test til meg** får du den i innboksen.
+Åpne **Mandagsmail** for en av kundene. Forhåndsvisningen viser den neste e-posten til kunden, med tallene så langt. Med **Send en test til meg** får du den i innboksen.

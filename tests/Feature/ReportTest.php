@@ -148,6 +148,59 @@ class ReportTest extends TestCase
         Mail::assertSentCount(1);
     }
 
+    public function test_the_preview_is_the_next_email_with_the_numbers_so_far(): void
+    {
+        $this->travelTo('2026-11-14 12:00:00'); // Saturday
+        $site = $this->site();
+        $this->visits($site, '2026-11-04', 5, 1);
+        $this->visits($site, '2026-11-11', 10, 3);
+
+        $mail = new MondayReport(Report::upcoming($site));
+        $mail->assertHasSubject('Test: Uka di på nett: 3 kundevink');
+        foreach (['assertSeeInHtml', 'assertSeeInText'] as $assertSee) {
+            $mail->$assertSee('Forhåndsvisning av mandagsmailen som kommer 16. november. Uka er ikke ferdig, så tallene er fra mandag 9. november til nå.');
+            $mail->$assertSee('så langt denne uka');
+        }
+        $mail->assertDontSeeInHtml('enn uka før');
+        $this->actingAs(User::factory()->create(['account_id' => $site->account_id])->fresh());
+        $this->get(route('reports', $site))->assertOk()->assertSee('Emne: Uka di på nett: 3 kundevink');
+        $this->get(route('reports.preview', $site))->assertOk()->assertSee('Forhåndsvisning av mandagsmailen');
+
+        // The whole week is over, and the email has not gone out yet.
+        $this->travelTo('2026-11-16 05:30:00');
+        $finished = new MondayReport(Report::upcoming($site));
+        $finished->assertSeeInHtml('som kommer 16. november.');
+        $finished->assertDontSeeInHtml('er ikke ferdig');
+        $finished->assertSeeInHtml('Det er to flere enn uka før.');
+    }
+
+    public function test_the_preview_covers_the_period_the_next_email_will_cover(): void
+    {
+        $weekly = $this->site();
+        $monthly = $this->site(values: ['report_frequency' => 'monthly']);
+        $new = $this->site(values: ['report_frequency' => 'monthly', 'first_hit_at' => '2026-11-01 08:00:00']);
+
+        foreach ([
+            [$weekly, '2026-11-16 08:30:00', '2026-11-16', '2026-11-22', '2026-11-23'],
+            [$monthly, '2026-11-01 12:00:00', '2026-10-01', '2026-10-31', '2026-11-02'],
+            [$monthly, '2026-11-14 12:00:00', '2026-11-01', '2026-11-30', '2026-12-07'],
+            // The email on 2 November is skipped, because the site had no visits in October.
+            [$new, '2026-11-01 12:00:00', '2026-11-01', '2026-11-30', '2026-12-07'],
+        ] as [$site, $now, $from, $to, $sendsOn]) {
+            $this->travelTo($now);
+            $report = Report::upcoming($site);
+            $this->assertSame([$from, $to, $sendsOn], [$report->from->toDateString(), $report->to->toDateString(), $report->sendsOn->toDateString()]);
+        }
+    }
+
+    public function test_only_a_site_that_has_had_visits_is_told_that_the_code_may_be_missing(): void
+    {
+        $this->travelTo('2026-11-14 12:00:00');
+        $new = $this->site(values: ['first_hit_at' => null]);
+        (new MondayReport(Report::upcoming($new)))->assertDontSeeInHtml('falt ut')->assertSeeInHtml('når de første besøkene er registrert');
+        (new MondayReport(Report::latest($this->site())))->assertSeeInHtml('falt ut');
+    }
+
     public function test_reports_are_kept_for_later_while_no_mail_provider_is_set_up(): void
     {
         config(['mail.default' => 'log']);

@@ -47,8 +47,8 @@ const SHOTS = {
     'funnel-new': ['kari', '/sites/{site}/funnels/new', 'main'],
     'sessions': ['kari', '/sites/{site}/sessions', 'top'],
     'session': ['kari', '/sites/{site}/sessions?filter[lead]=phone', { cut: 'page', before: (page) => Promise.all([page.waitForURL(/sessions\/\d/), page.locator('tr', { has: page.locator('.tag') }).first().locator('th a').click()]) }],
-    'weekly-report': ['kari', '/sites/{site}/weekly-report', 'top'],
-    'weekly-report-email': ['kari', '/sites/{site}/weekly-report/preview', { cut: 'page', width: 680 }],
+    'weekly-report': ['kari', '/sites/{site}/weekly-report', { cut: 'top', before: widenFrame }],
+    'weekly-report-email': ['kari', '/sites/{site}/weekly-report/preview', { cut: 'page', width: 680, before: (page) => openSentEmail(page) }],
     'settings-code': ['kari', '/sites/{site}/settings', 'main > section.card:first-of-type'],
     'settings-actions': ['kari', '/sites/{site}/settings', '#automatic'],
     'settings-share': ['kari', '/sites/{site}/settings', '#share'],
@@ -64,8 +64,8 @@ const SHOTS = {
     'agency-colleagues': ['agency', '/account', 'main > section.card'],
     'agency-new-site': ['agency', '/sites/new', 'main'],
     'agency-site': ['agency', '/sites/{site}/settings', 'form.card[action$="/settings"]'],
-    'agency-recipients': ['agency', '/sites/{site}/weekly-report', 'top'],
-    'agency-email': ['agency', '/sites/{site}/weekly-report/preview', { cut: 'page', width: 680 }],
+    'agency-recipients': ['agency', '/sites/{site}/weekly-report', { cut: 'top', before: widenFrame }],
+    'agency-email': ['agency', '/sites/{site}/weekly-report/preview', { cut: 'page', width: 680, before: (page) => openSentEmail(page) }],
     'agency-clients': ['agency', '/sites/{site}/settings', '#share'],
     // What a link to the site shows when it is shared. A PNG, since not every service reads WebP.
     '../share': [null, '/help', { cut: 'top', width: 1200, height: 630, png: true, before: (page) => page.addStyleTag({ content: '.help-top kbd, .help-login { visibility: hidden }' }) }],
@@ -97,6 +97,26 @@ async function borrowSites(page, borrow) {
         App\\Models\\Site::whereIn("domain", ["fjordvik.example", "lia.example"])->update(["account_id" => $owner]);
     `], { stdio: 'ignore' });
     if (borrow) await page.goto(BASE + '/sites', { waitUntil: 'networkidle' });
+}
+
+/** The preview has the unfinished week. The help shows the email as it arrives, with a whole week. */
+async function openSentEmail(page) {
+    const id = new URL(page.url()).pathname.split('/')[2];
+    await page.setContent(execFileSync('php', ['artisan', 'tinker', '--execute', `
+        $site = App\\Models\\Site::firstWhere("public_id", "${id}");
+        echo (new App\\Mail\\MondayReport(App\\Reports\\Report::latest($site)))->render();
+    `]).toString());
+}
+
+/** Headless Chrome draws a sandboxed frame at 300 pixels, whatever its real width. */
+async function widenFrame(page) {
+    await page.evaluate(() => {
+        const frame = document.querySelector('iframe.frame');
+        frame.removeAttribute('sandbox');
+        frame.src = frame.src;
+    });
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(500);
 }
 
 async function openFullList(page) {
