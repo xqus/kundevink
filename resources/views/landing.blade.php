@@ -6,7 +6,7 @@
     $prices = config('product.prices');
     $showPrices = ! in_array(null, $prices, true);
 @endphp
-<x-base :canonical="canonical(route('landing'))" :title="config('app.name').': se hvor mange kunder nettsiden gir deg'" :description="'Nettstatistikk for små bedrifter. '.config('app.name').' teller hvor mange som trykker på telefonnummeret eller e-posten og sender skjema, og forteller det på vanlig norsk hver mandag.'">
+<x-base :canonical="canonical(route('landing'))" :title="config('app.name').': enkel nettstatistikk med godt personvern'" :description="'Se hvor mange som besøker nettsiden, hvor de kommer fra, og hva de gjør der. '.config('app.name').' er enkel nettstatistikk på norsk, uten informasjonskapsler og med data lagret i Norge.'">
     <x-slot:head><x-own-tracking /></x-slot:head>
     <a class="skip" href="#content">Hopp til innholdet</a>
     <div class="landing">
@@ -25,21 +25,26 @@
         <main id="content" style="display: contents">
             <section class="hero">
                 <div>
-                    <h1>Se hvor mange kunder nettsiden <span class="marker">faktisk</span> gir deg.</h1>
-                    <p class="lead">{{ config('app.name') }} teller hvor mange som trykket på telefonnummeret, trykket på e-posten eller sendte et skjema, og hvor de kom fra. Hver mandag får du svaret på vanlig norsk.</p>
+                    <h1>Se hva som <span class="marker">faktisk</span> skjer på nettsiden din.</h1>
+                    <p class="lead">{{ config('app.name') }} viser hvor mange som er innom, hvor de kommer fra, og hva de gjør der. Tallene er lette å forstå, og vi lagrer ikke hvem de besøkende er. Hver mandag får du en kort oppsummering på e-post.</p>
                     <div class="controls"><a class="btn" href="{{ $start }}">{{ $startText }}</a><a class="btn plain" href="#dashboard">Se dashbordet</a></div>
                     <p class="muted" style="font-size: 14px">Lagret i Norge, på servere fra et finsk selskap. Ingen informasjonskapsler.</p>
                 </div>
                 <div class="card sample">
-                    <span class="small muted">Mandagsmailen, med oppdiktede tall</span>
-                    <p class="display">God mandag! Nettsiden ga <span class="marker">7 kundevink</span> forrige uke.</p>
-                    <div class="thirds"><div><b>4</b>trykket på telefonnummer</div><div><b>2</b>sendte skjema</div><div><b>1</b>trykket på e-post</div></div>
-                    <div class="tip" style="padding: 14px 16px; border-radius: 10px"><p style="font-size: 14px"><strong>Ukas vink:</strong> Siden «Bytte varmtvannsbereder» får besøk, men gir ingen kundevink. Prøv å vise telefonnummeret ved siden av overskriften.</p></div>
+                    <span class="small muted">En uke på nettsiden, med oppdiktede tall</span>
+                    <p class="display"><span class="marker">412 besøkende</span> var innom forrige uke.</p>
+                    <svg viewBox="0 0 400 96" aria-hidden="true">
+                        <path class="area" d="M6 62 71 44 135 50 200 22 265 34 329 70 394 58V96H6Z" />
+                        <path class="line" d="M6 62 71 44 135 50 200 22 265 34 329 70 394 58" />
+                        <circle cx="71" cy="44" r="6" /><circle cx="200" cy="22" r="6" /><circle cx="265" cy="34" r="6" />
+                    </svg>
+                    <div class="thirds"><div><b>186</b>kom fra Google</div><div><b>94</b>leste prisene</div><div><b>3</b>kundevink</div></div>
+                    <p class="muted" style="font-size: 14px">Et kundevink er når noen trykker på telefonnummeret eller e-posten, eller sender et skjema.</p>
                 </div>
             </section>
 
             <section id="dashboard">
-                <h2>All statistikken, med kundene tegnet inn.</h2>
+                <h2>All statistikken på ett sted.</h2>
                 <p class="muted">Besøkende, sider, kilder og enheter slik du kjenner det fra andre verktøy. Forskjellen er at hvert kundevink vises som en prikk i grafen og som en egen kolonne overalt.</p>
                 <img class="shot" src="/images/dashboard.png" width="2560" height="1680" loading="lazy" alt="Dashbordet i {{ config('app.name') }} med nøkkeltall, en kurve over besøkende der hvert kundevink er en prikk, og tabeller over sider og henvisere.">
                 <p class="small muted" style="font-size: 14px">Eksempel med oppdiktede tall. Mørkt utseende kan slås på av dem som vil.</p>

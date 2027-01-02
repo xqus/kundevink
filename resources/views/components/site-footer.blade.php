@@ -29,7 +29,7 @@
     <div>
         <div class="about">
             <x-logo />
-            <p>Statistikk som viser hva nettsiden gir deg.</p>
+            <p>Enkel statistikk for nettsiden din.</p>
             <p>Lagret i Norge, på servere fra et finsk selskap.</p>
             <p class="made"><img src="/icons/flags/no.svg" alt="" width="20" height="15">Laget i Bergen</p>
             @if ($provider['name'])<p class="company">{{ $provider['name'] }}<br>Org.nr. {{ $provider['number'] }}</p>@endif
