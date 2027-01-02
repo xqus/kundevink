@@ -1,6 +1,6 @@
 {{-- Small bars over time for one row in a list. --}}
 @php
-    $step = ['minutes' => App\Support\Period::MINUTES.' minutter', 'hour' => 'time', 'day' => 'dag', 'week' => 'uke', 'month' => 'måned', 'year' => 'år'][$bucket];
+    $step = App\Support\Format::step($bucket);
     $top = collect($points)->sortByDesc('value')->first();
 @endphp
 @if (count($points) > 1 && $top['value'] > 0)

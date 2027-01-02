@@ -54,6 +54,12 @@ class Format
         return number_format($number, $decimals, ',', "\u{00A0}");
     }
 
+    /** What one point in a chart covers, as in "per uke". */
+    public static function step(string $bucket): string
+    {
+        return ['minutes' => Period::MINUTES.' minutter', 'hour' => 'time', 'day' => 'dag', 'week' => 'uke', 'month' => 'måned', 'year' => 'år'][$bucket];
+    }
+
     public static function percent(float $share, int $decimals = 0): string
     {
         return self::number($share * 100, $decimals)."\u{00A0}%";

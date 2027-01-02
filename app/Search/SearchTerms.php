@@ -44,24 +44,29 @@ class SearchTerms
     }
 
     /**
-     * Clicks and impressions for one term over time.
+     * One term over time. Without impressions there is no position, and days Google has not delivered yet are not known.
      *
-     * @return list<array{label: string, short: string, clicks: int, impressions: int}>
+     * @return list<array{label: string, short: string, known: bool, clicks: int, impressions: int, position: ?float}>
      */
     public function points(string $term): array
     {
-        $days = $this->query()->where('term', $term)->get(['day', 'clicks', 'impressions'])->keyBy('day');
-        // Google is behind, and days without numbers yet would look like days without searches.
+        $days = $this->query()->where('term', $term)->get(['day', 'clicks', 'impressions', 'position'])->keyBy('day');
         $newest = DB::table('search_terms')->where('site_id', $this->site->id)->max('day');
         $from = $this->period->from;
 
-        return collect($this->period->points())
-            ->filter(fn (array $point) => $from->copy()->addDays($point['offset'])->toDateString() <= $newest)
-            ->map(function (array $point) use ($from, $days) {
-                $rows = collect(range(0, $point['length'] - 1))->map(fn (int $day) => $days->get($from->copy()->addDays($point['offset'] + $day)->toDateString()));
+        return array_map(function (array $point) use ($from, $days, $newest) {
+            $rows = collect(range(0, $point['length'] - 1))->map(fn (int $day) => $days->get($from->copy()->addDays($point['offset'] + $day)->toDateString()))->filter();
+            $impressions = (int) $rows->sum('impressions');
 
-                return ['label' => $point['label'], 'short' => $point['short'], 'clicks' => (int) $rows->sum('clicks'), 'impressions' => (int) $rows->sum('impressions')];
-            })->values()->all();
+            return [
+                'label' => $point['label'],
+                'short' => $point['short'],
+                'known' => $from->copy()->addDays($point['offset'])->toDateString() <= $newest,
+                'clicks' => (int) $rows->sum('clicks'),
+                'impressions' => $impressions,
+                'position' => $impressions ? $rows->sum(fn (object $row) => $row->position * $row->impressions) / $impressions : null,
+            ];
+        }, $this->period->points());
     }
 
     private function query(): Builder
