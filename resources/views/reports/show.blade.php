@@ -49,9 +49,9 @@
             </section>
         </div>
         <section class="card">
-            <div class="controls"><h2>Slik ser den siste ut</h2>
+            <div class="controls"><h2>Slik blir den neste</h2>
                 @if ($manages)<form class="end" method="post" action="{{ route('reports.test', $site) }}">@csrf<button class="btn outline">Send en test til meg</button></form>@endif</div>
-            <p class="muted">Fra {{ $site->account->senderName() }}. Emne: {{ $subject }}</p>
+            <p class="muted">Fra {{ $site->account->senderName() }}. Emne: {{ $report->subject() }}</p>
             <iframe class="frame" src="{{ route('reports.preview', $site) }}" title="Forhåndsvisning av mandagsmailen" sandbox></iframe>
         </section>
     </div>

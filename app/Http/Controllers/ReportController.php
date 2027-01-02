@@ -24,15 +24,15 @@ class ReportController extends Controller
         return view('reports.show', [
             'site' => $site,
             'recipients' => $site->recipients()->orderBy('email')->get(),
-            'subject' => Report::latest($site)->subject(),
+            'report' => Report::upcoming($site),
             'earlierTips' => $this->earlierTips($site),
         ]);
     }
 
-    /** The email itself, shown in a frame on the page. */
+    /** The next email itself, shown in a frame on the page. */
     public function preview(Site $site): Response
     {
-        return response((new MondayReport(Report::latest($site)))->render());
+        return response((new MondayReport(Report::upcoming($site)))->render());
     }
 
     public function update(Request $request, Site $site): RedirectResponse
@@ -49,7 +49,7 @@ class ReportController extends Controller
         }
 
         try {
-            Mail::to($request->user())->send(new MondayReport(Report::latest($site)));
+            Mail::to($request->user())->send(new MondayReport(Report::upcoming($site)));
         } catch (TransportExceptionInterface $exception) {
             report($exception);
 
