@@ -8,6 +8,7 @@ use App\Stats\Partitions;
 use App\Stats\Rollup;
 use App\Tracking\VisitorHash;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 use Throwable;
 
 /** Safe to run at any time and as often as you like. */
@@ -35,6 +36,8 @@ class NightlyUpkeep extends Command
         }
 
         VisitorHash::forgetBefore(Site::earliestToday());
+        // Laravel never removes what has expired here. The limit on hits has the visitor hash in its key.
+        DB::table(config('cache.stores.database.table'))->where('expiration', '<', now()->getTimestamp())->delete();
         $partitions->extend();
 
         // Raw visits are only deleted once every daily total is safely stored.

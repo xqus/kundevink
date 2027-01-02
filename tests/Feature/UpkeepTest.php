@@ -12,6 +12,18 @@ class UpkeepTest extends TestCase
 {
     use DatabaseMigrations;
 
+    public function test_expired_cache_rows_are_deleted_since_their_keys_have_the_visitor_hash(): void
+    {
+        DB::table('cache')->insert([
+            ['key' => 'hits:old', 'value' => 'i:1;', 'expiration' => now()->subMinute()->getTimestamp()],
+            ['key' => 'hits:new', 'value' => 'i:1;', 'expiration' => now()->addMinute()->getTimestamp()],
+        ]);
+
+        $this->artisan('stats:maintain')->assertSuccessful();
+
+        $this->assertSame(['hits:new'], DB::table('cache')->pluck('key')->all());
+    }
+
     public function test_old_visits_are_deleted_and_totals_are_kept(): void
     {
         $this->travelTo('2026-06-01 10:00:00');

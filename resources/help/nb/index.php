@@ -46,7 +46,7 @@ return [
         'title' => 'Slik telles besøk',
         'summary' => 'Hvordan nettstatistikk virker, og hvorfor to verktøy aldri viser samme tall.',
         'art' => 'topic-counting',
-        'articles' => ['how-web-analytics-works', 'visitors-visits-page-views', 'cookieless', 'why-numbers-differ', 'bots', 'ad-blockers', 'referrers-and-utm', 'location-accuracy'],
+        'articles' => ['how-web-analytics-works', 'visitors-visits-page-views', 'cookieless', 'visitor-code', 'why-numbers-differ', 'bots', 'ad-blockers', 'referrers-and-utm', 'location-accuracy'],
     ],
     'privacy' => [
         'title' => 'Personvern og regler',

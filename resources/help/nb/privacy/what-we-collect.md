@@ -36,13 +36,13 @@ Alle forespørsler på nettet har med noen opplysninger, også vår:
 1. Sjekker at adressen hører til nettstedet. Ellers avvises treffet.
 2. Avviser kjente roboter.
 3. Slår opp omtrentlig by og land fra IP-adressen, i en liste på vår egen server.
-4. Lager [dagens kode](help:counting-visits/cookieless) av IP-adressen og nettleserens navn.
+4. Lager [dagens kode](help:counting-visits/cookieless) av nettstedet, IP-adressen, nettleserens navn og dagens tilfeldige tall. [Her er regnestykket](help:counting-visits/visitor-code).
 5. Forenkler nettleserens navn til type enhet, nettleser og system, uten versjoner.
 6. Lagrer resultatet. IP-adressen og det fulle nettlesernavnet er da borte.
 
 ## Det vi lagrer om et besøk {#what-we-store}
 
-- dagens kode, som ikke kan føres tilbake til en person eller en adresse
+- dagens kode, som ikke kan føres tilbake til en adresse når [dagens tilfeldige tall er borte](help:counting-visits/visitor-code#can-it-be-reversed)
 - når besøket begynte, og hvor lenge nettsiden var synlig
 - sidene som ble åpnet, med tittel
 - henviser, kanal og kampanjemerking

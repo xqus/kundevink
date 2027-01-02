@@ -69,6 +69,6 @@ I praksis betyr det:
 
 ## Når noen ber om innsyn eller sletting {#access-and-deletion-requests}
 
-Det vi lagrer om et besøk, kan ikke knyttes til en person. Vi har ikke IP-adressen, ikke navnet og ikke noe annet å slå opp på. Ber en besøkende om innsyn i «sine» besøk, finnes det derfor ikke noe å finne fram, verken for deg eller oss.
+Det vi lagrer om et besøk, sier ikke hvem det var. Vi har ikke IP-adressen, ikke navnet og ikke noe annet å slå opp på. Ber en besøkende om innsyn i «sine» besøk, finnes det derfor ikke noe å finne fram, verken for deg eller oss. Ett unntak er koden for et besøk mens [det tilfeldige tallet den er laget med](help:counting-visits/visitor-code#can-it-be-reversed), fortsatt finnes.
 
 Enkeltbesøk slettes uansett etter %days% dager.

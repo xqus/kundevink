@@ -18,6 +18,8 @@ Når et treff kommer inn, lager vi en kode av fire ting:
 
 Alt dette kvernes gjennom en regneoperasjon som bare går én vei. Ut kommer en kode som `9f2c41…`. Samme nettleser gir samme kode resten av dagen, så vi kan se at to sidevisninger hører sammen.
 
+Vil du ha algoritmen, et regneeksempel og alle detaljene, les [Besøkskoden, teknisk forklart](help:counting-visits/visitor-code).
+
 ## Hva som lagres, og hva som kastes {#stored-and-discarded}
 
 | | Lagres? |
@@ -54,6 +56,6 @@ For en liten bedrift betyr dette lite. Spørsmålet er sjelden «hvor mange unik
 
 ## Er det anonymt? {#is-it-anonymous}
 
-Vi er forsiktige med det ordet. IP-adressen er en personopplysning, og vi behandler den i det korte øyeblikket treffet kommer inn, selv om vi ikke lagrer den. Det vi lagrer, er laget for at det ikke skal kunne knyttes til en person.
+Vi er forsiktige med det ordet. IP-adressen er en personopplysning, og vi behandler den i det korte øyeblikket treffet kommer inn, selv om vi ikke lagrer den. Det vi lagrer, er laget for at det ikke skal kunne knyttes til en person. Så lenge dagens tilfeldige tall finnes, kan likevel en kjent IP-adresse prøves mot koden. Se [Kan koden føres tilbake?](help:counting-visits/visitor-code#can-it-be-reversed)
 
 Hva dette betyr for reglene, står i [Samtykke](help:privacy/consent). Der skriver vi også rett ut hva vi ikke kan love.

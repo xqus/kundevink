@@ -17,7 +17,7 @@
     <li>informasjonskapsler eller annet i nettleseren til den besøkende</li>
 </ul>
 <h2 id="counting-visitors">Hvordan vi teller besøkende</h2>
-<p>For å skille besøkende fra hverandre lager vi en kode av IP-adressen, nettleseren og et tilfeldig tall. Tallet byttes hver natt, og det gamle slettes. Derfor kan ikke en besøkende følges fra dag til dag eller fra ett nettsted til et annet.</p>
+<p>For å skille besøkende fra hverandre lager vi en kode av IP-adressen, nettleseren og et tilfeldig tall. Tallet byttes hver natt, og det gamle slettes. Derfor kan ikke en besøkende følges fra dag til dag eller fra ett nettsted til et annet. <a href="{{ route('help.article', ['counting-visits', 'visitor-code']) }}">Slik virker det teknisk</a></p>
 <h2 id="how-long">Hvor lenge</h2>
 <p>Enkeltbesøk slettes etter {{ config('product.retention_days') }} dager. Etter det er bare summer per dag igjen. Vi har sikkerhetskopier i 30 dager, så det som slettes, også det tilfeldige tallet, kan ligge der så lenge.</p>
 <h2 id="errors">Når noe går galt</h2>

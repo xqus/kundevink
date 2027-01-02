@@ -26,7 +26,7 @@ Logg inn med `kari@example.com` (ett nettsted) eller `agency@example.com` (webby
 1. `public/k.js` ligger på kundens nettside og sender treff til `POST /h`.
 2. `TrackController` sjekker treffet, slår opp sted, lager dagens besøkskode, kaster IP-adressen og legger resten i `incoming_hits`.
 3. `hits:process` gjør treffene om til rader i `visits` og `events`, hvert tiende sekund.
-4. `stats:maintain` lagrer dagssummer i `daily_stats`, sletter gårsdagens salt og sletter enkeltbesøk etter 90 dager.
+4. `stats:maintain` lagrer dagssummer i `daily_stats`, sletter gårsdagens salt og utløpte rader i `cache`, og sletter enkeltbesøk etter 90 dager.
 5. `SiteStats` leser dagssummer for ferdige dager og enkeltbesøk for resten.
 6. `reports:send` sender rapporten mandag fra kl. 07 etter klokka der nettstedet hører til. Uten nettsteder i det tidsrommet gjør den ingenting. Den kan kjøres flere ganger uten at noen får den dobbelt.
 

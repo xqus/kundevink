@@ -3,10 +3,15 @@
 namespace Tests\Feature;
 
 use App\Help\Library;
+use App\Tracking\VisitorHash;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class HelpTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_the_front_page_lists_every_section_without_cookies(): void
     {
         $response = $this->get('/help')->assertOk()->assertSee('Søk i hjelpen');
@@ -52,6 +57,18 @@ class HelpTest extends TestCase
             $this->assertStringNotContainsString(config('app.name'), $text, "{$file} should use %name%");
             $this->assertDoesNotMatchRegularExpression('/^##+ (?!.* \{#[a-z0-9-]+\}$).*$/m', $text, "{$file} has a heading without an English anchor");
             $this->assertDoesNotMatchRegularExpression('/data-kundevink|data-nettsted|data-hendelse|data-bare|kundevink\(/', $text, "{$file} shows older names in code");
+        }
+    }
+
+    public function test_the_visitor_code_in_the_help_is_what_the_code_makes(): void
+    {
+        $text = file_get_contents(resource_path('help/nb/counting-visits/visitor-code.md'));
+        $this->assertSame(1, preg_match("/salt = '([0-9a-f]{64})'/", $text, $salt));
+        $this->assertSame(1, preg_match("/agent = '([^']+)'/", $text, $agent));
+        DB::table('daily_salts')->insert(['day' => '2026-06-01', 'salt' => $salt[1]]);
+
+        foreach ([[42, '203.0.113.77'], [42, '198.51.100.20'], [43, '203.0.113.77']] as [$site, $ip]) {
+            $this->assertStringContainsString(VisitorHash::make($site, '2026-06-01', $ip, $agent[1]), $text);
         }
     }
 
