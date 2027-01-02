@@ -1,8 +1,8 @@
 @php
     $open = config('product.registration');
     $contact = config('product.contact_email');
-    $start = $open ? route('register') : ($contact ? 'mailto:'.$contact : route('login'));
-    $startText = $open ? 'Kom i gang' : ($contact ? 'Ta kontakt' : 'Logg inn');
+    $start = $open ? route('register') : '#waiting-list';
+    $startText = $open ? 'Kom i gang' : 'Sett meg på ventelisten';
     $prices = config('product.prices');
     $showPrices = ! in_array(null, $prices, true);
 @endphp
@@ -74,6 +74,27 @@
                 </div>
             </section>
             @endif
+
+            @unless ($open)
+            <section id="waiting-list">
+                <div class="card join">
+                    <div>
+                        <h2>Vil du ha {{ config('app.name') }} på nettsiden din?</h2>
+                        <p class="muted">Vi har ikke åpnet for alle ennå. Sett deg på ventelisten, så skriver vi til deg når du kan få en konto. Det koster ingenting og binder deg ikke til noe.</p>
+                        <p class="muted">Listen er for deg som har egen nettside, og for webbyråer som lager nettsider for andre.</p>
+                    </div>
+                    {{-- Counted by the server when it succeeds, so the script must not count it too. --}}
+                    <form class="stack" method="post" action="{{ route('waiting-list') }}#waiting-list" data-site-ignore>
+                        <x-counted />
+                        <x-field name="email" type="email" label="E-post" :value="$typed['email'] ?? null" required maxlength="255" autocomplete="email" />
+                        <x-field name="website" label="Nettside (valgfritt)" :value="$typed['website'] ?? null" maxlength="255" inputmode="url" autocapitalize="none" spellcheck="false" autocomplete="url" />
+                        <div class="trap" aria-hidden="true"><label>La dette feltet stå tomt <input name="subject" tabindex="-1" autocomplete="off"></label></div>
+                        <button class="btn">Sett meg på ventelisten</button>
+                        <p class="small muted">Vi bruker adressen bare til å skrive til deg om {{ config('app.name') }}. <a href="{{ route('privacy') }}#waiting-list">Slik behandler vi den</a></p>
+                    </form>
+                </div>
+            </section>
+            @endunless
         </main>
     </div>
     <x-site-footer />

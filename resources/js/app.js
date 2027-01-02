@@ -7,7 +7,7 @@ import { mountToast } from './toasts.js';
 document.querySelectorAll('[data-chart]').forEach(mountChart);
 document.querySelectorAll('[data-toast]').forEach(mountToast);
 
-/* Our own login and registration are counted by the server when they succeed, unless the browser stopped the tracking script. */
+/* Our own login, registration and waiting list are counted by the server when they succeed, unless the browser stopped the tracking script. */
 document.querySelectorAll('[data-counted]').forEach((input) => {
     input.form.addEventListener('submit', () => (input.value = window.siteEvent?.ready ? '1' : ''));
 });

@@ -23,6 +23,11 @@ class User extends Authenticatable
         return ['password' => 'hashed', 'match_weekdays' => 'boolean'];
     }
 
+    protected static function booted(): void
+    {
+        static::created(fn (User $user) => WaitingListEntry::where('email', $user->email)->delete());
+    }
+
     protected function email(): Attribute
     {
         return Attribute::set(fn (string $value) => mb_strtolower(trim($value)));
