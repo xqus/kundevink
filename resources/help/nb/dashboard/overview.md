@@ -12,7 +12,7 @@ Dashbordet er bygget for å leses ovenfra og ned. Øverst står det viktigste: h
 
 Øverst til høyre står navnet ditt. Trykk på det for å finne **Konto**, **Hjelp**, lyst eller mørkt utseende og **Logg ut**.
 
-Menyen under har sju sider:
+Fanene under går til sju sider:
 
 - **Dashbord** er oversikten du ser nå.
 - **Kundevink** viser hver enkelt henvendelse.
