@@ -31,18 +31,11 @@ class FunnelStats
         $started = $counts[1] ?? 0;
         $last = $funnel->steps->count();
 
-        $steps = $funnel->steps->map(function (FunnelStep $step) use ($counts, $started) {
-            $visits = $counts[$step->position] ?? 0;
-            $earlier = $step->position === 1 ? null : ($counts[$step->position - 1] ?? 0);
-
-            return (object) [
-                'step' => $step,
-                'visits' => $visits,
-                'share' => $started ? $visits / $started : 0,
-                'kept' => $earlier ? $visits / $earlier : null,
-                'lost' => $earlier === null ? 0 : $earlier - $visits,
-            ];
-        })->values();
+        $steps = $funnel->steps->map(fn (FunnelStep $step) => (object) [
+            'step' => $step,
+            ...self::figures($counts, $step->position),
+            'before' => $before ? (object) self::figures($before, $step->position) : null,
+        ])->values();
 
         $rate = $started ? ($counts[$last] ?? 0) / $started : 0;
         $rateBefore = ($before[1] ?? 0) > 0 ? ($before[$last] ?? 0) / $before[1] : null;
@@ -56,6 +49,26 @@ class FunnelStats
             'before' => $rateBefore,
             'change' => $rateBefore === null || ! $started || $this->period->isOnlyToday() ? null : Chart::change('share', $rate * 100, $rateBefore * 100),
             'worst' => $worst,
+        ];
+    }
+
+    /**
+     * One step: its visits, their share of those who started, and how many came on from the step before or left there.
+     *
+     * @param  Collection<int, int>  $counts
+     * @return array{visits: int, share: float, kept: ?float, lost: int}
+     */
+    private static function figures(Collection $counts, int $position): array
+    {
+        $visits = $counts[$position] ?? 0;
+        $started = $counts[1] ?? 0;
+        $earlier = $position === 1 ? null : ($counts[$position - 1] ?? 0);
+
+        return [
+            'visits' => $visits,
+            'share' => $started ? $visits / $started : 0.0,
+            'kept' => $earlier ? $visits / $earlier : null,
+            'lost' => $earlier === null ? 0 : $earlier - $visits,
         ];
     }
 
