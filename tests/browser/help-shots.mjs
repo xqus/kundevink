@@ -40,6 +40,7 @@ const SHOTS = {
     'filter-choices': ['kari', '/sites/{site}?filter[channel]=search&filter[page][contains]=/p', { cut: 'top', height: 620, before: (page) => page.locator('.filter summary').last().click() }],
     'filter-search': ['kari', '/sites/{site}', { cut: 'top', height: 620, before: searchFilters }],
     'filter-save': ['kari', '/sites/{site}?filter[channel]=search&filter[page][contains]=/p', { cut: 'top', height: 620, before: (page) => page.locator('[data-save-view] summary').click() }],
+    'saved-views': ['kari', '/sites/{site}?filter[channel]=search&filter[device]=mobile', { cut: 'top', height: 620, before: (page) => borrowViews(page, true), after: (page) => borrowViews(page, false) }],
     'dashboard-dark': ['kari', '/sites/{site}', { cut: 'top', before: (page) => page.evaluate(() => (document.documentElement.dataset.theme = 'dark')) }],
     'leads': ['kari', '/sites/{site}/leads', 'top'],
     'lead-details': ['kari', '/sites/{site}/leads', { cut: 'page', before: (page) => Promise.all([page.waitForURL(/leads\/\d/), page.locator('.card > table tr.open a').first().click()]) }],
@@ -130,6 +131,21 @@ async function borrowSites(page, borrow) {
         App\\Models\\Site::whereIn("domain", ["fjordvik.example", "lia.example"])->update(["account_id" => $owner]);
     `], { stdio: 'ignore' });
     if (borrow) await page.goto(BASE + '/sites', { waitUntil: 'networkidle' });
+}
+
+/** The example data has no saved views, so that the menu explains itself. Three are there while the picture is taken. */
+async function borrowViews(page, borrow) {
+    execFileSync('php', ['artisan', 'tinker', '--execute', `
+        $views = App\\Models\\Site::orderBy("id")->first()->savedViews();
+        ${borrow} ? $views->createMany([
+            ["name" => "Fra Google på mobil", "query" => ["filter" => ["channel" => "search", "device" => "mobile"]]],
+            ["name" => "Så på prisene", "query" => ["period" => "3m", "filter" => ["page" => "/priser"]]],
+            ["name" => "Uten Facebook", "query" => ["period" => "12m", "compare" => "last-year", "filter" => ["referrer" => ["excludes" => "facebook"]]]],
+        ]) : $views->whereIn("name", ["Fra Google på mobil", "Så på prisene", "Uten Facebook"])->delete();
+    `], { stdio: 'ignore' });
+    if (!borrow) return;
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.locator('.saved-views summary').click();
 }
 
 /** The preview has the unfinished week. The help shows the email as it arrives, with a whole week. */

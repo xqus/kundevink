@@ -235,6 +235,24 @@ summary.current-site .icon { color: var(--muted); }
 #filter-options strong { min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
 #filter-options .count { margin-left: auto; padding-left: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 #filter-options p { padding: 8px 12px; font-size: 14px; color: var(--muted); }
+.filter-tools summary.saved .icon { fill: currentColor; }
+
+/* Saved views: the name first, what it shows below, and quiet buttons for the rest. */
+.saved-views > .drop { width: 380px; }
+.saved-view-row { display: flex; align-items: center; border-radius: 8px; }
+.saved-view-row:hover, .saved-view-row.shown { background: var(--ground); }
+.saved-view-row > a { flex: 1; min-width: 0; padding: 10px 12px; }
+.drop .saved-view-row > a:is(:hover, [aria-current]) { background: none; font-weight: 400; }
+.saved-view-row > a > span { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.saved-view-row strong { font-weight: 600; }
+.saved-view-row > a .icon { color: var(--action); }
+.quiet { flex: none; width: 36px; height: 40px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--muted); }
+.quiet .icon { width: 16px; height: 16px; }
+.quiet:hover { background: color-mix(in srgb, var(--text) 9%, transparent); }
+.quiet:hover .icon { color: var(--text); }
+.saved-view-name { padding: 8px 12px 12px; display: flex; flex-direction: column; gap: 10px; }
+.saved-views-empty { padding: 10px 12px 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.saved-views-empty p .icon { width: 14px; height: 14px; vertical-align: -2px; }
 
 /* Forms */
 .stack { display: flex; flex-direction: column; gap: 16px; }
@@ -260,6 +278,9 @@ fieldset { border: 0; padding: 0; margin: 0; }
 .toast[data-toast='warning'] > .icon { background: #f7cf1d; padding: 4px; stroke-width: 2.2; }
 .toast p { flex: 1; min-width: 0; padding-block: 5px; overflow-wrap: anywhere; }
 .toast-close { flex: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: none; color: inherit; opacity: 0.75; }
+.toast-undo { min-height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.14); color: inherit; font-weight: 600; }
+.toast-undo:hover { background: rgba(255, 255, 255, 0.26); }
+.toast-undo:focus-visible { outline-color: #3fcf9a; }
 .toast-close:hover { opacity: 1; background: rgba(255, 255, 255, 0.14); }
 .toast-close:focus-visible { opacity: 1; outline-color: #3fcf9a; }
 .toast.closing { opacity: 0; pointer-events: none; }
@@ -626,6 +647,8 @@ tr.open th a::after { content: ''; position: absolute; inset: 0; }
     .controls, .top { position: relative; }
     .controls .menu, .controls .end, .top .menu { position: static; }
     .menu > .drop, .end .menu > .drop { left: 0; right: 0; }
+    .saved-views > .drop { width: auto; }
+    .quiet { width: 44px; height: 44px; }
     .filter, .filter-tools .menu { position: static; }
     .filter-bar .drop { width: auto; }
     .filter-bar { flex-wrap: wrap; gap: 6px; }

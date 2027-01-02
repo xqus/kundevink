@@ -4,6 +4,7 @@ import { mountFunnelForm } from './funnel-form.js';
 import { mountList, mountListDialog } from './lists.js';
 import { mountLiveMap } from './live-map.js';
 import { mountRemember, remember } from './remember.js';
+import { mountSavedView } from './saved-views.js';
 import { mountToast } from './toasts.js';
 
 mountRemember();
@@ -126,6 +127,11 @@ document.querySelectorAll('dialog[open][data-modal]').forEach((dialog) => {
 });
 
 document.querySelectorAll('[data-filter-bar]').forEach(mountFilterBar);
+document.querySelectorAll('[data-saved-view]').forEach(mountSavedView);
+document.querySelector('[data-start-filter]')?.addEventListener('click', (event) => {
+    event.target.closest('details').open = false;
+    document.querySelector('[data-open-filter]').click();
+});
 document.querySelectorAll('[data-list]').forEach(mountList);
 document.querySelectorAll('[data-funnel-form]').forEach(mountFunnelForm);
 const listDialog = document.querySelector('[data-list-dialog]');

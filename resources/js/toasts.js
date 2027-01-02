@@ -17,10 +17,10 @@ export function mountToast(toast) {
     const start = () => {
         stop();
         if (toast.dataset.toast !== 'status' || document.hidden || toast.matches(':hover, :focus-within')) return;
-        timer = setTimeout(close, 5000 + text.textContent.length * 60);
+        timer = setTimeout(close, (toast.querySelector('form') ? 10000 : 5000) + text.textContent.length * 60);
     };
 
-    toast.querySelector('button').addEventListener('click', close);
+    toast.querySelector('.toast-close').addEventListener('click', close);
     toast.addEventListener('pointerenter', stop);
     toast.addEventListener('pointerleave', start);
     toast.addEventListener('focusin', stop);
