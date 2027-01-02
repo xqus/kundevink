@@ -63,7 +63,7 @@ Du betaler med faktura. Hvem den skal til, fyller du ut under **Konto**, [Faktur
 
 Da får du først en beskjed i dashbordet. Bare du og kollegene på kontoen ser den, ikke de du deler tallene med. Har du betalt nylig, kan du se bort fra den.
 
-Blir fakturaen likevel ikke betalt, kan vi stenge dashbordet og mandagsmailen. Vi teller besøkene hele tiden og sletter ingenting, så alt er på plass igjen når du har betalt. Det er alltid en av oss som vurderer det, aldri noe som skjer av seg selv. [Skriv til oss](mailto:%contact%) hvis noe er feil.
+Er fakturaen fortsatt ikke betalt 14 dager etter at vi har minnet deg på det, kan vi stenge dashbordet og mandagsmailen. Det står også i [vilkårene](/terms#price). Vi teller besøkene hele tiden og sletter ingenting, så alt er på plass igjen når du har betalt. Det er alltid en av oss som vurderer det, aldri noe som skjer av seg selv. [Skriv til oss](mailto:%contact%) hvis noe er feil.
 
 ## Vil du prøve? {#get-started}
 

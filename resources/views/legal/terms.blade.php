@@ -1,6 +1,6 @@
 {{-- The text only. The help section puts its frame around it. Every heading needs an English id. --}}
 @php($provider = config('product.provider'))
-<p>Gjelder fra 1. januar 2027.</p>
+<p>Gjelder fra 2. januar 2027.</p>
 <h2 id="parties">Hvem avtalen er mellom</h2>
 <p>{{ config('app.name') }} leveres av {{ $provider['name'] }}, org.nr. {{ $provider['number'] }} («vi»). Avtalen er med bedriften, byrået eller organisasjonen som har kontoen («du»). Tjenesten er laget for virksomheter, ikke for privat bruk. Den som oppretter kontoen, må ha lov til å gjøre det på vegne av virksomheten.</p>
 <h2 id="service">Tjenesten</h2>
@@ -25,6 +25,7 @@
 <p>Hva vi leser og lagrer, og hvor lenge, står på siden om <a href="{{ route('privacy') }}">personvern</a>.</p>
 <h2 id="price">Pris</h2>
 <p>Du betaler bare for det du har sagt ja til på forhånd. Endrer vi prisen, får du beskjed på e-post minst 30 dager før, og kan si opp før den nye prisen gjelder.</p>
+<p>Er en faktura ikke betalt 14 dager etter at vi har minnet deg på det, kan vi stenge dashbordet til den er betalt. Vi teller besøkene og sletter ingenting.</p>
 <h2 id="operation-and-changes">Drift og endringer</h2>
 <p>Vi gjør det vi kan for at tjenesten virker, men lover ikke at den alltid er tilgjengelig eller uten feil. Vi kan endre, legge til og fjerne funksjoner. Fjerner vi noe viktig, sier vi fra i god tid.</p>
 <h2 id="ending">Når avtalen slutter</h2>
