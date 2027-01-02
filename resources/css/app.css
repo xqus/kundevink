@@ -350,7 +350,7 @@ tbody th { font-weight: 500; }
 .row-meta tbody th, .row-meta tbody td { padding-bottom: 9px; }
 .row-meta thead .num { width: auto; padding-left: 12px; white-space: nowrap; overflow-wrap: normal; }
 .bars .row-meta th:not(.num) { white-space: normal; }
-@media (max-width: 600px) { .full-list .bars > thead .num { width: 60px; } .full-list .bars > * > tr > :not(.toggle) { padding-inline: 4px; } .full-list .toggle { width: 40px; } .full-list .toggle .btn { width: 40px; padding: 0; } }
+@media (max-width: 600px) { .full-list .bars > thead .num { width: 60px; } .full-list .cities > .bars > thead .num { width: 78px; } .full-list .bars > * > tr > :not(.toggle) { padding-inline: 4px; } .full-list .toggle { width: 40px; } .full-list .toggle .btn { width: 40px; padding: 0; } }
 dialog#full-list { width: min(760px, calc(100vw - 32px)); }
 .bars tbody th a { color: var(--text); text-decoration: none; }
 .bars tbody th a:hover { text-decoration: underline; }
