@@ -1,5 +1,7 @@
 @props(['name', 'label', 'type' => 'text', 'value' => null, 'hint' => null])
 @php($id = $attributes->get('id', $name))
+{{-- Pages without a session have no errors unless the controller shares them. --}}
+@php($errors ??= new Illuminate\Support\ViewErrorBag)
 <div class="field">
     <label for="{{ $id }}">{{ $label }}</label>
     <input {{ $attributes->merge(['id' => $id]) }} type="{{ $type }}" name="{{ $name }}"

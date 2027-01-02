@@ -42,3 +42,9 @@ Det er også laget for [webbyråer](help:agencies/control-panel) som vil vise ku
 ## Neste steg {#next-steps}
 
 Har du en konto, er neste steg å [legge inn koden](help:getting-started/install). Det tar et par minutter.
+
+## Har du ikke konto ennå? {#waiting-list}
+
+Vi har ikke åpnet for alle ennå. Sett deg på [ventelisten på forsiden](/#waiting-list), så skriver vi til deg når du kan få en konto. Du trenger bare å oppgi e-postadressen din. Skriv gjerne nettsiden også, så vet vi litt mer om hva du trenger.
+
+Vil du av listen igjen, skriv til [%contact%](mailto:%contact%), så sletter vi deg. Hva vi lagrer, står i [personvernerklæringen vår](/privacy#waiting-list).

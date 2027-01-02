@@ -111,6 +111,13 @@ Under Innstillinger kan eieren også lage en lenke som viser dashbordet uten inn
 
 Lag den første kontoen med `php artisan account:create`. Åpen registrering er av til `REGISTRATION_OPEN=true`.
 
+Så lenge registreringen er av, har forsiden en venteliste (`waiting_list`). Den som får en konto, tas av listen av seg selv. Åpnes registreringen, forsvinner skjemaet, og da må delen om ventelisten i `getting-started/what-is-this.md` bort.
+
+```sh
+php artisan waiting-list                             # hvem som står der
+php artisan waiting-list --remove=kunde@example.com   # når noen ber om å bli slettet
+```
+
 ## Adresser
 
 Alle adresser er på engelsk, også navnene etter spørsmålstegnet (`?period=4w&filter[page]=/priser`). De første dagene var de norske, og slike lenker ligger i e-poster, delte lenker og lagrede visninger. `App\Support\Address` oversetter dem. `MovedController` sender gamle stier videre, og `EnglishAddresses` gjør det samme med gamle ord i spørringen. Fjern aldri noe derfra. Dimensjonene heter det samme i adresser, kode og database.
@@ -129,7 +136,7 @@ Flagg og logoer ligger i `public/icons`, med lisensene i `LICENSES.txt`. `App\Su
 
 `<x-own-tracking />` legger sporingskoden på en åpen side. ID-en står i `config('product.own_site')` og er bare satt i produksjon, så lokale kjøringer, tester og skjermbilder sender ingenting. Bruk den aldri på sider bak innloggingen, delte lenker, kundenes offentlige statistikk eller adresser med en hemmelig kode.
 
-Innlogging og registrering telles av serveren når de lykkes (`App\Tracking\OwnSite`), og bare når sporingskoden fikk kjøre i nettleseren.
+Innlogging, registrering og påmelding til ventelisten telles av serveren når de lykkes (`App\Tracking\OwnSite`), og bare når sporingskoden fikk kjøre i nettleseren.
 
 ## Produksjon (UpCloud og Forge)
 

@@ -35,7 +35,16 @@
             </ul>
             <p>Vi sender ingenting om de besøkende til Google. Bruken vår av opplysninger fra Googles API-er følger <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">Google API Services User Data Policy</a>, også kravene om begrenset bruk (Limited Use).</p>
             <h2>På våre egne sider</h2>
-            <p>Vi bruker {{ config('app.name') }} på våre egne åpne sider også, på samme måte. Når noen logger inn eller oppretter konto, teller vi at det skjedde, men ikke hvem det var. Sidene bak innloggingen teller vi ikke. Innloggingen bruker en informasjonskapsel for å huske at du er logget inn.</p>
+            <p>Vi bruker {{ config('app.name') }} på våre egne åpne sider også, på samme måte. Når noen logger inn, oppretter konto eller setter seg på ventelisten, teller vi at det skjedde, men ikke hvem det var. Sidene bak innloggingen teller vi ikke. Innloggingen bruker en informasjonskapsel for å huske at du er logget inn.</p>
+            <h2 id="waiting-list">Når du står på ventelisten</h2>
+            <p>For opplysningene på ventelisten er vi selv behandlingsansvarlig.</p>
+            <ul>
+                <li><strong>Dette lagrer vi:</strong> e-postadressen din, nettsiden hvis du skriver den inn, og når du satte deg på listen.</li>
+                <li><strong>Hvorfor:</strong> for å skrive til deg om {{ config('app.name') }} og når du kan få en konto, slik du har bedt om. Vi bruker det ikke til noe annet, og gir det ikke videre for markedsføring.</li>
+                <li><strong>Hvem som får dem:</strong> de samme leverandørene som for dem som har konto, se under.</li>
+                <li><strong>Hvor lenge:</strong> til du får en konto, eller til du ber oss slette deg, og i sikkerhetskopiene i 30 dager til.</li>
+                <li><strong>Vil du av listen?</strong> @if ($email = config('product.contact_email'))Skriv til <a href="mailto:{{ $email }}">{{ $email }}</a> fra adressen du meldte på, så sletter vi den. @endif Du har også de andre rettighetene som står under.</li>
+            </ul>
             <h2 id="customers">Når du har konto hos oss</h2>
             <p>For opplysninger om dem som har konto eller får tilgang, er vi selv behandlingsansvarlig. Om de besøkende på kundenes nettsider er vi databehandler. @if (config('product.provider.name'))Det står mer i <a href="{{ route('dpa') }}">databehandleravtalen</a>. @endif</p>
             <ul>
