@@ -135,7 +135,7 @@ svg.icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentCol
 .btn.back .icon { width: 16px; height: 16px; flex: none; }
 .btn.back span { overflow: hidden; text-overflow: ellipsis; }
 .head .btn.back { margin-bottom: 12px; }
-.auth .card .btn.back { justify-self: start; margin-top: 16px; }
+.auth .card .btn.back { align-self: flex-start; margin-top: 16px; }
 .btn.danger { background: none; color: var(--danger); border: 1px solid currentColor; }
 .btn.danger:hover { background: color-mix(in srgb, var(--danger) 10%, transparent); color: var(--danger); }
 .btn[aria-pressed='true'] { background: var(--ground); }
