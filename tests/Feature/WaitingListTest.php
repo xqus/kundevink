@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Mail\WaitingListJoined;
 use App\Models\Site;
 use App\Models\User;
 use App\Models\WaitingListEntry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class WaitingListTest extends TestCase
@@ -24,6 +26,32 @@ class WaitingListTest extends TestCase
 
         $this->assertSame(['kari@fjordvik.example'], WaitingListEntry::pluck('email')->all());
         $this->assertDatabaseHas('waiting_list', ['website' => 'fjordvik.example']);
+    }
+
+    public function test_we_get_one_email_about_each_new_place(): void
+    {
+        config(['product.contact_email' => 'post@eksempel.example']);
+        Mail::fake();
+        foreach (['ugyldig', 'kari@fjordvik.example', 'kari@fjordvik.example'] as $email) {
+            $this->post('/waiting-list', ['email' => $email, 'website' => 'fjordvik.example/?a=1&b=2']);
+        }
+
+        Mail::assertSentCount(1);
+        Mail::assertSent(WaitingListJoined::class, function (WaitingListJoined $mail): bool {
+            $mail->assertTo('post@eksempel.example')->assertHasReplyTo('kari@fjordvik.example')
+                ->assertHasSubject('Ny på ventelisten: kari@fjordvik.example')
+                ->assertSeeInText('fjordvik.example/?a=1&b=2')->assertSeeInText('På ventelisten nå: 1');
+
+            return true;
+        });
+    }
+
+    public function test_the_place_is_kept_when_the_email_fails(): void
+    {
+        config(['mail.default' => 'smtp', 'mail.mailers.smtp.host' => '127.0.0.1', 'mail.mailers.smtp.port' => 1]);
+
+        $this->post('/waiting-list', ['email' => 'kari@fjordvik.example'])->assertRedirect('/waiting-list/thanks');
+        $this->assertDatabaseHas('waiting_list', ['email' => 'kari@fjordvik.example']);
     }
 
     public function test_an_error_is_shown_with_what_was_typed(): void

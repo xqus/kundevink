@@ -21,7 +21,7 @@ class ShowWaitingList extends Command
 
                 return self::FAILURE;
             }
-            $this->info("Removed {$email} from the waiting list.");
+            $this->info("Removed {$email} from the waiting list. Delete the email about it too.");
 
             return self::SUCCESS;
         }

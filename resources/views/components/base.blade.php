@@ -1,5 +1,5 @@
 {{-- `canonical` marks a public page search engines may list: it adds the address and what a shared link shows. --}}
-@props(['title', 'description' => null, 'canonical' => null, 'type' => 'website', 'index' => true])
+@props(['title', 'description' => null, 'canonical' => null, 'type' => 'website', 'image' => '/images/share-home.png', 'index' => true])
 <!doctype html>
 <html lang="nb" data-theme="{{ auth()->user()?->theme === 'dark' && ! ($shared ?? false) && ! request()->routeIs('landing', 'privacy', 'terms', 'dpa') ? 'dark' : 'light' }}">
 <head>
@@ -16,7 +16,7 @@
         <meta property="og:url" content="{{ $canonical }}">
         <meta property="og:title" content="{{ $title }}">
         @if ($description)<meta property="og:description" content="{{ $description }}">@endif
-        <meta property="og:image" content="{{ canonical('/images/share.png') }}">
+        <meta property="og:image" content="{{ canonical($image) }}">
         <meta property="og:image:width" content="1200">
         <meta property="og:image:height" content="630">
         <meta name="twitter:card" content="summary_large_image">

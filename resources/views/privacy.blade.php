@@ -1,4 +1,4 @@
-<x-base :title="'Slik behandler '.config('app.name').' besøksdata'">
+<x-base :canonical="canonical(route('privacy'))" :title="'Slik behandler '.config('app.name').' besøksdata'">
     <x-slot:head><x-own-tracking /></x-slot:head>
     <div class="landing" style="gap: 40px">
         <header class="top"><x-logo /></header>
@@ -39,11 +39,11 @@
             <h2 id="waiting-list">Når du står på ventelisten</h2>
             <p>For opplysningene på ventelisten er vi selv behandlingsansvarlig.</p>
             <ul>
-                <li><strong>Dette lagrer vi:</strong> e-postadressen din, nettsiden hvis du skriver den inn, og når du satte deg på listen.</li>
+                <li><strong>Dette lagrer vi:</strong> e-postadressen din, nettsiden hvis du skriver den inn, og når du satte deg på listen. Vi får også en e-post med adressen og nettsiden når du melder deg på.</li>
                 <li><strong>Hvorfor:</strong> for å skrive til deg om {{ config('app.name') }} og når du kan få en konto, slik du har bedt om. Vi bruker det ikke til noe annet, og gir det ikke videre for markedsføring.</li>
-                <li><strong>Hvem som får dem:</strong> de samme leverandørene som for dem som har konto, se under.</li>
+                <li><strong>Hvem som får dem:</strong> de samme leverandørene som for dem som har konto, også Mailgun, som sender e-posten. Se under.</li>
                 <li><strong>Hvor lenge:</strong> til du får en konto, eller til du ber oss slette deg, og i sikkerhetskopiene i 30 dager til.</li>
-                <li><strong>Vil du av listen?</strong> @if ($email = config('product.contact_email'))Skriv til <a href="mailto:{{ $email }}">{{ $email }}</a> fra adressen du meldte på, så sletter vi den. @endif Du har også de andre rettighetene som står under.</li>
+                <li><strong>Vil du av listen?</strong> @if ($email = config('product.contact_email'))Skriv til <a href="mailto:{{ $email }}">{{ $email }}</a> fra adressen du meldte på, så sletter vi den, også i e-posten vi fikk. @endif Du har også de andre rettighetene som står under.</li>
             </ul>
             <h2 id="customers">Når du har konto hos oss</h2>
             <p>For opplysninger om dem som har konto eller får tilgang, er vi selv behandlingsansvarlig. Om de besøkende på kundenes nettsider er vi databehandler. @if (config('product.provider.name'))Det står mer i <a href="{{ route('dpa') }}">databehandleravtalen</a>. @endif</p>

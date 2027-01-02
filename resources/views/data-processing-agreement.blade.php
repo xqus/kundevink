@@ -2,7 +2,7 @@
     $provider = config('product.provider');
     $days = config('product.retention_days');
 @endphp
-<x-base :title="'Databehandleravtale for '.config('app.name')">
+<x-base :canonical="canonical(route('dpa'))" :title="'Databehandleravtale for '.config('app.name')">
     <x-slot:head><x-own-tracking /></x-slot:head>
     <div class="landing" style="gap: 40px">
         <header class="top"><x-logo /></header>
