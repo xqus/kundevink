@@ -221,6 +221,11 @@ class TrackingTest extends TestCase
         $this->hit(['u' => 'https://eksempel-rorlegger.example/kontakt']);
         $this->process();
         $this->assertSame(['/priser', '/priser', 'Trykket på telefonnummer', '/kontakt'], array_column($this->getJson($url)->json('hits'), 'text'));
+        $this->hit(['u' => 'https://eksempel-rorlegger.example/'], ['REMOTE_ADDR' => '203.0.113.78']);
+        $this->process();
+        $live = $this->getJson($url)->assertJsonFragment(['page' => '/', 'page_title' => 'Forsiden'])->json();
+        $this->assertContains(['/', 'Forsiden'], array_map(fn ($hit) => [$hit['text'], $hit['page_title']], $live['hits']));
+        $this->assertContains(['Trykket på telefonnummer', null], array_map(fn ($hit) => [$hit['text'], $hit['page_title']], $live['hits']));
 
         $this->travel(6)->minutes();
         $this->getJson($url)->assertJson(['visitors' => 0, 'places' => []]);

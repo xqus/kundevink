@@ -65,17 +65,21 @@ class DashboardController extends Controller
         $cursor = $after ?? $stats->lastEventId();
         $hits = $after === null ? $stats->recentHits() : $stats->hitsAfter($after);
 
+        $sessions = $stats->liveSessions();
+        $titles = PageTitles::for($site, $sessions->pluck('exit_path')->concat($hits->where('kind', 'pageview')->pluck('path'))->map(strval(...)));
+
         return response()->json([
             'visitors' => $stats->liveVisitors(),
             'places' => $stats->livePlaces()->map(fn ($row) => self::spot($row, $home) + ['visitors' => (int) $row->visitors, 'sessions' => (int) $row->sessions]),
-            'sessions' => $stats->liveSessions()->map(fn ($row) => self::spot($row, $home) + self::session($row, $site) + ['page' => $row->exit_path]),
-            'hits' => $hits->map(function ($row) use ($site, $home) {
+            'sessions' => $sessions->map(fn ($row) => self::spot($row, $home) + self::session($row, $site) + ['page' => $row->exit_path, 'page_title' => $titles[$row->exit_path]]),
+            'hits' => $hits->map(function ($row) use ($site, $home, $titles) {
                 $at = Carbon::parse($row->occurred_at);
 
                 return self::spot($row, $home) + self::session($row, $site) + [
                     'at' => $at->timestamp,
                     'time' => $at->timezone($site->timezone)->format('H.i'),
                     'text' => $row->kind === 'pageview' ? $row->path : Format::action($row->name),
+                    'page_title' => $row->kind === 'pageview' ? $titles[$row->path] : null,
                     'lead' => $row->is_lead ? route('leads.show', [$site, $row->day, $row->id]) : null,
                 ];
             }),

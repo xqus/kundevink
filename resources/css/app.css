@@ -548,7 +548,6 @@ tr.open th a::after { content: ''; position: absolute; inset: 0; }
     .cards-on-phone tr { border-top: 1px solid var(--line); padding: 12px 0; }
     .cards-on-phone td, .cards-on-phone th { border: 0; padding: 3px 0; text-align: left; }
     .cards-on-phone td[data-label] { display: flex; justify-content: space-between; gap: 12px; }
-    .map-foot li { flex-wrap: wrap; gap: 2px 12px; }
     .visits .summary { width: auto; max-width: none; }
     .summary > div { flex-wrap: wrap; }
     .summary .pages { flex-basis: 100%; white-space: normal; overflow-wrap: anywhere; }
@@ -600,13 +599,32 @@ dialog.modal > * + * { margin-top: 14px; }
 .ping { z-index: 1; pointer-events: none; }
 .ping::before, .ping::after { content: ''; position: absolute; width: 110px; height: 110px; translate: -50% -50%; border-radius: 50%; border: 3px solid var(--chart); opacity: 0; }
 .ping.warm::before, .ping.warm::after { border-color: var(--bar-lead); background: color-mix(in srgb, var(--dot) 30%, transparent); }
-.map-foot { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 14px 40px; }
-.map-foot ul { list-style: none; padding: 0; margin-top: 6px; max-height: 168px; overflow-y: auto; }
-.map-foot li { display: flex; align-items: center; gap: 12px; padding: 4px 8px; border-radius: 6px; }
-.map-foot li > :nth-child(2) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.map-foot li .device { flex-wrap: nowrap; flex: none; }
-.map-foot li > :nth-child(3) { margin-left: auto; text-align: right; }
-.map-foot li a { white-space: nowrap; }
+.map-foot { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; }
+.map-foot section { container-type: inline-size; min-width: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.map-foot h3 { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; background: var(--ground); font-size: 15px; }
+.map-foot section:first-child h3::before, .map-foot [data-sessions] a::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--chart); }
+.map-foot .count { padding: 1px 8px; border-radius: 999px; background: var(--card); color: var(--muted); font: 600 12px/1.5 var(--body); letter-spacing: 0; }
+.map-foot h3 .link { margin-left: auto; font-family: var(--body); font-weight: 400; letter-spacing: 0; }
+.map-foot ul { list-style: none; padding: 0; max-height: 264px; overflow-y: auto; }
+.map-foot li { display: grid; align-items: center; gap: 2px 14px; padding: 8px 14px; border-top: 1px solid var(--line); }
+.map-foot [data-sessions] li { grid-template-columns: minmax(0, 1fr) auto; }
+.map-foot [data-sessions] .on-page { grid-column: 1 / -1; grid-row: 2; padding-left: 16px; }
+.map-foot [data-log] li { grid-template-columns: 2.6rem minmax(0, 1fr) auto; }
+.map-foot li.muted { display: block; }
+.map-foot li.lead { background: var(--tip); }
+.map-foot [data-sessions] a { display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 600; text-decoration: none; }
+.map-foot [data-sessions] a:hover { text-decoration: underline; }
+.map-foot .on-page { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.map-foot .time { font-size: 14px; font-variant-numeric: tabular-nums; }
+.map-foot .tag { justify-self: start; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: none; }
+.map-foot li .device { flex-wrap: nowrap; font-size: 14px; white-space: nowrap; }
+/* In a narrow list every part has a line of its own. */
+@container (max-width: 440px) {
+    .map-foot [data-sessions] li { grid-template-columns: minmax(0, 1fr); }
+    .map-foot [data-sessions] .device { grid-row: 3; padding-left: 16px; }
+    .map-foot [data-log] li { grid-template-columns: 2.6rem minmax(0, 1fr); }
+    .map-foot [data-log] .device { grid-column: 2; }
+}
 .link { padding: 0; border: 0; background: none; color: var(--action); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }
 @media (prefers-reduced-motion: no-preference) {
     .ping::before, .ping::after { animation: ping 1.6s ease-out; }

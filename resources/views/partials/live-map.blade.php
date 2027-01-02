@@ -18,7 +18,7 @@
     </div>
     <div class="map-foot">
         <section>
-            <h3><span data-heading>Økter akkurat nå</span> <button type="button" class="link" data-all hidden>Vis alle</button></h3>
+            <h3><span data-heading>Økter akkurat nå</span> <span class="count" data-total hidden></span> <button type="button" class="link" data-all hidden>Vis alle</button></h3>
             <ul data-sessions></ul>
         </section>
         <section>

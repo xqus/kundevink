@@ -10,8 +10,10 @@ summary: Et kart over dem som er inne på nettsiden de siste fem minuttene, med 
 
 - **En prikk per by** der noen er inne nå. Trykk på prikken for å åpne [økten](help:dashboard/sessions#inside-a-session). Er det flere økter i byen, viser lista under bare dem.
 - **En ring** hver gang det kommer et nytt treff. Ringen er gul når treffet er et kundevink.
-- **Økter akkurat nå**: hver økt, siden den er på, flagg, nettleser, system og sted. Økter med ukjent sted står også her. Trykk på navnet for å åpne økten.
-- **Dette skjer nå**: det siste hver økt gjorde, med lenke til økten. Kundevink er markert, og blir stående på en egen linje. Trykk på et kundevink for å se mer om det.
+- **Økter akkurat nå**: hvem som er inne. Hver økt står med navn, flagg, nettleser, system og sted, og under står siden den er på, for eksempel «Er på Forsiden». Tallet ved overskriften er antall økter. Økter med ukjent sted står også her. Trykk på navnet for å åpne økten.
+- **Dette skjer nå**: en logg over det siste hver økt gjorde, med det nyeste øverst. Hver linje har klokkeslett, hva som skjedde, for eksempel «Så på Priser», og hvilken økt det var. Kundevink er markert med gult, og blir stående på en egen linje. Trykk på et kundevink for å se mer om det.
+
+Sidene står med navnet sitt, ikke bare adressen. Hold pekeren over navnet for å se adressen.
 
 Samme kundevink telles én gang per besøk. Trykker noen på telefonnummeret to ganger, kommer det bare én linje.
 

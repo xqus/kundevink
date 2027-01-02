@@ -18,7 +18,7 @@ const inside = ([west, south, east, north], place) => place.lon >= west && place
 
 export function mountLiveMap(dialog, opener, number) {
     const find = (name) => dialog.querySelector(`[data-${name}]`);
-    const [area, land, markers, list, heading, all, log, count, problem, sound] = ['area', 'land', 'markers', 'sessions', 'heading', 'all', 'log', 'count', 'problem', 'sound'].map(find);
+    const [area, land, markers, list, heading, total, all, log, count, problem, sound] = ['area', 'land', 'markers', 'sessions', 'heading', 'total', 'all', 'log', 'count', 'problem', 'sound'].map(find);
     // From the closest view to the whole world. Each is west, south, east, north.
     const views = [...dialog.querySelectorAll('[data-view]')];
     const bounds = (button) => button.dataset.view.split(',').map(Number);
@@ -104,17 +104,25 @@ export function mountLiveMap(dialog, opener, number) {
         return node;
     }
 
-    /* The flag, browser and system. The name of the place is in the list of sessions, and in the flag's own text. */
-    function from(session, place = '') {
+    /* The flag, browser and system, or only the flag. The name of the place is in the list of sessions, and in the flag's own text. */
+    function from(session, place = '', onlyFlag = false) {
         const node = element('span', 'muted device');
         const symbols = element('span', 'symbols');
-        symbols.append(...session.symbols.map(({ url, name, flag }) => {
+        symbols.append(...session.symbols.filter(({ flag }) => flag || !onlyFlag).map(({ url, name, flag }) => {
             const picture = element('img', flag ? 'symbol flag' : 'symbol');
             picture.src = url;
             picture.alt = picture.title = name;
             return picture;
         }));
         node.append(symbols, place);
+        return node;
+    }
+
+    /* "Er på Forsiden": a few small words, and then the name of the page. The address shows on hover. */
+    function page(words, title, path) {
+        const node = element('span', 'on-page');
+        node.append(element('small', 'muted', words), ` ${title}`);
+        if (title !== path) node.title = path;
         return node;
     }
 
@@ -134,12 +142,14 @@ export function mountLiveMap(dialog, opener, number) {
         }
         heading.textContent = only === null ? 'Økter akkurat nå' : `Økter fra ${rows[0].name}`;
         all.hidden = only === null;
+        total.textContent = rows.length;
+        total.hidden = !rows.length;
         list.replaceChildren(...rows.map((session) => {
             const row = element('li');
             row.dataset.session = session.session;
             const open = link(session);
             open.dataset.focus = `session ${session.session}`;
-            row.append(open, element('span', '', session.page), from(session, session.name));
+            row.append(open, page('Er på', session.page_title, session.page), from(session, session.name));
             return row;
         }));
         if (!rows.length) list.append(element('li', 'muted', 'Ingen er innom akkurat nå. Kartet oppdaterer seg selv.'));
@@ -176,15 +186,18 @@ export function mountLiveMap(dialog, opener, number) {
     function tell(hit) {
         log.querySelector('[data-empty]')?.remove();
         const line = element('li');
-        let text = element('span', '', hit.text);
+        let text = hit.page_title === null ? element('span', 'on-page', hit.text) : page('Så på', hit.page_title, hit.text);
         if (hit.lead) {
+            line.className = 'lead';
             text = element('a', 'tag', hit.text);
             text.href = hit.lead;
         } else {
             log.querySelector(`[data-latest="${hit.session}"]`)?.remove();
             line.dataset.latest = hit.session;
         }
-        line.append(element('span', 'muted', hit.time), text, from(hit), link(hit));
+        const who = from(hit, '', true);
+        who.append(link(hit));
+        line.append(element('span', 'muted time', hit.time), text, who);
         log.prepend(line);
         // Make room by dropping the oldest page view first.
         while (log.children.length > 12) ([...log.querySelectorAll('[data-latest]')].at(-1) ?? log.lastChild).remove();
