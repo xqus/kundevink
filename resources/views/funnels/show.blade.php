@@ -18,27 +18,13 @@
     <section class="card">
         <dl class="goal-figures">
             <div><dt>Kom gjennom</dt><dd><strong class="marker">{{ App\Support\Format::percent($result->rate, 1) }}</strong>@if ($result->change) <span @class(['small', 'up' => $result->change['up'] === true, 'down' => $result->change['up'] === false])>{{ $result->change['text'] }}</span>@endif @if ($result->before !== null)<span class="small muted">før: {{ App\Support\Format::percent($result->before, 1) }}</span>@endif</dd></div>
-            <div><dt>Startet</dt><dd><strong>{{ num($result->started) }}</strong></dd></div>
-            <div><dt>Kom til siste steg</dt><dd><strong>{{ num($result->completed) }}</strong></dd></div>
         </dl>
         @if ($result->started === 0)
             <p class="muted">Ingen besøk tok det første steget i perioden.</p>
         @elseif ($result->worst)
             <p>Flest falt fra før «{{ $name($result->worst->step) }}»: {{ num($result->worst->lost) }} av {{ num($result->worst->lost + $result->worst->visits) }} besøk kom ikke dit.</p>
         @endif
-        <ol class="funnel">
-            @foreach ($result->steps as $row)
-                @php($page = $row->step->kind === App\Models\FunnelStep::PAGE ? $row->step->pattern() : null)
-                <li style="--w: {{ round($row->share * 100, 2) }}%">
-                    @if ($row->step->position > 1)
-                        <p class="funnel-between small muted">@if ($row->kept !== null)<strong>{{ App\Support\Format::percent($row->kept, 1) }}</strong> gikk videre, {{ num($row->lost) }} falt fra @else Ingen kom så langt @endif</p>
-                    @endif
-                    <div class="funnel-name"><span class="funnel-number" aria-hidden="true">{{ $row->step->position }}</span><span><strong>{{ $name($row->step) }}</strong>@if ($page !== null && ($row->step->goal || $titles[$page] !== $page))<br><span class="small muted">{{ $page }}</span>@endif</span></div>
-                    <div class="funnel-count"><strong>{{ num($row->visits) }}</strong> <span class="small muted">{{ App\Support\Format::percent($row->share, 1) }}</span></div>
-                    <div class="funnel-bar" aria-hidden="true"><i></i></div>
-                </li>
-            @endforeach
-        </ol>
+        @include('funnels.steps', ['steps' => $result->steps])
     </section>
 
     @if (collect($points)->sum('value') > 0 && count($points) > 1)

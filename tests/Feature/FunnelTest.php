@@ -189,6 +189,9 @@ class FunnelTest extends TestCase
         $result = $this->get(route('funnels.show', [$this->site, $funnel, 'from' => '2026-11-15', 'to' => '2026-11-18']))->viewData('result');
         $this->assertSame([0.5, 0.25, true], [$result->rate, $result->before, $result->change['up']]);
         $this->assertSame([1, 1], [$result->worst->lost, $result->worst->visits]);
+        $this->assertSame([[2, 4], [1, 1]], $result->steps->map(fn (object $row) => [$row->visits, $row->before->visits])->all());
+        $this->assertSame([3, 0.25], [$result->steps[1]->before->lost, $result->steps[1]->before->kept]);
+        $this->get(route('funnels.show', [$this->site, $funnel, 'compare' => 'none']))->assertOk()->assertDontSee('class="before"', false);
     }
 
     public function test_a_goal_as_a_step_follows_the_goal_and_cannot_be_deleted(): void
