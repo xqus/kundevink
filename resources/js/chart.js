@@ -1,3 +1,5 @@
+import { remember } from './remember.js';
+
 const HEIGHT = 300;
 const DOT_STEP = 15;
 const MAX_DOTS = 5;
@@ -34,7 +36,7 @@ export function mountChart(card) {
     const announcer = card.querySelector('[data-announce]');
 
     let metric = card.dataset.metric;
-    let bars = false;
+    let bars = card.dataset.chartStyle === 'bars';
     let scale = null;
     let active = null;
     // A line goes from edge to edge. Bars need half a day of room on each side.
@@ -150,6 +152,7 @@ export function mountChart(card) {
         const url = new URL(location);
         url.searchParams.set('metric', metric);
         history.replaceState(null, '', url);
+        remember({ metric });
         draw();
         if (focus) tab.focus();
     };
@@ -163,6 +166,7 @@ export function mountChart(card) {
     card.querySelectorAll('[data-style]').forEach((button, _, all) => {
         button.addEventListener('click', () => {
             bars = button.dataset.style === 'bars';
+            remember({ style: button.dataset.style });
             all.forEach((other) => other.setAttribute('aria-pressed', other === button));
             draw();
         });

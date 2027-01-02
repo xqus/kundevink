@@ -28,6 +28,8 @@ Filtrerer du på en type kundevink, for eksempel «Sendte skjema», velger filte
 
 Trykk på merkelappen over grafen.
 
+Filteret er borte neste gang du åpner dashbordet. [Perioden og de andre valgene](help:dashboard/period-and-comparison#remembered) husker vi.
+
 ## Lagre en visning {#save-a-view}
 
 Har du funnet en kombinasjon du vil se igjen, for eksempel «Siste 4 uker, bare fra annonser», kan du lagre den:

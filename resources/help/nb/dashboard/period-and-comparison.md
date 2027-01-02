@@ -6,7 +6,7 @@ summary: Velg tidsrommet du vil se, bla bakover, og mål det mot forrige periode
 
 ## Velg periode {#choose-period}
 
-Trykk på knappen med kalenderen, øverst til høyre, og velg en periode. Siste 4 uker er standard.
+Trykk på knappen med kalenderen, øverst til høyre, og velg en periode. Første gang ser du de siste 4 ukene. Etter det [husker vi hva du valgte](#remembered).
 
 Under de ferdige valgene kan du skrive inn egne datoer i **Fra** og **Til**.
 
@@ -64,6 +64,21 @@ De fleste nettsider har faste mønstre gjennom uka. Måler du 30 dager mot de 30
 Med **Samme ukedager** på flytter vi den andre perioden litt lenger tilbake, så mandag måles mot mandag og helg mot helg. Siste 30 dager måles da mot 30 dager som begynte 35 dager tidligere. Samme tid i fjor blir 52 uker siden, og ikke samme dato.
 
 Bryteren er på fra start, og vi husker valget ditt på alle nettstedene. Er perioden hele uker, som 7 dager eller 4 uker, passer ukedagene uansett.
+
+## Vi husker valgene dine {#remembered}
+
+Neste gang du åpner dashbordet, ser det ut slik du forlot det. Det gjelder også når du bytter nettsted eller logger inn på en annen maskin. Vi husker:
+
+- perioden og steget i grafen
+- hva du sammenligner med, og **Samme ukedager**
+- nøkkeltallet du valgte, og om grafen viser linjer eller søyler
+- fanen du valgte på hvert kort
+
+Perioden følger kalenderen. Velger du **I dag**, ser du alltid dagen i dag, ikke dagen du valgte det. Egne datoer og perioder du har bladd til med pilene, husker vi bare ut dagen. Deretter får du tilbake den forrige perioden du valgte.
+
+[Filtre](help:dashboard/filters-and-views) husker vi ikke, for et glemt filter får tallene til å se feil ut. Lagre heller en visning. Åpner du en lagret visning eller en lenke med en bestemt periode, er det den som gjelder.
+
+Valgene er dine egne. Kollegene dine har sine.
 
 ## Hvor langt tilbake kan jeg se? {#how-far-back}
 

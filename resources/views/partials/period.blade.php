@@ -5,9 +5,11 @@
     $later = $period->step(1);
     $clear = ['period' => null, 'from' => null, 'to' => null, 'step' => null];
     $compared = $period->previous();
+    // What the browser asks us to keep for next time, see remember.js.
+    $current = $period->preset === 'custom' ? ['from' => $period->from->toDateString(), 'to' => $period->to->toDateString()] : ['period' => $period->preset];
 @endphp
-<a class="btn plain" @if ($earlier) href="{{ view_url($earlier + $clear) }}" @else aria-disabled="true" @endif aria-label="Forrige periode"><x-icon name="left" /></a>
-<a class="btn plain" @if ($later) href="{{ view_url($later + $clear) }}" @else aria-disabled="true" @endif aria-label="Neste periode"><x-icon name="right" /></a>
+<a class="btn plain" @if ($earlier) href="{{ view_url($earlier + $clear) }}" data-remember="{{ json_encode($earlier) }}" @else aria-disabled="true" @endif aria-label="Forrige periode"><x-icon name="left" /></a>
+<a class="btn plain" @if ($later) href="{{ view_url($later + $clear) }}" data-remember="{{ json_encode($later) }}" @else aria-disabled="true" @endif aria-label="Neste periode"><x-icon name="right" /></a>
 <details class="menu">
     <summary class="btn outline"><x-icon name="calendar" />{{ $period->label() }}</summary>
     <div class="drop period">
@@ -15,7 +17,7 @@
             <div class="segments" role="group" aria-label="Steg i grafen">
                 @foreach (App\Support\Period::STEPS as $step => $label)
                     @if ($period->allows($step))
-                        <a href="{{ view_url(['step' => $step]) }}" @if ($period->bucket() === $step) aria-current="true" @endif>{{ $label }}</a>
+                        <a href="{{ view_url(['step' => $step]) }}" data-remember="{{ json_encode($current + ['step' => $step]) }}" @if ($period->bucket() === $step) aria-current="true" @endif>{{ $label }}</a>
                     @else
                         <span aria-disabled="true" title="Passer ikke til perioden du ser på">{{ $label }}</span>
                     @endif
@@ -28,11 +30,11 @@
         @endif
         @foreach (App\Support\Period::GROUPS as $group)
             @foreach ($group as $preset => $key)
-                <a href="{{ view_url(['period' => $preset] + $clear) }}" data-key="{{ $key }}" aria-keyshortcuts="{{ $key }}" @if ($period->preset === $preset) aria-current="true" @endif>{{ App\Support\Period::PRESETS[$preset] }} <kbd aria-hidden="true">{{ $key }}</kbd></a>
+                <a href="{{ view_url(['period' => $preset] + $clear) }}" data-remember="{{ json_encode(['period' => $preset]) }}" data-key="{{ $key }}" aria-keyshortcuts="{{ $key }}" @if ($period->preset === $preset) aria-current="true" @endif>{{ App\Support\Period::PRESETS[$preset] }} <kbd aria-hidden="true">{{ $key }}</kbd></a>
             @endforeach
             <hr>
         @endforeach
-        <form class="stack" method="get">
+        <form class="stack" method="get" data-remember-dates>
             @include('partials.keep-query', ['except' => ['period', 'from', 'to', 'step', 'page']])
             <div class="dates">
                 <div class="field"><label for="from">Fra</label><input type="date" id="from" name="from" value="{{ $period->from->toDateString() }}" max="{{ $period->today()->toDateString() }}" required></div>
@@ -47,7 +49,7 @@
         <summary class="btn outline">{{ $period->comparison === 'none' ? 'Ingen sammenligning' : 'Sammenlign: '.mb_strtolower(App\Support\Period::COMPARISONS[$period->comparison]) }}</summary>
         <div class="drop">
             @foreach (App\Support\Period::COMPARISONS as $key => $label)
-                <a href="{{ view_url(['compare' => $key]) }}" @if ($period->comparison === $key) aria-current="true" @endif>{{ $label }}</a>
+                <a href="{{ view_url(['compare' => $key]) }}" data-remember="{{ json_encode(['compare' => $key]) }}" @if ($period->comparison === $key) aria-current="true" @endif>{{ $label }}</a>
             @endforeach
             @if ($compared)
                 <hr>

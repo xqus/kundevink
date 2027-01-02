@@ -14,13 +14,13 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
-    protected $fillable = ['account_id', 'name', 'email', 'password', 'theme', 'match_weekdays'];
+    protected $fillable = ['account_id', 'name', 'email', 'password', 'theme', 'match_weekdays', 'view_choices'];
 
     protected $hidden = ['password', 'remember_token'];
 
     protected function casts(): array
     {
-        return ['password' => 'hashed', 'match_weekdays' => 'boolean'];
+        return ['password' => 'hashed', 'match_weekdays' => 'boolean', 'view_choices' => 'array'];
     }
 
     protected static function booted(): void

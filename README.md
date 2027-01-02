@@ -92,6 +92,8 @@ window.siteEvent && siteEvent('Booket time', { lead: true, meta: { avdeling: 'Be
 
 Et filter på kundevink, hendelse eller meta velger både besøkene og hvilke kundevink som telles.
 
+Det en bruker velger å se på (periode, steg, sammenligning, nøkkeltall, graf og faner), ligger i `users.view_choices` og gjelder alle nettstedene. `remember.js` sender inn det som velges på siden, så en lenke utenfra endrer ingenting. `RemembersView` fyller inn det adressen ikke sier noe om, og det som står i adressen, vinner alltid. Egne datoer huskes bare ut dagen, og filtre aldri (`App\Support\ViewChoices`).
+
 Innstillingene for et nettsted er delt i sider (`resources/views/sites/settings`), med menyen i `components/site-settings.blade.php`. Lenker til den gamle, samlede siden, som `/settings#share`, sendes videre til riktig side av `app.js`.
 
 Under Innstillinger kan eieren velge hvilke handlinger som skal telle som kundevink.

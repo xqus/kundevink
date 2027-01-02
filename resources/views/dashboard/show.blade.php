@@ -25,7 +25,7 @@
                 <div class="drop">
                     @forelse ($savedViews as $view)
                         <div style="display: flex">
-                            <a href="{{ route('dashboard', ['site' => $site] + App\Support\Address::query($view->query)) }}">{{ $view->name }}</a>
+                            <a href="{{ route('dashboard', ['site' => $site] + App\Support\ViewChoices::complete(App\Support\Address::query($view->query))) }}">{{ $view->name }}</a>
                             @if (auth()->user()->manages($site))
                                 <form method="post" action="{{ route('views.destroy', [$site, $view]) }}">@csrf @method('delete')<button class="btn plain" aria-label="Slett visningen {{ $view->name }}"><x-icon name="close" /></button></form>
                             @endif
@@ -59,14 +59,15 @@
 
     <div class="grid panels">
         @foreach ($panels as $i => $panel)
+            @php($open = array_key_exists($choices['tabs'][array_key_first($panel)] ?? '', $panel) ? $choices['tabs'][array_key_first($panel)] : array_key_first($panel))
             <section class="card" style="gap: 10px">
-                <div class="tabs" role="tablist" data-panes aria-label="{{ App\Stats\Dimension::LABELS[array_key_first($panel)][1] }}">
+                <div class="tabs" role="tablist" data-panes data-remember-tab aria-label="{{ App\Stats\Dimension::LABELS[array_key_first($panel)][1] }}">
                     @foreach ($panel as $dimension => $content)
-                        <button role="tab" id="tab-{{ $dimension }}" aria-controls="pane-{{ $dimension }}" aria-selected="{{ $loop->first ? 'true' : 'false' }}" tabindex="{{ $loop->first ? 0 : -1 }}">{{ App\Stats\Dimension::LABELS[$dimension][1] }}</button>
+                        <button role="tab" id="tab-{{ $dimension }}" aria-controls="pane-{{ $dimension }}" aria-selected="{{ $dimension === $open ? 'true' : 'false' }}" tabindex="{{ $dimension === $open ? 0 : -1 }}">{{ App\Stats\Dimension::LABELS[$dimension][1] }}</button>
                     @endforeach
                 </div>
                 @foreach ($panel as $dimension => $content)
-                    <div role="tabpanel" id="pane-{{ $dimension }}" aria-labelledby="tab-{{ $dimension }}" @if (! $loop->first) hidden @endif>
+                    <div role="tabpanel" id="pane-{{ $dimension }}" aria-labelledby="tab-{{ $dimension }}" @if ($dimension !== $open) hidden @endif>
                         @include('partials.expand', ['url' => $detailsUrl($dimension), 'title' => App\Stats\Dimension::LABELS[$dimension][1], 'more' => $content['rows']->isNotEmpty()])
                         @include('partials.bars', ['dimension' => $dimension, 'rows' => $content['rows'], 'sum' => App\Stats\Dimension::countsActions($dimension) ? $content['sum'] : null])
                         @if ($dimension === 'lead' && $latest)

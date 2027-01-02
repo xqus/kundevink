@@ -86,6 +86,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/', 'edit')->name('account');
         Route::patch('/theme', 'theme')->name('account.theme');
         Route::patch('/weekdays', 'weekdays')->name('account.weekdays');
+        Route::patch('/view', 'view')->name('account.view');
         Route::patch('/password', 'password')->name('account.password');
         Route::middleware('manage')->group(function () {
             Route::patch('/', 'update')->name('account.update');
@@ -102,19 +103,21 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix('sites/{site}')->group(function () {
         Route::controller(DashboardController::class)->group(function () {
-            Route::get('/', 'show')->name('dashboard');
+            Route::middleware('remember')->group(function () {
+                Route::get('/', 'show')->name('dashboard');
+                Route::get('/details/{dimension}', 'details')->name('details');
+                Route::get('/search-terms', 'searchTerms')->name('search-terms');
+                Route::get('/leads', 'leads')->name('leads');
+                Route::get('/leads/{day}/{event}', 'leadDetail')->where('day', '\d{4}-\d{2}-\d{2}')->whereNumber('event')->name('leads.show');
+                Route::get('/sessions', 'visits')->name('visits');
+            });
             Route::get('/live', 'live')->name('live');
             Route::get('/live/map', 'liveMap')->name('live.map');
-            Route::get('/details/{dimension}', 'details')->name('details');
-            Route::get('/search-terms', 'searchTerms')->name('search-terms');
-            Route::get('/leads', 'leads')->name('leads');
-            Route::get('/leads/{day}/{event}', 'leadDetail')->where('day', '\d{4}-\d{2}-\d{2}')->whereNumber('event')->name('leads.show');
-            Route::get('/sessions', 'visits')->name('visits');
             Route::get('/sessions/{day}/{visit}', 'visitDetail')->where('day', '\d{4}-\d{2}-\d{2}')->whereNumber('visit')->name('visits.show');
         });
-        Route::get('/goals', [GoalController::class, 'index'])->name('goals');
-        Route::get('/funnels', [FunnelController::class, 'index'])->name('funnels');
-        Route::get('/funnels/{funnel}', [FunnelController::class, 'show'])->whereNumber('funnel')->name('funnels.show');
+        Route::get('/goals', [GoalController::class, 'index'])->middleware('remember')->name('goals');
+        Route::get('/funnels', [FunnelController::class, 'index'])->middleware('remember')->name('funnels');
+        Route::get('/funnels/{funnel}', [FunnelController::class, 'show'])->whereNumber('funnel')->middleware('remember')->name('funnels.show');
         Route::get('/weekly-report', [ReportController::class, 'show'])->name('reports');
         Route::get('/weekly-report/preview', [ReportController::class, 'preview'])->name('reports.preview');
 

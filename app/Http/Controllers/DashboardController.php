@@ -35,6 +35,7 @@ class DashboardController extends Controller
     public function show(Request $request, Site $site): View
     {
         return view('dashboard.show', self::data($request, $site) + [
+            'choices' => $request->user()->view_choices ?? [],
             'savedViews' => $site->savedViews()->orderBy('name')->get(),
             'detailsUrl' => fn (string $dimension, ?string $key = null) => route('details', ['site' => $site, 'dimension' => $dimension, 'key' => $key] + self::viewQuery($request)),
             'termsUrl' => route('search-terms', ['site' => $site] + self::viewQuery($request)),

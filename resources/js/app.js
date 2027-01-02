@@ -2,8 +2,10 @@ import { mountChart } from './chart.js';
 import { mountFunnelForm } from './funnel-form.js';
 import { mountList, mountListDialog } from './lists.js';
 import { mountLiveMap } from './live-map.js';
+import { mountRemember, remember } from './remember.js';
 import { mountToast } from './toasts.js';
 
+mountRemember();
 document.querySelectorAll('[data-chart]').forEach(mountChart);
 document.querySelectorAll('[data-toast]').forEach(mountToast);
 
@@ -34,6 +36,7 @@ document.querySelectorAll('[role=tablist][data-panes]').forEach((list) => {
             other.tabIndex = active ? 0 : -1;
             document.getElementById(other.getAttribute('aria-controls')).hidden = !active;
         });
+        if ('rememberTab' in list.dataset) remember({ tabs: [tab.id.replace('tab-', '')] });
         if (focus) tab.focus();
     };
     list.addEventListener('click', (event) => {

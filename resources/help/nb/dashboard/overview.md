@@ -52,7 +52,7 @@ Når **Kundevink** er valgt, viser grafen tre ting på én gang:
 
 Slik ser du med ett blikk om flere besøk også ga flere henvendelser. Hold pekeren over en dag for å se tallene for den dagen.
 
-Til høyre over grafen bytter du mellom linjer og søyler.
+Til høyre over grafen bytter du mellom linjer og søyler. Vi [husker valgene dine](help:dashboard/period-and-comparison#remembered) til neste gang.
 
 ## Vinket {#tip}
 

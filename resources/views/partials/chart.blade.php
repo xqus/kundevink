@@ -1,5 +1,6 @@
 {{-- Key figures and the curve. Expects $chart, $metric and $period. --}}
-<section class="card" data-chart data-metric="{{ $metric }}" aria-label="Nøkkeltall">
+@php($style = ($choices['style'] ?? null) === 'bars' ? 'bars' : 'line')
+<section class="card" data-chart data-metric="{{ $metric }}" data-chart-style="{{ $style }}" aria-label="Nøkkeltall">
     <div class="figures" role="tablist" aria-label="Velg nøkkeltall">
         @foreach ($chart['metrics'] as $item)
             <button class="figure" role="tab" data-metric="{{ $item['id'] }}" data-label="{{ $item['label'] }}" aria-controls="chart" @isset(App\Stats\Chart::HINTS[$item['id']]) title="{{ App\Stats\Chart::HINTS[$item['id']] }}" @endisset
@@ -22,8 +23,8 @@
         @if ($chart['compare'])<span><i class="before"></i>{{ $chart['compare'] }}, {{ $chart['compareRange'] }}</span>@endif
         <span data-legend-dots hidden><i class="dot"></i>Hver prikk er ett kundevink</span>
         <div class="end">
-            <button class="btn plain" data-style="bars" aria-pressed="false" aria-label="Vis som søyler"><x-icon name="bars" /></button>
-            <button class="btn plain" data-style="line" aria-pressed="true" aria-label="Vis som linje"><x-icon name="line" /></button>
+            <button class="btn plain" data-style="bars" aria-pressed="{{ $style === 'bars' ? 'true' : 'false' }}" aria-label="Vis som søyler"><x-icon name="bars" /></button>
+            <button class="btn plain" data-style="line" aria-pressed="{{ $style === 'line' ? 'true' : 'false' }}" aria-label="Vis som linje"><x-icon name="line" /></button>
         </div>
     </div>
     <div class="chart" id="chart" role="tabpanel" tabindex="0" aria-label="Graf for {{ mb_strtolower($period->label()) }}. Bruk piltastene for å lese tallene."><div class="plot"></div></div>

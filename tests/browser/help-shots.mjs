@@ -206,6 +206,8 @@ async function startServer() {
 async function signIn(browser, who) {
     const context = await browser.newContext({ viewport: { width: 1280, height: 860 }, deviceScaleFactor: 2, locale: 'nb-NO', timezoneId: 'Europe/Oslo', reducedMotion: 'reduce' });
     const page = await context.newPage();
+    // What one picture clicks on must not show up in the next ones.
+    await page.route('**/account/view', (route) => route.abort());
     let site = '';
     if (who) {
         await page.goto(BASE + '/login');

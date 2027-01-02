@@ -3,6 +3,7 @@
 use App\Http\Controllers\TrackController;
 use App\Http\Middleware\EnglishAddresses;
 use App\Http\Middleware\ManagesSite;
+use App\Http\Middleware\RemembersView;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -20,7 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [SecurityHeaders::class, EnglishAddresses::class]);
-        $middleware->alias(['manage' => ManagesSite::class]);
+        $middleware->alias(['manage' => ManagesSite::class, 'remember' => RemembersView::class]);
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('home'));
         // Mail clients unsubscribe with a plain POST.

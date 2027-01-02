@@ -67,7 +67,7 @@
             </nav>
         @endif
 
-        <main id="content" tabindex="-1">
+        <main id="content" tabindex="-1" @if ($user) data-remember-url="{{ route('account.view') }}" data-token="{{ csrf_token() }}" data-address="{{ request()->attributes->get('full_address') }}" @endif>
             <x-toasts />
             @if (session('invitation_link'))
                 <section class="card">
