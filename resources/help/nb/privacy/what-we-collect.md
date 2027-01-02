@@ -64,7 +64,7 @@ Alle forespørsler på nettet har med noen opplysninger, også vår:
 
 %name% har en feillogg på serveren. Feiler et treff, kan loggen få med tidspunktet og tekniske opplysninger om treffet, men ikke IP-adressen. Vi bruker loggen bare til å finne og rette feil. Webserveren fører ingen egen logg.
 
-Vi planlegger å bruke Sentry til å varsle oss om feil, med lagring i EU og uten IP-adresser. Det er ikke tatt i bruk ennå.
+Sentry varsler oss om feil, med lagring i EU. Vi fjerner IP-adressen, nettleseren, adressen til siden og innholdet i treffet før noe sendes. Sentry er ikke med i sporingskoden.
 
 ## Søkeord fra Google {#search-terms}
 

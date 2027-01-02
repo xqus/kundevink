@@ -34,7 +34,7 @@
 <p>Bare de som trenger det for å levere tjenesten, får tilgang til opplysningene, og de har taushetsplikt. Taushetsplikten gjelder også etter at avtalen er slutt.</p>
 <p>Vi har tekniske og organisatoriske tiltak som passer til risikoen, slik artikkel 32 krever. De står i vedlegg C. Vi kan endre tiltakene, men ikke slik at sikkerheten samlet sett blir dårligere.</p>
 <h2 id="using-subprocessors">7. Underleverandører</h2>
-<p>Du godtar at vi bruker underleverandørene i vedlegg B. Vil vi ta i bruk en ny eller bytte ut en, får du beskjed på e-post minst 30 dager før. Det gjelder ikke Sentry, som er ført opp i vedlegg B på forhånd.</p>
+<p>Du godtar at vi bruker underleverandørene i vedlegg B. Vil vi ta i bruk en ny eller bytte ut en, får du beskjed på e-post minst 30 dager før.</p>
 <ul>
     <li>Er du uenig av saklige grunner, si fra innen fristen. Finner vi ingen løsning, kan du si opp før endringen gjelder, og få tilbake det du har betalt for tiden etter.</li>
     <li>Underleverandøren skal ha de samme pliktene om personvern som vi har etter denne avtalen.</li>
@@ -114,8 +114,7 @@
 </ul>
 <h3 id="sentry">Functional Software, Inc. (Sentry), San Francisco, USA</h3>
 <ul>
-    <li><strong>Status:</strong> planlagt, ikke tatt i bruk ennå</li>
-    <li><strong>Hva de gjør:</strong> skal varsle oss om feil i {{ config('app.name') }}. Får tekniske opplysninger om feilen, som kan omfatte opplysninger om treffet eller brukeren det gjelder. Vi setter det opp slik at IP-adresser ikke sendes med</li>
+    <li><strong>Hva de gjør:</strong> varsler oss om feil i {{ config('app.name') }}, og måler hvor lang tid noen av sidene tar. Får tekniske opplysninger om feilen: hvor i programmet den skjedde, og hva slags feil det var. IP-adresser, nettleseren, adressen til siden, innholdet i treffet, e-postadresser og hvem som var logget inn, fjernes før noe sendes. Sentry oppgir at opplysningene lagres i opptil 90 dager</li>
     <li><strong>Hvor:</strong> EU. Sentry oppgir at feilmeldingene lagres i Frankfurt i Tyskland</li>
     <li><strong>Overføring ut av EØS:</strong> selskapet er amerikansk, så opplysningene kan nås fra USA, for eksempel ved kundestøtte. Grunnlag: EU-U.S. Data Privacy Framework, som Sentry oppgir at de er sertifisert under</li>
 </ul>

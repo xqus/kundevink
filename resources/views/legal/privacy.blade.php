@@ -22,7 +22,7 @@
 <p>Enkeltbesøk slettes etter {{ config('product.retention_days') }} dager. Etter det er bare summer per dag igjen. Vi har sikkerhetskopier i 30 dager, så det som slettes, også det tilfeldige tallet, kan ligge der så lenge.</p>
 <h2 id="errors">Når noe går galt</h2>
 <p>{{ config('app.name') }} har en feillogg på serveren. Feiler et treff, kan loggen få med tidspunktet og tekniske opplysninger om treffet, men ikke IP-adressen til den besøkende. Vi bruker loggen bare til å finne og rette feil. Webserveren fører ingen egen logg.</p>
-<p>Vi planlegger å bruke Sentry til å varsle oss om feil. Det er ikke tatt i bruk ennå. Feilmeldingene skal lagres i EU, og vi setter det opp slik at IP-adresser ikke sendes med. Sentry er amerikansk, og kan nå opplysningene fra USA. De oppgir at de er sertifisert under EU-U.S. Data Privacy Framework.</p>
+<p>Sentry varsler oss når noe går galt, og måler hvor lang tid noen av sidene våre tar. Feilmeldingene lagres i EU i opptil 90 dager. Før de sendes, fjerner vi IP-adressen, nettleseren, adressen til siden som ble besøkt, e-postadresser og hvem som var logget inn. Sentry er ikke med i sporingskoden eller i nettleseren din. Selskapet er amerikansk, og kan nå opplysningene fra USA. De oppgir at de er sertifisert under EU-U.S. Data Privacy Framework.</p>
 <h2 id="google">Søkeord fra Google Search Console</h2>
 <p>Eieren av et nettsted kan koble til Google Search Console. Det er frivillig, og gjelder bare eierens egen Google-konto, ikke de besøkende.</p>
 <ul>
@@ -48,7 +48,7 @@
 <ul>
     <li><strong>Dette lagrer vi:</strong> navn, e-postadresse, bedrift, passordet som en enveiskode, og valgene du gjør på kontoen. Når du logger inn eller åpner en delt lenke, lagrer vi også IP-adressen og nettleseren så lenge økten varer.</li>
     <li><strong>Hvorfor:</strong> for å levere tjenesten vi har avtalt med deg, og for å holde kontoen trygg.</li>
-    <li><strong>Hvem som får dem:</strong> UpCloud, som drifter serveren i Norge, Laravel Forge, som vi styrer serveren med, og Mailgun, som sender e-posten fra EU. Laravel og Mailgun er amerikanske, og kan nå opplysningene fra USA. De oppgir at de er sertifisert under EU-U.S. Data Privacy Framework. Sentry kommer i tillegg når vi tar det i bruk, se <a href="#errors">Når noe går galt</a>.</li>
+    <li><strong>Hvem som får dem:</strong> UpCloud, som drifter serveren i Norge, Laravel Forge, som vi styrer serveren med, og Mailgun, som sender e-posten fra EU. Sentry får feilmeldinger, men ikke hvem du er, se <a href="#errors">Når noe går galt</a>. Laravel, Mailgun og Sentry er amerikanske, og kan nå opplysningene fra USA. De oppgir at de er sertifisert under EU-U.S. Data Privacy Framework.</li>
     <li><strong>Hvor lenge:</strong> til kontoen slettes, og i sikkerhetskopiene i 30 dager til.</li>
     <li><strong>Rettighetene dine:</strong> du kan be om innsyn, retting og sletting, og protestere mot bruken. Du kan også klage til <a href="https://www.datatilsynet.no" rel="noopener">Datatilsynet</a>.</li>
 </ul>

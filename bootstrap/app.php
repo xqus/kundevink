@@ -8,6 +8,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Support\Facades\Route;
+use Sentry\Laravel\Integration;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -26,5 +27,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->preventRequestForgery(except: ['unsubscribe/*', 'avmeld/*']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // What is sent is decided in config/sentry.php. Nothing is without an address to send to.
+        Integration::handles($exceptions);
     })->create();

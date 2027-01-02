@@ -208,7 +208,14 @@ Innlogging, registrering og påmelding til ventelisten telles av serveren når d
   ```
 
   Kontroller loggen etter oppsett. I produksjon er `access_log off;` og `error_log /dev/null crit;` satt (`error_log off;` virker ikke). Feilloggen får ellers med IP-adressen når noe går galt, og avtalen og personvernsiden lover at den ikke lagres. Slås loggen på, må tekstene endres først.
-- Sentry er planlagt, og står allerede i databehandleravtalen. Velg EU når organisasjonen opprettes, for det kan ikke endres etterpå. La `send_default_pii` være av, og slå på «Prevent Storing of IP Addresses» i Sentry. Når det er i bruk, fjerner du «planlagt» i avtalen, på personvernsiden og i hjelpen.
+- Sentry varsler oss om feil, og måler hvor lang tid en av ti sidevisninger tar. Den er av til adressen til prosjektet står i Forge, og bare et prosjekt i EU-regionen godtas:
+
+  ```sh
+  SENTRY_LARAVEL_DSN=adressen-fra-sentry
+  LOG_STACK=single,sentry_logs
+  ```
+
+  `config/sentry.php` og `App\Support\ErrorReport` bestemmer hva som sendes: hvor i koden feilen skjedde, spørringer uten verdiene, og advarsler og feil fra loggen. IP-adresser, nettleseren, adressen som ble besøkt, skjemaer, e-postadresser og hvem som er logget inn, sendes ikke. `ErrorReportTest` leser det som ville blitt sendt. Treff til `/h` måles aldri, og Sentry brukes ikke i nettleseren. «Prevent Storing of IP Addresses» er slått på i prosjektet `tvinkle` under `webmaker-no`, og skal være det. Endres det som sendes, må avtalen, personvernsiden og hjelpen endres samtidig.
 - Ikke sett en proxy eller et CDN foran `/h`. Da får alle besøkende samme adresse, og data går gjennom en tredjepart.
 
 ## Hjelpen
