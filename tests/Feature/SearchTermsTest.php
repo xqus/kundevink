@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\SearchConnection;
 use App\Models\Site;
 use App\Models\User;
+use App\Search\Summary;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
@@ -58,7 +59,25 @@ class SearchTermsTest extends TestCase
                     && $search['newest']->toDateString() === '2027-01-08';
             });
         $this->get(route('search-terms', ['site' => $this->site, 'row' => 'rørlegger askøy']))->assertOk()->assertSee('Visninger per dag')->assertSee('Plassering, 1 er øverst');
-        $this->get(route('dashboard', ['site' => $this->site, 'period' => 'today']))->assertOk()->assertSee('Ingen søk i perioden');
+        $this->get(route('dashboard', ['site' => $this->site, 'period' => 'today']))->assertOk()->assertSee('Google er ikke klar med tallene for denne perioden ennå');
+    }
+
+    public function test_the_summary_says_in_words_how_the_site_did(): void
+    {
+        $details = fn (int $clicks, int $impressions, float $position) => str_replace("\u{00A0}", ' ', Summary::details((object) ['clicks' => $clicks, 'impressions' => $impressions, 'rate' => $clicks / $impressions, 'position' => $position]));
+
+        $this->assertSame('Omtrent 1 av 445 visninger ble til et klikk (0,2 %). Plasseringen var 57,6 i snitt, altså rundt side 6 i søket. Så langt er det få som blar.', $details(2, 889, 57.6));
+        $this->assertSame('Mer enn halvparten av visningene ble til et klikk (60,0 %). Plasseringen var 1,4 i snitt, altså blant de tre øverste treffene.', $details(12, 20, 1.4));
+        $this->assertSame('Plasseringen var 9,0 i snitt, altså på første side i søket.', $details(0, 50, 9));
+        $this->assertSame('Plasseringen var 10,5 i snitt, altså rundt side 2 i søket.', $details(1, 4, 10.5));
+
+        $this->connection();
+        $row = ['site_id' => $this->site->id, 'day' => '2027-01-08', 'term' => '', 'clicks' => 0, 'impressions' => 1, 'position' => 9];
+        DB::table('search_terms')->insert($row);
+        $this->actingAs($this->owner)->get(route('search-terms', $this->site))->assertOk()->assertSeeInOrder(['Google viste nettsiden', '1 gang', 'men ingen trykket seg inn.']);
+        DB::table('search_terms')->update(['clicks' => 1, 'impressions' => 30]);
+        $this->get(route('search-terms', $this->site))->assertSeeInOrder(['30 ganger, og det ga', '1 klikk']);
+        $this->get(route('search-terms', ['site' => $this->site, 'from' => '2027-01-02', 'to' => '2027-01-04']))->assertSee('Nettsiden dukket ikke opp på Google i denne perioden.');
     }
 
     public function test_an_opened_term_shows_views_and_position_over_time(): void

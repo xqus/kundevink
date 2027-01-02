@@ -33,6 +33,10 @@ Et nytt nettsted har ingen tall de første dagene. Google begynner å samle når
 
 ## Hva tallene betyr {#what-the-numbers-mean}
 
+Øverst står det kort hvordan det gikk: hvor mange ganger Google viste nettsiden, og hvor mange klikk det ga. Under står det hvor stor del av visningene som ble til klikk, og omtrent hvilken side i søket plasseringen svarer til. Vi regner med ti treff på hver side.
+
+Tabellen viser det samme for hvert søkeord:
+
 | Kolonne | Betyr |
 | --- | --- |
 | **Klikk** | Hvor mange ganger noen trykket på nettsiden din i søkeresultatet. |
@@ -65,7 +69,7 @@ De to linjene har hver sin skala. At de krysser hverandre, betyr derfor ingentin
 
 Dette er Googles egne tall, ikke våre. Derfor holder vi dem for seg selv:
 
-- **De er forsinket.** Google er vanligvis et par dager på etterskudd. Under kortet står det hvilken dag de nyeste tallene er fra. Velger du bare i dag, er kortet som regel tomt.
+- **De er forsinket.** Google er vanligvis et par dager på etterskudd. Under kortet står det hvilken dag de nyeste tallene er fra. Velger du bare i dag, er kortet som regel tomt, og det står at Google ikke er klar med tallene.
 - **Noen søk mangler.** Google skjuler søk som få har gjort, av hensyn til personvernet. Vi henter dessuten høyst 1000 søkeord per dag. Klikkene er med i summen, men ikke i lista.
 - **Et klikk er ikke et besøk.** Noen lukker siden før den er lastet, og noen trykker flere ganger.
 - **Google følger klokka i California.** Et søk tidlig om morgenen i Norge kan havne på dagen før.

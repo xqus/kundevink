@@ -697,5 +697,11 @@ dialog.modal > * + * { margin-top: 14px; }
 @keyframes ping { from { scale: 0.1; opacity: 1; } to { scale: 1; opacity: 0; } }
 @keyframes hit { from { background: var(--marker); color: var(--marker-text); } }
 
+/* What Google did for the site, said in a sentence */
+.search-summary { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 10px; }
+.search-summary p { margin: 0; max-width: 90ch; color: var(--muted); }
+.search-summary .lead { max-width: none; font-family: var(--display); font-weight: 700; font-size: clamp(20px, 2.4vw, 26px); line-height: 1.25; letter-spacing: -0.02em; text-wrap: balance; color: var(--text); }
+.search-summary .marker { white-space: nowrap; }
+
 /* Search terms from Google have more columns than the other lists. A phone has room for clicks and position. */
 @media (max-width: 600px) { .bars.terms .rate, .bars.terms .shown { display: none; } .full-list .bars.terms > thead .num, .bars.terms > thead .num { width: 56px; } .full-list .bars.terms > thead [data-low-first], .bars.terms > thead [data-low-first] { width: 88px; } }

@@ -6,9 +6,22 @@
     $hidden = max(0, $total->clicks - $search['named']);
 @endphp
 @if ($search['rows']->isEmpty() && ! $total->impressions)
-    <p class="empty">{{ $search['newest'] ? 'Ingen søk i perioden.' : 'Google har ikke gitt oss noen tall ennå.' }}</p>
+    <p class="empty">{{ match (true) {
+        ! $search['newest'] => 'Google har ikke gitt oss noen tall ennå.',
+        $search['newest']->toDateString() < $period->from->toDateString() => 'Google er ikke klar med tallene for denne perioden ennå. Velg en lengre periode, så dukker de opp.',
+        default => 'Nettsiden dukket ikke opp på Google i denne perioden.',
+    } }}</p>
 @else
-    <p>{{ num($total->clicks) }} klikk fra {{ num($total->impressions) }} visninger på Google. Klikkraten er {{ App\Support\Format::percent($total->rate ?? 0, 1) }}, og plasseringen {{ num($total->position ?? 0, 1) }} i snitt.</p>
+    <div class="search-summary">
+        <p class="lead">Google viste nettsiden
+            @if ($total->clicks)
+                {{ num($total->impressions) }} {{ (int) $total->impressions === 1 ? 'gang' : 'ganger' }}, og det ga <span class="marker">{{ num($total->clicks) }} klikk</span>.
+            @else
+                <span class="marker">{{ num($total->impressions) }} {{ (int) $total->impressions === 1 ? 'gang' : 'ganger' }}</span>, men ingen trykket seg inn.
+            @endif
+        </p>
+        <p>{{ App\Search\Summary::details($total) }}</p>
+    </div>
     @if ($search['rows']->isEmpty())
         <p class="empty">Google har ikke navngitt noen av søkene i perioden.</p>
     @else
