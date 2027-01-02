@@ -5,7 +5,7 @@ summary: Sett opp stegene fram mot en henvendelse eller bestilling, og se hvor m
 ---
 En trakt er en rekke steg du vil at de besøkende skal ta, for eksempel forsiden, prissiden og et trykk på telefonnummeret. Den viser hvor mange som kom til hvert steg, og hvor de andre stoppet. Andre verktøy kaller det gjerne «funnels».
 
-![En trakt med tre steg ved siden av hverandre. Tallene står øverst, og under faller en grønn flate fra steg til steg.](image:funnel)
+![En trakt med tre steg ved siden av hverandre. Øverst står hvor mange som startet, hvor mange som kom gjennom og hvor flest falt fra. Under faller en grønn flate fra steg til steg.](image:funnel)
 
 ## Lag en trakt {#new-funnel}
 
@@ -31,18 +31,25 @@ Siden **Trakter** viser alle traktene dine med antall og endring fra perioden f�
 
 ![Lista over trakter, med stegene, hvor mange som startet, hvor mange som kom gjennom, andel og endring.](image:funnels)
 
-Hvert steg er en kolonne. På en smal skjerm står stegene under hverandre. Den grønne flaten viser hvor stor andel av dem som startet, som fortsatt er med. Faller den bratt, er det mange som stopper der. Det siste steget er gult.
+Øverst står tre tall for hele trakten:
 
 | Tall | Betyr |
 | --- | --- |
-| **Kom gjennom** | Andelen av dem som startet, som tok alle stegene. I lista heter det «Andel». |
-| **Besøk** | Besøk som kom til dette steget. |
+| **Startet** | Besøk som tok det første steget. |
+| **Kom gjennom** | Andelen av dem som startet, som tok alle stegene. Under står antallet. I lista heter det «Andel». |
+| **Størst frafall** | Steget flest ikke kom fram til, og hvor mange det gjaldt. |
+
+Størst frafall er ofte et godt sted å begynne, men det er også vanlig at mange stopper etter det første steget.
+
+Under er hvert steg en kolonne. På en smal skjerm står stegene under hverandre. Den grønne flaten viser hvor stor andel av dem som startet, som fortsatt er med. Faller den bratt, er det mange som stopper der. Det siste steget er gult.
+
+| Tall | Betyr |
+| --- | --- |
+| **Besøk** | Besøk som kom til dette steget. Under står hvor stor andel det er av dem som startet. |
 | **Gikk videre** | Andelen av dem som også tok neste steg. |
 | **Falt fra** | Besøk som kom hit, men ikke til neste steg. |
 
 Det grå tallet er fra perioden du sammenligner med, og den grå linja viser hvordan trakten så ut da. Begge linjene begynner øverst, så du sammenligner andelene og ikke antallet. Endringen i en andel står i prosentpoeng: går den fra 4 til 5 prosent, er det ett poeng opp.
-
-Setningen over stegene sier hvor flest falt fra. Det er ofte et godt sted å begynne, men det er også vanlig at mange stopper etter det første steget.
 
 ## Hva som teller som et steg {#what-counts}
 

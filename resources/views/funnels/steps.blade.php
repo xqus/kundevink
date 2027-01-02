@@ -27,13 +27,14 @@
             @endphp
             <li>
                 <div class="funnel-name"><span class="funnel-number" aria-hidden="true">{{ $loop->iteration }}</span><span><strong>{{ $name($row->step) }}</strong>@if ($page !== null && ($row->step->goal || $titles[$page] !== $page))<br><span class="small muted">{{ $page }}</span>@endif</span></div>
-                <dl class="funnel-figures">
-                    <div><dt>Besøk</dt><dd><strong class="big">{{ num($row->visits) }}</strong>@if ($before) <span class="muted"><span class="sr-only">før: </span>{{ num($before->visits) }}</span> @if ($diff = $change('visits', $row->visits, $before->visits))<span @class(['up' => $diff['up'] === true, 'down' => $diff['up'] === false])>{{ $diff['text'] }}</span>@endif @endif</dd></div>
+                <div class="funnel-figures"><dl>
+                    <div><dt>Besøk</dt><dd><strong class="big">{{ num($row->visits) }}</strong>@if ($before) <span class="muted"><span class="sr-only">før: </span>{{ num($before->visits) }}</span> @if ($diff = $change('visits', $row->visits, $before->visits))<span @class(['up' => $diff['up'] === true, 'down' => $diff['up'] === false])>{{ $diff['text'] }}</span>@endif @endif</dd>
+                        <dd class="muted">{{ $loop->first ? 'startet trakten' : ($steps->first()->visits ? Format::percent($row->share, 1).' av de som startet' : '') }}</dd></div>
                     @if ($next)
                         <div><dt>Gikk videre</dt><dd><strong>{{ $next->kept === null ? '–' : Format::percent($next->kept, 1) }}</strong>@if ($before && $next->before->kept !== null) <span class="muted"><span class="sr-only">før: </span>{{ Format::percent($next->before->kept, 1) }}</span> @if ($next->kept !== null && $diff = $change('share', $next->kept * 100, $next->before->kept * 100))<span @class(['up' => $diff['up'] === true, 'down' => $diff['up'] === false])>{{ $diff['text'] }}</span>@endif @endif</dd></div>
                         <div><dt>Falt fra</dt><dd><strong>{{ num($next->lost) }}</strong>@if ($before) <span class="muted"><span class="sr-only">før: </span>{{ num($next->before->lost) }}</span>@endif</dd></div>
                     @endif
-                </dl>
+                </dl></div>
                 <div @class(['funnel-area', 'last' => ! $next]) aria-hidden="true">
                     @foreach (['across', 'down'] as $way)
                         <svg class="{{ $way }}" viewBox="0 0 100 100" preserveAspectRatio="none">

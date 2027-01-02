@@ -16,14 +16,32 @@
     @endif
 
     <section class="card">
-        <dl class="goal-figures">
-            <div><dt>Kom gjennom</dt><dd><strong class="marker">{{ App\Support\Format::percent($result->rate, 1) }}</strong>@if ($result->change) <span @class(['small', 'up' => $result->change['up'] === true, 'down' => $result->change['up'] === false])>{{ $result->change['text'] }}</span>@endif @if ($result->before !== null)<span class="small muted">før: {{ App\Support\Format::percent($result->before, 1) }}</span>@endif</dd></div>
+        @php($startedBefore = $result->before !== null ? $result->steps->first()->before->visits : null)
+        @php($startedChange = $startedBefore === null || $period->isOnlyToday() ? null : App\Stats\Chart::change('visits', $result->started, $startedBefore))
+        <dl class="funnel-summary">
+            <div>
+                <dt>Startet</dt>
+                <dd><strong>{{ num($result->started) }}</strong> <span class="muted">besøk</span>@if ($startedChange) <span @class(['small', 'up' => $startedChange['up'] === true, 'down' => $startedChange['up'] === false])>{{ $startedChange['text'] }}</span>@endif</dd>
+                <dd class="small muted">tok det første steget{{ $startedBefore !== null ? '. Før: '.num($startedBefore) : '' }}</dd>
+            </div>
+            <div>
+                <dt>Kom gjennom</dt>
+                <dd><strong class="marker">{{ App\Support\Format::percent($result->rate, 1) }}</strong>@if ($result->change) <span @class(['small', 'up' => $result->change['up'] === true, 'down' => $result->change['up'] === false])>{{ $result->change['text'] }}</span>@endif</dd>
+                <dd class="small muted">{{ num($result->completed) }} av {{ num($result->started) }} besøk tok alle stegene{{ $result->before !== null ? '. Før: '.App\Support\Format::percent($result->before, 1) : '' }}</dd>
+            </div>
+            <div>
+                <dt>Størst frafall</dt>
+                @if ($result->started === 0)
+                    <dd class="muted">Ingen besøk tok det første steget i perioden.</dd>
+                @elseif ($result->worst)
+                    @php($reached = $result->worst->lost + $result->worst->visits)
+                    <dd><strong class="where">Før «{{ $name($result->worst->step) }}»</strong></dd>
+                    <dd class="small muted">{{ num($result->worst->lost) }} av {{ num($reached) }} besøk kom ikke dit ({{ App\Support\Format::percent($result->worst->lost / $reached, 1) }})</dd>
+                @else
+                    <dd class="muted">Ingen falt fra i perioden.</dd>
+                @endif
+            </div>
         </dl>
-        @if ($result->started === 0)
-            <p class="muted">Ingen besøk tok det første steget i perioden.</p>
-        @elseif ($result->worst)
-            <p>Flest falt fra før «{{ $name($result->worst->step) }}»: {{ num($result->worst->lost) }} av {{ num($result->worst->lost + $result->worst->visits) }} besøk kom ikke dit.</p>
-        @endif
         @include('funnels.steps', ['steps' => $result->steps])
     </section>
 

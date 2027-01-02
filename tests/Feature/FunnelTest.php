@@ -191,6 +191,8 @@ class FunnelTest extends TestCase
         $this->assertSame([1, 1], [$result->worst->lost, $result->worst->visits]);
         $this->assertSame([[2, 4], [1, 1]], $result->steps->map(fn (object $row) => [$row->visits, $row->before->visits])->all());
         $this->assertSame([3, 0.25], [$result->steps[1]->before->lost, $result->steps[1]->before->kept]);
+        $this->get(route('funnels.show', [$this->site, $funnel, 'from' => '2026-11-15', 'to' => '2026-11-18']))
+            ->assertSeeInOrder(['Startet', 'tok det første steget. Før: 4', "1 av 2 besøk tok alle stegene. Før: 25,0\u{00A0}%", 'Størst frafall', "1 av 2 besøk kom ikke dit (50,0\u{00A0}%)", 'startet trakten', "50,0\u{00A0}% av de som startet"]);
         $this->get(route('funnels.show', [$this->site, $funnel, 'compare' => 'none']))->assertOk()->assertDontSee('class="before"', false);
     }
 
