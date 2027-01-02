@@ -119,7 +119,7 @@ Alle adresser er på engelsk, også navnene etter spørsmålstegnet (`?period=4w
 
 Alt som ikke er tekst brukeren leser, heter noe på engelsk: kolonner, lagrede verdier, hendelser vi lager selv, adresser, miljøvariabler, filer og ID-er på sidene. Kanal, enhet og handling lagres som `search`, `mobile` og `phone`, og `Format::value()` gir det norske ordet når de vises.
 
-De eldre navnene står samlet i `App\Support\OlderNames`, og brukes bare til å forstå treff fra eldre sporingskode og gamle lenker. Miljøvariablene som begynner på `KUNDEVINK_`, virker til serveren bruker de nye.
+De eldre navnene står samlet i `App\Support\OlderNames`, og brukes bare til å forstå treff fra eldre sporingskode og gamle lenker.
 
 ## Flagg og ikoner
 
