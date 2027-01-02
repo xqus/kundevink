@@ -28,7 +28,7 @@ Mandagsmailen sendes mandag morgen fra klokka sju i nettstedets tidssone. Tidsso
 
 ## 5. Send en test {#send-a-test}
 
-Trykk **Send en test til meg** på siden **Mandagsmail**. Testen går til adressen du er logget inn med.
+Trykk **Send en test til meg** på siden **Mandagsmail**. Testen går til adressen du er logget inn med. En boks nede til høyre sier om den ble sendt. Gikk noe galt, blir boksen stående til du lukker den.
 
 - **Kommer testen**, virker sendingen. Da var det mottakerlista eller tidspunktet.
 - **Kommer den ikke**, heller ikke i søppelposten, er det noe med e-posten hos deg eller oss.

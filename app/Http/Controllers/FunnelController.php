@@ -103,7 +103,7 @@ class FunnelController extends Controller
 
     private function full(Site $site): RedirectResponse
     {
-        return redirect()->route('funnels', $site)->with('status', 'Du har '.Funnels::MAX_PER_SITE.' trakter, og flere er det ikke plass til. Slett en du ikke bruker lenger.');
+        return redirect()->route('funnels', $site)->with('warning', 'Du har '.Funnels::MAX_PER_SITE.' trakter, og flere er det ikke plass til. Slett en du ikke bruker lenger.');
     }
 
     private function form(Site $site, ?Funnel $funnel = null): View

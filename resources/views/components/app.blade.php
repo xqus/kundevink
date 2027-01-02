@@ -68,8 +68,7 @@
         @endif
 
         <main id="content" tabindex="-1">
-            @if (session('status'))<p class="notice" role="status">{{ session('status') }}</p>@endif
-            @if (session('warning'))<p class="notice warn" role="alert">{{ session('warning') }}</p>@endif
+            <x-toasts />
             @if (session('invitation_link'))
                 <section class="card">
                     <h2>Lenke til den du inviterte</h2>

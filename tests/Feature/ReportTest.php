@@ -227,7 +227,7 @@ class ReportTest extends TestCase
 
         Mail::shouldReceive('to->send')->andThrow(new TransportException('Refused'));
         $this->followingRedirects()->from(route('reports', $site))->post(route('reports.test', $site))
-            ->assertOk()->assertSee('Testen ble ikke sendt.')->assertDontSee('Testen er sendt');
+            ->assertOk()->assertSee('data-toast="warning"', false)->assertSee('Testen ble ikke sendt.')->assertDontSee('Testen er sendt');
     }
 
     public function test_mailgun_gets_the_report_in_the_eu_without_tracking(): void

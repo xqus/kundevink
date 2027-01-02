@@ -44,7 +44,7 @@ Tidligere vink finner du på siden **Mandagsmail**, under «Tidligere vink».
 
 ## Forhåndsvisning og test {#preview-and-test}
 
-Siden **Mandagsmail** viser hvordan den neste blir, med tallene så langt. Med **Send en test til meg** får du den i innboksen din med en gang.
+Siden **Mandagsmail** viser hvordan den neste blir, med tallene så langt. Med **Send en test til meg** får du den i innboksen din med en gang. En boks nede til høyre sier fra om testen ble sendt.
 
 Øverst i forhåndsvisningen står det hvilken dag den kommer, og hvilke dager tallene er fra. Er ikke uka ferdig, er det ingen sammenligning med uka før. Den kommer med når hele uka er telt. Får du mandagsmailen én gang i måneden, gjelder det samme for måneden.
 

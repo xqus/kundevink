@@ -23,6 +23,8 @@
     --map-land: #d3ddd5;
     --tip: #fff9dc;
     --tip-line: #efe3a6;
+    --toast: #14312a;
+    --toast-line: #14312a;
     --up: #0b5a43;
     --down: #8a3a12;
     --danger: #a32d1c;
@@ -50,6 +52,8 @@
     --map-land: #2b3b35;
     --tip: #24210f;
     --tip-line: #433d1c;
+    --toast: #22352f;
+    --toast-line: #3f564d;
     --up: #6fe0b6;
     --down: #ff9d8a;
     --danger: #ff9d8a;
@@ -191,6 +195,25 @@ fieldset > legend { padding: 0 0 8px; font-weight: 600; }
 fieldset { border: 0; padding: 0; margin: 0; }
 .notice { background: var(--card); border-radius: 12px; box-shadow: 0 0 0 1px var(--chart); padding: 12px 16px; }
 .notice.warn { box-shadow: 0 0 0 1px var(--bar-lead); }
+
+/* Messages in the corner. Dark in both themes, so that they stand out from the cards. */
+.toasts { position: fixed; z-index: 15; right: 24px; bottom: calc(24px + env(safe-area-inset-bottom)); width: min(400px, 100vw - 32px); display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+.toast { display: flex; align-items: flex-start; gap: 12px; padding: 14px 10px 14px 16px; border-radius: 14px; background: var(--toast); color: #fff; box-shadow: 0 0 0 1px var(--toast-line), 0 16px 36px rgba(12, 20, 18, 0.28); font-weight: 500; pointer-events: auto; }
+.toast > .icon { width: 26px; height: 26px; margin-top: 3px; padding: 5px; border-radius: 50%; background: #3fcf9a; color: #0c1412; stroke-width: 3; }
+.toast[data-toast='warning'] > .icon { background: #f7cf1d; padding: 4px; stroke-width: 2.2; }
+.toast p { flex: 1; min-width: 0; padding-block: 5px; overflow-wrap: anywhere; }
+.toast-close { flex: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: none; color: inherit; opacity: 0.75; }
+.toast-close:hover { opacity: 1; background: rgba(255, 255, 255, 0.14); }
+.toast-close:focus-visible { opacity: 1; outline-color: #3fcf9a; }
+.toast.closing { opacity: 0; pointer-events: none; }
+@media (max-width: 600px) { .toasts { right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); } .toast-close { width: 44px; height: 44px; margin: -6px -4px -6px 0; } }
+@media (prefers-reduced-motion: no-preference) {
+    .toast { animation: toast-in 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards; transition: opacity 0.18s ease-in, translate 0.18s ease-in; }
+    .toast.closing { translate: 24px 0; }
+}
+@keyframes toast-in { from { opacity: 0; translate: 0 24px; scale: 0.96; } }
+@media (scripting: none) { .toasts { position: static; width: auto; } .toast { animation: none; } .toast-close { display: none; } }
+@media print { .toasts { display: none; } }
 
 /* Cards */
 .card { background: var(--card); border-radius: 16px; box-shadow: 0 0 0 1px var(--line), var(--shadow); padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
@@ -459,6 +482,8 @@ tr.open th a::after { content: ''; position: absolute; inset: 0; }
 .hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 48px; align-items: center; }
 .hero > div:first-child { display: flex; flex-direction: column; gap: 22px; }
 .hero .lead { font-size: 19px; }
+.callout { background: color-mix(in srgb, var(--text) 5%, var(--ground)); border-radius: 12px; padding: 16px 20px; }
+.landing .callout p { font-size: 15px; }
 .sample { transform: rotate(1.2deg); padding: 28px; gap: 16px; }
 .sample .display { font-size: 28px; line-height: 1.15; }
 .sample svg { width: 100%; height: auto; overflow: visible; }
