@@ -14,6 +14,14 @@ return [
     |
     */
 
+    // Production. The data processing agreement says that email is sent from the EU, so the address is not a setting.
+    'mailgun' => [
+        'domain' => env('MAILGUN_DOMAIN'),
+        'secret' => env('MAILGUN_SECRET'),
+        'endpoint' => 'api.eu.mailgun.net',
+        'scheme' => 'api',
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

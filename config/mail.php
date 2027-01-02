@@ -45,9 +45,14 @@ return [
             'port' => env('MAIL_PORT', 2525),
             'username' => env('MAIL_USERNAME'),
             'password' => env('MAIL_PASSWORD'),
-            // Someone may be waiting for the page, so give up before the browser does.
-            'timeout' => 15,
+            'timeout' => null,
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
+        ],
+
+        'mailgun' => [
+            'transport' => 'mailgun',
+            // Someone may be waiting for the page, so give up before the browser does.
+            'client' => ['timeout' => 15],
         ],
 
         'ses' => [
