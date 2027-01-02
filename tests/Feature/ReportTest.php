@@ -223,6 +223,17 @@ class ReportTest extends TestCase
         (new MondayReport(Report::latest($this->site())))->assertSeeInHtml('falt ut');
     }
 
+    public function test_a_report_that_stopped_halfway_is_not_sent_again_but_counts_as_a_failure(): void
+    {
+        Mail::fake();
+        $this->travelTo('2026-11-16 06:05:00');
+        $this->site();
+        $this->artisan('reports:send')->assertSuccessful();
+        DB::table('sent_reports')->update(['sent_at' => null]);
+        $this->artisan('reports:send')->assertFailed();
+        Mail::assertSentCount(1);
+    }
+
     public function test_reports_are_kept_for_later_while_no_mail_provider_is_set_up(): void
     {
         config(['mail.default' => 'log']);

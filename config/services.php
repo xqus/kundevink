@@ -42,6 +42,11 @@ return [
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
     ],
 
+    // Called while the scheduled jobs are running. Secret, because anyone who has the address can hide that they stopped.
+    'updown' => [
+        'pulse_url' => env('UPDOWN_PULSE_URL'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

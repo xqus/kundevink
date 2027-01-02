@@ -72,8 +72,10 @@ class SendReports extends Command
                 }
             }
         }
-        $this->info("{$sent} sent, {$failed} failed.");
+        // Reserved by a run that stopped halfway. Nobody knows if it arrived, so it is not sent again, but someone must look.
+        $unknown = $zones->isEmpty() ? 0 : DB::table('sent_reports')->whereNull('sent_at')->where('period_end', '>=', now()->subDays(8)->toDateString())->count();
+        $this->info("{$sent} sent, {$failed} failed, {$unknown} stopped halfway.");
 
-        return $failed ? self::FAILURE : self::SUCCESS;
+        return $failed || $unknown ? self::FAILURE : self::SUCCESS;
     }
 }

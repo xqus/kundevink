@@ -159,6 +159,10 @@ Innlogging, registrering og påmelding til ventelisten telles av serveren når d
   ```
 
 - Slå på Laravel Scheduler. Det trengs ingen køarbeider.
+- updown.io varsler når de planlagte jobbene stopper. `jobs:check` ser hvert femte minutt at `hits:process`, `reports:send`, `stats:maintain` og `search:fetch` har gått bra nylig (grensene står i `App\Support\JobWatch`), og kaller da en hemmelig adresse. Er en jobb forsinket eller feiler den, kalles ikke adressen, og updown.io varsler. Kallet har ingen opplysninger om kunder eller besøkende.
+  1. Lag en sjekk av typen «pulse» i updown.io med 15 minutter som periode.
+  2. Legg adressen du får i Forge som `UPDOWN_PULSE_URL`, og kjør `php artisan optimize`. Den skal ikke i koden, for den er hemmelig. Uten den kalles ingenting.
+  3. Får du et varsel, sier `php artisan jobs:check` hvilken jobb det gjelder. Det står også i loggen.
 - Lag den første kontoen med linjen under, i kommandofeltet i Forge eller over SSH. Den skriver ut en lenke der du velger passord. Legg til `--white-label` hvis kontoen skal ha det. `--type=agency` virker fortsatt og betyr det samme.
 
   ```sh
