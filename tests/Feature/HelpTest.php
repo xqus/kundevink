@@ -108,6 +108,34 @@ class HelpTest extends TestCase
         $this->get('/help/search?q=underleverandører')->assertOk()->assertSee('href="/data-processing-agreement"', false);
     }
 
+    public function test_clients_of_an_agency_with_white_label_do_not_meet_our_prices(): void
+    {
+        $this->get('/help')->assertSee('/help/getting-started/pricing', false);
+
+        // Every page the client can reach by following links, starting where the white label footer points.
+        $waiting = ['/help?reader=client', '/privacy?reader=client', '/terms?reader=client'];
+        $seen = [];
+        while ($address = array_shift($waiting)) {
+            $seen[] = $address;
+            $page = $this->get($address)->assertOk()->assertHeader('X-Robots-Tag', 'noindex')
+                ->assertDontSee('getting-started/pricing', false)->assertDontSee('href="/#', false)->assertDontSee('#pricing', false)->assertDontSee('href="'.route('landing').'"', false);
+            preg_match_all('/href="(?:'.preg_quote(url(''), '/').')?(\/(?:help|privacy|terms|data-processing-agreement)[^"#]*)/', $page->getContent(), $links);
+            foreach (array_unique($links[1]) as $link) {
+                $this->assertStringContainsString('?reader=client', $link, "{$address} links to {$link}");
+                if (! in_array($link, [...$seen, ...$waiting], true)) {
+                    $waiting[] = $link;
+                }
+            }
+        }
+        $this->assertGreaterThan(count(app(Library::class)->order()), count($seen));
+
+        $this->get('/help/getting-started/pricing?reader=client')->assertNotFound();
+        $this->get('/help/search?q=whitelabel&reader=client')->assertOk()->assertSee('name="reader" value="client"', false)->assertDontSee('getting-started/pricing', false);
+        $found = array_column($this->getJson('/help/search.json?reader=client')->assertOk()->json(), 'u');
+        $this->assertContains('/help/getting-started/install?reader=client', $found);
+        $this->assertNotContains('/help/getting-started/pricing?reader=client', $found);
+    }
+
     public function test_unknown_addresses_are_not_found_and_a_section_lists_its_articles(): void
     {
         $this->get('/help/finnes-ikke')->assertNotFound();

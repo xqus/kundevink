@@ -84,7 +84,7 @@
         @if ($asClient && $brand->hasWhiteLabel())
             <footer class="foot">
                 <span>Vi tar vare på dem som besøker deg. Tallene ligger i Norge, og nettsiden din får ingen informasjonskapsler fra oss.</span>
-                <span><a href="{{ route('help') }}">Hjelp</a> · <a href="{{ route('privacy') }}">Personvern</a>@if (config('product.provider.name')) · <a href="{{ route('terms') }}">Vilkår</a>@endif · <a href="https://db-ip.com">Stedsdata: DB-IP</a></span>
+                <span><a href="{{ route('help', ['reader' => 'client']) }}">Hjelp</a> · <a href="{{ route('privacy', ['reader' => 'client']) }}">Personvern</a>@if (config('product.provider.name')) · <a href="{{ route('terms', ['reader' => 'client']) }}">Vilkår</a>@endif · <a href="https://db-ip.com">Stedsdata: DB-IP</a></span>
             </footer>
         @endif
     </div>

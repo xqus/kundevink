@@ -93,13 +93,16 @@ class PagesTest extends TestCase
         $this->actingAs(User::factory()->create()->fresh())->get('/login')->assertRedirect('/sites');
     }
 
-    public function test_prices_are_hidden_until_all_are_decided(): void
+    public function test_prices_come_from_one_place(): void
     {
-        config(['product.prices' => ['site' => 100, 'white_label' => null]]);
-        $this->get('/')->assertOk()->assertDontSee('id="pricing"', false)->assertDontSee('#pricing');
+        config(['product.prices' => ['site' => 1234, 'extra_site' => 56, 'white_label' => 789, 'free_visitors' => 400]]);
+        $space = mb_substr(num(1000), 1, 1);
 
-        config(['product.prices' => ['site' => 100, 'white_label' => 300]]);
-        $this->get('/')->assertSee('id="pricing"', false)->assertSee('100 kr')->assertSee('300 kr');
+        $this->get('/')->assertSee('id="pricing"', false)->assertSee("1{$space}234 kr")->assertSee('56 kr')->assertSee('789 kr')->assertSee('400 besøkende')
+            ->assertSee("Ti nettsteder blir 1{$space}738 kr");
+        $this->get('/help/getting-started/pricing')->assertOk()->assertSee("<strong>1{$space}346 kr</strong>", false)->assertSee("<strong>2{$space}527 kr</strong>", false)
+            ->assertDontSee('%price')->assertDontSee('%free');
+        $this->actingAs(User::factory()->create()->fresh())->get('/account')->assertSee('789 kr');
     }
 
     public function test_the_terms_are_hidden_until_the_company_is_known(): void

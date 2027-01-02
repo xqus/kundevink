@@ -4,7 +4,6 @@
     $start = $open ? route('register') : '#waiting-list';
     $startText = $open ? 'Kom i gang' : 'Sett meg på ventelisten';
     $prices = config('product.prices');
-    $showPrices = ! in_array(null, $prices, true);
 @endphp
 <x-base :canonical="canonical(route('landing'))" :title="config('app.name').': enkel nettstatistikk med godt personvern'" :description="'Se hvor mange som besøker nettsiden, hvor de kommer fra, og hva de gjør der. '.config('app.name').' er enkel nettstatistikk på norsk, uten informasjonskapsler og med data lagret i Norge.'">
     <x-slot:head><x-own-tracking /></x-slot:head>
@@ -16,7 +15,7 @@
                 <a href="#dashboard">Dashbordet</a>
                 <a href="#how">Slik virker det</a>
                 <a href="#agencies">For byråer</a>
-                @if ($showPrices)<a href="#pricing">Pris</a>@endif
+                <a href="#pricing">Priser</a>
                 <a href="{{ route('help') }}">Hjelp</a>
                 <a class="btn" href="{{ route('login') }}">Logg inn</a>
             </nav>
@@ -72,15 +71,19 @@
                 </div>
             </section>
 
-            @if ($showPrices)
             <section id="pricing">
-                <h2>Pris</h2>
-                <div class="columns" style="max-width: 760px">
-                    <div class="card"><h3>Per nettsted</h3><p class="price">{{ num($prices['site']) }} kr <small>per måned</small></p><p class="muted">Full statistikk, mandagsmail og så mange kolleger du vil.</p><a class="btn" href="{{ $start }}">{{ $startText }}</a></div>
-                    <div class="card"><h3>Whitelabel</h3><p class="price">{{ num($prices['white_label']) }} kr <small>per måned</small></p><p class="muted">Et tillegg for hele kontoen: deres eget navn, logo og svaradresse.</p><a class="btn outline" href="{{ $contact ? 'mailto:'.$contact : $start }}">{{ $contact ? 'Ta kontakt' : $startText }}</a></div>
+                <h2>Liten nettside? Da er det <span class="marker">gratis</span>.</h2>
+                <p class="muted">Alle får alt: hele dashbordet, mandagsmailen og så mange kolleger de vil. Prisen avhenger bare av størrelsen. De første 3 til 7 ukene er gratis, og så betaler du fra den 1. i en måned.</p>
+                <div class="columns">
+                    <div class="card"><h3>Ett lite nettsted</h3><p class="price">Gratis</p><p class="muted">For deg med ett nettsted og opptil {{ num($prices['free_visitors']) }} besøkende i måneden.</p></div>
+                    <div class="card"><h3>Ett større nettsted</h3><p class="price">{{ num($prices['site']) }} kr <small>i måneden</small></p><p class="muted">Når nettstedet har flere enn {{ num($prices['free_visitors']) }} besøkende i måneden. Prisen er den samme uansett hvor mange flere det blir.</p></div>
+                    <div class="card"><h3>Flere nettsteder</h3><p class="price">+ {{ num($prices['extra_site']) }} kr <small>i måneden</small></p><p class="muted">For hvert nettsted etter det første, som koster {{ num($prices['site']) }} kr. Ti nettsteder blir {{ num($prices['site'] + 9 * $prices['extra_site']) }} kr.</p></div>
                 </div>
+                <div class="callout">
+                    <p><strong>Viser du tallene til egne kunder?</strong> Med whitelabel ser de navnet og logoen deres i stedet for vår. Det koster {{ num($prices['white_label']) }} kr i måneden for hele kontoen, uansett hvor mange kunder dere har.</p>
+                </div>
+                <div class="controls"><a class="btn" href="{{ $start }}">{{ $startText }}</a><a class="btn plain" href="{{ route('help.article', ['getting-started', 'pricing']) }}">Slik regner vi ut prisen</a></div>
             </section>
-            @endif
 
             @unless ($open)
             <section id="waiting-list">

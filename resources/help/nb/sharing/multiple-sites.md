@@ -2,7 +2,7 @@
 title: Flere nettsteder
 summary: Ha flere nettsteder på samme konto, bytt mellom dem, og rydd opp i dem du ikke trenger.
 ---
-En konto kan ha så mange nettsteder du trenger. Hvert nettsted har sin egen kodelinje, sine egne tall, sine egne mottakere og sin egen deling.
+En konto kan ha så mange nettsteder du trenger. Hvert nettsted har sin egen kodelinje, sine egne tall, sine egne mottakere og sin egen deling. Antallet nettsteder avgjør også [hva kontoen koster](help:getting-started/pricing).
 
 ## Legg til et nettsted {#add-a-site}
 

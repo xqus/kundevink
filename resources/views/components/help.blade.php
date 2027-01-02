@@ -1,5 +1,7 @@
 {{-- The frame around the help section: search at the top, the sections to the left. --}}
 @props(['title', 'description' => null, 'sections', 'current' => null, 'query' => '', 'type' => 'website', 'image' => '/images/share.png', 'index' => true, 'data' => []])
+{{-- Clients of an agency with white label get no way from here to our front page and our prices. --}}
+@php($client = App\Help\Library::forClients())
 <x-base :title="$title.' · '.config('app.name')" :description="$description" :canonical="$index ? canonical(url()->current()) : null" :image="$image" :type="$type" :index="$index">
     <x-slot:head>
         @vite(['resources/css/help.css', 'resources/js/help.js'])
@@ -12,7 +14,7 @@
     <a class="skip" href="#content">Hopp til innholdet</a>
     <div class="help">
         <header class="help-top">
-            <div class="help-brand"><x-logo /><a class="help-home" href="{{ route('help') }}">Hjelp</a></div>
+            <div class="help-brand"><x-logo :href="$client ? route('help') : null" /><a class="help-home" href="{{ route('help') }}">Hjelp</a></div>
             <form class="help-search" role="search" method="get" action="{{ route('help.search') }}" data-help-search="{{ route('help.index') }}">
                 <label class="sr-only" for="help-search">Søk i hjelpen</label>
                 <x-icon name="search" />
@@ -51,5 +53,5 @@
             {{ $slot }}
         </div>
     </div>
-    <x-site-footer />
+    @unless ($client)<x-site-footer />@endunless
 </x-base>

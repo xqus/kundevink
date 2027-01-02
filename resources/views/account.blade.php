@@ -22,7 +22,7 @@
             <section class="card" id="white-label">
                 <h2>Whitelabel: eget navn og logo</h2>
                 <p>Viser du tallene til egne kunder? Med whitelabel får mandagsmailen, invitasjonene og dashbordet du deler, navnet og logoen deres i stedet for {{ config('app.name') }}. Svar på mandagsmailen går til dere.</p>
-                <p class="muted">Whitelabel er et tillegg som koster ekstra. Ta kontakt, så avtaler vi prisen og slår det på.</p>
+                <p class="muted">Whitelabel koster {{ num(config('product.prices.white_label')) }} kr i måneden for hele kontoen. Ta kontakt, så slår vi det på.</p>
                 <div class="controls">
                     @if ($contact = config('product.contact_email'))<a class="btn outline" href="mailto:{{ $contact }}?subject={{ rawurlencode('Whitelabel for '.$account->name) }}">Spør om whitelabel</a>@endif
                     <a class="btn plain" href="{{ route('help.article', ['agencies', 'name-and-logo']) }}">Slik virker det</a>

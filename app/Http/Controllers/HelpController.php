@@ -33,6 +33,7 @@ class HelpController extends Controller
 
         $order = $this->library->order();
         $at = array_search([$section, $article], array_map(fn (array $entry): array => [$entry['section'], $entry['slug']], $order), true);
+        abort_if($at === false, 404);
 
         return view('help.article', [
             'sections' => $this->library->sections(),

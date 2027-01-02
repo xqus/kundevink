@@ -20,11 +20,11 @@ Adressen i nettleseren og e-postadressen rapporten sendes fra, er våre også me
 
 ## Få whitelabel {#get-white-label}
 
-Whitelabel koster ekstra, og vi slår det på for dere.
+Whitelabel [koster litt ekstra](help:getting-started/pricing#white-label), og vi slår det på for dere.
 
 1. Åpne **Konto**.
 2. Trykk **Spør om whitelabel**. Da åpnes en e-post til oss. Du kan også skrive rett til %contact%.
-3. Vi avtaler prisen og slår det på. Det gjelder for alle nettstedene på kontoen.
+3. Vi slår det på. Det gjelder for alle nettstedene på kontoen.
 
 ![Kortet om whitelabel på siden Konto, med en knapp for å spørre om det.](image:account-white-label)
 

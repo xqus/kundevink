@@ -16,6 +16,7 @@ use App\Http\Controllers\SiteController;
 use App\Http\Controllers\SiteSettingsController;
 use App\Http\Controllers\WaitingListController;
 use App\Http\Middleware\EnglishAddresses;
+use App\Http\Middleware\HelpForClients;
 use App\Support\Address;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Session\Middleware\StartSession;
@@ -29,15 +30,17 @@ Route::withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, Pr
     Route::get('/waiting-list', fn () => redirect('/#waiting-list'));
     Route::view('/waiting-list/thanks', 'waiting-list-thanks')->name('waiting-list.thanks');
     // Shown in the frame of the help section. Agreements and Google point to these addresses, so they stay outside /help.
-    Route::get('/privacy', [HelpController::class, 'document'])->defaults('document', 'privacy')->name('privacy');
-    Route::get('/terms', [HelpController::class, 'document'])->defaults('document', 'terms')->name('terms');
-    Route::get('/data-processing-agreement', [HelpController::class, 'document'])->defaults('document', 'data-processing-agreement')->name('dpa');
+    Route::middleware(HelpForClients::class)->group(function () {
+        Route::get('/privacy', [HelpController::class, 'document'])->defaults('document', 'privacy')->name('privacy');
+        Route::get('/terms', [HelpController::class, 'document'])->defaults('document', 'terms')->name('terms');
+        Route::get('/data-processing-agreement', [HelpController::class, 'document'])->defaults('document', 'data-processing-agreement')->name('dpa');
+    });
     Route::get('/demo/{page?}', DemoController::class)->where('page', 'thanks')->name('demo');
     Route::get('/stats/{publicId}', PublicController::class)->middleware('throttle:60,1')->name('public');
 
     Route::get('/sitemap.xml', [HelpController::class, 'sitemap'])->name('sitemap');
 
-    Route::controller(HelpController::class)->prefix('help')->group(function () {
+    Route::controller(HelpController::class)->middleware(HelpForClients::class)->prefix('help')->group(function () {
         Route::get('/', 'index')->name('help');
         Route::get('/search', 'search')->middleware('throttle:60,1')->name('help.search');
         Route::get('/search.json', 'searchIndex')->name('help.index');

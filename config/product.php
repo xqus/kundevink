@@ -25,10 +25,14 @@ return [
         'number' => '931 842 552',
     ],
 
-    // Kroner per month on the landing page. The price section is hidden until both are decided.
+    // Kroner per month, shown on the landing page, in the help and on the account page. Change them only here.
+    // Nothing in the product enforces them: customers are invoiced by hand.
     'prices' => [
-        'site' => null,
-        'white_label' => null,
+        'site' => 99,
+        'extra_site' => 29,
+        'white_label' => 190,
+        // An account with one site is free up to this many visitors a month.
+        'free_visitors' => 500,
     ],
 
     // City database in MaxMind format. Places are left blank when the file is missing.

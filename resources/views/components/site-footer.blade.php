@@ -7,7 +7,7 @@
         config('app.name') => array_filter([
             'Slik virker det' => route('landing').'#how',
             'For webbyråer' => route('landing').'#agencies',
-            'Pris' => ! in_array(null, config('product.prices'), true) ? route('landing').'#pricing' : null,
+            'Priser' => route('landing').'#pricing',
             auth()->check() ? 'Til dashbordet' : 'Logg inn' => auth()->check() ? route('home') : route('login'),
         ]),
         'Hjelp' => [

@@ -17,6 +17,8 @@ use RuntimeException;
  *   %host%                                the host the product runs on
  *   %contact%                                our email address
  *   %days%                                  days before single visits are deleted
+ *   %price-site%, %price-extra-site%, %price-white-label%, %free-visitors%   from `prices` in config/product.php
+ *   %price:10%, %price:10+white-label%       what an account with 10 sites pays a month
  *   [tekst](help:section/article#del)        a link to another article
  *   ![Beskrivelse](image:dashboard "Tekst")  a screenshot from public/images/help
  *   ![Beskrivelse](drawing:visit-code)       a drawing from resources/help/art
@@ -28,6 +30,9 @@ use RuntimeException;
  */
 class Library
 {
+    /** Articles left out for the clients of an agency with white label. See App\Http\Middleware\HelpForClients. */
+    private const NOT_FOR_CLIENTS = ['getting-started/pricing'];
+
     /** @var array<string, array{title: string, summary: string, art: string, articles: list<string>}> */
     private array $sections;
 
@@ -41,11 +46,18 @@ class Library
     {
         $sections = [];
         foreach ($this->sections as $slug => $section) {
-            $section['articles'] = array_map(fn (string $article): array => ['slug' => $article] + $this->head($slug, $article), $section['articles']);
+            $shown = array_filter($section['articles'], fn (string $article): bool => ! self::forClients() || ! in_array("{$slug}/{$article}", self::NOT_FOR_CLIENTS, true));
+            $section['articles'] = array_map(fn (string $article): array => ['slug' => $article] + $this->head($slug, $article), array_values($shown));
             $sections[$slug] = $section;
         }
 
         return $sections;
+    }
+
+    /** Whether the reader came from a dashboard with an agency's own name on it. */
+    public static function forClients(): bool
+    {
+        return request()->query('reader') === 'client';
     }
 
     public function has(string $section, string $article): bool
@@ -216,11 +228,20 @@ class Library
 
     private function fill(string $text): string
     {
+        $prices = config('product.prices');
+        $text = preg_replace_callback('/%price:(\d+)(\+white-label)?%/', fn (array $account): string => num(
+            $prices['site'] + ((int) $account[1] - 1) * $prices['extra_site'] + (isset($account[2]) ? $prices['white_label'] : 0),
+        ), $text);
+
         return strtr($text, [
             '%name%' => config('app.name'),
             '%host%' => parse_url((string) config('app.url'), PHP_URL_HOST) ?: 'localhost',
             '%contact%' => (string) config('product.contact_email'),
             '%days%' => (string) config('product.retention_days'),
+            '%price-site%' => num($prices['site']),
+            '%price-extra-site%' => num($prices['extra_site']),
+            '%price-white-label%' => num($prices['white_label']),
+            '%free-visitors%' => num($prices['free_visitors']),
         ]);
     }
 

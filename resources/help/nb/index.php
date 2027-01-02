@@ -10,7 +10,7 @@ return [
         'title' => 'Kom i gang',
         'summary' => 'Fra kodelinje til de første tallene.',
         'art' => 'topic-start',
-        'articles' => ['what-is-this', 'install', 'site-builders', 'check-it-works', 'glossary'],
+        'articles' => ['what-is-this', 'pricing', 'install', 'site-builders', 'check-it-works', 'glossary'],
     ],
     'dashboard' => [
         'title' => 'Dashbordet',
