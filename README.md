@@ -160,16 +160,24 @@ Innlogging og registrering telles av serveren når de lykkes (`App\Tracking\OwnS
 - Hovedadressen er `tvinkle.com`. Opprett nettstedet med det domenet i Forge, og pek A-posten for `tvinkle.com` og `www` til serveren hos domeneleverandøren.
 - La `www.tvinkle.com`, `tvinkle.no` og `www.tvinkle.no` videresende til `https://tvinkle.com` med 301. Sertifikatet må dekke alle adressene som videresender fra serveren.
 - Sett `APP_ENV=production`, `APP_DEBUG=false` og `APP_URL=https://tvinkle.com`. `APP_URL` havner i sporingskoden kundene limer inn, så den bør være riktig før det første nettstedet legges til.
-- E-post sendes med Mailgun i EU-regionen. Databehandleravtalen sier EU, så bruk aldri adressene uten `eu`. Legg til `tvinkle.com` som domene med region EU i Mailgun, og legg inn DNS-postene Mailgun viser (SPF og DKIM), pluss DMARC. Slå av sporing av klikk og åpninger for domenet: Ellers går lenkene i e-posten gjennom Mailgun. Brukernavn og passord lages under «SMTP credentials» for domenet:
+- E-post sendes med Mailgun i EU-regionen, over SMTP. Databehandleravtalen sier EU, så bruk aldri adressene uten `eu`.
+  1. Legg til `mg.tvinkle.com` som domene i Mailgun, med region EU. Regionen kan ikke endres etterpå. Et eget underdomene holder `tvinkle.com` ledig for en vanlig postkasse.
+  2. Legg inn DNS-postene Mailgun viser (SPF, DKIM og MX). Hopp over CNAME-posten `email.mg`: den er bare til sporing av klikk og åpninger. Legg også inn `_dmarc.tvinkle.com` som TXT med `v=DMARC1; p=none;`.
+  3. Lag brukernavn og passord under «SMTP credentials» for domenet, og legg dem i Forge:
 
   ```sh
   MAIL_MAILER=smtp
+  MAIL_SCHEME=null
   MAIL_HOST=smtp.eu.mailgun.org
-  MAIL_PORT=587
-  MAIL_USERNAME=postmaster@tvinkle.com
-  MAIL_PASSWORD=passordet-fra-mailgun
+  MAIL_PORT=465
+  MAIL_USERNAME=brukernavnet-fra-mailgun
+  MAIL_PASSWORD="passordet-fra-mailgun"
   MAIL_FROM_ADDRESS=rapport@tvinkle.com
   ```
+
+  4. Kjør en deploy, så verdiene leses inn, og trykk «Send en test til meg» på siden Mandagsmail.
+
+  Port 465 er kryptert fra første byte. UpCloud stenger bare port 25. Alle e-poster har `X-Mailgun-Track: no`, så lenkene går aldri gjennom Mailgun. Så lenge `MAIL_MAILER=log`, sender `reports:send` ingenting og sier fra, i stedet for å merke rapportene som sendt.
 
 - Databehandleravtalen (`/data-processing-agreement`) lister underleverandører, lagringstid, sikkerhetskopier og sikkerhetstiltak. Endres noe av dette, må avtalen, personvernsiden og hjelpen endres samtidig, og kundene varsles 30 dager før en ny underleverandør tas i bruk.
 - Hent stedsdata med `php artisan geo:download`. Mangler filen, henter serveren den selv innen fem minutter. Senere oppdateres de automatisk hver måned. Uten filen vises sted som «Ukjent».

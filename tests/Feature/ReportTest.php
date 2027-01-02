@@ -9,6 +9,7 @@ use App\Reports\Report;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Symfony\Component\Mailer\Exception\TransportException;
 use Tests\TestCase;
 
 class ReportTest extends TestCase
@@ -141,6 +142,33 @@ class ReportTest extends TestCase
         $this->artisan('reports:send');
         Mail::assertSent(MondayReport::class, fn (MondayReport $mail) => $mail->hasSubject('Måneden di på nett: 1 kundevink'));
         Mail::assertSentCount(1);
+    }
+
+    public function test_reports_are_kept_for_later_while_no_mail_provider_is_set_up(): void
+    {
+        config(['mail.default' => 'log']);
+        $this->travelTo('2026-11-16 06:05:00');
+        $site = $this->site();
+        $this->artisan('reports:send')->assertFailed();
+        $this->assertDatabaseCount('sent_reports', 0);
+
+        $this->actingAs(User::factory()->create(['account_id' => $site->account_id]))
+            ->post(route('reports.test', $site))->assertSessionHas('warning')->assertSessionMissing('status');
+    }
+
+    public function test_a_test_report_is_sent_without_tracking_and_tells_when_it_fails(): void
+    {
+        $site = $this->site();
+        $this->actingAs($user = User::factory()->create(['account_id' => $site->account_id])->fresh());
+
+        $this->post(route('reports.test', $site))->assertSessionHas('status');
+        $sent = Mail::getSymfonyTransport()->messages()->sole()->getOriginalMessage();
+        $this->assertSame($user->email, $sent->getTo()[0]->getAddress());
+        $this->assertSame('no', $sent->getHeaders()->get('X-Mailgun-Track')->getBodyAsString());
+
+        Mail::shouldReceive('to->send')->andThrow(new TransportException('Refused'));
+        $this->followingRedirects()->from(route('reports', $site))->post(route('reports.test', $site))
+            ->assertOk()->assertSee('Testen ble ikke sendt.')->assertDontSee('Testen er sendt');
     }
 
     public function test_the_link_in_the_email_works_until_unsubscribing(): void

@@ -8,12 +8,14 @@ use App\Models\Site;
 use App\Reports\Report;
 use App\Stats\SiteStats;
 use App\Stats\Tip;
+use App\Support\MailProvider;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class ReportController extends Controller
 {
@@ -42,7 +44,17 @@ class ReportController extends Controller
 
     public function test(Request $request, Site $site): RedirectResponse
     {
-        Mail::to($request->user())->send(new MondayReport(Report::latest($site)));
+        if (MailProvider::isMissing()) {
+            return back()->with('warning', 'Testen ble ikke sendt. Utsending av e-post er ikke satt opp ennå.');
+        }
+
+        try {
+            Mail::to($request->user())->send(new MondayReport(Report::latest($site)));
+        } catch (TransportExceptionInterface $exception) {
+            report($exception);
+
+            return back()->with('warning', 'Testen ble ikke sendt. Feilen er hos oss, ikke hos deg. Prøv igjen om litt.');
+        }
 
         return back()->with('status', 'Testen er sendt til '.$request->user()->email.'.');
     }
