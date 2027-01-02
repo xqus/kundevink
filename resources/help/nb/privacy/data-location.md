@@ -18,11 +18,11 @@ Mandagsmailen og invitasjoner sendes med Mailgun, fra EU. Mailgun får e-postadr
 
 ### Feilmeldinger {#error-messages}
 
-Feilloggene ligger på serveren i Norge. Vi planlegger å bruke Sentry til å varsle oss om feil, med lagring i EU. Det er ikke tatt i bruk ennå.
+Feilloggen ligger på serveren i Norge. Sentry varsler oss om feil, og lagrer feilmeldingene i EU i opptil 90 dager. IP-adresser og opplysninger om hvem som var logget inn, fjernes før noe sendes.
 
 ### Tilgang fra USA {#access-from-usa}
 
-Vi styrer serveren med Laravel Forge, som har tilgang til den. Både Laravel og Mailgun er amerikanske selskaper. De oppgir at de er sertifisert under *EU-U.S. Data Privacy Framework*. Det samme gjelder Sentry, når vi tar det i bruk. Detaljene står i [databehandleravtalen](https://%host%/data-processing-agreement#subprocessors).
+Vi styrer serveren med Laravel Forge, som har tilgang til den. Laravel, Mailgun og Sentry er amerikanske selskaper. De oppgir at de er sertifisert under *EU-U.S. Data Privacy Framework*. Detaljene står i [databehandleravtalen](https://%host%/data-processing-agreement#subprocessors).
 
 ## Hvorfor stedet betyr noe {#why-location-matters}
 
@@ -65,7 +65,7 @@ En leverandør som svarer tydelig på alle sju, er som regel grei å ha med å g
 | --- | --- |
 | Hvor lagres dataene? | I Norge. |
 | Hvem eier serverne? | Et finsk selskap. |
-| Hvilke underleverandører brukes? | UpCloud, Laravel Forge og Mailgun. Sentry er planlagt. Se [listen](https://%host%/data-processing-agreement#subprocessors). |
+| Hvilke underleverandører brukes? | UpCloud, Laravel Forge, Mailgun og Sentry. Se [listen](https://%host%/data-processing-agreement#subprocessors). |
 | Sendes noe ut av EU og EØS? | Vi lagrer ikke noe utenfor EØS, men to av underleverandørene er amerikanske og kan nå opplysninger derfra. Se [Tilgang fra USA](#access-from-usa). |
 | Hva lagres, og hvor lenge? | Se [Hva vi leser og lagrer](help:privacy/what-we-collect). |
 | Databehandleravtale? | Ja, [her er den](https://%host%/data-processing-agreement). Se også [Roller og ansvar](help:privacy/roles#dpa-with-us). |

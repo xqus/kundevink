@@ -22,7 +22,7 @@ Hver gang noen trykker på telefonnummeret, trykker på e-postadressen eller sen
 
 1. Du legger inn én kodelinje på nettsiden.
 2. Når noen åpner en side eller tar kontakt, sender koden et lite treff til oss.
-3. Vi teller treffet og kaster IP-adressen. Den blir aldri en del av statistikken.
+3. Vi teller treffet og kaster IP-adressen. Den blir aldri lagret.
 4. Tallene dukker opp i dashbordet etter noen sekunder.
 
 Koden setter ingen informasjonskapsler og lagrer ingenting i nettleseren til den som besøker siden. Hva vi leser og ikke leser, står i [Hva vi leser og lagrer](help:privacy/what-we-collect).

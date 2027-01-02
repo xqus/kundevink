@@ -203,7 +203,7 @@ Innlogging, registrering og påmelding til ventelisten telles av serveren når d
   access_log /var/log/nginx/access.log combined if=$log_request;
   ```
 
-  Kontroller loggen etter oppsett. I produksjon er `access_log off;` satt. Feilloggen er på, og kan få med IP-adressen når noe går galt. Avtalen og personvernsiden sier det.
+  Kontroller loggen etter oppsett. I produksjon er `access_log off;` og `error_log /dev/null crit;` satt (`error_log off;` virker ikke). Feilloggen får ellers med IP-adressen når noe går galt, og avtalen og personvernsiden lover at den ikke lagres. Slås loggen på, må tekstene endres først.
 - Sentry varsler oss om feil, og måler hvor lang tid en av ti sidevisninger tar. Den er av til adressen til prosjektet står i Forge, og bare et prosjekt i EU-regionen godtas:
 
   ```sh
@@ -211,7 +211,7 @@ Innlogging, registrering og påmelding til ventelisten telles av serveren når d
   LOG_STACK=single,sentry_logs
   ```
 
-  `config/sentry.php` og `App\Support\ErrorReport` bestemmer hva som sendes: hvor i koden feilen skjedde, spørringer uten verdiene, og advarsler og feil fra loggen. IP-adresser, nettleseren, adressen som ble besøkt, skjemaer, e-postadresser og hvem som er logget inn, sendes ikke. `ErrorReportTest` leser det som ville blitt sendt. Treff til `/h` måles aldri, og Sentry brukes ikke i nettleseren. Slå på «Prevent Storing of IP Addresses» i Sentry også. Når det er i bruk, fjerner du «planlagt» i avtalen, på personvernsiden og i hjelpen.
+  `config/sentry.php` og `App\Support\ErrorReport` bestemmer hva som sendes: hvor i koden feilen skjedde, spørringer uten verdiene, og advarsler og feil fra loggen. IP-adresser, nettleseren, adressen som ble besøkt, skjemaer, e-postadresser og hvem som er logget inn, sendes ikke. `ErrorReportTest` leser det som ville blitt sendt. Treff til `/h` måles aldri, og Sentry brukes ikke i nettleseren. «Prevent Storing of IP Addresses» er slått på i prosjektet `tvinkle` under `webmaker-no`, og skal være det. Endres det som sendes, må avtalen, personvernsiden og hjelpen endres samtidig.
 - Ikke sett en proxy eller et CDN foran `/h`. Da får alle besøkende samme adresse, og data går gjennom en tredjepart.
 
 ## Hjelpen

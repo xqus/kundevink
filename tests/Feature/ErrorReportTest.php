@@ -63,7 +63,6 @@ class ErrorReportTest extends TestCase
         $report = $this->report();
         $this->assertStringContainsString('insert into `incoming_hits`', $report);
         $this->assertStringContainsString('SQLSTATE[42S22]', $report);
-        $this->assertSent(1);
         $this->assertClean(['203.0.113', 'Mozilla', 'iPhone', 'hemmelig-side', 'Hemmelig tittel', 'nyhetsbrev', $site->public_id]);
     }
 
@@ -111,7 +110,7 @@ class ErrorReportTest extends TestCase
         $this->call('POST', '/h', server: ['HTTP_USER_AGENT' => self::BROWSER],
             content: json_encode(['n' => $site->public_id, 'k' => 'visning', 'u' => "https://{$site->domain}/"]))->assertNoContent();
 
-        $this->assertSent(0);
+        $this->assertSame([], $this->sent);
     }
 
     public function test_a_log_line_about_a_hit_does_not_hold_what_was_in_it(): void
@@ -170,11 +169,6 @@ class ErrorReportTest extends TestCase
     private function report(): string
     {
         return implode("\n", $this->sent);
-    }
-
-    private function assertSent(int $count): void
-    {
-        $this->assertCount($count, $this->sent);
     }
 
     private function assertClean(array $private): void

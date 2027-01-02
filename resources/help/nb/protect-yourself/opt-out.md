@@ -14,7 +14,7 @@ Da du åpnet siden, fikk vi vite:
 - omtrentlig by og land
 - om du trykket på telefonnummeret eller e-postadressen, eller sendte et skjema
 
-Vi lagret **ikke** IP-adressen din sammen med besøket, og ikke noe du skrev. Bare hvis noe gikk galt, kan adressen stå i [feilloggen](help:privacy/what-we-collect#error-log). Vi satte ingen informasjonskapsler og lagret ingenting i nettleseren din.
+Vi lagret **ikke** IP-adressen din, og ikke noe du skrev. Vi satte ingen informasjonskapsler og lagret ingenting i nettleseren din.
 
 Hele lista står i [Hva vi leser og lagrer](help:privacy/what-we-collect).
 

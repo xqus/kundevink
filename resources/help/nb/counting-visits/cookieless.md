@@ -23,7 +23,7 @@ Alt dette kvernes gjennom en regneoperasjon som bare går én vei. Ut kommer en 
 | | Lagres? |
 | --- | --- |
 | Koden | Ja, sammen med besøket. |
-| IP-adressen | Nei. Den brukes i minnet i det øyeblikket treffet kommer inn, og kastes. Bare når noe går galt, kan den havne i [feilloggen](help:privacy/what-we-collect#error-log). |
+| IP-adressen | Nei. Den brukes i minnet i det øyeblikket treffet kommer inn, og kastes. |
 | Nettleserens fulle navn | Nei. Vi beholder bare «Safari», «iOS» og «Mobil». |
 | Dagens tilfeldige tall | Til døgnet er over. Da slettes det. En kopi kan ligge i sikkerhetskopien i 30 dager til. |
 
@@ -54,6 +54,6 @@ For en liten bedrift betyr dette lite. Spørsmålet er sjelden «hvor mange unik
 
 ## Er det anonymt? {#is-it-anonymous}
 
-Vi er forsiktige med det ordet. IP-adressen er en personopplysning, og vi behandler den i det korte øyeblikket treffet kommer inn, selv om vi ikke lagrer den sammen med besøket. Det vi lagrer om besøket, er laget for at det ikke skal kunne knyttes til en person.
+Vi er forsiktige med det ordet. IP-adressen er en personopplysning, og vi behandler den i det korte øyeblikket treffet kommer inn, selv om vi ikke lagrer den. Det vi lagrer, er laget for at det ikke skal kunne knyttes til en person.
 
 Hva dette betyr for reglene, står i [Samtykke](help:privacy/consent). Der skriver vi også rett ut hva vi ikke kan love.
