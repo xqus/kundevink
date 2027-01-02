@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\FunnelController;
@@ -88,17 +89,20 @@ Route::middleware('auth')->group(function () {
 
     Route::controller(AccountController::class)->prefix('account')->group(function () {
         Route::get('/', 'edit')->name('account');
+        Route::patch('/name', 'name')->name('account.name');
         Route::patch('/theme', 'theme')->name('account.theme');
         Route::patch('/weekdays', 'weekdays')->name('account.weekdays');
         Route::patch('/view', 'view')->name('account.view');
         Route::patch('/password', 'password')->name('account.password');
-        Route::middleware('manage')->group(function () {
-            Route::patch('/', 'update')->name('account.update');
-            Route::patch('/invoice-details', 'invoiceDetails')->name('account.invoice-details');
-            Route::delete('/logo', 'removeLogo')->name('account.logo.remove');
-            Route::post('/users', 'invite')->middleware('throttle:20,1')->name('account.invite');
-            Route::delete('/users/{user}', 'removeUser')->name('account.users.remove');
-        });
+    });
+
+    Route::middleware('manage')->controller(CompanyController::class)->prefix('company')->group(function () {
+        Route::get('/', 'edit')->name('company');
+        Route::patch('/', 'update')->name('company.update');
+        Route::patch('/invoice-details', 'invoiceDetails')->name('company.invoice-details');
+        Route::delete('/logo', 'removeLogo')->name('company.logo.remove');
+        Route::post('/users', 'invite')->middleware('throttle:20,1')->name('company.invite');
+        Route::delete('/users/{user}', 'removeUser')->name('company.users.remove');
     });
 
     Route::middleware('manage')->group(function () {

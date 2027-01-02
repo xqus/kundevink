@@ -22,19 +22,19 @@ Adressen i nettleseren og e-postadressen rapporten sendes fra, er våre også me
 
 Whitelabel [koster litt ekstra](help:getting-started/pricing#white-label), og vi slår det på for dere.
 
-1. Åpne **Konto**.
+1. Åpne **Firma**.
 2. Trykk **Spør om whitelabel**. Da åpnes en e-post til oss. Du kan også skrive rett til %contact%.
 3. Vi slår det på. Det gjelder for alle nettstedene på kontoen.
 
-![Kortet om whitelabel på siden Konto, med en knapp for å spørre om det.](image:account-white-label)
+![Kortet om whitelabel på siden Firma, med en knapp for å spørre om det.](image:company-white-label)
 
 ## Sett navn, logo og svaradresse {#set-name-logo-reply-address}
 
-Når whitelabel er på, har siden **Konto** også felter for svaradresse og logo.
+Når whitelabel er på, har siden **Firma** også felter for svaradresse og logo.
 
-![Siden Konto med whitelabel, med navn, svaradresse og opplasting av logo.](image:agency-account)
+![Siden Firma med whitelabel, med navn, svaradresse og opplasting av logo.](image:agency-company)
 
-1. Åpne **Konto**, eller trykk **Navn og logo** på siden **Nettstedene dine**.
+1. Åpne **Firma**, eller trykk **Navn og logo** på siden **Nettstedene dine**.
 2. Skriv navnet slik kundene kjenner dere.
 3. Skriv en **svaradresse**. Dit går svarene når en kunde svarer på mandagsmailen.
 4. Last opp logoen.

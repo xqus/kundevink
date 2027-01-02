@@ -2,7 +2,7 @@
     <form class="stack" method="post">
         @csrf
         <x-counted />
-        <x-field name="company" label="Navn på bedriften" required autocomplete="organization" />
+        <x-field name="company" label="Navn på firmaet" required autocomplete="organization" />
         <x-field name="name" label="Navnet ditt" required autocomplete="name" />
         <x-field name="email" type="email" label="E-post" required autocomplete="username" />
         <x-field name="password" type="password" label="Passord" required minlength="10" autocomplete="new-password" hint="Minst 10 tegn." />

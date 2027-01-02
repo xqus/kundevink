@@ -57,7 +57,7 @@ Whitelabel er for dem som viser tallene til egne kunder, for eksempel webbyråer
 
 ## Slik betaler du {#payment}
 
-Du betaler med faktura. Hvem den skal til, fyller du ut under **Konto**, [Fakturaopplysninger](help:sharing/account#invoice-details). Endrer vi prisen, får du beskjed på e-post minst 30 dager før, og kan si opp før den nye prisen gjelder. Det står også i [vilkårene](/terms#price).
+Du betaler med faktura. Hvem den skal til, fyller du ut under **Firma**, [Fakturaopplysninger](help:sharing/company#invoice-details). Endrer vi prisen, får du beskjed på e-post minst 30 dager før, og kan si opp før den nye prisen gjelder. Det står også i [vilkårene](/terms#price).
 
 ## Hvis en betaling mangler {#missing-payment}
 

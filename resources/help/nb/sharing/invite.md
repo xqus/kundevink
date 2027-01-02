@@ -8,11 +8,11 @@ Det er to slags invitasjoner, og de gir ulik tilgang.
 
 Kolleger er med på kontoen. De ser og kan endre alle nettstedene.
 
-1. Trykk på navnet ditt øverst til høyre, og velg **Konto**.
+1. Trykk på navnet ditt øverst til høyre, og velg **Firma**.
 2. Under **Kolleger** skriver du navn og e-post.
 3. Trykk **Inviter kollega**.
 
-![Siden Konto, med bedriftens navn, whitelabel, lista over kolleger og bytte av passord.](image:account)
+![Siden Firma, med firmanavn, fakturaopplysninger, whitelabel og lista over kolleger.](image:company)
 
 Du fjerner en kollega samme sted, med **Fjern**.
 

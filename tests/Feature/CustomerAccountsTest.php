@@ -79,20 +79,20 @@ class CustomerAccountsTest extends TestCase
 
         $this->actingAs($this->owner->fresh());
         $this->get(route('dashboard', $this->site))->assertOk()->assertDontSee('id="payment"', false);
-        $this->get('/account')->assertOk()->assertDontSee('Fakturaopplysninger');
+        $this->get('/company')->assertOk()->assertDontSee('Fakturaopplysninger');
     }
 
     public function test_the_customer_fills_in_who_the_invoice_goes_to_and_nothing_else(): void
     {
-        $this->actingAs($this->owner)->patch('/account/invoice-details', [
+        $this->actingAs($this->owner)->patch('/company/invoice-details', [
             'invoice_name' => 'Fjordvik Rør AS', 'invoice_org_number' => '999 888 777', 'invoice_email' => 'faktura@fjordvik.example',
             'state' => 'free', 'agreed_price' => 0, 'closed_at' => null,
         ])->assertSessionHasNoErrors();
         $plan = $this->owner->account->invoicePlan()->sole();
         $this->assertSame(['Fjordvik Rør AS', '999 888 777', null, null], [$plan->name, $plan->org_number, $plan->state, $plan->agreed_price]);
-        $this->get('/account')->assertSee('faktura@fjordvik.example');
+        $this->get('/company')->assertSee('faktura@fjordvik.example');
 
-        $this->actingAs(User::factory()->client()->create())->patch('/account/invoice-details', [])->assertForbidden();
+        $this->actingAs(User::factory()->client()->create())->patch('/company/invoice-details', [])->assertForbidden();
     }
 
     public function test_an_unpaid_account_works_and_only_its_own_people_are_told(): void
@@ -133,7 +133,7 @@ class CustomerAccountsTest extends TestCase
         $this->mark('closed');
         $this->actingAs($this->owner->fresh());
         $this->get(route('dashboard', $this->site))->assertForbidden()->assertSee('Dashbordet er stengt');
-        $this->get('/account')->assertOk()->assertSee('id="payment"', false);
+        $this->get('/company')->assertOk()->assertSee('id="payment"', false)->assertSee('id="invoice-details"', false);
         $this->get(route('settings', $this->site))->assertOk();
 
         $this->mark('paid');

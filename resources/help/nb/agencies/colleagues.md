@@ -4,11 +4,11 @@ summary: Gi kollegene på byrået egen innlogging, se hva de får tilgang til, o
 ---
 Alle som jobber med kundenes nettsteder, bør ha sin egen innlogging. Ikke del ett passord. Da kan dere fjerne én person uten at resten må bytte.
 
-![Delen Kolleger på siden Konto, med en liste over dem som har tilgang og et skjema for å invitere en ny.](image:agency-colleagues "Kolleger, under Konto.")
+![Delen Kolleger på siden Firma, med en liste over dem som har tilgang og et skjema for å invitere en ny.](image:agency-colleagues "Kolleger, under Firma.")
 
 ## Inviter en kollega {#invite-a-colleague}
 
-1. Åpne **Konto**.
+1. Åpne **Firma**.
 2. Gå til delen **Kolleger**.
 3. Skriv navnet og e-postadressen til kollegaen.
 4. Trykk **Inviter kollega**.
@@ -24,7 +24,7 @@ Alle kolleger har de samme rettighetene. En kollega kan:
 - se alle kundenes nettsteder
 - legge til, endre og slette nettsteder
 - endre mottakere og gi kunder tilgang
-- endre navnet på kontoen, og logo og svaradresse hvis dere har [whitelabel](help:agencies/name-and-logo)
+- endre firmanavnet, og logo og svaradresse hvis dere har [whitelabel](help:agencies/name-and-logo)
 - invitere og fjerne andre kolleger
 
 Det finnes ikke egne roller, for eksempel en som bare kan se. Inviter derfor bare dem som skal ha full tilgang.
@@ -41,7 +41,7 @@ Det finnes ikke egne roller, for eksempel en som bare kan se. Inviter derfor bar
 
 ## Fjern en kollega {#remove-a-colleague}
 
-1. Åpne **Konto**.
+1. Åpne **Firma**.
 2. Trykk **Fjern** ved siden av navnet.
 
 Kollegaen blir logget ut med en gang og kan ikke logge inn igjen. Nettstedene, tallene og kundenes tilganger blir stående.
@@ -52,7 +52,7 @@ Du kan ikke fjerne deg selv. Be en kollega gjøre det.
 
 - Fjern kollegaen samme dag.
 - Har dere delt lenker til dashbord som personen kjenner, kan dere slå dem av og lage nye. Se [Del med en lenke](help:sharing/share-link).
-- Har dere whitelabel, sjekk at svaradressen under **Konto** ikke går til den som sluttet.
+- Har dere whitelabel, sjekk at svaradressen under **Firma** ikke går til den som sluttet.
 
 ## Bytt eget passord {#change-your-password}
 

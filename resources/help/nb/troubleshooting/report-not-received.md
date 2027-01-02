@@ -40,7 +40,7 @@ Noen bedrifter har strenge filter som holder tilbake e-post fra ukjente avsender
 
 ## Kunden til et byrå får den ikke {#agency-client}
 
-Gå gjennom de samme punktene for kundens nettsted. Har dere [whitelabel](help:agencies/name-and-logo), sjekk også at **svaradressen** under Konto er riktig, så svar fra kunden kommer fram til dere.
+Gå gjennom de samme punktene for kundens nettsted. Har dere [whitelabel](help:agencies/name-and-logo), sjekk også at **svaradressen** under **Firma** er riktig, så svar fra kunden kommer fram til dere.
 
 ## Den kom, men tallene er null {#numbers-are-zero}
 
