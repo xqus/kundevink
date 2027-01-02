@@ -1,6 +1,6 @@
 @php($title = $metaKey === null ? App\Stats\Dimension::LABELS[$dimension][1] : App\Tracking\Meta::label($metaKey))
 <x-app :title="$title" :site="$site" :shared="$shared">
-    <div class="head"><div><p style="margin: 0 0 6px"><a href="{{ $backUrl }}">Tilbake til dashbordet</a></p><h1>{{ $title }}</h1></div>
+    <div class="head"><div><x-back href="{{ $backUrl }}">Tilbake til dashbordet</x-back><h1>{{ $title }}</h1></div>
         <div class="controls">@include('partials.period')</div></div>
     @include('partials.filters')
     <section class="card">

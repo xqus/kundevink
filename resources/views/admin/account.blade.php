@@ -6,7 +6,7 @@
 @endphp
 <x-app :title="$account->name">
     <div class="head">
-        <div><p><a href="{{ route('admin') }}">Alle kundekontoer</a></p><h1>{{ $account->name }}</h1>
+        <div><x-back href="{{ route('admin') }}">Alle kundekontoer</x-back><h1>{{ $account->name }}</h1>
             <p>Startet {{ $date($account->created_at) }}. {{ $account->sites->count() === 1 ? '1 nettsted' : num($account->sites->count()).' nettsteder' }}{{ $account->hasWhiteLabel() ? ' og whitelabel' : '' }}. Koster nå {{ num($price) }} kr i måneden.</p></div>
     </div>
 
