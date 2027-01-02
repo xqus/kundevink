@@ -13,8 +13,8 @@
             <x-logo :account="$asClient ? $brand : null" :href="$shared ? url()->current() : route('home')" />
             @if ($site)
                 @if ($otherSites->isNotEmpty() || $user?->manages($site))
-                    <details class="menu">
-                        <summary class="btn plain site-name"><span>{{ $site->name ?: $site->host }}</span> <x-icon name="down" /></summary>
+                    <details class="menu site-menu">
+                        <summary class="current-site" title="{{ $otherSites->isNotEmpty() ? 'Bytt nettsted' : 'Legg til nettsted' }}"><x-site-label :site="$site" /><x-icon name="switch" /></summary>
                         <div class="drop">
                             <a href="{{ route('dashboard', $site) }}" aria-current="true"><x-site-label :site="$site" /></a>
                             @foreach ($otherSites as $other)
@@ -26,7 +26,7 @@
                         </div>
                     </details>
                 @else
-                    <span class="site-name"><span>{{ $site->name ?: $site->host }}</span></span>
+                    <div class="current-site" title="{{ $site->name ?: $site->host }}"><x-site-label :site="$site" /></div>
                 @endif
                 @if ($live !== null)
                     @if ($shared)

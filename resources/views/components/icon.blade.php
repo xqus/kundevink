@@ -3,6 +3,7 @@
     'expand' => '<path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/>',
     'up' => '<path d="M6 15l6-6 6 6"/>',
     'down' => '<path d="M6 9l6 6 6-6"/>',
+    'switch' => '<path d="M7 9.5l5-5 5 5M7 14.5l5 5 5-5"/>',
     'left' => '<path d="M15 6l-6 6 6 6"/>',
     'right' => '<path d="M9 6l6 6-6 6"/>',
     'refresh' => '<path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4"/>',

@@ -28,7 +28,7 @@ Har dere flere enn fem nettsteder, får siden et søkefelt og et valg for sorter
 - **Finn nettsted** filtrerer kortene mens du skriver, på navn og adresse.
 - **Sorter etter** har fire valg: **Flest kundevink**, **Flest besøkende**, **Størst nedgang først** og **Navn**.
 
-Inne i et dashbord bytter du kunde ved å trykke på navnet på nettstedet øverst.
+Inne i et dashbord bytter du kunde ved å trykke på rammen med navnet på nettstedet øverst.
 
 ## Se at sporingen virker {#check-tracking}
 

@@ -6,11 +6,11 @@ En konto kan ha så mange nettsteder du trenger. Hvert nettsted har sin egen kod
 
 ## Legg til et nettsted {#add-a-site}
 
-Trykk på navnet på nettstedet øverst i dashbordet, og velg **Legg til nettsted**. Skriv navn og nettadresse, og velg om du vil ha mandagsmailen for det. Etterpå får du kodelinjen for det nye nettstedet.
+Trykk på rammen med navnet på nettstedet øverst i dashbordet, og velg **Legg til nettsted**. Skriv navn og nettadresse, og velg om du vil ha mandagsmailen for det. Etterpå får du kodelinjen for det nye nettstedet.
 
 ## Bytt mellom nettsteder {#switch-sites}
 
-Trykk på navnet på nettstedet øverst. Menyen viser de andre nettstedene dine med navn og adresse, og **Alle nettsteder**. Knappen **Nettsteder** øverst går til den samme siden.
+Nettstedet du ser på, står i en ramme ved siden av logoen, med navn og adresse. På mobil står den under logoen. Trykk på rammen for å bytte. Menyen viser de andre nettstedene dine med navn og adresse, og **Alle nettsteder**. Knappen **Nettsteder** øverst går til den samme siden.
 
 ## Alle nettsteder på én side {#all-sites}
 

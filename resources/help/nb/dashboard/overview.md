@@ -8,7 +8,7 @@ Dashbordet er bygget for å leses ovenfra og ned. Øverst står det viktigste: h
 
 ## Øverst: nettsted og meny {#site-and-menu}
 
-Øverst til venstre står nettstedet du ser på. Har du flere, bytter du her. Ved siden av står hvor mange som er inne akkurat nå. Trykk på tallet for å åpne [kartet](help:dashboard/live).
+Ved siden av logoen står nettstedet du ser på, med navn og adresse i en egen ramme. Trykk på rammen for å bytte til et annet nettsted eller legge til et nytt. Ved siden av står hvor mange som er inne akkurat nå. Trykk på tallet for å åpne [kartet](help:dashboard/live).
 
 Øverst til høyre står navnet ditt. Trykk på det for å finne **Konto**, **Hjelp**, lyst eller mørkt utseende og **Logg ut**.
 
