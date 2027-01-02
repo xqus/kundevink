@@ -90,6 +90,8 @@ window.siteEvent && siteEvent('Booket time', { lead: true, meta: { avdeling: 'Be
 
 `App\Tracking\Meta` rydder i navn og verdier og kaster det som ligner e-postadresser og telefonnumre. Verdiene lagres i `events.meta` og summeres i `daily_stats` som `navn=verdi`.
 
+Kortet Land viser byene inne i hvert land (`SiteStats::cities()`). Dagssummene for dem ligger i `daily_stats` som `place`, med verdier som `NO/Bergen`. `city` har bare navnet på byen, og brukes av mandagsmailen og den offentlige siden.
+
 Et filter på kundevink, hendelse eller meta velger både besøkene og hvilke kundevink som telles.
 
 Det en bruker velger å se på (periode, steg, sammenligning, nøkkeltall, graf og faner), ligger i `users.view_choices` og gjelder alle nettstedene. `remember.js` sender inn det som velges på siden, så en lenke utenfra endrer ingenting. `RemembersView` fyller inn det adressen ikke sier noe om, og det som står i adressen, vinner alltid. Egne datoer huskes bare ut dagen, og filtre aldri (`App\Support\ViewChoices`).

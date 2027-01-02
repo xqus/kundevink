@@ -12,7 +12,7 @@ Den raskeste måten er å **trykke på en rad** i en av tabellene. Trykker du p�
 
 Du kan også trykke **Filter** i verktøylinja, velge hva du vil filtrere på, og skrive verdien.
 
-Du kan filtrere på side, inngangsside, utgangsside, henviser, kanal, kilde, medium, kampanje, by, enhet, nettleser og system. Kundevink, andre hendelser, land, språk og meta filtrerer du på ved å trykke på raden.
+Du kan filtrere på side, inngangsside, utgangsside, henviser, kanal, kilde, medium, kampanje, by, enhet, nettleser og system. Kundevink, andre hendelser, nettleserspråk og meta filtrerer du på ved å trykke på raden. For et land trykker du på landet, og så på **Vis bare besøk fra** under byene.
 
 Knappen **Filter** finnes også på siden [Trakter](help:events/funnels).
 

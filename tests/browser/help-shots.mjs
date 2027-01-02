@@ -28,6 +28,7 @@ const SHOTS = {
     'dashboard-panels': ['kari', '/sites/{site}', '.panels'],
     'dashboard-meta': ['kari', '/sites/{site}', '.panels.fill'],
     'dashboard-full-list': ['kari', '/sites/{site}', { cut: '#full-list', before: openFullList }],
+    'dashboard-country': ['kari', '/sites/{site}', { cut: '#full-list', before: openCountry }],
     'dashboard-search-terms': ['kari', '/sites/{site}', '#search-terms'],
     'search-terms-full-list': ['kari', '/sites/{site}', { cut: '#full-list', before: openSearchTerms }],
     'google-choice': ['kari', '/sites/{site}/settings/google', { cut: '#google-choice', before: openGoogleChoice }],
@@ -150,6 +151,11 @@ async function openFullList(page) {
     await page.locator('#pane-lead [data-full-list]').click();
     await page.locator('#full-list .toggle button').first().click();
     await page.locator('#full-list .row-meta').waitFor();
+}
+
+async function openCountry(page) {
+    await page.locator('#pane-country tbody a').first().click();
+    await page.locator('#full-list .cities').waitFor();
 }
 
 async function openSearchTerms(page) {

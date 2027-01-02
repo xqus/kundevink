@@ -7,6 +7,9 @@ class Dimension
 {
     public const TOTAL = 'total';
 
+    /** A city with its country, as "NO/Bergen". Only used to find the cities in a country. */
+    public const PLACE = 'place';
+
     /** Dimensions that belong to a whole visit => column in visits. */
     public const VISIT = [
         'entry' => 'entry_path',
@@ -39,26 +42,26 @@ class Dimension
         'meta' => ['Meta', 'Meta'],
         'city' => ['By', 'Byer'],
         'country' => ['Land', 'Land'],
-        'language' => ['Språk', 'Språk'],
+        'language' => ['Språk', 'Nettleserspråk'],
         'device' => ['Enhet', 'Enhet'],
         'browser' => ['Nettleser', 'Nettleser'],
         'system' => ['System', 'System'],
     ];
 
-    /** The panels on the dashboard, in order. */
+    /** The panels on the dashboard, in order. Cities are shown inside each country. */
     public const PANELS = [
         ['page', 'entry', 'exit'],
         ['referrer', 'channel'],
         ['source', 'medium', 'campaign'],
         ['lead', 'event'],
-        ['city', 'country', 'language'],
+        ['country', 'language'],
         ['device', 'browser', 'system'],
     ];
 
     /** @return list<string> */
     public static function all(): array
     {
-        return [self::TOTAL, ...array_keys(self::LABELS)];
+        return [self::TOTAL, self::PLACE, ...array_keys(self::LABELS)];
     }
 
     public static function exists(string $dimension): bool

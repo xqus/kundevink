@@ -4,7 +4,27 @@
 @endphp
 <div @class(['row-more', 'warm' => $actions])>
     @include('partials.mini-bars')
-    @if ($meta->isEmpty())
+    @if ($cities->isNotEmpty())
+        <div class="cities">
+            <table class="bars">
+                <thead><tr><th scope="col">By</th><th scope="col" class="num">Besøkende</th><th scope="col" class="num">Kundevink</th></tr></thead>
+                <tbody>
+                    @foreach ($cities as $city)
+                        @php
+                            $name = $city->value === '' ? 'Ukjent by' : $city->value;
+                        @endphp
+                        <tr style="--w: {{ round($city->visitors / $cities->max('visitors') * 100, 1) }}%"><th scope="row"><a href="{{ $cityUrl($city->value) }}" title="Vis bare {{ $name }}">{{ $name }}</a></th><td class="num">{{ num($city->visitors) }}</td><td class="num"><strong>{{ num($city->leads) }}</strong></td></tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
+    @if ($countryUrl)
+        <p class="only"><a href="{{ $countryUrl }}">Vis bare besøk fra {{ $country === '' ? 'ukjent land' : App\Support\Format::country($country) }}</a></p>
+    @endif
+    @if ($meta->isEmpty() && $cities->isNotEmpty())
+        {{-- The cities are enough. --}}
+    @elseif ($meta->isEmpty())
         <p class="muted">Ingen meta er sendt med denne i perioden.</p>
     @else
         <div class="row-meta">

@@ -251,4 +251,47 @@ class StatsTest extends TestCase
         $this->get(route('dashboard', $this->site).'?period=hour')->assertOk();
         $this->get(route('dashboard', $this->site).'?period=all&step=week')->assertOk();
     }
+
+    public function test_a_country_opens_with_its_cities(): void
+    {
+        $this->visit('2026-11-12', ['country' => 'NO', 'city' => 'Bergen'], ['/'], ['phone' => true]);
+        $this->visit('2026-11-14', ['country' => 'NO', 'city' => 'Bergen']);
+        $this->visit('2026-11-18', ['country' => 'NO']);
+        $this->visit('2026-11-14', ['country' => 'US', 'city' => 'Bergen']);
+        $cities = fn () => (new SiteStats($this->site->fresh()))->cities('NO', Carbon::parse('2026-11-12', 'Europe/Oslo'), Carbon::parse('2026-11-18', 'Europe/Oslo'))
+            ->map(fn ($row) => [$row->value, (int) $row->visitors, (int) $row->leads])->all();
+
+        $this->assertSame([['Bergen', 2, 1], ['', 1, 0]], $cities());
+        app(Rollup::class)->catchUp($this->site);
+        $this->assertSame([['Bergen', 2, 1], ['', 1, 0]], $cities());
+
+        $this->actingAs(User::factory()->create(['account_id' => $this->site->account_id])->fresh());
+        $country = ['site' => $this->site, 'dimension' => 'country', 'period' => '30d'];
+        $dashboard = fn (array $filter) => e(route('dashboard', ['site' => $this->site, 'filter' => $filter, 'period' => '30d']));
+        $this->get(route('dashboard', [$this->site, 'period' => '30d']))->assertOk()
+            ->assertSee(e(route('details', ['site' => $this->site, 'dimension' => 'country', 'open' => 'NO', 'period' => '30d'])), false)->assertDontSee('pane-city');
+        $this->get(route('details', $country + ['open' => 'NO']))->assertOk()->assertSee('data-open >', false);
+        $this->get(route('details', $country + ['row' => 'NO']))->assertOk()
+            ->assertSee($dashboard(['country' => 'NO']), false)
+            ->assertSee($dashboard(['country' => 'NO', 'city' => 'Bergen']), false)
+            ->assertSee('Ukjent by');
+
+        // The same name in another country is another city.
+        $this->assertSame(1, $this->snapshot(['country' => 'US', 'city' => 'Bergen'])['total']->visits);
+    }
+
+    public function test_days_from_before_cities_were_kept_by_country_are_filled_in(): void
+    {
+        $this->visit('2026-11-12', ['country' => 'NO', 'city' => 'Bergen', 'visitor' => 'a'], ['/'], ['phone' => true]);
+        $this->visit('2026-11-12', ['country' => 'NO', 'city' => 'Bergen', 'visitor' => 'a']);
+        app(Rollup::class)->catchUp($this->site);
+        $rows = fn () => DB::table('daily_stats')->where('dimension', 'place')->get();
+        $saved = $rows();
+        DB::table('daily_stats')->where('dimension', 'place')->delete();
+
+        (require database_path('migrations/2027_01_02_170000_add_places_to_daily_stats.php'))->up();
+
+        $this->assertCount(1, $saved);
+        $this->assertEquals($saved, $rows());
+    }
 }

@@ -107,6 +107,17 @@ class SiteStats
         return $dimension === 'city' ? $this->withCountry($rows) : $rows;
     }
 
+    /** @return Collection<int, object> the cities in one country, as from top(). The value is empty for visits where only the country is known. */
+    public function cities(string $country, Carbon $from, Carbon $to, int $limit = 500): Collection
+    {
+        return $this->summed($this->source($from, $to, Dimension::PLACE), 'value')
+            ->whereRaw("substring_index(value, '/', 1) = ?", [$country])
+            ->having('visitors', '>', 0)
+            ->orderByDesc('visitors')->orderByDesc('leads')->orderBy('value')
+            ->limit($limit)->get()
+            ->each(fn (object $row) => $row->value = explode('/', $row->value, 2)[1]);
+    }
+
     /** Adds the country of each city, for its flag. Where a name exists in several, the one with most visits here. */
     private function withCountry(Collection $rows): Collection
     {
@@ -337,6 +348,7 @@ class SiteStats
     {
         return match (true) {
             $dimension === Dimension::TOTAL => $this->visitRows($range, 'v.day', "''"),
+            $dimension === Dimension::PLACE => $this->visitRows($range, 'v.day', "left(concat(v.country, '/', v.city), 255)"),
             isset(Dimension::VISIT[$dimension]) => $this->visitRows($range, 'v.day', 'v.'.Dimension::VISIT[$dimension]),
             $dimension === 'page' => $this->pageRows($range),
             $dimension === 'meta' => $this->metaRows($range),
@@ -421,7 +433,7 @@ class SiteStats
             : ['0', []];
     }
 
-    /** $day and $value are fixed column names from this class, never input. */
+    /** $day and $value are fixed SQL from this class, never input. */
     private function visitRows(array $range, ?string $day, string $value): Builder
     {
         $query = $this->filteredVisits($range);

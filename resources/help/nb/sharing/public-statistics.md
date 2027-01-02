@@ -26,7 +26,7 @@ Besøkende er alltid med. Resten velger du:
 - Tid på siden
 - Mest besøkte sider
 - Hvor de besøkende kommer fra
-- Byer og land
+- Land og byer
 - Enhet, nettleser og system
 - Kundevink: antall, type og andelen som ga et vink
 

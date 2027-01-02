@@ -17,7 +17,7 @@ class PublicParts
         'time' => ['Tid på siden', ['time'], []],
         'pages' => ['Mest besøkte sider', [], ['page']],
         'referrers' => ['Hvor de besøkende kommer fra', [], ['referrer', 'channel']],
-        'places' => ['Byer og land', [], ['city', 'country']],
+        'places' => ['Land og byer', [], ['country', 'city']],
         'devices' => ['Enhet, nettleser og system', [], ['device', 'browser', 'system']],
         'leads' => ['Kundevink: antall, type og andelen som ga et vink', ['leads', 'share'], ['lead']],
     ];
