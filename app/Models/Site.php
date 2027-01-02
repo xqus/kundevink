@@ -85,6 +85,11 @@ class Site extends Model
         return $this->hasMany(Goal::class);
     }
 
+    public function funnels(): HasMany
+    {
+        return $this->hasMany(Funnel::class);
+    }
+
     public function searchConnection(): HasOne
     {
         return $this->hasOne(SearchConnection::class);

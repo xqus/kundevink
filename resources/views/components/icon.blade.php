@@ -1,6 +1,7 @@
 @props(['name'])
 @php($paths = [
     'expand' => '<path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/>',
+    'up' => '<path d="M6 15l6-6 6 6"/>',
     'down' => '<path d="M6 9l6 6 6-6"/>',
     'left' => '<path d="M15 6l-6 6 6 6"/>',
     'right' => '<path d="M9 6l6 6-6 6"/>',

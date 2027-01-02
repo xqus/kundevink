@@ -14,6 +14,8 @@ Du kan også trykke **Filter** i verktøylinja, velge hva du vil filtrere på, o
 
 Du kan filtrere på side, inngangsside, utgangsside, henviser, kanal, kilde, medium, kampanje, by, enhet, nettleser og system. Kundevink, andre hendelser, land, språk og meta filtrerer du på ved å trykke på raden.
 
+Knappen **Filter** finnes også på siden [Trakter](help:events/funnels).
+
 ## Flere filtre samtidig {#several-filters}
 
 Setter du flere filtre, må besøket passe med alle. «Kanal: Søk» og «Enhet: Mobil» gir besøk fra søk på mobil.

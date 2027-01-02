@@ -44,7 +44,7 @@ Passer for knapper og annet som ikke åpner en ny side. Velg en hendelse vi har 
 
 ## Gamle besøk telles med {#old-visits}
 
-Et nytt mål gjelder også de siste %days% dagene, så du ser tall med en gang. Det samme gjelder når du endrer et mål. Eldre tall blir stående slik de var, fordi vi da bare har summene igjen.
+Et nytt mål gjelder også de siste %days% dagene, så du ser tall med en gang. Det samme gjelder når du endrer et mål. Eldre tall blir stående slik de var, fordi vi da bare har summene igjen. Vil du følge flere steg etter hverandre, lager du en [trakt](help:events/funnels).
 
 ## Se hvordan de kom dit {#the-way-there}
 
@@ -78,6 +78,6 @@ Sender noen et skjema og kommer til en takkeside, og takkesiden er et mål, blir
 
 ## Endre eller slett {#change-or-delete}
 
-Åpne målet og trykk på **Endre målet**. For en side kan du endre adressen og navnet, eller slette målet. Sletter du det, forsvinner kundevinkene fra de siste %days% dagene, mens eldre summer blir stående. En hendelse styrer du under [Innstillinger](help:events/choose-what-counts).
+Åpne målet og trykk på **Endre målet**. For en side kan du endre adressen og navnet, eller slette målet. Sletter du det, forsvinner kundevinkene fra de siste %days% dagene, mens eldre summer blir stående. Er målet et steg i en [trakt](help:events/funnels), må du ta det ut av trakten først. En hendelse styrer du under [Innstillinger](help:events/choose-what-counts).
 
 Bare de som eier nettstedet, kan lage og endre mål. De du har gitt innsyn, ser målene og tallene.

@@ -368,6 +368,26 @@ tr.open th a::after { content: ''; position: absolute; inset: 0; }
 .goal-split .tabs button { font-size: 15px; }
 .routes tbody th { white-space: normal; overflow: visible; }
 
+/* Funnels */
+.funnel { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.funnel li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: center; }
+.funnel-between { grid-column: 1 / -1; margin: 0 0 0 11px; padding: 14px 0 14px 27px; border-left: 2px solid var(--line); }
+.funnel-between strong { color: var(--text); }
+.funnel-name { display: flex; align-items: center; gap: 14px; min-width: 0; overflow-wrap: anywhere; }
+.funnel-name > span:last-child { min-width: 0; }
+.funnel-number { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--ground); font: 600 13px/24px var(--body); text-align: center; }
+.funnel-count { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.funnel-count strong { font: 700 20px/1.2 var(--display); }
+.funnel-bar { grid-column: 1 / -1; margin-left: 38px; height: 14px; border-radius: 7px; background: var(--ground); overflow: hidden; }
+.funnel-bar i { display: block; width: var(--w); height: 100%; background: var(--chart); }
+.funnel li:last-child .funnel-bar i { background: var(--dot); }
+.funnel-row { display: grid; grid-template-columns: 190px minmax(0, 1fr) auto; gap: 12px; align-items: start; }
+.funnel-row legend { font-weight: 600; padding: 0 0 6px; }
+.funnel-row:has([value='action']:checked) .for-page, .funnel-row:has([value='page']:checked) .for-action { display: none; }
+.funnel-tools { display: flex; padding-top: 27px; }
+.funnel-tools .btn:disabled { opacity: 0.35; }
+@media (max-width: 600px) { .funnel-row { grid-template-columns: minmax(0, 1fr) auto; } .funnel-row .for-page, .funnel-row .for-action { grid-column: 1 / -1; grid-row: 2; } }
+
 /* Code to copy */
 .code { display: flex; align-items: flex-start; background: var(--ground); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); }
 .code pre { margin: 0; padding: 14px 8px 14px 16px; flex: 1; min-width: 0; overflow-x: auto; font: 14px/1.55 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }

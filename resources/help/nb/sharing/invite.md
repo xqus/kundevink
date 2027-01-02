@@ -18,7 +18,7 @@ Du fjerner en kollega samme sted, med **Fjern**.
 
 ## Noen som bare skal se ett nettsted {#one-site}
 
-Den du inviterer her, ser dashbordet, kundevink og økter for ett nettsted. De ser ikke de andre nettstedene dine, og kan ikke endre noe.
+Den du inviterer her, ser dashbordet, kundevink, trakter og økter for ett nettsted. De ser ikke de andre nettstedene dine, og kan ikke endre noe.
 
 1. Åpne **Innstillinger** for nettstedet, og gå til **Del statistikken**.
 2. Under **Med egen innlogging** skriver du navn og e-post.
@@ -42,7 +42,7 @@ En e-postadresse kan bare ha én konto. Har personen allerede en egen konto, kan
 | | Kollega | Invitert til ett nettsted | Har lenken |
 | --- | --- | --- | --- |
 | Dashbord | Ja | Ja | Ja |
-| Kundevink og økter | Ja | Ja | Nei |
+| Kundevink, trakter og økter | Ja | Ja | Nei |
 | Besøkende akkurat nå, på kart | Ja | Ja | Nei |
 | Innstillinger og mottakere | Ja | Nei | Nei |
 | Andre nettsteder på kontoen | Ja | Nei | Nei |

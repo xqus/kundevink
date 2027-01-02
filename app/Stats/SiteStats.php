@@ -37,9 +37,15 @@ class SiteStats
         return new self($this->site, $filters, $this->since, $this->until);
     }
 
+    /** Daily totals hold whole days for everyone. */
+    public function usesTotals(): bool
+    {
+        return $this->filters === [] && ! $this->since;
+    }
+
     public function covers(Carbon $from): bool
     {
-        return ($this->filters === [] && ! $this->since) || $from->toDateString() >= $this->site->rawSince()->toDateString();
+        return $this->usesTotals() || $from->toDateString() >= $this->site->rawSince()->toDateString();
     }
 
     public function totals(Carbon $from, Carbon $to): Totals
@@ -433,7 +439,12 @@ class SiteStats
             ->groupBy(array_map(DB::raw(...), array_values(array_filter([$day, $value === "''" ? null : $value]))));
     }
 
-    private function events(array $range): Builder
+    /**
+     * What happened in the visits the filters pick, as "e", with the visits as "v".
+     *
+     * @param  array{string, string}  $range
+     */
+    public function events(array $range): Builder
     {
         $query = $this->filteredVisits($range)
             ->join('events as e', fn ($join) => $join->on('e.visit_id', '=', 'v.id')->on('e.day', '=', 'v.day'));

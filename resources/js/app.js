@@ -1,4 +1,5 @@
 import { mountChart } from './chart.js';
+import { mountFunnelForm } from './funnel-form.js';
 import { mountList, mountListDialog } from './lists.js';
 import { mountLiveMap } from './live-map.js';
 
@@ -112,6 +113,7 @@ document.querySelectorAll('dialog[open][data-modal]').forEach((dialog) => {
 });
 
 document.querySelectorAll('[data-list]').forEach(mountList);
+document.querySelectorAll('[data-funnel-form]').forEach(mountFunnelForm);
 const listDialog = document.querySelector('[data-list-dialog]');
 if (listDialog) mountListDialog(listDialog);
 

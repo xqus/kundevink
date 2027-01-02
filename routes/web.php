@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DemoController;
+use App\Http\Controllers\FunnelController;
 use App\Http\Controllers\GoalController;
 use App\Http\Controllers\HelpController;
 use App\Http\Controllers\MovedController;
@@ -107,6 +108,8 @@ Route::middleware('auth')->group(function () {
             Route::get('/sessions/{day}/{visit}', 'visitDetail')->where('day', '\d{4}-\d{2}-\d{2}')->whereNumber('visit')->name('visits.show');
         });
         Route::get('/goals', [GoalController::class, 'show'])->name('goals.show');
+        Route::get('/funnels', [FunnelController::class, 'index'])->name('funnels');
+        Route::get('/funnels/{funnel}', [FunnelController::class, 'show'])->whereNumber('funnel')->name('funnels.show');
         Route::get('/weekly-report', [ReportController::class, 'show'])->name('reports');
         Route::get('/weekly-report/preview', [ReportController::class, 'preview'])->name('reports.preview');
 
@@ -121,6 +124,13 @@ Route::middleware('auth')->group(function () {
                 Route::get('/{goal}/edit', 'edit')->name('goals.edit');
                 Route::patch('/{goal}', 'update')->name('goals.update');
                 Route::delete('/{goal}', 'destroy')->name('goals.destroy');
+            });
+            Route::controller(FunnelController::class)->prefix('funnels')->group(function () {
+                Route::get('/new', 'create')->name('funnels.create');
+                Route::post('/', 'store')->name('funnels.store');
+                Route::get('/{funnel}/edit', 'edit')->name('funnels.edit');
+                Route::patch('/{funnel}', 'update')->name('funnels.update');
+                Route::delete('/{funnel}', 'destroy')->name('funnels.destroy');
             });
             Route::controller(ReportController::class)->prefix('weekly-report')->group(function () {
                 Route::patch('/', 'update')->name('reports.update');

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Funnel;
 use App\Models\Goal;
 use App\Models\Site;
 use App\Stats\ActionRules;
@@ -91,7 +92,7 @@ class GoalController extends Controller
     {
         abort_unless($goal->site_id === $site->id, 404);
 
-        return view('goals.form', ['site' => $site, 'goal' => $goal, 'events' => collect()] + self::suggestions($site));
+        return view('goals.form', ['site' => $site, 'goal' => $goal, 'events' => collect(), 'usedIn' => self::usedIn($goal)] + self::suggestions($site));
     }
 
     public function update(Request $request, Site $site, Goal $goal, Goals $goals): RedirectResponse
@@ -106,9 +107,18 @@ class GoalController extends Controller
     public function destroy(Site $site, Goal $goal, Goals $goals): RedirectResponse
     {
         abort_unless($goal->site_id === $site->id, 404);
+        if (self::usedIn($goal)->isNotEmpty()) {
+            return redirect()->route('goals.edit', [$site, $goal]);
+        }
         self::orTryAgain(fn () => $goals->delete($site, $goal));
 
         return redirect()->route('leads', $site)->with('status', "Målet «{$goal->name}» er slettet.");
+    }
+
+    /** @return Collection<int, Funnel> funnels that would lose a step without the goal */
+    private static function usedIn(Goal $goal): Collection
+    {
+        return Funnel::where('site_id', $goal->site_id)->whereHas('steps', fn ($steps) => $steps->where('goal_id', $goal->id))->orderBy('name')->get();
     }
 
     /** @return array{name: string, pattern: string} */

@@ -9,6 +9,7 @@ summary: Ordene vi bruker i %name% og i resten av hjelpen, forklart på en linje
 | --- | --- |
 | **Kundevink** | Én henvendelse fra nettsiden: et trykk på telefonnummeret, et trykk på e-postadressen, et sendt skjema, eller noe annet du har valgt å telle som henvendelse. |
 | **Mål** | Noe du vil at de besøkende skal gjøre. Hvert mål er en type kundevink, og har sin egen side som viser [veien dit](help:events/goals). |
+| **Trakt** | Steg i en bestemt rekkefølge, for eksempel forsiden, prissiden og et sendt skjema. Viser [hvor mange som går videre](help:events/funnels), og hvor resten faller fra. |
 | **Hendelse** | Noe du teller som ikke er en henvendelse, for eksempel at noen lastet ned prislista. Vises under «Andre hendelser». |
 | **Besøkende** | En nettleser som var innom i løpet av en dag. Samme person dagen etter telles som en ny besøkende. |
 | **Besøk** | En sammenhengende økt på nettsiden. Etter 30 minutter uten aktivitet begynner et nytt besøk. |

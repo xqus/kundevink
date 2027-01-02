@@ -3,8 +3,10 @@
 namespace Database\Seeders;
 
 use App\Models\Account;
+use App\Models\FunnelStep;
 use App\Models\Site;
 use App\Models\User;
+use App\Stats\Funnels;
 use App\Stats\Rollup;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
@@ -140,6 +142,10 @@ class DatabaseSeeder extends Seeder
         DB::table('pages')->insert(['site_id' => $site->id, 'path' => $goal->pattern, 'title' => 'Takk for bestillingen | Eksempel Rørlegger']);
         $site->update(['first_hit_at' => $now->copy()->subDays($days)->utc()]);
         app(Rollup::class)->catchUp($site->fresh());
+        $page = fn (string $path) => ['kind' => FunnelStep::PAGE, 'value' => $path, 'goal_id' => null];
+        $event = fn (string $name) => ['kind' => FunnelStep::EVENT, 'value' => $name, 'goal_id' => null];
+        app(Funnels::class)->save($site, null, 'Fra forsiden til telefonen', [$page('/'), $page('/priser'), $event('phone')]);
+        app(Funnels::class)->save($site, null, 'Fra kontaktsiden til skjema', [$page('/kontakt'), $event('form')]);
     }
 
     /** As if the site was connected to Google Search Console, which is two days behind. */

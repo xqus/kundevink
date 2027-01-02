@@ -2,6 +2,7 @@
 
 namespace App\Stats;
 
+use App\Models\Funnel;
 use App\Models\Site;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -24,6 +25,8 @@ class Rollup
 
         if ($next && $next <= $last) {
             DB::transaction(function () use ($site, $next, $last) {
+                // A funnel that is being saved counts the finished days itself.
+                DB::table('sites')->where('id', $site->id)->lockForUpdate()->value('id');
                 $this->save($site, $next, $last);
                 $site->update(['rolled_through' => $last]);
             });
@@ -44,6 +47,19 @@ class Rollup
                 $rows,
             );
         }
+        foreach ($site->funnels()->with('steps.goal')->get() as $funnel) {
+            $this->saveFunnel($site, $funnel, $from, $to);
+        }
+    }
+
+    /** Counts a funnel in finished days. Its steps and their goals must be loaded. */
+    public function saveFunnel(Site $site, Funnel $funnel, string $from, string $to): void
+    {
+        DB::table('funnel_daily_stats')->where('funnel_id', $funnel->id)->whereBetween('day', [$from, $to])->delete();
+        DB::table('funnel_daily_stats')->insertUsing(
+            ['funnel_id', 'day', 'position', 'visits'],
+            DB::query()->fromSub(FunnelStats::count($site, new SiteStats($site), $funnel, $from, $to), 'counted')->selectRaw('?, day, position, visits', [$funnel->id]),
+        );
     }
 
     /** Recounts the days that still have raw visits, after a rule has changed. */

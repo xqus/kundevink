@@ -25,7 +25,7 @@ class PagesTest extends TestCase
         $site = Site::first();
         $base = '/sites/'.$site->public_id;
 
-        foreach (['', '/live', '/leads', '/sessions', '/weekly-report', '/weekly-report/preview', '/settings', '/details/country', '/details/language', '/details/meta', '/search-terms', '/search-terms?row=akutt+r%C3%B8rlegger'] as $page) {
+        foreach (['', '/live', '/leads', '/funnels', '/funnels/new', '/funnels/'.$site->funnels()->min('id'), '/funnels/'.$site->funnels()->min('id').'?period=hour', '/funnels/'.$site->funnels()->min('id').'?period=12m', '/funnels/'.$site->funnels()->min('id').'?filter[channel]=search&period=12m', '/sessions', '/weekly-report', '/weekly-report/preview', '/settings', '/details/country', '/details/language', '/details/meta', '/search-terms', '/search-terms?row=akutt+r%C3%B8rlegger'] as $page) {
             $this->get($base.$page)->assertOk();
         }
         foreach (['period=today', 'period=yesterday', 'period=12m&compare=last-year', 'from=2026-06-01&to=2026-06-01', 'filter[referrer]=Google&filter[source]=', 'filter[page]=/priser&period=12m', 'filter[lead]=form&period=today', 'filter[meta]=sidetype%3Dtjeneste', 'filter[meta]=', 'filter=tull&period[]=x&from[]=1', 'compare=none'] as $query) {

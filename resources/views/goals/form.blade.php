@@ -40,8 +40,12 @@
     @if ($goal)
         <section class="card narrow">
             <h2>Slett målet</h2>
-            <p>Kundevinkene fra dette målet forsvinner for de siste {{ config('product.retention_days') }} dagene. Besøkene blir stående.</p>
-            <form method="post" action="{{ route('goals.destroy', [$site, $goal]) }}">@csrf @method('delete')<button class="btn danger">Slett «{{ $goal->name }}»</button></form>
+            @if ($usedIn->isNotEmpty())
+                <p>Målet er et steg i @foreach ($usedIn as $funnel)<a href="{{ route('funnels.edit', [$site, $funnel]) }}">{{ $funnel->name }}</a>{{ $loop->last ? '' : ($loop->remaining === 1 ? ' og ' : ', ') }}@endforeach. Fjern det derfra først.</p>
+            @else
+                <p>Kundevinkene fra dette målet forsvinner for de siste {{ config('product.retention_days') }} dagene. Besøkene blir stående.</p>
+                <form method="post" action="{{ route('goals.destroy', [$site, $goal]) }}">@csrf @method('delete')<button class="btn danger">Slett «{{ $goal->name }}»</button></form>
+            @endif
         </section>
     @endif
 </x-app>

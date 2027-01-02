@@ -8,7 +8,7 @@ summary: Tre måter å la kunden se tallene sine på: mandagsmailen, egen innlog
 | --- | --- | --- | --- |
 | Passer for | De fleste kunder | Kunder som vil følge med selv | Et møte eller en rask titt |
 | Kunden trenger passord | Nei | Ja | Nei |
-| Kunden ser | Rapporten, og dashbordet fra knappen i e-posten | Dashbordet, kundevink og økter | Dashbordet |
+| Kunden ser | Rapporten, og dashbordet fra knappen i e-posten | Dashbordet, kundevink, trakter og økter | Dashbordet |
 | Slik stopper du det | Fjern mottakeren | Fjern tilgangen | Slå av lenken |
 
 Du kan bruke flere samtidig. Uansett måte ser kunden bare sitt eget nettsted og kan ikke endre noe.
@@ -52,7 +52,7 @@ Har samme person flere nettsteder hos dere, inviterer du samme adresse på hvert
 
 ### Hva kunden ser {#what-the-client-sees}
 
-- Dashbordet, kundevink og økter for sitt eget nettsted.
+- Dashbordet, kundevink, trakter og økter for sitt eget nettsted.
 - Logoen deres øverst hvis dere har whitelabel, ellers %name%.
 - Ikke de andre kundene deres.
 - Ikke Innstillinger. Kunden kan ikke endre noe.
