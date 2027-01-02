@@ -71,7 +71,7 @@ class SearchTermsTest extends TestCase
 
     public function test_nothing_is_stored_without_permission_to_read_search_console(): void
     {
-        $this->get('/google/callback?error=access_denied&state='.$this->startConnecting())->assertSessionHas('status', 'Google ble ikke koblet til.');
+        $this->get('/google/callback?error=access_denied&state='.$this->startConnecting())->assertSessionHas('warning', 'Google ble ikke koblet til.');
 
         $this->google([], 'openid email');
         $this->get('/google/callback?code=kode&state='.$this->startConnecting())->assertRedirect();

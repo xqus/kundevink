@@ -2,8 +2,10 @@ import { mountChart } from './chart.js';
 import { mountFunnelForm } from './funnel-form.js';
 import { mountList, mountListDialog } from './lists.js';
 import { mountLiveMap } from './live-map.js';
+import { mountToast } from './toasts.js';
 
 document.querySelectorAll('[data-chart]').forEach(mountChart);
+document.querySelectorAll('[data-toast]').forEach(mountToast);
 
 /* Our own login and registration are counted by the server when they succeed, unless the browser stopped the tracking script. */
 document.querySelectorAll('[data-counted]').forEach((input) => {

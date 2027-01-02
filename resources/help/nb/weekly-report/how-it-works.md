@@ -44,7 +44,7 @@ Tidligere vink finner du på siden **Mandagsmail**, under «Tidligere vink».
 
 ## Forhåndsvisning og test {#preview-and-test}
 
-Siden **Mandagsmail** viser hvordan den siste ser ut. Med **Send en test til meg** får du den i innboksen din med en gang.
+Siden **Mandagsmail** viser hvordan den siste ser ut. Med **Send en test til meg** får du den i innboksen din med en gang. En boks nede til høyre sier fra om testen ble sendt.
 
 ## Hvem står som avsender {#sender}
 

@@ -36,17 +36,17 @@ class SearchConsoleController extends Controller
         abort_unless($request->user()->manages($site), 403);
 
         if (! is_string($request->query('code'))) {
-            return $this->back($site, 'Google ble ikke koblet til.');
+            return $this->back($site, 'Google ble ikke koblet til.', 'warning');
         }
         try {
             $access = $this->google->exchange($request->query('code'));
         } catch (Throwable $e) {
             report($e);
 
-            return $this->back($site, 'Fikk ikke kontakt med Google. Prøv igjen om litt.');
+            return $this->back($site, 'Fikk ikke kontakt med Google. Prøv igjen om litt.', 'warning');
         }
         if ($access === null) {
-            return $this->back($site, 'Google ga oss ikke lov til å lese søkeordene. Prøv igjen, og sett krysset for Search Console når Google spør.');
+            return $this->back($site, 'Google ga oss ikke lov til å lese søkeordene. Prøv igjen, og sett krysset for Search Console når Google spør.', 'warning');
         }
 
         $connection = $site->searchConnection ?? $site->searchConnection()->make();
@@ -122,15 +122,15 @@ class SearchConsoleController extends Controller
         if ($e instanceof LostAccess) {
             $connection->update(['lost_access_at' => now()]);
 
-            return $this->back($site, 'Google slipper oss ikke inn lenger. Koble til på nytt.');
+            return $this->back($site, 'Google slipper oss ikke inn lenger. Koble til på nytt.', 'warning');
         }
         report($e);
 
-        return $this->back($site, 'Fikk ikke kontakt med Google. Prøv igjen om litt.');
+        return $this->back($site, 'Fikk ikke kontakt med Google. Prøv igjen om litt.', 'warning');
     }
 
-    private function back(Site $site, string $status): RedirectResponse
+    private function back(Site $site, string $message, string $type = 'status'): RedirectResponse
     {
-        return redirect()->to(route('settings', $site).'#google')->with('status', $status);
+        return redirect()->to(route('settings', $site).'#google')->with($type, $message);
     }
 }
