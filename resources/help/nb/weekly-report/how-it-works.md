@@ -1,20 +1,25 @@
 ---
 title: Slik virker mandagsmailen
-summary: En kort e-post mandag morgen om uka som gikk: hvor mange kundevink nettsiden ga, hvor de kom fra, og høyst ett vink.
+summary: En e-post mandag morgen om uka som gikk: hvor mange som var innom, hvor de kom fra, hva de leste, hvor mange kundevink det ble, og høyst ett vink.
 ---
-De færreste som driver en bedrift, logger inn i et statistikkverktøy. Derfor kommer det viktigste til deg, i en e-post du leser på et halvt minutt.
+De færreste som driver en bedrift, logger inn i et statistikkverktøy. Derfor kommer det viktigste til deg, i en e-post som gir oversikten uten at du må åpne dashbordet.
 
-![Mandagsmailen: en overskrift med antall kundevink, fordelt på type, hvor de kom fra, hvilke sider som ga kundevink, ukas vink og resten av tallene.](image:weekly-report-email "Mandagsmailen, med oppdiktede tall.")
+![Mandagsmailen: en overskrift med antall besøkende, fire nøkkeltall, søyler dag for dag, kilder, mest leste sider, ukas kundevink, søkeord fra Google, enheter og byer, og ukas vink.](image:weekly-report-email "Mandagsmailen, med oppdiktede tall.")
 
 ## Hva som står i den {#what-it-contains}
 
-1. **Overskriften** sier hvor mange kundevink nettsiden ga forrige uke, og om det er flere eller færre enn uka før.
-2. **Typene**: hvor mange som trykket på telefonnummeret, trykket på e-posten, sendte skjema, og egne kundevink.
-3. **Hvor kom de fra?** Kildene som ga kundevink.
-4. **Hvilke sider ga kundevink?**
-5. **Ukas vink**: høyst ett forslag, og bare når tallene gir grunn til det.
-6. **Resten av tallene**: besøk, besøkende og de mest leste sidene.
-7. **Se alle tallene**: en knapp som åpner dashbordet uten innlogging.
+1. **Overskriften** sier hvor mange besøkende som var innom forrige uke. Setningen under sier om det er flere eller færre enn uka før, hvilken dag som var travlest, og hvor mange kundevink det ble.
+2. **Fire nøkkeltall**: besøkende, sidevisninger, kundevink og tid per besøk, hvert med endringen fra uka før. Små tall vises som antall («2 flere»), store som prosent.
+3. **Dag for dag**: én søyle per dag med antall besøkende. Et tall i gult under dagen er kundevink den dagen.
+4. **Hvor kom de fra?** De største kildene, med besøkende og kundevink fra hver.
+5. **Mest leste sider**, med besøkende og kundevink fra hver.
+6. **Ukas kundevink**: hvor mange som trykket på telefonnummeret, trykket på e-posten, sendte skjema, og egne kundevink.
+7. **Dette søkte de på i Google**: de tre søkeordene som ga flest klikk. Den delen kommer bare når nettstedet er [koblet til Google](help:dashboard/search-terms).
+8. **Hvem var de?** Fordelingen på mobil, PC og nettbrett, og byene flest var i.
+9. **Ukas vink**: høyst ett forslag, og bare når tallene gir grunn til det.
+10. **Åpne dashbordet**: en knapp som åpner dashbordet uten innlogging.
+
+Emnet på e-posten er for eksempel «Uka di på nett: 412 besøkende og 9 kundevink». Den første uka er det ingenting å sammenligne med, og da står det «Første uke med tall» under nøkkeltallene.
 
 ## Når den kommer {#when-it-arrives}
 

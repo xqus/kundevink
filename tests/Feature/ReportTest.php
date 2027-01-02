@@ -55,11 +55,14 @@ class ReportTest extends TestCase
 
         Mail::assertSentCount(1);
         Mail::assertSent(MondayReport::class, function (MondayReport $mail) use ($site) {
-            $mail->assertHasSubject('Uka di på nett: 3 kundevink');
+            $mail->assertHasSubject('Uka di på nett: 10 besøkende og 3 kundevink');
             $mail->assertFrom(config('mail.from.address'), config('app.name'));
-            $mail->assertSeeInHtml('Det er to flere enn uka før. Alle kom fra Google.');
-            $mail->assertSeeInHtml('10 besøk fra 10 besøkende');
-            $mail->assertSeeInHtml('Trykket på telefonnummer');
+            $mail->assertSeeInHtml('10 besøkende</span> var innom nettsiden forrige uke.', false);
+            $mail->assertSeeInHtml('Det er fem flere enn uka før. Onsdag var den travleste dagen, de fleste fant deg på Google, og nettsiden ga tre kundevink.');
+            $mail->assertSeeInHtml('▲ 5 flere</b> enn uka før', false);
+            $mail->assertSeeInHtml('Et trykk på telefonnummeret betyr ikke alltid at samtalen ble gjennomført.');
+            $mail->assertSeeInHtml('Vi tar vare på dem som besøker deg.');
+            $mail->assertSeeInHtml('trykket på telefon&shy;nummer', false);
             $this->assertStringContainsString(config('app.name'), strip_tags($mail->render()));
             $this->assertStringNotContainsString('Kundevink', explode('</h1>', strip_tags($mail->render(), '<h1>'))[0]);
             $mail->assertSeeInHtml(route('shared', $site->recipients()->first()->token));
@@ -92,7 +95,7 @@ class ReportTest extends TestCase
         $this->artisan('reports:send');
 
         Mail::assertSent(MondayReport::class, function (MondayReport $mail) {
-            $mail->assertHasSubject('Uka di på nett: 1 kundevink');
+            $mail->assertHasSubject('Uka di på nett: 4 besøkende og 1 kundevink');
             $mail->assertFrom(config('mail.from.address'), 'Nordlys Web');
             $mail->assertHasReplyTo('post@nordlys.example');
             $mail->assertSeeInHtml('Hilsen Nordlys Web');
@@ -124,11 +127,28 @@ class ReportTest extends TestCase
         $this->artisan('reports:send');
 
         Mail::assertSent(MondayReport::class, function (MondayReport $mail) {
-            $mail->assertHasSubject('Ingen kundevink forrige uke');
-            $mail->assertSeeInHtml('De siste fire ukene kom det 2 kundevink.');
+            $mail->assertHasSubject('Uka di på nett: 6 besøkende');
+            $mail->assertSeeInHtml('Det kom ingen kundevink denne uka, men de siste fire ukene har det kommet to.');
+            $mail->assertDontSeeInHtml('samtalen ble gjennomført');
 
             return true;
         });
+    }
+
+    public function test_a_first_week_has_nothing_to_compare_with_and_search_terms_need_a_connection(): void
+    {
+        $this->travelTo('2026-11-16 06:05:00');
+        $site = $this->site();
+        $this->visits($site, '2026-11-11', 4, 0);
+        DB::table('search_terms')->insert(['site_id' => $site->id, 'day' => '2026-11-11', 'term' => 'rørlegger bergen', 'clicks' => 7, 'impressions' => 90, 'position' => 3]);
+
+        $mail = new MondayReport(Report::latest($site));
+        $mail->assertSeeInHtml('Dette er den første uka vi teller, så det er ingenting å sammenligne med ennå.');
+        $mail->assertSeeInHtml('Første uke med tall');
+        $mail->assertDontSeeInHtml('rørlegger bergen');
+
+        $site->searchConnection()->create(['refresh_token' => 'x', 'property' => 'sc-domain:example.com']);
+        (new MondayReport(Report::latest($site->fresh())))->assertSeeInHtml('Dette søkte de på i Google')->assertSeeInHtml('rørlegger bergen');
     }
 
     public function test_monthly_and_switched_off_reports(): void
@@ -144,7 +164,7 @@ class ReportTest extends TestCase
 
         $this->travelTo('2026-11-02 06:05:00');
         $this->artisan('reports:send');
-        Mail::assertSent(MondayReport::class, fn (MondayReport $mail) => $mail->hasSubject('Måneden di på nett: 1 kundevink'));
+        Mail::assertSent(MondayReport::class, fn (MondayReport $mail) => $mail->hasSubject('Måneden di på nett: 3 besøkende og 1 kundevink'));
         Mail::assertSentCount(1);
     }
 
@@ -156,14 +176,16 @@ class ReportTest extends TestCase
         $this->visits($site, '2026-11-11', 10, 3);
 
         $mail = new MondayReport(Report::upcoming($site));
-        $mail->assertHasSubject('Test: Uka di på nett: 3 kundevink');
+        $mail->assertHasSubject('Test: Uka di på nett: 10 besøkende og 3 kundevink');
         foreach (['assertSeeInHtml', 'assertSeeInText'] as $assertSee) {
             $mail->$assertSee('Forhåndsvisning av mandagsmailen som kommer 16. november. Uka er ikke ferdig, så tallene er fra mandag 9. november til nå.');
             $mail->$assertSee('så langt denne uka');
         }
         $mail->assertDontSeeInHtml('enn uka før');
+        $mail->assertSeeInHtml('Så langt denne uka');
+        $mail->assertSeeInHtml('Dagene som ikke har vært, er tomme.');
         $this->actingAs(User::factory()->create(['account_id' => $site->account_id])->fresh());
-        $this->get(route('reports', $site))->assertOk()->assertSee('Emne: Uka di på nett: 3 kundevink');
+        $this->get(route('reports', $site))->assertOk()->assertSee('Emne: Uka di på nett: 10 besøkende og 3 kundevink');
         $this->get(route('reports.preview', $site))->assertOk()->assertSee('Forhåndsvisning av mandagsmailen');
 
         // The whole week is over, and the email has not gone out yet.
@@ -171,7 +193,7 @@ class ReportTest extends TestCase
         $finished = new MondayReport(Report::upcoming($site));
         $finished->assertSeeInHtml('som kommer 16. november.');
         $finished->assertDontSeeInHtml('er ikke ferdig');
-        $finished->assertSeeInHtml('Det er to flere enn uka før.');
+        $finished->assertSeeInHtml('Det er fem flere enn uka før.');
     }
 
     public function test_the_preview_covers_the_period_the_next_email_will_cover(): void
