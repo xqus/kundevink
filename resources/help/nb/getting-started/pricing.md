@@ -21,6 +21,7 @@ Det finnes ingen dyrere trinn for nettsteder med mye trafikk. Et nettsted med 50
 | Eksempel | Regnestykke | I måneden |
 | --- | --- | --- |
 | Frisør med 300 besøkende i måneden | Ett lite nettsted | **Gratis** |
+| Konsulent med ett lite nettsted og whitelabel | Gratis + %price-white-label% | **%price-white-label% kr** |
 | Rørlegger med 2000 besøkende i måneden | %price-site% | **%price:1% kr** |
 | Bedrift med tre nettsteder | %price-site% + 2 × %price-extra-site% | **%price:3% kr** |
 | Webbyrå med ti kunder | %price-site% + 9 × %price-extra-site% | **%price:10% kr** |
