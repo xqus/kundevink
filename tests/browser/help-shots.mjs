@@ -212,6 +212,8 @@ async function startServer() {
 
 async function signIn(browser, who) {
     const context = await browser.newContext({ viewport: { width: 1280, height: 860 }, deviceScaleFactor: 2, locale: 'nb-NO', timezoneId: 'Europe/Oslo', reducedMotion: 'reduce' });
+    // No scrollbar in the pictures, so no empty room for one either.
+    await context.addInitScript(() => document.addEventListener('DOMContentLoaded', () => (document.documentElement.style.scrollbarGutter = 'auto')));
     const page = await context.newPage();
     // What one picture clicks on must not show up in the next ones.
     await page.route('**/account/view', (route) => route.abort());
