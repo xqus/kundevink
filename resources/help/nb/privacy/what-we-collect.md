@@ -52,7 +52,7 @@ Alle forespørsler på nettet har med noen opplysninger, også vår:
 
 ## Det vi aldri lagrer {#what-we-never-store}
 
-- **IP-adressen sammen med besøket.** Unntaket er [feilloggen](#error-log).
+- **IP-adressen.**
 - **Det fulle navnet på nettleseren.**
 - **Det som skrives i skjemaer.** Koden leser det aldri. Det eneste vi tar fra et skjema, er teksten på send-knappen.
 - **Informasjonskapsler**, eller noe annet i nettleseren til den besøkende.
@@ -62,7 +62,7 @@ Alle forespørsler på nettet har med noen opplysninger, også vår:
 
 ## Når noe går galt {#error-log}
 
-Serveren har feillogger. Feiler en forespørsel, kan loggen få med IP-adressen, tidspunktet og tekniske opplysninger om forespørselen. Vi bruker loggene bare til å finne og rette feil. Vanlige treff skrives ikke dit.
+%name% har en feillogg på serveren. Feiler et treff, kan loggen få med tidspunktet og tekniske opplysninger om treffet, men ikke IP-adressen. Vi bruker loggen bare til å finne og rette feil. Webserveren fører ingen egen logg.
 
 Vi planlegger å bruke Sentry til å varsle oss om feil, med lagring i EU og uten IP-adresser. Det er ikke tatt i bruk ennå.
 

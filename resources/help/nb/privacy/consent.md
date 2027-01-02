@@ -46,7 +46,7 @@ Vi har laget %name% for å behandle så lite som mulig:
 
 - Koden setter ingen informasjonskapsler og lagrer ingenting i nettleseren.
 - Den leser ikke kjennetegn som brukes til fingeravtrykk.
-- IP-adressen lagres ikke sammen med besøket. Den kan havne i [feilloggen](help:privacy/what-we-collect#error-log) når noe går galt.
+- IP-adressen lagres ikke.
 - Ingen kan følges fra dag til dag eller fra nettsted til nettsted.
 
 Alt dette er beskrevet i [Hva vi leser og lagrer](help:privacy/what-we-collect).

@@ -18,7 +18,7 @@ Mandagsmailen og invitasjoner sendes med Mailgun, fra EU. Mailgun får e-postadr
 
 ### Feilmeldinger {#error-messages}
 
-Feilloggene ligger på serveren i Norge. Vi planlegger å bruke Sentry til å varsle oss om feil, med lagring i EU. Det er ikke tatt i bruk ennå.
+Feilloggen ligger på serveren i Norge. Vi planlegger å bruke Sentry til å varsle oss om feil, med lagring i EU. Det er ikke tatt i bruk ennå.
 
 ### Tilgang fra USA {#access-from-usa}
 

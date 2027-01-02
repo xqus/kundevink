@@ -203,7 +203,7 @@ Innlogging, registrering og påmelding til ventelisten telles av serveren når d
   access_log /var/log/nginx/access.log combined if=$log_request;
   ```
 
-  Kontroller loggen etter oppsett. I produksjon er `access_log off;` satt. Feilloggen er på, og kan få med IP-adressen når noe går galt. Avtalen og personvernsiden sier det.
+  Kontroller loggen etter oppsett. I produksjon er `access_log off;` og `error_log /dev/null crit;` satt (`error_log off;` virker ikke). Feilloggen får ellers med IP-adressen når noe går galt, og avtalen og personvernsiden lover at den ikke lagres. Slås loggen på, må tekstene endres først.
 - Sentry er planlagt, og står allerede i databehandleravtalen. Velg EU når organisasjonen opprettes, for det kan ikke endres etterpå. La `send_default_pii` være av, og slå på «Prevent Storing of IP Addresses» i Sentry. Når det er i bruk, fjerner du «planlagt» i avtalen, på personvernsiden og i hjelpen.
 - Ikke sett en proxy eller et CDN foran `/h`. Da får alle besøkende samme adresse, og data går gjennom en tredjepart.
 

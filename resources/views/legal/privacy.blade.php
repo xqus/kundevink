@@ -12,7 +12,7 @@
 </ul>
 <h2 id="what-we-do-not-store">Dette lagrer vi ikke</h2>
 <ul>
-    <li>IP-adressen sammen med besøket. Den brukes i det øyeblikket treffet kommer inn, og blir ikke en del av statistikken. Går noe galt, kan den havne i <a href="#errors">feilloggen</a></li>
+    <li>IP-adressen. Den brukes i det øyeblikket treffet kommer inn, og blir ikke lagret</li>
     <li>det som skrives i skjemaer. Koden leser det aldri</li>
     <li>informasjonskapsler eller annet i nettleseren til den besøkende</li>
 </ul>
@@ -21,7 +21,7 @@
 <h2 id="how-long">Hvor lenge</h2>
 <p>Enkeltbesøk slettes etter {{ config('product.retention_days') }} dager. Etter det er bare summer per dag igjen. Vi har sikkerhetskopier i 30 dager, så det som slettes, også det tilfeldige tallet, kan ligge der så lenge.</p>
 <h2 id="errors">Når noe går galt</h2>
-<p>Serveren har feillogger. Feiler en forespørsel, kan loggen få med IP-adressen, tidspunktet og tekniske opplysninger om forespørselen. Det gjelder både besøkende på nettsider med {{ config('app.name') }} og dem som bruker våre egne sider. Vi bruker loggene bare til å finne og rette feil. Vanlige treff og besøk logger vi ikke der.</p>
+<p>{{ config('app.name') }} har en feillogg på serveren. Feiler et treff, kan loggen få med tidspunktet og tekniske opplysninger om treffet, men ikke IP-adressen til den besøkende. Vi bruker loggen bare til å finne og rette feil. Webserveren fører ingen egen logg.</p>
 <p>Vi planlegger å bruke Sentry til å varsle oss om feil. Det er ikke tatt i bruk ennå. Feilmeldingene skal lagres i EU, og vi setter det opp slik at IP-adresser ikke sendes med. Sentry er amerikansk, og kan nå opplysningene fra USA. De oppgir at de er sertifisert under EU-U.S. Data Privacy Framework.</p>
 <h2 id="google">Søkeord fra Google Search Console</h2>
 <p>Eieren av et nettsted kan koble til Google Search Console. Det er frivillig, og gjelder bare eierens egen Google-konto, ikke de besøkende.</p>

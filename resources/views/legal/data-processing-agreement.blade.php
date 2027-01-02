@@ -77,8 +77,8 @@
     <thead><tr><th scope="col">Opplysning</th><th scope="col">Hvor lenge</th></tr></thead>
     <tbody>
         @foreach ([
-            'IP-adresse og full nettleseridentitet (user agent)' => 'Brukes i det øyeblikket treffet kommer inn. Lagres ikke i databasen',
-            'Feillogger på serveren: IP-adresse, tidspunkt og tekniske opplysninger om forespørselen eller treffet som feilet' => 'Bare når noe går galt. Brukes bare til å finne og rette feil',
+            'IP-adresse og full nettleseridentitet (user agent)' => 'Brukes bare i det øyeblikket treffet kommer inn. Lagres ikke',
+            'Feillogg i programmet: tidspunkt og tekniske opplysninger om treffet som feilet, uten IP-adresse' => 'Bare når noe går galt. Brukes bare til å finne og rette feil',
             'Tilfeldig tall som brukes til å lage dagens besøkskode' => 'Til døgnet er over for alle nettstedene',
             'Besøk: dagens besøkskode, tidspunkt, varighet, sider, henviser, kampanje, type enhet, nettleser, system, språk, omtrentlig by og land' => $days.' dager',
             'Hendelser og kundevink: navn, tidspunkt, side og meta, som hvor på siden det skjedde og teksten på knappen' => $days.' dager',
@@ -125,7 +125,7 @@
 <h2 id="security">Vedlegg C: Sikkerhetstiltak</h2>
 <h3 id="data-minimisation">Minst mulig opplysninger</h3>
 <ul>
-    <li>IP-adressen og den fulle nettleseridentiteten lagres ikke i databasen.</li>
+    <li>IP-adressen og den fulle nettleseridentiteten lagres ikke.</li>
     <li>Besøkskoden lages med et tilfeldig tall som byttes hver dag og slettes. Den kan ikke brukes til å følge noen fra dag til dag eller mellom nettsteder.</li>
     <li>Sporingskoden leser ikke det som skrives i skjemaer, og lagrer ikke noe i nettleseren.</li>
     <li>Meta-verdier som ligner e-postadresser eller telefonnumre, blir kastet.</li>
@@ -142,6 +142,6 @@
     <li>Trafikken til og fra {{ config('app.name') }} er kryptert (HTTPS).</li>
     <li>Opplysningene lagres i Norge.</li>
     <li>Endringer i koden testes automatisk før de tas i bruk.</li>
-    <li>Webserveren har ingen logg over vanlige treff. Den har en feillogg, der IP-adressen til en besøkende kan havne når noe går galt.</li>
+    <li>Webserveren fører ingen logg over treff eller feil, og lagrer dermed ikke IP-adressene til de besøkende.</li>
     <li>UpCloud tar sikkerhetskopi av serveren. Kopiene lagres i 30 dager.</li>
 </ul>
