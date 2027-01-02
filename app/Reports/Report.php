@@ -3,12 +3,16 @@
 namespace App\Reports;
 
 use App\Models\Site;
+use App\Search\SearchTerms;
 use App\Stats\PageTitles;
 use App\Stats\SiteStats;
 use App\Stats\Tip;
 use App\Stats\Totals;
 use App\Support\Format;
+use App\Support\Period;
+use Carbon\CarbonPeriod;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 
 /** The numbers and sentences in the Monday email. */
 class Report
@@ -23,14 +27,23 @@ class Report
     /** @var array<string, int> */
     public readonly array $kinds;
 
-    /** @var array<string, int> */
+    /** @var list<array{label: string, name: string, visitors: ?int, leads: int}> the days of a week. Visitors are null for a day that has not been */
+    public readonly array $days;
+
+    /** @var list<array{value: string, name: string, visitors: int, leads: int}> the last one is "Andre" when there are more */
     public readonly array $sources;
 
-    /** @var array<string, int> */
+    /** @var list<array{name: string, visitors: int, leads: int}> */
     public readonly array $pages;
 
-    /** @var list<string> */
-    public readonly array $mostRead;
+    /** @var list<array{term: string, clicks: int, impressions: int}> empty without a connection to Google */
+    public readonly array $searchTerms;
+
+    /** @var array<string, float> device => share of the visitors */
+    public readonly array $devices;
+
+    /** @var array<string, int> city => visitors */
+    public readonly array $cities;
 
     public readonly ?string $tip;
 
@@ -57,13 +70,25 @@ class Report
         $this->recent = $stats->totals($to->copy()->subDays(27), $to)->leads;
 
         $this->kinds = $stats->top('lead', $from, $to, 6)->pluck('actions', 'value')->all();
-        $this->sources = $stats->top('referrer', $from, $to, 4, 'leads')->pluck('leads', 'value')->all();
+        $this->days = $monthly ? [] : $this->week($stats->byDay($from, $to));
 
-        $pages = $stats->top('page', $from, $to, 3, 'leads')->pluck('leads', 'value');
-        $read = $stats->top('page', $from, $to, 3)->pluck('value');
-        $titles = PageTitles::for($site, $pages->keys()->map(strval(...))->merge($read));
-        $this->pages = $pages->mapWithKeys(fn ($count, $path) => [$titles[$path] => $count])->all();
-        $this->mostRead = $read->map(fn ($path) => $titles[$path])->all();
+        $sources = $stats->top('referrer', $from, $to, 4)
+            ->map(fn ($row) => ['value' => $row->value, 'name' => $this->sourceName($row->value), 'visitors' => $row->visitors, 'leads' => $row->leads]);
+        $others = $this->totals->visitors - $sources->sum('visitors');
+        $this->sources = $sources
+            ->when($others > 0, fn ($rows) => $rows->push(['value' => '', 'name' => 'Andre', 'visitors' => $others, 'leads' => max(0, $this->totals->leads - $rows->sum('leads'))]))
+            ->all();
+
+        $pages = $stats->top('page', $from, $to, 5);
+        $titles = PageTitles::for($site, $pages->pluck('value'));
+        $this->pages = $pages->map(fn ($row) => ['name' => $titles[$row->value], 'visitors' => $row->visitors, 'leads' => $row->leads])->all();
+
+        $this->searchTerms = $site->loadMissing('searchConnection')->searchConnection?->property === null ? [] : (new SearchTerms($site, new Period($from, $to)))->top(3)
+            ->map(fn ($row) => ['term' => $row->term, 'clicks' => (int) $row->clicks, 'impressions' => (int) $row->impressions])->all();
+
+        $devices = $stats->top('device', $from, $to, 3)->filter(fn ($row) => $row->value !== '');
+        $this->devices = $devices->mapWithKeys(fn ($row) => [Format::value('device', $row->value) => $row->visitors / $devices->sum('visitors')])->all();
+        $this->cities = $stats->top('city', $from, $to, 5)->filter(fn ($row) => $row->value !== '')->take(4)->pluck('visitors', 'value')->all();
         $this->tip = Tip::fresh($site, $stats, $from, $to)?->text;
     }
 
@@ -124,8 +149,8 @@ class Report
 
         return match (true) {
             $this->totals->visits === 0 => 'Vi har ikke registrert besøk på nettsiden',
-            $count === 0 => 'Ingen kundevink '.$this->lastPeriod(),
-            default => ($this->monthly ? 'Måneden' : 'Uka').' di på nett: '.Format::number($count).' kundevink',
+            default => ($this->monthly ? 'Måneden' : 'Uka').' di på nett: '.Format::number($this->totals->visitors).' besøkende'
+                .($count ? ' og '.Format::number($count).' kundevink' : ''),
         };
     }
 
@@ -144,27 +169,104 @@ class Report
             : 'Uke '.$this->from->isoWeek();
     }
 
-    /** "Det er to flere enn uka før. De fleste ringte." */
+    /** "Det er 18 % flere enn uka før. Torsdag var den travleste dagen, de fleste fant deg på Google, og nettsiden ga ni kundevink." */
     public function summary(): string
     {
         $sentences = [];
-        $difference = $this->totals->leads - $this->before->leads;
-        $earlier = $this->monthly ? 'måneden før' : 'uka før';
+        $period = $this->monthly ? 'måneden' : 'uka';
 
-        // A part of a week says nothing next to a whole one.
-        if ($this->before->visits > 0 && ! $this->unfinished) {
-            $sentences[] = $difference === 0
-                ? "Det er like mange som {$earlier}."
-                : 'Det er '.Format::words(abs($difference)).' '.($difference > 0 ? 'flere' : 'færre')." enn {$earlier}.";
+        if ($this->before->visits === 0) {
+            $sentences[] = "Dette er den første {$period} vi teller, så det er ingenting å sammenligne med ennå.";
+        } elseif (! $this->unfinished) {
+            // A part of a week says nothing next to a whole one.
+            $change = $this->change('visitors');
+            $sentences[] = $change['direction'] === 0
+                ? "Det er like mange som {$period} før."
+                : 'Det er '.($change['percent'] ? $change['amount'] : Format::words($change['difference'])).' '.($change['direction'] > 0 ? 'flere' : 'færre')." enn {$period} før.";
         }
 
-        $source = array_key_first($this->sources);
-        if ($source !== null && $source !== 'direct' && $this->totals->leads > 1 && $this->sources[$source] > $this->totals->leads / 2) {
-            $all = $this->sources[$source] === $this->totals->leads;
-            $sentences[] = ($all ? 'Alle' : 'De fleste').' kom fra '.Format::value('referrer', $source).'.';
+        $parts = [];
+        if ($day = $this->busiestDay()) {
+            $parts[] = "{$day} var den travleste dagen";
+        }
+        $source = $this->sources[0] ?? null;
+        if ($source && ! in_array($source['value'], ['', 'direct']) && $source['visitors'] > $this->totals->visitors / 2) {
+            $parts[] = 'de fleste fant deg på '.$source['name'];
+        }
+        $leads = $this->totals->leads;
+        if ($leads > 0) {
+            $parts[] = 'nettsiden ga '.($leads === 1 ? 'ett' : Format::words($leads)).' kundevink';
+        }
+        if ($parts) {
+            $last = array_pop($parts);
+            $sentences[] = self::capitalise($parts ? implode(', ', $parts).', og '.$last : $last).'.';
+        }
+        if ($leads === 0) {
+            $sentences[] = 'Det kom ingen kundevink '.($this->unfinished ? 'ennå' : "denne {$period}")
+                .($this->recent ? ', men de siste fire ukene har det kommet '.($this->recent === 1 ? 'ett' : Format::words($this->recent)) : '').'.';
         }
 
         return implode(' ', $sentences);
+    }
+
+    /**
+     * How a key figure moved from the period before. Small numbers are told as a count, since "50 % flere" of two says little.
+     *
+     * @param  'visitors'|'pageviews'|'leads'|'seconds'  $figure
+     * @return array{direction: int, difference: int, percent: bool, amount: string, rest: string}|null null when there is nothing to compare with
+     */
+    public function change(string $figure): ?array
+    {
+        if ($this->unfinished || $this->before->visits === 0) {
+            return null;
+        }
+        $earlier = $this->monthly ? 'måneden før' : 'uka før';
+        $now = $figure === 'seconds' ? (int) round($this->totals->averageSeconds()) : $this->totals->$figure;
+        $before = $figure === 'seconds' ? (int) round($this->before->averageSeconds()) : $this->before->$figure;
+        $difference = abs($now - $before);
+        $direction = $now <=> $before;
+        $percent = $figure !== 'seconds' && $before >= 20;
+
+        return ['direction' => $direction, 'difference' => $difference, 'percent' => $percent] + match (true) {
+            $direction === 0 => ['amount' => '', 'rest' => ($figure === 'seconds' ? 'Like lenge som ' : 'Like mange som ').$earlier],
+            $figure === 'seconds' => ['amount' => Format::duration($difference), 'rest' => ($direction > 0 ? 'lengre enn ' : 'kortere enn ').$earlier],
+            $percent => ['amount' => Format::percent($difference / $before), 'rest' => 'fra '.Format::number($before).' '.$earlier],
+            default => ['amount' => Format::number($difference).($direction > 0 ? ' flere' : ' færre'), 'rest' => 'enn '.$earlier],
+        };
+    }
+
+    /** What stands under a key figure when there is nothing to compare with. */
+    public function withoutComparison(): string
+    {
+        return match (true) {
+            $this->before->visits === 0 => $this->monthly ? 'Første måned med tall' : 'Første uke med tall',
+            default => $this->monthly ? 'Så langt denne måneden' : 'Så langt denne uka',
+        };
+    }
+
+    /** The day with most visitors in a finished week, when one day stands out and there are enough visitors to say so. */
+    public function busiestDay(): ?string
+    {
+        $most = max([0, ...array_map(fn (array $day) => (int) $day['visitors'], $this->days)]);
+        $busiest = array_values(array_filter($this->days, fn (array $day) => $day['visitors'] === $most));
+
+        return ! $this->unfinished && $this->totals->visitors >= 10 && count($busiest) === 1 ? self::capitalise($busiest[0]['name']) : null;
+    }
+
+    /**
+     * @param  Collection<string, Totals>  $byDay
+     * @return list<array{label: string, name: string, visitors: ?int, leads: int}>
+     */
+    private function week(Collection $byDay): array
+    {
+        $today = $this->site->today();
+
+        return collect(CarbonPeriod::create($this->from, $this->to))->map(function (Carbon $day) use ($byDay, $today) {
+            $totals = $byDay[$day->toDateString()] ?? new Totals;
+            $name = $day->copy()->locale('nb')->isoFormat('dddd');
+
+            return ['label' => self::capitalise(mb_substr($name, 0, 3)), 'name' => $name, 'visitors' => $day->gt($today) ? null : $totals->visitors, 'leads' => $totals->leads];
+        })->all();
     }
 
     /** Why there are no visits. Only a site that has had some can have lost its tracking code. */
@@ -175,24 +277,13 @@ class Report
             : 'Tallene kommer her når de første besøkene er registrert.';
     }
 
-    public function traffic(): string
-    {
-        $visits = Format::number($this->totals->visits).' besøk';
-        $people = Format::number($this->totals->visitors).' besøkende';
-        $read = $this->mostRead ? ' Mest lest: '.self::list($this->mostRead).'.' : '';
-
-        return "{$visits} fra {$people}.{$read}";
-    }
-
     public function sourceName(string $source): string
     {
         return $source === 'direct' ? 'Skrev adressen' : Format::value('referrer', $source);
     }
 
-    private static function list(array $items): string
+    private static function capitalise(string $text): string
     {
-        $last = array_pop($items);
-
-        return $items ? implode(', ', $items).' og '.$last : $last;
+        return mb_strtoupper(mb_substr($text, 0, 1)).mb_substr($text, 1);
     }
 }

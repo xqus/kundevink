@@ -22,7 +22,7 @@ Mottakere kan melde seg av med lenken nederst i e-posten. Da står det «Har mel
 
 ## Lenken i e-posten {#link-in-the-email}
 
-Knappen **Se alle tallene** åpner dashbordet for nettstedet uten innlogging. Mottakeren kan se, men ikke endre noe.
+Knappen **Åpne dashbordet** åpner dashbordet for nettstedet uten innlogging. Mottakeren kan se, men ikke endre noe.
 
 Lenken er personlig for mottakeren. Den virker til mottakeren fjernes eller melder seg av.
 
