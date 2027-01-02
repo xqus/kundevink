@@ -83,7 +83,7 @@
         {{-- White label leaves our name out here too. --}}
         @if ($asClient && $brand->hasWhiteLabel())
             <footer class="foot">
-                <span>Lagret i Norge, på servere fra et finsk selskap. Ingen informasjonskapsler på nettsiden din.</span>
+                <span>Vi tar vare på dem som besøker deg. Tallene ligger i Norge, og nettsiden din får ingen informasjonskapsler fra oss.</span>
                 <span><a href="{{ route('help') }}">Hjelp</a> · <a href="{{ route('privacy') }}">Personvern</a>@if (config('product.provider.name')) · <a href="{{ route('terms') }}">Vilkår</a>@endif · <a href="https://db-ip.com">Stedsdata: DB-IP</a></span>
             </footer>
         @endif

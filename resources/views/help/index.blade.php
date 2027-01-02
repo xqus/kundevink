@@ -51,6 +51,11 @@
                     </article>
                 @endforeach
             </div>
+            <p class="help-also">Vilkår og personvern hos oss:
+                @foreach ($library->documents() as $document)
+                    <a href="{{ route($document['route']) }}">{{ $document['title'] }}</a>@unless ($loop->last), @endunless
+                @endforeach
+            </p>
         </section>
 
         <section class="help-deep" aria-labelledby="all-title">

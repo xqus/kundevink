@@ -161,7 +161,16 @@
 }
 @media print {
     .help-top, .help-side, .help-toc, .help-next, .site-foot, .anchor, [data-copy] { display: none !important; }
-    .help-body { display: block; }
+    .help, .help-body { display: block; padding: 0; }
+    .help-article { max-width: none; }
+    .help-crumbs, .skip { display: none; }
+    .help-prose { font-size: 11pt; line-height: 1.5; }
+    .help-prose h2 { font-size: 16pt; }
+    .help-prose :is(h2, h3) { break-after: avoid; }
+    .help-prose :is(li, tr) { break-inside: avoid; }
+    .help-prose .scroll { box-shadow: none; padding: 0; overflow: visible; }
+    /* On paper the page is always light. */
+    html:has(.help) { color-scheme: light; --text: #14312a; --muted: #52635d; --ground: #fff; --card: #fff; --line: #e3e8e4; --control-line: #c9d3cd; --action: #0f6b50; --chart: #12996e; --tip: #fff; --tip-line: #efe3a6; }
 }
 
 /* Drawings. They are inline SVG, so they follow the colours of the page. */
